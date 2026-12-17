@@ -274,8 +274,10 @@ Nothing about a user is stored at the AI provider between calls.
 
 ## Limits per user per day
 
-plate 30, text 30, label 20, chat 100 messages, menu rebuilds 5; menu changes 3 a week. Counted
-in `ai_calls`.
+plate 30, text 30, label 20, chat 100, menu rebuilds 5; menu changes 3 a week. Counted in
+`ai_calls`, so each cap is a number of model calls: a chat message that makes the dietitian look
+something up uses several, and the chat's limit message therefore names no number. The weekly
+review reaches the model once a week per user.
 
 ## Evaluation sets (`evals/`)
 

@@ -146,11 +146,22 @@ event: delta   data: {"text": "Sorun değil. "}
 event: done    data: {"message_id": "…", "action": "open_scan"}
 ```
 
-The user message and the final assistant message are stored in `chat_messages`.
+Each `delta` is a whole sentence; a delta after the first starts with its own space, so the
+app appends them. The user message and the final assistant message are stored in
+`chat_messages` together, only when the answer completes. A failure before the first sentence is
+an ordinary JSON error; a failure after it ends the stream with
+`event: error   data: {"error": {"code": "ai_unavailable", "message": "…"}}` and no `done`, and
+nothing is stored. An answer is cut at the last whole sentence that fits 2,000 characters, and a
+sentence with a calorie number that is not in the context, the conversation or a tool result is
+left out.
 
 Request `{ "sync": true, "local_time": "…" }` makes no model call: it writes the templated
 messages that are due today and not yet written (morning greeting, pre-meal, missed meal, evening
 summary) and returns 204. The app sends it when the chat opens and when a reminder is tapped.
+Windows by `local_time`: the morning greeting from 05:00 to 11:59; the pre-meal message from
+15 minutes before a meal until 30 minutes after it while the meal is not logged; the missed-meal
+question from 30 to 120 minutes after the meal time while it is not logged; the evening summary
+from 21:30. A message whose window has passed is not written later. `sync` needs consent only.
 
 ## `POST menu`
 

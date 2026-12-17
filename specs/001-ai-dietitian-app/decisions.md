@@ -48,6 +48,9 @@ and the code keeps it in one place so that the change is small.
 | D38 | 2026-12-17 | Pushes that start on the server (the nudge after two silent days) are built with a sender that tests replace; no real push is sent until an Expo access token and a real phone exist | The simulator does not receive remote pushes and the token is the owner's to create | Until the accounts exist |
 | D39 | 2026-12-17 | The reference fixture can carry the history before the story day (18 to 27 December 2026: every day logged, four dinners over budget), as an option that is off by default | Story 3's statistics need twelve days, and the Today board's streak of 11 days needs the earlier days; the story-day tests keep their small fixture | Final |
 | D40 | 2026-12-17 | Meal times are a setting the user's session writes straight to `profiles.meal_times`; `plan-update` no longer takes them | They change the reminders and which meal is next, not the plan; the function that would have taken them belongs to story 8, and the question is asked in story 3 | Final |
+| D41 | 2026-12-17 | Every daily cap counts model calls, also the chat's 100; the chat's limit message names no number | One rule for all routes and one place that counts; a chat message with tool rounds costs several calls, and the cap exists to bound cost | Final |
+| D42 | 2026-12-17 | A note about what the dietitian will do is stored under the key `action_<pattern key>`; the review keeps at most eight pattern and action notes, never stores "prefers" notes for everyday food groups (protein, grain, bread, dairy, vegetable, fat), and never touches the user's own preferences | Board 26 shows a pattern and its action together, and two notes cannot share a key; "prefers grain" is noise a person would find silly | Final |
+| D43 | 2026-12-17 | The nudge after silent days is written as the dietitian's message in the chat first, and that row is the record of it; the push follows only when the user has a token. Its switch is the missed-meal reminder's | No new field is needed, the database already allows one nudge a day, and a failed push cannot lead to a second one | Final |
 
 ## Notes for later packages
 
@@ -69,4 +72,6 @@ and the code keeps it in one place so that the change is small.
 - On the reference phone the advice screen's macro cells are partly under the pinned footer until scrolled (D25); a tighter layout of that screen is a polish item.
 - React Native logs "Sending onAnimatedValueUpdate with no listeners registered" on some cold starts (a development-only toast); not from our files as far as two builders could tell.
 - The camera screen has no live recognition of dishes (the chips of board 22): the photo is analysed after it is taken.
-
+- Expo push receipts are not read and a failed push is not retried (marked in `push.ts`); settle with the first real device test.
+- The nudge is not held back for a user who withdrew health-data consent; add the check with story 8.
+- `get_menu` in the chat tools returns no menu until story 4 replaces `menuOf`; `get_day` has no water until story 6; the morning greeting has no menu breakfast until story 4.
