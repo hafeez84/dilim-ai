@@ -181,6 +181,7 @@ from `data/foods/foods_tr.csv`.
 | target_kcal | integer | the plan's target when built |
 | changes_used | smallint | 0 to 3 |
 | status | text | preparing, ready or failed |
+| updated_at | timestamptz | set by the `menu` function whenever it changes the row; a menu left in preparing beyond the function's limit counts as failed |
 
 Policy: select only.
 
