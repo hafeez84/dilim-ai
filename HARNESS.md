@@ -45,6 +45,9 @@ python3 scripts/shot.py --signin EMAIL CODE                         # sign the a
 python3 scripts/compare.py /tmp/side.png Cinsiyet=/tmp/sex.png      # board and screenshot side by side
 ```
 
+Start Metro without `CI=1`: in CI mode it does not watch files, so edits and new routes never
+reach the app. One Metro serves everyone; only the architect starts or stops it.
+
 `scripts/shot.py` takes a lock, so several builders can share the one simulator. A builder of
 screens compares every screen with its board this way before reporting; the architect looks at
 the same side-by-side pictures before anything is committed.
