@@ -33,6 +33,22 @@ The app is built by a small harness of agents, one phase of
 - Development runs against the local Supabase stack (`supabase start`, Docker). Nothing is
   deployed anywhere.
 
+## Looking at the app
+
+Screens are checked on the "iPhone 17e" simulator, whose screen is the size of the boards.
+
+```sh
+cd mobile && source ~/.nvm/nvm.sh && nvm use && npx expo start      # Metro; leave it running
+xcrun simctl launch "iPhone 17e" com.dilimai.app                     # after `npm run ios` has installed the app once
+python3 scripts/shot.py "/dev/components?show=base" /tmp/base.png   # open a route, save a screenshot
+python3 scripts/shot.py --signin EMAIL CODE                         # sign the app in (also --signout, --session)
+python3 scripts/compare.py /tmp/side.png Cinsiyet=/tmp/sex.png      # board and screenshot side by side
+```
+
+`scripts/shot.py` takes a lock, so several builders can share the one simulator. A builder of
+screens compares every screen with its board this way before reporting; the architect looks at
+the same side-by-side pictures before anything is committed.
+
 ## Starting or resuming
 
 Read `CLAUDE.md`, then this file, then `decisions.md`. Continue at the first unticked task in
