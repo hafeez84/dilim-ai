@@ -194,6 +194,7 @@ export const PARAMS = deepFreeze(
       "eating_disorder_history",
     ] as readonly HealthCondition[],
     minDeficitKcal: 100, // a smaller largest deficit means the plan keeps the weight
+    minPlanDistanceKg10: 10, // at sign-up, a target less than 1 kg away keeps the weight
     minTargetBmi: 18.5,
     minAge: 18,
     activityFactor: { "0-2": 1.375, "3-5": 1.55, "6+": 1.725 },
@@ -229,6 +230,7 @@ export const PARAMS = deepFreeze(
     lowestStep: { protein: 0.5, vegetable: 0.5 } as Readonly<Partial<Record<FoodCategory, number>>>,
     carryOverMaxPercent: 10,
     carryOverMaxDays: 3,
+    carryOverMaxKcal: 500, // the limit of day_adjustments.delta_kcal
     advisedTolerancePercent: 5,
     rapidLossWeeklyPercent: 1,
     rapidLossWeeks: 2,
@@ -378,6 +380,7 @@ export function paceOptions(
   if (profile.goal === "keep" || targetKg10 === null) return keep;
   if (targetKg10 < minimumTargetKg10(profile.heightCm)) return [];
   const toGo = Math.abs(weightKg10 - targetKg10);
+  if (toGo < PARAMS.minPlanDistanceKg10) return keep;
   if (profile.goal === "gain") {
     if (weightKg10 >= targetKg10) return keep;
     const { balanced, slow } = PARAMS.gainPaceKcal;
@@ -555,8 +558,8 @@ export function validateAdvice(
 }
 
 /** Ways to make up for a day over target: a light walk tonight (up to 60 minutes), smaller
- * targets on the next days (at most 10% a day, never under the minimum intake, at most 3 days),
- * or nothing. */
+ * targets on the next days (at most 10% and 500 kcal a day, never under the minimum intake, at
+ * most 3 days), or nothing. */
 export function recovery(
   overKcal: number,
   targetKcal: number,
@@ -570,6 +573,7 @@ export function recovery(
   if (walk <= PARAMS.maxWalkMinutes) result.walkMinutes = walk;
   const perDay = Math.min(
     Math.floor(targetKcal * PARAMS.carryOverMaxPercent / 100),
+    PARAMS.carryOverMaxKcal,
     targetKcal - minimumIntake,
   );
   for (

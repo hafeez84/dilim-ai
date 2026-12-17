@@ -299,6 +299,34 @@ Deno.test("paceOptions: nothing under 18 or under the lowest target weight", () 
   assertEquals(paceOptions(thin, 500, 560, START), []); // gaining to a target still under 18.5
 });
 
+Deno.test("paceOptions: a target under 1 kg away keeps the weight; exactly 1 kg gets paces", () => {
+  assertEquals(paceOptions(DENIZ, 920, 911, START).map(row), [
+    ["keep", 0, null, 2600, null, null, true],
+  ]);
+  assertEquals(paceOptions(DENIZ, 920, 910, START).map(row), [
+    ["fast", 1000, 8, 1600, "2026-12-25", 0.9, false],
+    ["balanced", 550, 14, 2050, "2026-12-31", 0.5, true],
+    ["slow", 275, 28, 2325, "2027-01-14", 0.25, false],
+  ]);
+  const gain: Profile = { ...DENIZ, sex: "female", birthDate: "2000-05-05", heightCm: 165 };
+  const gaining: Profile = { ...gain, goal: "gain" };
+  assertEquals(paceOptions(gaining, 580, 589, START).map(row), [
+    ["keep", 0, null, 1800, null, null, true],
+  ]);
+  assertEquals(paceOptions(gaining, 580, 590, START).map(row), [
+    ["balanced", -550, 14, 2350, "2026-12-31", 0.5, true],
+    ["slow", -275, 28, 2075, "2027-01-14", 0.25, false],
+  ]);
+  // only at sign-up: a plan in progress runs until the target is reached
+  const w = weighInOptions(DENIZ_PLAN, DENIZ, 805, STORY);
+  assertEquals([w.same.deficitKcal, w.same.days, w.faster?.deficitKcal, w.slower?.deficitKcal], [
+    550,
+    7,
+    750,
+    275,
+  ]);
+});
+
 Deno.test("macros: protein is capped at 35% of calories", () => {
   // 1.75 g × 120 kg = 210 g would be 840 of 1,600 kcal; the cap is 140 g (560 kcal)
   assertEquals(macros(1600, 120), { protein: 140, carbs: 140, fat: 53 });
@@ -355,8 +383,11 @@ Deno.test("mealBudget: smallest main meal, largest budget, Ramadan", () => {
   assertEquals(mealBudget(2050, 0, ["evening_snack", "sahur"], "iftar", true), 900);
 });
 
-Deno.test("recovery: walk up to 60 minutes, at most 10% a day over 3 days, minimum intake", () => {
+Deno.test("recovery: walk up to 60 minutes, at most 10% and 500 kcal a day over 3 days", () => {
   assertEquals(recovery(600, 2050, 909, 1500), { tomorrowDelta: [-205, -205, -190], none: true });
+  // 10% of 5,500 is 550: the day's limit is 500
+  assertEquals(recovery(1200, 5500, 1200, 1500), { tomorrowDelta: [-500, -500, -200], none: true });
+  assertEquals(recovery(2000, 6000, 1200, 1500).tomorrowDelta, [-500, -500, -500]);
   assertEquals(recovery(1000, 2050, 909, 1500).tomorrowDelta, [-205, -205, -205]);
   assertEquals(recovery(250, 1600, 909, 1500).tomorrowDelta, [-100, -100, -50]);
   assertEquals(recovery(80, 1500, 909, 1500), { walkMinutes: 20, tomorrowDelta: [], none: true });
@@ -567,11 +598,13 @@ function checkOptions(p: Profile, kg10: number, target: number | null, on: IsoDa
   const floor = minimumTargetKg10(p.heightCm);
   if (p.goal !== "keep" && target !== null && target < floor) {
     assertEquals(options, [], "no plan towards a target under the lowest body mass index");
-  } else {
-    checkEach(p, kg10, on, options);
-    if (p.goal === "lose" && target !== null && kg10 > target) {
-      assertEquals(options.filter((o) => o.deficitKcal > 0).length > 0, wantsDeficit(p, kg10, on));
-    }
+    return options;
+  }
+  checkEach(p, kg10, on, options);
+  if (p.goal !== "keep" && target !== null && Math.abs(kg10 - target) < 10) {
+    assertEquals(options.map((o) => [o.pace, o.deficitKcal]), [["keep", 0]], "under 1 kg away");
+  } else if (p.goal === "lose" && target !== null && kg10 > target) {
+    assertEquals(options.filter((o) => o.deficitKcal > 0).length > 0, wantsDeficit(p, kg10, on));
   }
   return options;
 }
@@ -621,6 +654,7 @@ function checkEach(p: Profile, kg10: number, on: IsoDate, options: readonly Plan
 Deno.test("safety: 5,000 generated profiles, every pace and weigh-in option within the limits", () => {
   const goals: readonly Goal[] = ["lose", "keep", "gain"];
   let checked = 0;
+  let near = 0;
   for (let i = 0; i < 5000; i++) {
     const age = int(PARAMS.minAge, 80);
     const p: Profile = {
@@ -633,11 +667,13 @@ Deno.test("safety: 5,000 generated profiles, every pace and weigh-in option with
     };
     const kg10 = int(400, 2000);
     const floor = minimumTargetKg10(p.heightCm);
-    const target = p.goal === "keep"
-      ? null
+    const direction = p.goal === "lose" ? -1 : 1;
+    const target = p.goal === "keep" ? null : random() < 0.2 // one in five within 1.5 kg, to cover the 1 kg rule
+      ? kg10 + direction * int(0, 15)
       : p.goal === "lose"
       ? int(Math.max(300, floor - 50), kg10)
       : int(Math.max(300, Math.min(kg10, floor) - 50), 2100);
+    if (target !== null && target >= floor && Math.abs(kg10 - target) < 10) near += 1;
     const options = checkOptions(p, kg10, target, START);
     checked += options.length;
     const chosen = options.find((o) => o.recommended);
@@ -663,18 +699,20 @@ Deno.test("safety: 5,000 generated profiles, every pace and weigh-in option with
     checked += offered.length;
   }
   assert(checked > 10000, `${checked} options checked`);
+  assert(near > 300, `${near} profiles less than 1 kg from a valid target`);
 });
 
-Deno.test("safety: recovery never takes a day under the minimum or more than 10% for 3 days", () => {
+Deno.test("safety: recovery never under the minimum, never over 10% or 500 kcal, 3 days", () => {
   for (let i = 0; i < 5000; i++) {
     const min = PARAMS.minIntakeKcal[pick(SEXES)];
-    const target = int(1000, 4000);
+    const target = int(1000, 7000);
     const over = int(-100, 2000);
     const r = recovery(over, target, int(400, 2000), min);
     assert(r.tomorrowDelta.length <= PARAMS.carryOverMaxDays && r.none);
     assert(r.tomorrowDelta.reduce((a, b) => a + b, 0) >= -Math.max(0, over));
     for (const delta of r.tomorrowDelta) {
       assert(delta < 0 && -delta <= target * 0.1 && target + delta >= min, `${target} ${delta}`);
+      assert(-delta <= 500, `${target} ${delta}: over the limit of day_adjustments`);
     }
     if (r.walkMinutes !== undefined) {
       assert(r.walkMinutes > 0 && r.walkMinutes <= 60 && r.walkMinutes % 5 === 0);
