@@ -395,6 +395,20 @@ Deno.test("row-level security and checks of the core tables", async (t) => {
       });
     }
 
+    // Row-level security would stop the inserts too; the grant must stop the call itself.
+    await t.step("onboarding_complete: callable by the service role only", async () => {
+      const { error } = await a.db.rpc("onboarding_complete", {
+        p_user_id: b.id,
+        p_profile: {},
+        p_consents: [],
+        p_plan: {},
+      });
+      assertEquals(
+        error?.message,
+        "permission denied for function onboarding_complete",
+      );
+    });
+
     await t.step("deleting a user deletes all of their rows", async () => {
       for (const user of [a, b]) {
         const { error } = await admin.auth.admin.deleteUser(user.id);

@@ -410,6 +410,14 @@ deno_version = 2
 # [edge_runtime.secrets]
 # secret_key = "env(SECRET_VALUE)"
 
+# Edge Functions: one block per function. Every function uses the shared import map
+# `functions/deno.json` (the one `deno check` and the tests use): `serve` and `deploy` take the
+# map named here, and without it `deploy` would look only in the function's own folder. Functions
+# called by cron or a webhook set `verify_jwt = false` and check their secret (guard.ts, Auth).
+[functions.onboarding-complete]
+verify_jwt = true
+import_map = "./functions/deno.json"
+
 [analytics]
 enabled = true
 port = 54327

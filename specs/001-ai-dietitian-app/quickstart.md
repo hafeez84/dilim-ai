@@ -26,7 +26,7 @@ supabase functions serve --env-file supabase/functions/.env
 
 # 3. Tests
 deno test -A supabase/functions/_shared/                      # rules, context, statistics, menu checks
-deno test -A supabase/tests/                                  # row-level security and functions
+deno test -A --config supabase/functions/deno.json supabase/tests/    # row-level security and functions
 
 # 4. App
 cd mobile
@@ -50,7 +50,7 @@ meals of the story day. Functions take the local date and time from the request,
 day can be replayed on any date.
 
 ```sh
-deno run -A supabase/tests/fixtures/reference.ts              # prints the e-mail code to sign in with
+deno run -A --config supabase/functions/deno.json supabase/tests/fixtures/reference.ts    # prints the e-mail address and a code
 ```
 
 ## Validation scenarios

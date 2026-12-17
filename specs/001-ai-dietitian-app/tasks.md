@@ -79,11 +79,11 @@ route so it matches `design/screens/<Board>.html` and reproduces its links".
 
 ### Tests for User Story 1
 
-- [ ] T023 [P] [US1] Create the shared fixture `supabase/tests/fixtures/reference.ts` (the reference user of spec.md: profile, plan, six weigh-ins) and write `supabase/tests/functions/onboarding-complete.test.ts`: the reference request of contracts/api.md returns the reference plan; under 18, a target below the minimum, a missing consent and a pace that is not offered each return `invalid`
+- [x] T023 [P] [US1] Create the shared fixture `supabase/tests/fixtures/reference.ts` (the reference user of spec.md: profile, plan, six weigh-ins) and write `supabase/tests/functions/onboarding-complete.test.ts`: the reference request of contracts/api.md returns the reference plan; under 18, a target below the minimum, a missing consent and a pace that is not offered each return `invalid`
 
 ### Implementation for User Story 1
 
-- [ ] T024 [US1] Implement `supabase/functions/onboarding-complete/index.ts`: validate, recompute with `rules.ts`, write `profiles`, `consents`, `weigh_ins` and `plans` in one transaction
+- [x] T024 [US1] Implement `supabase/functions/onboarding-complete/index.ts`: validate, recompute with `rules.ts`, write `profiles`, `consents`, `weigh_ins` and `plans` in one transaction
 - [ ] T025 [P] [US1] Implement `mobile/src/lib/onboardingStore.ts`: answers kept on the phone, the step to resume at, cleared after sign-up (FR-009)
 - [ ] T026 [P] [US1] Build screen 01 in `mobile/app/index.tsx`, with the number of questions, the trial length and the yearly price taken from `mobile/src/lib/config.ts` (FR-160)
 - [ ] T027 [US1] Build the flow shell with progress and back in `mobile/app/(onboarding)/_layout.tsx`: nine question screens, with the branches for the goals keep (skip 08 and 10) and gain

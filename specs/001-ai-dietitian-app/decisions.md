@@ -44,3 +44,5 @@ and the code keeps it in one place so that the change is small.
 - `rules.ts` has no water-goal function yet (`PARAMS` holds 2,000 ml, +500 ml from 30 °C); add `waterGoal` with US6.
 - `healthScore` needs the count of vegetable and fruit items, which the `day_totals` view of data-model.md does not list; settle it with US6 (board 54).
 - The first Edge Function (US1) must settle how functions find the shared import map when deployed (`[functions.<name>]` in `supabase/config.toml`, or a `deno.json` per function), and functions called by cron or a webhook need `verify_jwt = false`.
+- The reference fixture includes the weigh-in of 28 December 2026 (90.9 kg); the weigh-in test of story 5 enters that value itself and needs the fixture without it.
+- Every function is configured in `supabase/config.toml` with `import_map = "./functions/deno.json"`; functions called by cron or a webhook set `verify_jwt = false`.

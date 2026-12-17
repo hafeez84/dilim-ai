@@ -16,6 +16,6 @@ if [ -f mobile/package.json ]; then
 fi
 if [ "$1" = "--db" ]; then
   supabase db reset >/dev/null
-  deno test -A --quiet supabase/tests/
+  deno test -A --quiet --config supabase/functions/deno.json supabase/tests/
 fi
 echo "all checks passed"

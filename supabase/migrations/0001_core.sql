@@ -255,3 +255,62 @@ create table public.ai_calls (
 create index ai_calls_daily_cap on public.ai_calls (user_id, route, local_date);
 
 alter table public.ai_calls enable row level security; -- no policy: no access from a user session
+
+-- onboarding_complete --------------------------------------------------------------------------
+-- Sign-up in one transaction (data-model.md, State changes): the profile, the consents, the plan
+-- and the first weigh-in, which is the plan's start date and weight. Called with the service role
+-- by the onboarding-complete function, which has validated the answers and computed the plan with
+-- rules.ts; a user session cannot call it. The arguments are rows of the tables as JSON. A user
+-- who already has a profile gets the active plan back and nothing is written (D23).
+
+create function public.onboarding_complete(
+  p_user_id uuid, p_profile jsonb, p_consents jsonb, p_plan jsonb
+) returns public.plans
+language plpgsql
+set search_path = ''
+as $$
+declare
+  v_plan public.plans;
+begin
+  insert into public.profiles (
+    id, display_name, sex, birth_date, height_cm, workouts, goal, target_weight_kg,
+    health_conditions, language, timezone
+  )
+  select p_user_id, r.display_name, r.sex, r.birth_date, r.height_cm, r.workouts, r.goal,
+    r.target_weight_kg, r.health_conditions, r.language, r.timezone
+  from jsonb_populate_record(null::public.profiles, p_profile) r
+  on conflict (id) do nothing;
+
+  if not found then
+    select * into strict v_plan from public.plans where user_id = p_user_id and active;
+    return v_plan;
+  end if;
+
+  -- Asked later in context (D22): a key left out keeps the column default.
+  update public.profiles p
+  set (obstacles, exclusions, meal_times) =
+    (select r.obstacles, r.exclusions, r.meal_times from jsonb_populate_record(p, p_profile) r)
+  where p.id = p_user_id;
+
+  insert into public.consents (user_id, kind, granted, text_version)
+  select p_user_id, r.kind, r.granted, r.text_version
+  from jsonb_populate_recordset(null::public.consents, p_consents) r;
+
+  insert into public.plans (
+    user_id, start_date, start_weight_kg, target_weight_kg, energy_need_kcal, deficit_kcal,
+    target_kcal, protein_g, carbs_g, fat_g, target_date
+  )
+  select p_user_id, r.start_date, r.start_weight_kg, r.target_weight_kg, r.energy_need_kcal,
+    r.deficit_kcal, r.target_kcal, r.protein_g, r.carbs_g, r.fat_g, r.target_date
+  from jsonb_populate_record(null::public.plans, p_plan) r
+  returning * into v_plan;
+
+  insert into public.weigh_ins (user_id, local_date, weight_kg, source)
+  values (p_user_id, v_plan.start_date, v_plan.start_weight_kg, 'manual');
+
+  return v_plan;
+end;
+$$;
+
+revoke execute on function public.onboarding_complete from public, anon, authenticated;
+grant execute on function public.onboarding_complete to service_role;
