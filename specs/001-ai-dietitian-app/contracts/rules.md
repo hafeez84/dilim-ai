@@ -92,7 +92,9 @@ For each option: `days = ceil(kgToLose10 × 770 / deficit)`, `targetDate = start
 | slow (275) | 336 | 2,325 | 18 November 2027 | 0.25 |
 
 For the goal "gain" the same function returns two options with a surplus of 275 and 550. For
-"keep" it returns one option with `kcal = energyNeed` and no date.
+"keep" it returns one option with `kcal = energyNeed` and no date. When the target is less than
+1 kg away (`|weightKg10 − targetKg10| < 10`), for lose and for gain, the result is that same
+single keep-the-weight option (spec.md, edge cases).
 
 ### `weighInOptions(plan, profile, weightKg10, onDate) → { same, faster?, slower? }`
 
@@ -164,8 +166,8 @@ explanation.
 ### `recovery(overKcal, targetKcal, weightKg10, minimumIntake) → { walkMinutes?, tomorrowDelta[], none }`
 
 `walkMinutes = ceil5(overKcal / (2.8 × kg / 60))`, offered up to 60 minutes. `tomorrowDelta` is
-the reduction for each of the next days: at most 10% of the target a day, never below the minimum
-intake, over at most 3 days.
+the reduction for each of the next days: at most 10% of the target and at most 500 kcal a day
+(the limit of `day_adjustments.delta_kcal`), never below the minimum intake, over at most 3 days.
 
 Reference: 80 kcal over at 90.9 kg → 20 minutes, or tomorrow 1,970 kcal.
 

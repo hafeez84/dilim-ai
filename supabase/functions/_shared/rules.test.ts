@@ -1,0 +1,714 @@
+// Golden and property tests of the rules module.
+// The first block ports every assertion of specs/001-ai-dietitian-app/contracts/rules_check.py,
+// in its order (line numbers refer to that file). The second block covers what rules_check.py does
+// not implement, from the reference values of contracts/rules.md and the boards. The last block
+// proves the safety limits over generated inputs.
+import { assert, assertEquals } from "@std/assert";
+import {
+  addDays,
+  adherence,
+  aheadKg,
+  bmi,
+  dayPlan,
+  daysBetween,
+  energyNeed,
+  exerciseKcal,
+  fitPlate,
+  guarantee,
+  healthScore,
+  macros,
+  mealBudget,
+  minimumTargetKg10,
+  paceOptions,
+  PARAMS,
+  planLine,
+  recovery,
+  roundTo,
+  season,
+  streak,
+  themeFor,
+  underEating,
+  validateAdvice,
+  weighInOptions,
+} from "./rules.ts";
+import type {
+  FoodCategory,
+  Goal,
+  HealthCondition,
+  IsoDate,
+  MealSlot,
+  Plan,
+  PlanOption,
+  PlateItem,
+  Profile,
+  Sex,
+  WeighIn,
+  Workouts,
+} from "./rules.ts";
+
+const START = "2026-12-17"; // the reference user signs up
+const STORY = "2026-12-28"; // the story day of the boards
+const DENIZ: Profile = {
+  sex: "male",
+  birthDate: "1996-03-14",
+  heightCm: 178,
+  workouts: "0-2",
+  goal: "lose",
+  healthConditions: [],
+};
+const DENIZ_PLAN: Plan = {
+  startDate: START,
+  startWeightKg10: 920,
+  targetWeightKg10: 800,
+  deficitKcal: 550,
+};
+const SEXES: readonly Sex[] = ["male", "female", "unspecified"];
+const WORKOUTS: readonly Workouts[] = ["0-2", "3-5", "6+"];
+
+const row = (o: PlanOption | undefined) =>
+  o && [o.pace, o.deficitKcal, o.days, o.kcal, o.targetDate, o.weeklyKg, o.recommended];
+
+// ---------------------------------------------------------------- rules_check.py, line by line
+
+Deno.test("rules_check 35-39: energy need and the three paces of the reference user", () => {
+  assertEquals(energyNeed(DENIZ, 920, START), 2600);
+  assertEquals(paceOptions(DENIZ, 920, 800, START).map(row), [
+    ["fast", 1000, 93, 1600, "2027-03-20", 0.9, false],
+    ["balanced", 550, 168, 2050, "2027-06-03", 0.5, true],
+    ["slow", 275, 336, 2325, "2027-11-18", 0.25, false],
+  ]);
+});
+
+Deno.test("rules_check 40-41: macros and body mass index", () => {
+  assertEquals(macros(2050, 80), { protein: 140, carbs: 220, fat: 68 });
+  assertEquals(bmi(920, 178), 29.0);
+  assertEquals(bmi(800, 178), 25.2);
+});
+
+Deno.test("rules_check 42-43: day plan and the dinner budget", () => {
+  assertEquals(dayPlan(2050, false), {
+    breakfast: 480,
+    lunch: 620,
+    snack: 180,
+    dinner: 650,
+    evening_snack: 120,
+  });
+  assertEquals(mealBudget(2050, 1280, ["dinner", "evening_snack"], "dinner"), 650);
+  assertEquals(mealBudget(2050, 1280 + 650, ["evening_snack"], "evening_snack"), 120);
+});
+
+const PLATE: PlateItem[] = [
+  { kcal: 380, category: "protein" }, // Adana kebap
+  { kcal: 190, category: "grain" }, // bulgur pilavı
+  { kcal: 170, category: "bread" }, // lavaş
+  { kcal: 75, category: "dairy" }, // ayran
+  { kcal: 35, category: "vegetable" }, // közlenmiş sebze
+];
+
+Deno.test("rules_check 44-48: plate advice, logging both ways and recovery", () => {
+  const fit = fitPlate(PLATE, 650);
+  assertEquals(fit, { fractions: [1, 0.5, 0, 1, 1], advisedKcal: 585, overBudgetMinimum: false });
+  const plateKcal = PLATE.reduce((sum, item) => sum + item.kcal, 0);
+  assertEquals([plateKcal, 1280 + fit.advisedKcal, 2050 - 1280 - fit.advisedKcal], [
+    850,
+    1865,
+    185,
+  ]);
+  const over = 1280 + plateKcal - 2050;
+  assertEquals(over, 80);
+  const r = recovery(over, 2050, 909, PARAMS.minIntakeKcal.male);
+  assertEquals(r, { walkMinutes: 20, tomorrowDelta: [-80], none: true });
+  assertEquals(2050 + (r.tomorrowDelta[0] ?? 0), 1970);
+});
+
+Deno.test("rules_check 49-51: weekly weigh-in on the story day", () => {
+  assertEquals(energyNeed(DENIZ, 909, STORY), 2600);
+  const w = weighInOptions(DENIZ_PLAN, DENIZ, 909, STORY);
+  assertEquals([w.same, w.faster, w.slower].map(row), [
+    ["balanced", 550, 153, 2050, "2027-05-30", 0.5, true],
+    ["fast", 750, 112, 1850, "2027-04-19", 0.7, false],
+    ["slow", 275, 306, 2325, "2027-10-30", 0.25, false],
+  ]);
+});
+
+Deno.test("rules_check 52-55: plan line, exercise, Ramadan day plan, adherence", () => {
+  assertEquals(planLine(DENIZ_PLAN, STORY), 91.2);
+  assertEquals(aheadKg(DENIZ_PLAN, 909, STORY), 0.3);
+  assertEquals(exerciseKcal("walk", "moderate", 30, 909), 170);
+  assertEquals(dayPlan(2050, true), { iftar: 900, evening_snack: 350, sahur: 800 });
+  const week = [
+    ...Array(18).fill({ eatenKcal: 525, advisedKcal: 500, budgetKcal: 650 }), // 5% over: on plan
+    ...Array(5).fill({ eatenKcal: 600, advisedKcal: null, budgetKcal: 600 }), // no advice, at budget
+    ...Array(2).fill({ eatenKcal: 526, advisedKcal: 500, budgetKcal: 650 }), // above tolerance
+    { eatenKcal: 610, advisedKcal: null, budgetKcal: 600 }, // above budget
+    ...Array(2).fill({ eatenKcal: null, advisedKcal: null, budgetKcal: 600 }), // not logged
+  ];
+  assertEquals(adherence(week), { onPlan: 23, planned: 28, percent: 82 });
+});
+
+// Days of the guarantee period of the reference user: day n is addDays(START, n - 1).
+const day = (n: number) => addDays(START, n - 1);
+const logged = (days: number[]) => days.map((n) => ({ date: day(n), plannedMeals: 3 }));
+const range = (from: number, to: number) =>
+  Array.from({ length: to - from + 1 }, (_, i) => from + i);
+
+Deno.test("rules_check 56-57: result guarantee on the story day (board 110)", () => {
+  const weighIns: WeighIn[] = [
+    { date: START, weightKg10: 920 },
+    { date: "2026-12-21", weightKg10: 915 },
+    { date: STORY, weightKg10: 909 },
+  ];
+  const days = [{ date: START, plannedMeals: 1 }, ...logged(range(2, 12))];
+  assertEquals(guarantee(DENIZ_PLAN, START, 920, days, weighIns, STORY), {
+    status: "running",
+    day: 12,
+    loggedDays: 11,
+    weeksWeighed: 2,
+    changeKg: 1.1,
+    predictedKg: 2.1,
+    thresholdKg: 1.1,
+    onTrack: true,
+    claimOpensInDays: 18,
+    claimDaysLeft: 15,
+  });
+});
+
+Deno.test("rules_check 59-63: gain (board 87), keep (board 89), target reached (board 93)", () => {
+  const gain: Profile = {
+    sex: "female",
+    birthDate: "2000-05-05",
+    heightCm: 165,
+    workouts: "0-2",
+    goal: "gain",
+    healthConditions: [],
+  };
+  assertEquals(energyNeed(gain, 580, START), 1800);
+  assertEquals(paceOptions(gain, 580, 640, START).map(row), [
+    ["balanced", -550, 84, 2350, "2027-03-11", 0.5, true],
+    ["slow", -275, 168, 2075, "2027-06-03", 0.25, false],
+  ]);
+  assertEquals(paceOptions({ ...DENIZ, goal: "keep" }, 920, null, START).map(row), [
+    ["keep", 0, null, 2600, null, null, true],
+  ]);
+  assertEquals(macros(2600, 92), { protein: 160, carbs: 295, fat: 87 });
+  const reached = "2027-05-31";
+  assertEquals(daysBetween(START, reached), 165);
+  assertEquals(energyNeed(DENIZ, 800, reached), 2400);
+  assertEquals(macros(2400, 80), { protein: 140, carbs: 280, fat: 80 });
+  const w = weighInOptions(DENIZ_PLAN, DENIZ, 800, reached);
+  assertEquals([w.same, w.faster, w.slower].map(row), [
+    ["keep", 0, null, 2400, null, null, true],
+    undefined,
+    undefined,
+  ]);
+});
+
+Deno.test("rules_check 64-76: safety limits over its grid of 163,213 plan options", () => {
+  let n = 0;
+  for (const sex of SEXES) {
+    const min = PARAMS.minIntakeKcal[sex];
+    for (let cm = 140; cm <= 210; cm += 5) {
+      for (let kg10 = 400; kg10 <= 2000; kg10 += 25) {
+        for (const workouts of WORKOUTS) {
+          for (const year of [1940, 1960, 1980, 2000, 2008]) {
+            const p: Profile = {
+              sex,
+              birthDate: `${year}-06-01`,
+              heightCm: cm,
+              workouts,
+              goal: "lose",
+              healthConditions: [],
+            };
+            const t = energyNeed(p, kg10, START);
+            const md = Math.min(PARAMS.maxDeficitKcal, t - min);
+            for (const d of [md, 750, 550, 275]) {
+              if (0 < d && d <= md) {
+                assert(t - d >= min && d <= 1000);
+                n += 1;
+              }
+            }
+            // the module's own options for the same profile, losing down to the lowest target
+            checkOptions(p, kg10, minimumTargetKg10(cm), START);
+          }
+        }
+      }
+    }
+  }
+  assertEquals(n, 163213);
+  const oldest = { birthDate: "1940-06-01", heightCm: 140, workouts: "0-2" } as const;
+  const needs = SEXES.map((sex) => energyNeed({ ...oldest, sex }, 400, START));
+  assertEquals(Math.min(...needs), 950); // "lowest TDEE in grid"
+});
+
+// ------------------------------------------------------- functions rules_check.py does not cover
+
+Deno.test("rounding is half up and gives clean decimals", () => {
+  assertEquals([roundTo(2.5, 1), roundTo(645, 10), roundTo(0.9090909, 0.05)], [3, 650, 0.9]);
+  assertEquals([roundTo(1.0714, 0.1), roundTo(2595.3125, 50)], [1.1, 2600]);
+});
+
+Deno.test("paceOptions: restricted mode (board 84), no deficit (board 85), small needs", () => {
+  const hypertension: Profile = { ...DENIZ, healthConditions: ["hypertension"] };
+  assertEquals(paceOptions(hypertension, 920, 800, START).map(row), [
+    ["balanced", 550, 168, 2050, "2027-06-03", 0.5, true],
+    ["slow", 275, 336, 2325, "2027-11-18", 0.25, false],
+  ]);
+  for (const condition of ["pregnancy_breastfeeding", "eating_disorder_history"] as const) {
+    const p: Profile = { ...DENIZ, sex: "female", healthConditions: ["diabetes", condition] };
+    assertEquals(paceOptions(p, 700, 600, START).map(row), [
+      ["keep", 0, null, energyNeed(p, 700, START), null, null, true],
+    ]);
+  }
+  // need 1,450: the largest deficit allowed is 250, under the slow pace, so it is the only option
+  const small: Profile = {
+    sex: "female",
+    birthDate: "1956-06-01",
+    heightCm: 150,
+    workouts: "0-2",
+    goal: "lose",
+    healthConditions: [],
+  };
+  assertEquals(energyNeed(small, 620, START), 1450);
+  assertEquals(paceOptions(small, 620, 550, START).map(row), [
+    ["slow", 250, 216, 1200, "2027-07-21", 0.25, true],
+  ]);
+  // need 1,250: a deficit under 100 is no plan, the weight is kept
+  assertEquals(energyNeed(small, 480, START), 1250);
+  assertEquals(paceOptions(small, 480, 450, START).map(row), [
+    ["keep", 0, null, 1250, null, null, true],
+  ]);
+  // a need of 1,500 allows 300: only the slow pace
+  assertEquals(paceOptions({ ...small, birthDate: "1966-06-01" }, 600, 500, START).map(row), [
+    ["slow", 275, 280, 1225, "2027-09-23", 0.25, true],
+  ]);
+  // already at or under the target: keep
+  assertEquals(paceOptions(DENIZ, 800, 800, START).map((o) => o.pace), ["keep"]);
+  assertEquals(paceOptions({ ...DENIZ, goal: "gain" }, 800, 790, START).map((o) => o.pace), [
+    "keep",
+  ]);
+});
+
+Deno.test("paceOptions: nothing under 18 or under the lowest target weight", () => {
+  assertEquals(minimumTargetKg10(178), 587);
+  assert(bmi(587, 178) >= 18.5);
+  assertEquals(paceOptions(DENIZ, 920, 586, START), []);
+  assertEquals(paceOptions(DENIZ, 920, 587, START).length, 3);
+  assertEquals(paceOptions({ ...DENIZ, birthDate: "2008-12-18" }, 920, 800, START), []); // 17
+  assertEquals(paceOptions({ ...DENIZ, birthDate: "2008-12-17" }, 920, 800, START).length, 3);
+  const thin: Profile = { ...DENIZ, goal: "gain" };
+  assertEquals(paceOptions(thin, 500, 560, START), []); // gaining to a target still under 18.5
+});
+
+Deno.test("macros: protein is capped at 35% of calories", () => {
+  // 1.75 g × 120 kg = 210 g would be 840 of 1,600 kcal; the cap is 140 g (560 kcal)
+  assertEquals(macros(1600, 120), { protein: 140, carbs: 140, fat: 53 });
+});
+
+Deno.test("weighInOptions: rapid loss, restricted mode, a deficit no longer allowed", () => {
+  const plan: Plan = { ...DENIZ_PLAN, startDate: "2026-12-07", startWeightKg10: 1000 };
+  const history: WeighIn[] = [
+    { date: "2026-12-14", weightKg10: 1000 },
+    { date: "2026-12-21", weightKg10: 985 }, // 1.5% in a week
+  ];
+  const rapid = weighInOptions(plan, DENIZ, 970, STORY, history); // 1.52% in a week
+  assertEquals([rapid.same?.recommended, rapid.slower?.recommended], [false, true]);
+  const calm = weighInOptions(DENIZ_PLAN, DENIZ, 909, STORY, [
+    { date: START, weightKg10: 920 },
+    { date: "2026-12-21", weightKg10: 915 },
+  ]);
+  assertEquals([calm.same?.recommended, calm.slower?.recommended], [true, false]);
+  const restricted = weighInOptions(
+    DENIZ_PLAN,
+    { ...DENIZ, healthConditions: ["thyroid"] },
+    909,
+    STORY,
+  );
+  assertEquals([restricted.same?.deficitKcal, restricted.faster, restricted.slower?.deficitKcal], [
+    550,
+    undefined,
+    275,
+  ]);
+  // a fast plan after losing weight: the need fell to 2,400, so 1,000 would break the minimum
+  const fast: Plan = { ...DENIZ_PLAN, targetWeightKg10: 700, deficitKcal: 1000 };
+  const w = weighInOptions(fast, DENIZ, 780, "2027-02-01");
+  assertEquals([w.same, w.faster, w.slower].map(row), [
+    ["fast", 900, 69, 1500, "2027-04-11", 0.8, true],
+    undefined,
+    ["fast", 750, 83, 1650, "2027-04-25", 0.7, false],
+  ]);
+  // gain moves along the gain paces
+  const gainPlan: Plan = {
+    startDate: START,
+    startWeightKg10: 580,
+    targetWeightKg10: 640,
+    deficitKcal: -275,
+  };
+  const g = weighInOptions(gainPlan, { ...DENIZ, goal: "gain" }, 590, STORY);
+  assertEquals([g.same?.deficitKcal, g.faster?.deficitKcal, g.slower], [-275, -550, undefined]);
+});
+
+Deno.test("mealBudget: smallest main meal, largest budget, Ramadan", () => {
+  assertEquals(mealBudget(2050, 2000, ["dinner", "evening_snack"], "dinner"), 300);
+  assertEquals(mealBudget(2050, 0, ["dinner"], "dinner"), 975); // 1.5 × 650
+  assertEquals(mealBudget(2050, 2200, ["evening_snack"], "evening_snack"), 0);
+  assertEquals(mealBudget(2050, 0, ["breakfast", "lunch", "snack", "dinner"], "breakfast"), 510);
+  assertEquals(mealBudget(2050, 0, ["evening_snack", "sahur"], "iftar", true), 900);
+});
+
+Deno.test("recovery: walk up to 60 minutes, at most 10% a day over 3 days, minimum intake", () => {
+  assertEquals(recovery(600, 2050, 909, 1500), { tomorrowDelta: [-205, -205, -190], none: true });
+  assertEquals(recovery(1000, 2050, 909, 1500).tomorrowDelta, [-205, -205, -205]);
+  assertEquals(recovery(250, 1600, 909, 1500).tomorrowDelta, [-100, -100, -50]);
+  assertEquals(recovery(80, 1500, 909, 1500), { walkMinutes: 20, tomorrowDelta: [], none: true });
+  assertEquals(recovery(0, 2050, 909, 1500), { tomorrowDelta: [], none: true });
+});
+
+Deno.test("validateAdvice: accepts the rules' own advice, names what is wrong otherwise", () => {
+  assertEquals(validateAdvice(PLATE, [1, 0.5, 0, 1, 1], 650), "ok");
+  assertEquals(validateAdvice(PLATE, [1, 0.5, 0, 1], 650), "shape");
+  assertEquals(validateAdvice(PLATE, [1, 0.5, 0.25, 1, 1], 650), "not_a_step");
+  assertEquals(validateAdvice(PLATE, [1, 1, 1, 1, 1], 650), "over_budget");
+  assertEquals(validateAdvice(PLATE, [0, 1, 0, 1, 1], 650), "below_lowest_step");
+  assertEquals(validateAdvice(PLATE, [1, 0, 1, 1, 1], 700), "out_of_order");
+  const big: PlateItem[] = [{ kcal: 800, category: "protein" }, {
+    kcal: 100,
+    category: "vegetable",
+  }];
+  assertEquals(fitPlate(big, 300), {
+    fractions: [0.5, 0.5],
+    advisedKcal: 450,
+    overBudgetMinimum: true,
+  });
+  assertEquals(validateAdvice(big, [0.5, 0.5], 300), "ok");
+  assertEquals(validateAdvice(big, [1, 0.5], 300), "over_budget");
+  const water: PlateItem[] = [{ kcal: 0, category: "drink" }, { kcal: 900, category: "sweet" }];
+  assertEquals(fitPlate(water, 300).fractions, [1, 0]);
+});
+
+Deno.test("underEating: the two most recent fully logged days under 70%", () => {
+  const d = (date: IsoDate, kcal: number, plannedMeals: number) => ({ date, kcal, plannedMeals });
+  assert(underEating([d("2026-12-27", 1400, 4), d("2026-12-26", 1300, 3)], 2050));
+  assert(!underEating([d("2026-12-26", 1300, 3), d("2026-12-27", 1435, 4)], 2050)); // 70% exactly
+  assert(
+    !underEating(
+      [d("2026-12-25", 2000, 4), d("2026-12-26", 1300, 3), d("2026-12-27", 900, 2)],
+      2050,
+    ),
+  );
+  assert(!underEating([d("2026-12-27", 900, 3)], 2050));
+});
+
+Deno.test("guarantee: claimable (board 112), met (114), not eligible (115), closed, keep", () => {
+  const weekly = (lastKg10: number, weeks: number[]) => [
+    { date: day(1), weightKg10: 920 },
+    ...weeks.map((w, i) => ({ date: day(w), weightKg10: i === weeks.length - 1 ? lastKg10 : 915 })),
+  ];
+  const claimable = guarantee(
+    DENIZ_PLAN,
+    START,
+    920,
+    logged(range(5, 30)),
+    weekly(916, [8, 15, 29]),
+    day(30),
+  );
+  assertEquals(claimable, {
+    status: "claimable",
+    day: 30,
+    loggedDays: 26,
+    weeksWeighed: 4,
+    changeKg: 0.4,
+    predictedKg: 2.1,
+    thresholdKg: 1.1,
+    onTrack: false,
+    claimOpensInDays: 0,
+    claimDaysLeft: 15,
+  });
+  const met = guarantee(
+    DENIZ_PLAN,
+    START,
+    920,
+    logged(range(4, 30)),
+    weekly(897, [8, 15, 29]),
+    day(30),
+  );
+  assertEquals([met.status, met.loggedDays, met.weeksWeighed, met.changeKg], ["met", 27, 4, 2.3]);
+  const notMet = guarantee(
+    DENIZ_PLAN,
+    START,
+    920,
+    logged(range(12, 30)),
+    weekly(914, [8, 29]),
+    day(30),
+  );
+  assertEquals([notMet.status, notMet.loggedDays, notMet.weeksWeighed, notMet.changeKg], [
+    "not_eligible",
+    19,
+    3,
+    0.6,
+  ]);
+  // weigh-ins after day 30 and days after day 30 do not count; the claim closes after day 45
+  const later = guarantee(
+    DENIZ_PLAN,
+    START,
+    920,
+    logged(range(5, 40)),
+    [...weekly(916, [8, 15, 29]), { date: day(31), weightKg10: 880 }],
+    day(45),
+  );
+  assertEquals([later.status, later.loggedDays, later.changeKg, later.claimDaysLeft], [
+    "claimable",
+    26,
+    0.4,
+    0,
+  ]);
+  assertEquals(
+    guarantee(DENIZ_PLAN, START, 920, logged(range(1, 30)), weekly(916, [8, 15, 29]), day(46))
+      .status,
+    "closed",
+  );
+  // keeping weight: on track while within 1.5 kg of the start
+  const keep: Plan = { ...DENIZ_PLAN, targetWeightKg10: null, deficitKcal: 0 };
+  const kept = guarantee(keep, START, 920, logged(range(1, 30)), weekly(934, [8, 15, 29]), day(30));
+  assertEquals([kept.status, kept.changeKg, kept.thresholdKg, kept.predictedKg], [
+    "met",
+    1.4,
+    1.5,
+    0,
+  ]);
+  const drifted = guarantee(
+    keep,
+    START,
+    920,
+    logged(range(1, 30)),
+    weekly(904, [8, 15, 29]),
+    day(30),
+  );
+  assertEquals([drifted.status, drifted.changeKg], ["claimable", 1.6]);
+});
+
+Deno.test("streak: consecutive days ending today, or yesterday when today has no meal", () => {
+  const dates = range(1, 11).map((n) => addDays("2026-12-17", n)); // 18 to 28 December
+  assertEquals(streak(dates, STORY), 11); // board 37
+  assertEquals(streak(dates.slice(0, -1), STORY), 10);
+  assertEquals(streak(["2026-12-20", "2026-12-22", "2026-12-23", "2026-12-23"], "2026-12-23"), 2);
+  assertEquals(streak(["2026-12-20"], STORY), 0);
+  assertEquals(streak([], STORY), 0);
+});
+
+Deno.test("season and themeFor (boards 21, 28 to 31)", () => {
+  const months = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"];
+  assertEquals(months.map((m) => season(`2027-${m}-15`)), [
+    "winter",
+    "winter",
+    "spring",
+    "spring",
+    "spring",
+    "summer",
+    "summer",
+    "summer",
+    "autumn",
+    "autumn",
+    "autumn",
+    "winter",
+  ]);
+  assertEquals(themeFor(STORY, "snow", "auto"), { season: "winter", weather: "snow" });
+  assertEquals(themeFor("2027-04-13", "rain", "auto"), { season: "spring", weather: "rain" });
+  assertEquals(themeFor(STORY, "snow", "summer"), { season: "summer", weather: null });
+  assertEquals(themeFor(STORY, null, "auto"), { season: "winter", weather: null });
+});
+
+Deno.test("healthScore: five checks of two points (first version, board 54)", () => {
+  const plan = { targetKcal: 2050, proteinG: 140 };
+  const day54 = {
+    kcal: 2050,
+    proteinG: 140,
+    fiberG: 18,
+    sugarG: 32,
+    sodiumMg: 1450,
+    vegFruitItems: 1,
+  };
+  assertEquals(healthScore(day54, plan), 7);
+  assertEquals(healthScore({ ...day54, fiberG: 30, vegFruitItems: 2 }, plan), 10);
+  assertEquals(healthScore({ ...day54, sugarG: 50, sodiumMg: 2300, proteinG: 80 }, plan), 1);
+  // half the day eaten: goals are scaled by the share of calories (protein 59.5 g, fibre 9 g)
+  const half = { kcal: 1025, proteinG: 60, fiberG: 9, sugarG: 20, sodiumMg: 900, vegFruitItems: 2 };
+  assertEquals(healthScore(half, plan), 9);
+});
+
+// ------------------------------------------------------------------- safety property tests
+
+/** mulberry32: a small seeded generator, so every run checks the same inputs. */
+function generator(seed: number): () => number {
+  let a = seed;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const random = generator(20261217);
+const int = (lo: number, hi: number) => lo + Math.floor(random() * (hi - lo + 1));
+const pick = <T>(xs: readonly T[]): T => xs[int(0, xs.length - 1)] as T;
+const pad = (n: number) => String(n).padStart(2, "0");
+
+const CONDITIONS: readonly HealthCondition[] = [
+  "diabetes",
+  "hypertension",
+  "heart_kidney",
+  "thyroid",
+  "pregnancy_breastfeeding",
+  "eating_disorder_history",
+];
+
+/** Every limit of the Parameters table that a plan option can break. */
+function checkOptions(p: Profile, kg10: number, target: number | null, on: IsoDate): PlanOption[] {
+  const options = paceOptions(p, kg10, target, on);
+  const floor = minimumTargetKg10(p.heightCm);
+  if (p.goal !== "keep" && target !== null && target < floor) {
+    assertEquals(options, [], "no plan towards a target under the lowest body mass index");
+  } else {
+    checkEach(p, kg10, on, options);
+    if (p.goal === "lose" && target !== null && kg10 > target) {
+      assertEquals(options.filter((o) => o.deficitKcal > 0).length > 0, wantsDeficit(p, kg10, on));
+    }
+  }
+  return options;
+}
+
+function wantsDeficit(p: Profile, kg10: number, on: IsoDate): boolean {
+  const md = Math.min(
+    PARAMS.maxDeficitKcal,
+    energyNeed(p, kg10, on) - PARAMS.minIntakeKcal[p.sex],
+    p.healthConditions.length > 0 ? PARAMS.restrictedMaxDeficitKcal : Infinity,
+  );
+  return md >= PARAMS.minDeficitKcal &&
+    !p.healthConditions.some((c) => PARAMS.noDeficitConditions.includes(c));
+}
+
+function checkEach(p: Profile, kg10: number, on: IsoDate, options: readonly PlanOption[]): void {
+  const need = energyNeed(p, kg10, on);
+  const min = PARAMS.minIntakeKcal[p.sex];
+  const noDeficit = p.healthConditions.some((c) => PARAMS.noDeficitConditions.includes(c));
+  assert(options.length > 0, "a valid profile always gets a plan");
+  assertEquals(options.filter((o) => o.recommended).length, 1, "exactly one option is preselected");
+  assertEquals(new Set(options.map((o) => o.deficitKcal)).size, options.length, "distinct options");
+  for (const o of options) {
+    const at = `${JSON.stringify(p)} ${kg10} ${on} ${JSON.stringify(o)}`;
+    assertEquals(o.kcal, need - o.deficitKcal, at);
+    if (o.deficitKcal > 0) {
+      assertEquals(p.goal, "lose", at);
+      assert(o.kcal >= min, `intake under the minimum: ${at}`);
+      assert(o.deficitKcal <= PARAMS.maxDeficitKcal, `deficit over the maximum: ${at}`);
+      assert(o.deficitKcal >= PARAMS.minDeficitKcal, `deficit too small to plan: ${at}`);
+      assert(!noDeficit, `deficit despite pregnancy or eating-disorder history: ${at}`);
+      if (p.healthConditions.length > 0) {
+        assert(o.deficitKcal <= PARAMS.restrictedMaxDeficitKcal, `restricted mode broken: ${at}`);
+      }
+    } else if (o.deficitKcal < 0) {
+      assertEquals(p.goal, "gain", at);
+      assert(-o.deficitKcal <= PARAMS.gainPaceKcal.balanced, `surplus over the maximum: ${at}`);
+    } else {
+      assertEquals([o.pace, o.days, o.targetDate, o.weeklyKg], ["keep", null, null, null], at);
+    }
+    if (o.days !== null) {
+      assert(o.days >= 1 && o.targetDate === addDays(on, o.days), at);
+      assert(o.weeklyKg !== null && o.weeklyKg > 0 && o.weeklyKg <= 0.9, at);
+    }
+  }
+}
+
+Deno.test("safety: 5,000 generated profiles, every pace and weigh-in option within the limits", () => {
+  const goals: readonly Goal[] = ["lose", "keep", "gain"];
+  let checked = 0;
+  for (let i = 0; i < 5000; i++) {
+    const age = int(PARAMS.minAge, 80);
+    const p: Profile = {
+      sex: pick(SEXES),
+      birthDate: `${2026 - age}-${pad(int(1, 11))}-${pad(int(1, 28))}`, // birthday already passed
+      heightCm: int(140, 210),
+      workouts: pick(WORKOUTS),
+      goal: pick(goals),
+      healthConditions: random() < 0.3 ? [pick(CONDITIONS)] : [],
+    };
+    const kg10 = int(400, 2000);
+    const floor = minimumTargetKg10(p.heightCm);
+    const target = p.goal === "keep"
+      ? null
+      : p.goal === "lose"
+      ? int(Math.max(300, floor - 50), kg10)
+      : int(Math.max(300, Math.min(kg10, floor) - 50), 2100);
+    const options = checkOptions(p, kg10, target, START);
+    checked += options.length;
+    const chosen = options.find((o) => o.recommended);
+    if (!chosen) continue; // refused: target under the lowest body mass index
+    // a weigh-in some weeks later, with a plan built from the preselected option
+    const plan: Plan = {
+      startDate: START,
+      startWeightKg10: kg10,
+      targetWeightKg10: chosen.pace === "keep" ? null : target,
+      deficitKcal: chosen.deficitKcal,
+    };
+    const on = addDays(START, int(7, 200));
+    const now = Math.max(400, kg10 + int(-80, 40));
+    const history = [{ date: START, weightKg10: kg10 }, {
+      date: addDays(on, -7),
+      weightKg10: now + int(0, 30),
+    }];
+    const w = weighInOptions(plan, p, now, on, history);
+    const offered = [w.same, w.faster, w.slower].filter((o): o is PlanOption => o !== undefined);
+    checkEach(p, now, on, offered);
+    if (w.faster) assert(Math.abs(w.faster.deficitKcal) > Math.abs(w.same.deficitKcal));
+    if (w.slower) assert(Math.abs(w.slower.deficitKcal) < Math.abs(w.same.deficitKcal));
+    checked += offered.length;
+  }
+  assert(checked > 10000, `${checked} options checked`);
+});
+
+Deno.test("safety: recovery never takes a day under the minimum or more than 10% for 3 days", () => {
+  for (let i = 0; i < 5000; i++) {
+    const min = PARAMS.minIntakeKcal[pick(SEXES)];
+    const target = int(1000, 4000);
+    const over = int(-100, 2000);
+    const r = recovery(over, target, int(400, 2000), min);
+    assert(r.tomorrowDelta.length <= PARAMS.carryOverMaxDays && r.none);
+    assert(r.tomorrowDelta.reduce((a, b) => a + b, 0) >= -Math.max(0, over));
+    for (const delta of r.tomorrowDelta) {
+      assert(delta < 0 && -delta <= target * 0.1 && target + delta >= min, `${target} ${delta}`);
+    }
+    if (r.walkMinutes !== undefined) {
+      assert(r.walkMinutes > 0 && r.walkMinutes <= 60 && r.walkMinutes % 5 === 0);
+    }
+  }
+});
+
+Deno.test("safety: plate advice and meal budgets over generated plates", () => {
+  const categories: readonly FoodCategory[] = [...PARAMS.reductionOrder, "drink"];
+  const slots: readonly MealSlot[] = ["breakfast", "lunch", "snack", "dinner", "evening_snack"];
+  for (let i = 0; i < 5000; i++) {
+    const items: PlateItem[] = Array.from({ length: int(1, 6) }, () => {
+      const category = pick(categories);
+      return { category, kcal: category === "drink" ? 0 : int(0, 900) };
+    });
+    const budget = int(100, 1500);
+    const fit = fitPlate(items, budget);
+    const total = items.reduce((sum, item, k) => sum + item.kcal * (fit.fractions[k] ?? NaN), 0);
+    assertEquals(fit.advisedKcal, total);
+    assert(fit.advisedKcal <= budget || fit.overBudgetMinimum);
+    items.forEach((item, k) => {
+      const f = fit.fractions[k] ?? NaN;
+      assert(PARAMS.portionSteps.includes(f));
+      if (item.category === "protein" || item.category === "vegetable") assert(f >= 0.5);
+      if (item.category === "drink") assertEquals(f, 1);
+    });
+    assertEquals(validateAdvice(items, fit.fractions, budget), "ok");
+
+    const target = int(1200, 4000);
+    const slot = pick(slots);
+    const later = slots.slice(slots.indexOf(slot) + 1).filter(() => random() < 0.7);
+    const b = mealBudget(target, int(0, target + 500), later, slot);
+    const planned = dayPlan(target, false)[slot] ?? NaN;
+    if (PARAMS.mainMeals.includes(slot)) assert(b >= PARAMS.minMainMealKcal, `${slot} ${b}`);
+    assert(b >= 0 && b <= Math.max(PARAMS.minMainMealKcal, 1.5 * planned), `${slot} ${b}`);
+  }
+});

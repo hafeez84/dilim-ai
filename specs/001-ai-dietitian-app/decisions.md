@@ -22,3 +22,14 @@ and the code keeps it in one place so that the change is small.
 | D12 | 2026-12-17 | Work is committed to `main`; no feature branches | One owner, one stream of work, and the standing instruction is to push every finished piece | Final |
 | D13 | 2026-12-17 | Screens are verified on the iPhone simulator. Android is built later, before launch preparation | An Android emulator is not set up on this machine; the code is shared, the verification is not | Until launch preparation |
 | D14 | 2026-12-17 | `rules.ts` contains every function of contracts/rules.md from the start, including `guarantee` | It is one pure file with one test file; splitting it by story would only split its tests | Final |
+| D15 | 2026-12-17 | Numbers, dates and units are formatted by our own small tables for Turkish, English and German, not by the engine's `Intl` | The JavaScript engines on phones and in the test runner do not agree on every locale; the same input must give the same text everywhere | Final |
+| D16 | 2026-12-17 | Two rules added to contracts/rules.md after the first build of `rules.ts`: a target less than 1 kg away gives a keep-the-weight plan at sign-up (it was in spec.md only), and a recovery reduction is at most 500 kcal a day (the database's limit) | The builder found both gaps. The rules contract must hold every rule, or the screens and the database disagree | Final |
+| D17 | 2026-12-17 | A user session may change only the settings columns of its own profile; everything that moves the plan (birth date, height, goal, target) goes through `plan-update`, and a name is optional | Otherwise a user could change the inputs of a plan without the plan being recomputed. No sign-up screen asks for a name | Final |
+| D18 | 2026-12-17 | The sign-in e-mail carries the six-digit code in its subject and body, in one mail written in Turkish, English and German | The hosted auth service sends one template for everyone, and the user's language is not known before sign-in | Provisional: wording to be reviewed with the legal texts |
+
+## Notes for later packages
+
+- `plan-update` (US8): the database requires `target_kcal = energy_need_kcal − deficit_kcal` with a deficit between −550 and 1,000, so a calorie value typed by the user is stored as that deficit and anything outside the range is refused.
+- `cities_tr.json` (US9) must spell the 81 provinces exactly as the `province` type in `0001_core.sql` does.
+- `rules.ts` has no water-goal function yet (`PARAMS` holds 2,000 ml, +500 ml from 30 °C); add `waterGoal` with US6.
+- `healthScore` needs the count of vegetable and fruit items, which the `day_totals` view of data-model.md does not list; settle it with US6 (board 54).

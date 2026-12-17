@@ -1,0 +1,744 @@
+// The rules module: every number that tells a user how much to eat or how fast to change weight
+// (Constitution, Principle I). Contract: specs/001-ai-dietitian-app/contracts/rules.md, with the
+// executable reference rules_check.py next to it. Pure: no imports, no clock, no I/O and only
+// ECMAScript built-ins, so the Edge Functions (Deno) and the app (Metro) load this same file.
+// Weights are integer tenths of a kilogram (92.0 kg = 920); dates are "YYYY-MM-DD" calendar dates
+// in the user's time zone.
+
+export type IsoDate = string;
+export type Sex = "male" | "female" | "unspecified";
+export type Workouts = "0-2" | "3-5" | "6+";
+export type Goal = "lose" | "keep" | "gain";
+export type HealthCondition =
+  | "diabetes"
+  | "hypertension"
+  | "heart_kidney"
+  | "thyroid"
+  | "pregnancy_breastfeeding"
+  | "eating_disorder_history";
+export type MealSlot =
+  | "breakfast"
+  | "lunch"
+  | "snack"
+  | "dinner"
+  | "evening_snack"
+  | "iftar"
+  | "sahur";
+export type FoodCategory =
+  | "protein"
+  | "vegetable"
+  | "fruit"
+  | "bread"
+  | "grain"
+  | "dairy"
+  | "fat"
+  | "sweet"
+  | "sugary_drink"
+  | "drink"
+  | "mixed";
+export type Season = "spring" | "summer" | "autumn" | "winter";
+export type Theme = "auto" | Season;
+export type WeatherCondition = "clear" | "cloudy" | "rain" | "snow";
+export type ExerciseKind = "walk" | "run" | "weights" | "other";
+export type Intensity = "light" | "moderate" | "intense";
+export type Pace = "fast" | "balanced" | "slow" | "keep";
+
+/** The answers the plan is computed from. */
+export interface Profile {
+  sex: Sex;
+  birthDate: IsoDate;
+  heightCm: number;
+  workouts: Workouts;
+  goal: Goal;
+  healthConditions: readonly HealthCondition[];
+}
+
+/** The plan in force. A negative deficit is a surplus; 0 keeps the weight. */
+export interface Plan {
+  startDate: IsoDate;
+  startWeightKg10: number;
+  targetWeightKg10: number | null;
+  deficitKcal: number;
+}
+
+/** One pace the user can choose. Days, date and weekly rate are null when keeping the weight. */
+export interface PlanOption {
+  pace: Pace;
+  deficitKcal: number;
+  kcal: number;
+  days: number | null;
+  targetDate: IsoDate | null;
+  weeklyKg: number | null;
+  recommended: boolean;
+}
+
+export interface WeighInOptions {
+  same: PlanOption;
+  faster?: PlanOption;
+  slower?: PlanOption;
+}
+
+export interface WeighIn {
+  date: IsoDate;
+  weightKg10: number;
+}
+
+/** Grams a day. */
+export interface Macros {
+  protein: number;
+  carbs: number;
+  fat: number;
+}
+
+/** An item on a plate; `kcal` is the full portion. */
+export interface PlateItem {
+  kcal: number;
+  category: FoodCategory;
+}
+
+/** `fractions[i]` is the portion step advised for `items[i]`. */
+export interface PlateFit {
+  fractions: number[];
+  advisedKcal: number;
+  overBudgetMinimum: boolean;
+}
+
+export type AdviceCheck =
+  | "ok"
+  | "shape"
+  | "not_a_step"
+  | "over_budget"
+  | "below_lowest_step"
+  | "out_of_order";
+
+/** `tomorrowDelta` holds the change of each of the next days' targets (negative); `none` is the
+ * "do nothing" option, always offered. */
+export interface Recovery {
+  walkMinutes?: number;
+  tomorrowDelta: number[];
+  none: true;
+}
+
+/** One planned meal of the week; `eatenKcal` is null when it was not logged. `budgetKcal` is the
+ * slot's budget, used when there was no advice. */
+export interface PlannedMeal {
+  eatenKcal: number | null;
+  advisedKcal: number | null;
+  budgetKcal: number;
+}
+
+export interface Adherence {
+  onPlan: number;
+  planned: number;
+  percent: number;
+}
+
+/** A day of the log: calories eaten and how many of its planned meals have a meal. */
+export interface DayLog {
+  date: IsoDate;
+  plannedMeals: number;
+  kcal: number;
+}
+
+export type GuaranteeStatus = "running" | "claimable" | "met" | "not_eligible" | "closed";
+
+export interface Guarantee {
+  status: GuaranteeStatus;
+  day: number;
+  loggedDays: number;
+  weeksWeighed: number;
+  changeKg: number;
+  predictedKg: number;
+  thresholdKg: number;
+  onTrack: boolean;
+  claimOpensInDays: number;
+  claimDaysLeft: number;
+}
+
+export interface DayTotals {
+  kcal: number;
+  proteinG: number;
+  fiberG: number;
+  sugarG: number;
+  sodiumMg: number;
+  vegFruitItems: number;
+}
+
+export interface ThemeChoice {
+  season: Season;
+  weather: WeatherCondition | null;
+}
+
+type Shares = Readonly<Partial<Record<MealSlot, number>>>;
+
+function deepFreeze<T>(value: T): T {
+  if (typeof value === "object" && value !== null) {
+    for (const inner of Object.values(value) as unknown[]) deepFreeze(inner);
+    Object.freeze(value);
+  }
+  return value;
+}
+
+/** The parameters table of rules.md. Frozen: nothing at run time can change a safety limit. */
+export const PARAMS = deepFreeze(
+  {
+    kcalPerKg: 7700,
+    maxDeficitKcal: 1000,
+    minIntakeKcal: { male: 1500, female: 1200, unspecified: 1500 },
+    paceLadderKcal: [275, 550, 750, 1000],
+    paceKcal: { slow: 275, balanced: 550 }, // fast is the largest deficit allowed
+    gainPaceKcal: { slow: 275, balanced: 550 },
+    restrictedMaxDeficitKcal: 550,
+    noDeficitConditions: [
+      "pregnancy_breastfeeding",
+      "eating_disorder_history",
+    ] as readonly HealthCondition[],
+    minDeficitKcal: 100, // a smaller largest deficit means the plan keeps the weight
+    minTargetBmi: 18.5,
+    minAge: 18,
+    activityFactor: { "0-2": 1.375, "3-5": 1.55, "6+": 1.725 },
+    proteinGPerKg: 1.75,
+    proteinMaxPercent: 35,
+    fatShare: 0.3,
+    macroStepG: 5,
+    mealShares: { breakfast: 23.5, lunch: 30, snack: 9, dinner: 31.5, evening_snack: 6 } as Shares,
+    ramadanShares: { iftar: 44, evening_snack: 17, sahur: 39 } as Shares,
+    mealStepKcal: 10,
+    ramadanMealStepKcal: 50,
+    plannedMeals: {
+      normal: ["breakfast", "lunch", "snack", "dinner"] as readonly MealSlot[],
+      ramadan: ["iftar", "evening_snack", "sahur"] as readonly MealSlot[],
+    },
+    mainMeals: ["breakfast", "lunch", "dinner", "iftar", "sahur"] as readonly MealSlot[],
+    minMainMealKcal: 300,
+    maxMealBudgetFactor: 1.5,
+    slotOpenMinutes: 120,
+    portionSteps: [1, 0.5, 0] as readonly number[],
+    reductionOrder: [
+      "sweet",
+      "sugary_drink",
+      "bread",
+      "grain",
+      "fat",
+      "mixed",
+      "dairy",
+      "fruit",
+      "protein",
+      "vegetable",
+    ] as readonly FoodCategory[],
+    lowestStep: { protein: 0.5, vegetable: 0.5 } as Readonly<Partial<Record<FoodCategory, number>>>,
+    carryOverMaxPercent: 10,
+    carryOverMaxDays: 3,
+    advisedTolerancePercent: 5,
+    rapidLossWeeklyPercent: 1,
+    rapidLossWeeks: 2,
+    waterGoalMl: 2000,
+    hotDayExtraMl: 500,
+    hotDayHighC: 30,
+    underEatingPercent: 70,
+    underEatingDays: 2,
+    fullyLoggedMeals: 3,
+    freePlateAdvice: 1,
+    maxQuestions: 2,
+    questionMinEffectPercent: 10,
+    unverifiedAccessHours: 72,
+    ratingIntervalDays: 90,
+    guarantee: {
+      days: 30,
+      claimUntilDay: 45,
+      minLoggedDays: 24,
+      mealsPerLoggedDay: 2,
+      weeks: [[1, 7], [8, 14], [15, 21], [22, 30]],
+      keepToleranceKg: 1.5,
+    },
+    exerciseFactor: {
+      walk: { light: 2.8, moderate: 3.8, intense: 5.0 },
+      run: { light: 7.0, moderate: 9.8, intense: 11.5 },
+      weights: { light: 3.0, moderate: 5.0, intense: 6.0 },
+      other: { light: 3.0, moderate: 4.5, intense: 6.5 },
+    },
+    maxWalkMinutes: 60,
+    health: {
+      fibreGoalG: 30,
+      sugarLimitG: 50,
+      sodiumLimitMg: 2300,
+      minVegFruitItems: 2,
+      onTrackPercent: 85,
+      partialPercent: 60,
+    },
+  } as const,
+);
+
+// ------------------------------------------------------------------------------- helpers
+
+const DAY_MS = 86_400_000;
+
+function dayNumber(date: IsoDate): number {
+  const [y, m, d] = [date.slice(0, 4), date.slice(5, 7), date.slice(8, 10)].map(Number);
+  return Date.UTC(Number(y), Number(m) - 1, Number(d)) / DAY_MS;
+}
+
+/** Calendar days from `from` to `to`. */
+export function daysBetween(from: IsoDate, to: IsoDate): number {
+  return dayNumber(to) - dayNumber(from);
+}
+
+export function addDays(date: IsoDate, days: number): IsoDate {
+  return new Date((dayNumber(date) + days) * DAY_MS).toISOString().slice(0, 10);
+}
+
+/** Rounds half up to a multiple of `step`; a decimal step gives a clean decimal (0.9, not
+ * 0.9000000000000001). */
+export function roundTo(x: number, step: number): number {
+  const n = Math.floor(x / step + 0.5);
+  return step >= 1 ? n * step : n / Math.round(1 / step);
+}
+
+function ageOn(birthDate: IsoDate, on: IsoDate): number {
+  const years = Number(on.slice(0, 4)) - Number(birthDate.slice(0, 4));
+  return on.slice(5) < birthDate.slice(5) ? years - 1 : years;
+}
+
+function latest(weighIns: readonly WeighIn[]): WeighIn | undefined {
+  return weighIns.reduce<WeighIn | undefined>((a, w) => (a && a.date >= w.date ? a : w), undefined);
+}
+
+// ----------------------------------------------------------------------------- the plan
+
+const SEX_CONSTANT: Readonly<Record<Sex, number>> = { male: 5, female: -161, unspecified: -78 };
+
+/** Mifflin-St Jeor resting need × activity factor, rounded to 50. */
+export function energyNeed(
+  profile: Pick<Profile, "sex" | "birthDate" | "heightCm" | "workouts">,
+  weightKg10: number,
+  onDate: IsoDate,
+): number {
+  const resting = 10 * weightKg10 / 10 + 6.25 * profile.heightCm -
+    5 * ageOn(profile.birthDate, onDate) + SEX_CONSTANT[profile.sex];
+  return roundTo(resting * PARAMS.activityFactor[profile.workouts], 50);
+}
+
+/** The largest deficit allowed, or 0 when the plan must keep the weight. */
+function maxDeficit(profile: Pick<Profile, "sex" | "healthConditions">, need: number): number {
+  const conditions = profile.healthConditions;
+  if (conditions.some((c) => PARAMS.noDeficitConditions.includes(c))) return 0;
+  const cap = conditions.length > 0 ? PARAMS.restrictedMaxDeficitKcal : PARAMS.maxDeficitKcal;
+  const largest = Math.min(cap, need - PARAMS.minIntakeKcal[profile.sex]);
+  return largest < PARAMS.minDeficitKcal ? 0 : largest;
+}
+
+function paceOf(rate: number): Pace {
+  if (rate === 0) return "keep";
+  if (rate < PARAMS.paceKcal.balanced) return "slow";
+  return rate === PARAMS.paceKcal.balanced ? "balanced" : "fast";
+}
+
+function option(
+  deficitKcal: number,
+  need: number,
+  kg10ToGo: number,
+  from: IsoDate,
+  recommended: boolean,
+): PlanOption {
+  const rate = Math.abs(deficitKcal);
+  if (rate === 0) {
+    return {
+      pace: "keep",
+      deficitKcal: 0,
+      kcal: need,
+      days: null,
+      targetDate: null,
+      weeklyKg: null,
+      recommended,
+    };
+  }
+  const days = Math.ceil(kg10ToGo * PARAMS.kcalPerKg / 10 / rate);
+  return {
+    pace: paceOf(rate),
+    deficitKcal,
+    kcal: need - deficitKcal,
+    days,
+    targetDate: addDays(from, days),
+    weeklyKg: roundTo(rate * 7 / PARAMS.kcalPerKg, 0.05),
+    recommended,
+  };
+}
+
+/** The paces offered at sign-up, fastest first. Empty when no plan may be made: under 18, or a
+ * target under the lowest body mass index. */
+export function paceOptions(
+  profile: Profile,
+  weightKg10: number,
+  targetKg10: number | null,
+  startDate: IsoDate,
+): PlanOption[] {
+  if (ageOn(profile.birthDate, startDate) < PARAMS.minAge) return [];
+  const need = energyNeed(profile, weightKg10, startDate);
+  const keep = [option(0, need, 0, startDate, true)];
+  if (profile.goal === "keep" || targetKg10 === null) return keep;
+  if (targetKg10 < minimumTargetKg10(profile.heightCm)) return [];
+  const toGo = Math.abs(weightKg10 - targetKg10);
+  if (profile.goal === "gain") {
+    if (weightKg10 >= targetKg10) return keep;
+    const { balanced, slow } = PARAMS.gainPaceKcal;
+    return [
+      option(-balanced, need, toGo, startDate, true),
+      option(-slow, need, toGo, startDate, false),
+    ];
+  }
+  if (weightKg10 <= targetKg10) return keep;
+  const largest = maxDeficit(profile, need);
+  if (largest === 0) return keep;
+  const { balanced, slow } = PARAMS.paceKcal;
+  const deficits = largest < slow
+    ? [largest]
+    : [largest > balanced ? largest : 0, balanced, slow].filter((d) => d > 0 && d <= largest);
+  const preferred = deficits.includes(balanced) ? balanced : Math.min(...deficits);
+  return deficits.map((d) => option(d, need, toGo, startDate, d === preferred));
+}
+
+/** More than 1% of body weight lost a week, in each of the last two weeks. */
+function rapidLoss(history: readonly WeighIn[], weightKg10: number, onDate: IsoDate): boolean {
+  let current: WeighIn = { date: onDate, weightKg10 };
+  for (let week = 0; week < PARAMS.rapidLossWeeks; week++) {
+    const cutoff = addDays(current.date, -7);
+    const before = latest(history.filter((w) => w.date <= cutoff));
+    if (!before) return false;
+    const weeklyLoss = (before.weightKg10 - current.weightKg10) * 7 /
+      daysBetween(before.date, current.date);
+    if (weeklyLoss * 100 <= before.weightKg10 * PARAMS.rapidLossWeeklyPercent) return false;
+    current = before;
+  }
+  return true;
+}
+
+/** The choices after a weigh-in. `history` holds the earlier weigh-ins, for the rapid-loss
+ * warning, which preselects `slower`. */
+export function weighInOptions(
+  plan: Plan,
+  profile: Profile,
+  weightKg10: number,
+  onDate: IsoDate,
+  history: readonly WeighIn[] = [],
+): WeighInOptions {
+  const need = energyNeed(profile, weightKg10, onDate);
+  const target = plan.targetWeightKg10;
+  const keep = { same: option(0, need, 0, onDate, true) };
+  if (plan.deficitKcal === 0 || target === null) return keep;
+  const gaining = plan.deficitKcal < 0;
+  if (gaining ? weightKg10 >= target : weightKg10 <= target) return keep;
+  const largest = gaining ? PARAMS.gainPaceKcal.balanced : maxDeficit(profile, need);
+  if (largest === 0) return keep;
+  const ladder: readonly number[] = gaining
+    ? [PARAMS.gainPaceKcal.slow, PARAMS.gainPaceKcal.balanced]
+    : PARAMS.paceLadderKcal;
+  const sign = gaining ? -1 : 1;
+  const toGo = Math.abs(weightKg10 - target);
+  const current = Math.min(Math.abs(plan.deficitKcal), largest);
+  const faster = ladder.find((d) => d > current);
+  const slower = [...ladder].reverse().find((d) => d < current);
+  const slowDown = slower !== undefined && !gaining && rapidLoss(history, weightKg10, onDate);
+  const result: WeighInOptions = { same: option(sign * current, need, toGo, onDate, !slowDown) };
+  if (faster !== undefined && faster <= largest) {
+    result.faster = option(sign * faster, need, toGo, onDate, false);
+  }
+  if (slower !== undefined) result.slower = option(sign * slower, need, toGo, onDate, slowDown);
+  return result;
+}
+
+/** Daily grams. The reference weight is the target weight, or the current one when keeping. */
+export function macros(kcal: number, referenceKg: number): Macros {
+  const step = PARAMS.macroStepG;
+  const cap = Math.floor(kcal * PARAMS.proteinMaxPercent / (100 * 4 * step)) * step;
+  const protein = Math.min(roundTo(PARAMS.proteinGPerKg * referenceKg, step), cap);
+  const fat = roundTo(PARAMS.fatShare * kcal / 9, 1);
+  return { protein, carbs: roundTo((kcal - 4 * protein - 9 * fat) / 4, step), fat };
+}
+
+/** Body mass index to one decimal. */
+export function bmi(weightKg10: number, heightCm: number): number {
+  return roundTo(weightKg10 * 1000 / (heightCm * heightCm), 0.1);
+}
+
+/** The lowest accepted target weight: the first tenth of a kilogram at a BMI of 18.5 or more. */
+export function minimumTargetKg10(heightCm: number): number {
+  return Math.ceil(PARAMS.minTargetBmi * heightCm * heightCm / 1000);
+}
+
+// --------------------------------------------------------------------------- the day
+
+/** The day split by the meal shares; the last slot takes the remainder. */
+export function dayPlan(targetKcal: number, ramadan: boolean): Partial<Record<MealSlot, number>> {
+  const shares = ramadan ? PARAMS.ramadanShares : PARAMS.mealShares;
+  const step = ramadan ? PARAMS.ramadanMealStepKcal : PARAMS.mealStepKcal;
+  const slots = Object.keys(shares) as MealSlot[];
+  const total = slots.reduce((sum, slot) => sum + (shares[slot] ?? 0), 0);
+  const plan: Partial<Record<MealSlot, number>> = {};
+  let left = targetKcal;
+  slots.forEach((slot, i) => {
+    const kcal = i < slots.length - 1
+      ? roundTo(targetKcal * (shares[slot] ?? 0) / total, step)
+      : left;
+    plan[slot] = kcal;
+    left -= kcal;
+  });
+  return plan;
+}
+
+/** The budget of `slot`: what is left of the day over the open slots (`slot` and the later ones
+ * still open, chosen by the caller), between the smallest main meal and 1.5 × its planned share.
+ * `targetKcal` already includes any day adjustment. */
+export function mealBudget(
+  targetKcal: number,
+  eatenKcal: number,
+  openSlots: readonly MealSlot[],
+  slot: MealSlot,
+  ramadan = false,
+): number {
+  const shares = ramadan ? PARAMS.ramadanShares : PARAMS.mealShares;
+  const share = (s: MealSlot): number => {
+    const value = shares[s];
+    if (value === undefined) throw new RangeError(`${s} is not a meal of this day plan`);
+    return value;
+  };
+  const total = [...new Set([slot, ...openSlots])].reduce((sum, s) => sum + share(s), 0);
+  const budget = roundTo((targetKcal - eatenKcal) * share(slot) / total, PARAMS.mealStepKcal);
+  const largest = PARAMS.maxMealBudgetFactor * (dayPlan(targetKcal, ramadan)[slot] ?? 0);
+  const smallest = PARAMS.mainMeals.includes(slot) ? PARAMS.minMainMealKcal : 0;
+  return Math.max(smallest, Math.min(largest, budget));
+}
+
+/** Deterministic portion advice: categories in the reduction order, the item with the most
+ * calories first, each stepped down 1 → 0.5 → 0 until the plate fits. */
+export function fitPlate(items: readonly PlateItem[], budgetKcal: number): PlateFit {
+  const plate = items.map((item) => ({ item, fraction: 1 }));
+  const total = () => plate.reduce((sum, p) => sum + p.item.kcal * p.fraction, 0);
+  const byKcal = [...plate].sort((a, b) => b.item.kcal - a.item.kcal);
+  for (const category of PARAMS.reductionOrder) {
+    const lowest = PARAMS.lowestStep[category] ?? 0;
+    for (const p of byKcal) {
+      while (p.item.category === category && p.fraction > lowest && total() > budgetKcal) {
+        p.fraction -= 0.5;
+      }
+    }
+  }
+  const advisedKcal = total();
+  return {
+    fractions: plate.map((p) => p.fraction),
+    advisedKcal,
+    overBudgetMinimum: advisedKcal > budgetKcal,
+  };
+}
+
+/** Checks fractions proposed by the model; anything but "ok" means: use `fitPlate`. */
+export function validateAdvice(
+  items: readonly PlateItem[],
+  fractions: readonly number[],
+  budgetKcal: number,
+): AdviceCheck {
+  if (fractions.length !== items.length) return "shape";
+  if (!fractions.every((f) => PARAMS.portionSteps.includes(f))) return "not_a_step";
+  const plate = items.map((item, i) => ({ item, fraction: fractions[i] ?? NaN }));
+  const total = plate.reduce((sum, p) => sum + p.item.kcal * p.fraction, 0);
+  if (total > budgetKcal) {
+    const fit = fitPlate(items, budgetKcal);
+    if (!fit.overBudgetMinimum || total !== fit.advisedKcal) return "over_budget";
+  }
+  if (plate.some((p) => p.fraction < (PARAMS.lowestStep[p.item.category] ?? 0))) {
+    return "below_lowest_step";
+  }
+  const rank = (p: { item: PlateItem }) => PARAMS.reductionOrder.indexOf(p.item.category);
+  const kept = plate.filter((p) => p.fraction === 1 && rank(p) >= 0);
+  const left = plate.filter((p) => p.fraction === 0 && rank(p) >= 0);
+  if (kept.some((k) => left.some((l) => rank(k) < rank(l)))) return "out_of_order";
+  return "ok";
+}
+
+/** Ways to make up for a day over target: a light walk tonight (up to 60 minutes), smaller
+ * targets on the next days (at most 10% a day, never under the minimum intake, at most 3 days),
+ * or nothing. */
+export function recovery(
+  overKcal: number,
+  targetKcal: number,
+  weightKg10: number,
+  minimumIntake: number,
+): Recovery {
+  const result: Recovery = { tomorrowDelta: [], none: true };
+  if (overKcal <= 0) return result;
+  const perMinute = PARAMS.exerciseFactor.walk.light * (weightKg10 / 10) / 60;
+  const walk = Math.ceil(overKcal / perMinute / 5) * 5;
+  if (walk <= PARAMS.maxWalkMinutes) result.walkMinutes = walk;
+  const perDay = Math.min(
+    Math.floor(targetKcal * PARAMS.carryOverMaxPercent / 100),
+    targetKcal - minimumIntake,
+  );
+  for (
+    let left = overKcal;
+    left > 0 && perDay > 0 && result.tomorrowDelta.length < PARAMS.carryOverMaxDays;
+    left -= perDay
+  ) {
+    result.tomorrowDelta.push(-Math.min(left, perDay));
+  }
+  return result;
+}
+
+// ------------------------------------------------------------------------- progress
+
+type PlanLine = Pick<Plan, "startDate" | "startWeightKg10" | "deficitKcal">;
+
+function expectedKg10(plan: PlanLine, onDate: IsoDate): number {
+  const days = daysBetween(plan.startDate, onDate);
+  return plan.startWeightKg10 - plan.deficitKcal * days * 10 / PARAMS.kcalPerKg;
+}
+
+/** The weight the plan expects on `onDate`, in kilograms to one decimal. */
+export function planLine(plan: PlanLine, onDate: IsoDate): number {
+  return roundTo(expectedKg10(plan, onDate), 1) / 10;
+}
+
+/** Kilograms ahead of the plan line (negative: behind), in the direction of the goal. */
+export function aheadKg(plan: PlanLine, weightKg10: number, onDate: IsoDate): number {
+  const ahead = expectedKg10(plan, onDate) - weightKg10;
+  return roundTo(plan.deficitKcal < 0 ? -ahead : ahead, 1) / 10;
+}
+
+export function exerciseKcal(
+  kind: ExerciseKind,
+  intensity: Intensity,
+  minutes: number,
+  weightKg10: number,
+): number {
+  return roundTo(PARAMS.exerciseFactor[kind][intensity] * (weightKg10 / 10) * minutes / 60, 10);
+}
+
+/** Portion adherence over the planned meals of a week, one entry per planned meal (four a day,
+ * three in Ramadan mode: `PARAMS.plannedMeals`). */
+export function adherence(meals: readonly PlannedMeal[]): Adherence {
+  const tolerance = 100 + PARAMS.advisedTolerancePercent;
+  const onPlan = meals.filter(({ eatenKcal, advisedKcal, budgetKcal }) =>
+    eatenKcal !== null &&
+    (advisedKcal !== null ? eatenKcal * 100 <= advisedKcal * tolerance : eatenKcal <= budgetKcal)
+  ).length;
+  const planned = meals.length;
+  return { onPlan, planned, percent: planned === 0 ? 0 : roundTo(onPlan / planned * 100, 1) };
+}
+
+/** True when the two most recent fully logged days are both under 70% of the target. */
+export function underEating(days: readonly DayLog[], targetKcal: number): boolean {
+  const recent = days
+    .filter((d) => d.plannedMeals >= PARAMS.fullyLoggedMeals)
+    .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
+    .slice(0, PARAMS.underEatingDays);
+  return recent.length === PARAMS.underEatingDays &&
+    recent.every((d) => d.kcal * 100 < targetKcal * PARAMS.underEatingPercent);
+}
+
+/** The result guarantee's standing (FR-183 to FR-185). `plan` is the plan in force on
+ * `startedOn`, `startKg10` the last weigh-in on or before it. */
+export function guarantee(
+  plan: Pick<Plan, "deficitKcal">,
+  startedOn: IsoDate,
+  startKg10: number,
+  loggedDays: readonly Pick<DayLog, "date" | "plannedMeals">[],
+  weighIns: readonly WeighIn[],
+  today: IsoDate,
+): Guarantee {
+  const g = PARAMS.guarantee;
+  const dayOf = (date: IsoDate) => daysBetween(startedOn, date) + 1;
+  const day = dayOf(today);
+  const lastDay = Math.min(day, g.days);
+  const inPeriod = (date: IsoDate) => dayOf(date) >= 1 && dayOf(date) <= lastDay;
+
+  const logged = new Set(
+    loggedDays
+      .filter((d) => inPeriod(d.date) && d.plannedMeals >= g.mealsPerLoggedDay)
+      .map((d) => d.date),
+  ).size;
+  const weighed = weighIns.filter((w) => inPeriod(w.date)).map((w) => dayOf(w.date));
+  const weeksWeighed = g.weeks.filter(([from, to]) => weighed.some((n) => n >= from && n <= to))
+    .length;
+
+  const last = latest(weighIns.filter((w) => dayOf(w.date) <= lastDay));
+  const lastKg10 = last ? last.weightKg10 : startKg10;
+  const direction = Math.sign(plan.deficitKcal); // 1 losing, -1 gaining, 0 keeping
+  const change10 = direction === 0
+    ? Math.abs(lastKg10 - startKg10)
+    : (startKg10 - lastKg10) * direction;
+  const predicted = Math.abs(plan.deficitKcal) * g.days / PARAMS.kcalPerKg;
+  const thresholdKg = direction === 0 ? g.keepToleranceKg : roundTo(predicted / 2, 0.1);
+  const threshold10 = Math.round(thresholdKg * 10);
+  const onTrack = direction === 0 ? change10 <= threshold10 : change10 >= threshold10;
+  const partDone = logged >= g.minLoggedDays && weeksWeighed === g.weeks.length;
+
+  let status: GuaranteeStatus;
+  if (day > g.claimUntilDay) status = "closed";
+  else if (day < g.days) status = "running";
+  else if (onTrack) status = "met";
+  else status = partDone ? "claimable" : "not_eligible";
+
+  return {
+    status,
+    day,
+    loggedDays: logged,
+    weeksWeighed,
+    changeKg: change10 / 10,
+    predictedKg: roundTo(predicted, 0.1),
+    thresholdKg,
+    onTrack,
+    claimOpensInDays: Math.max(0, g.days - day),
+    claimDaysLeft: Math.max(0, g.claimUntilDay - Math.max(day, g.days)),
+  };
+}
+
+/** Consecutive days with a logged meal, ending today, or yesterday when today has none yet. */
+export function streak(loggedDates: readonly IsoDate[], today: IsoDate): number {
+  const logged = new Set(loggedDates);
+  let date = logged.has(today) ? today : addDays(today, -1);
+  let days = 0;
+  while (logged.has(date)) {
+    days += 1;
+    date = addDays(date, -1);
+  }
+  return days;
+}
+
+// --------------------------------------------------------------------------- the look
+
+export function season(date: IsoDate): Season {
+  const month = Number(date.slice(5, 7));
+  if (month >= 3 && month <= 5) return "spring";
+  if (month >= 6 && month <= 8) return "summer";
+  if (month >= 9 && month <= 11) return "autumn";
+  return "winter";
+}
+
+/** The look of Today: the season by date with the city's weather, or the season the user picked
+ * (then without weather). */
+export function themeFor(
+  date: IsoDate,
+  weather: WeatherCondition | null,
+  preference: Theme,
+): ThemeChoice {
+  return preference === "auto"
+    ? { season: season(date), weather }
+    : { season: preference, weather: null };
+}
+
+/** First version, to be finalised with the dietitian: five checks of two points. Protein and
+ * fibre are on track at 85% of their goal scaled by the share of the day's calories eaten (one
+ * point from 60%); sugar and sodium under their limits; two or more vegetable or fruit items. */
+export function healthScore(
+  day: DayTotals,
+  plan: { targetKcal: number; proteinG: number },
+): number {
+  const h = PARAMS.health;
+  const share = plan.targetKcal > 0 ? Math.min(1, day.kcal / plan.targetKcal) : 1;
+  const points = (eaten: number, goal: number) => {
+    const scaled = goal * share;
+    if (eaten * 100 >= h.onTrackPercent * scaled) return 2;
+    return eaten * 100 >= h.partialPercent * scaled ? 1 : 0;
+  };
+  return points(day.proteinG, plan.proteinG) + points(day.fiberG, h.fibreGoalG) +
+    (day.sugarG < h.sugarLimitG ? 2 : 0) + (day.sodiumMg < h.sodiumLimitMg ? 2 : 0) +
+    (day.vegFruitItems >= h.minVegFruitItems ? 2 : 0);
+}
