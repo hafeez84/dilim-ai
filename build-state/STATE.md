@@ -22,7 +22,20 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 
 ## In progress
 
-Nothing. The working tree equals `main`.
+Story 3 (the dietitian), five packages started on 17 December 2026 late evening. Each builder
+keeps its own notes in the file named here; files are uncommitted until the architect has
+reviewed them.
+
+| Package | Tasks | Notes file | Files |
+|---|---|---|---|
+| Dietitian database and statistics | T065, T062, T069, fixture history (D39) | `build-state/s3-database.md` | `supabase/migrations/0003_dietitian.sql`, `supabase/functions/_shared/stats.ts` (+test), `supabase/tests/rls.test.ts`, fixtures |
+| Chat on the server | T063, T070 to T073, chat stub (D37) | `build-state/s3-chat-server.md` | `supabase/functions/chat/**`, `_shared/chatTools.ts`, `prompts/chat.ts`, `templates.ts`, `context.ts`, `prompts/system.ts`, `stub.ts` |
+| Weekly notes and the nudge | T064, T075, T077 | `build-state/s3-review-push.md` | `supabase/functions/review/**`, `push-jobs/**`, `_shared/prompts/review.ts`, `_shared/push.ts` |
+| Reminders and the questions asked later | T066, T067, T068, native module for notifications | `build-state/s3-reminders.md` | `mobile/src/lib/notifications.ts`, `mobile/app/profile/reminders.tsx`, `mobile/app/setup/**`, `mobile/app.config.ts`, `mobile/package.json` |
+| Chat and notes screens | T074, T076 | `build-state/s3-chat-screens.md` | `mobile/app/(tabs)/dietitian.tsx`, `mobile/app/dietitian-notes.tsx`, `mobile/src/lib/chat.ts` |
+
+Not started: T078 (evaluation sets for advice, safety and chat), T079 (board comparison and
+quickstart scenario of story 3).
 
 ## Next
 
