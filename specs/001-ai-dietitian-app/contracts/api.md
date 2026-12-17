@@ -177,8 +177,8 @@ menu; a first weigh-in of the week starts the weekly review.
 ## `POST plan-update`
 
 Request: any subset of the profile fields that affect the plan (`height_cm`, `workouts`, `sex`,
-`birth_date`, `goal`, `target_weight_kg`, `health_conditions`, `meal_times`, `exclusions`,
-`ramadan_mode`), or `{ "override": {"target_kcal": 1900, "protein_g": 140, "carbs_g": 190,
+`birth_date`, `goal`, `target_weight_kg`, `health_conditions`, `exclusions`, `ramadan_mode`;
+meal times are a setting the app writes straight to `profiles.meal_times`), or `{ "override": {"target_kcal": 1900, "protein_g": 140, "carbs_g": 190,
 "fat_g": 64} }`, or `{ "override": null }` to return to the calculated plan.
 
 Response 200 `{ "plan": { … } }`. `invalid` when an override is below the minimum intake.

@@ -47,6 +47,7 @@ and the code keeps it in one place so that the change is small.
 | D37 | 2026-12-17 | The model stub (D29) also answers the chat: `x-stub-case` `plain` (a short answer), `tool` (one tool round, then an answer with an action button) and `refuse` | The chat screen must be walked on the simulator without a key | Until the owner provides a key |
 | D38 | 2026-12-17 | Pushes that start on the server (the nudge after two silent days) are built with a sender that tests replace; no real push is sent until an Expo access token and a real phone exist | The simulator does not receive remote pushes and the token is the owner's to create | Until the accounts exist |
 | D39 | 2026-12-17 | The reference fixture can carry the history before the story day (18 to 27 December 2026: every day logged, four dinners over budget), as an option that is off by default | Story 3's statistics need twelve days, and the Today board's streak of 11 days needs the earlier days; the story-day tests keep their small fixture | Final |
+| D40 | 2026-12-17 | Meal times are a setting the user's session writes straight to `profiles.meal_times`; `plan-update` no longer takes them | They change the reminders and which meal is next, not the plan; the function that would have taken them belongs to story 8, and the question is asked in story 3 | Final |
 
 ## Notes for later packages
 
