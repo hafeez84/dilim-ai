@@ -1,4 +1,5 @@
 import type { Session } from '@supabase/supabase-js';
+import { getCalendars, useCalendars } from 'expo-localization';
 import { createContext, use, useEffect, useState, type ReactNode } from 'react';
 
 import { supabase } from './supabase';
@@ -14,16 +15,29 @@ type SessionState = {
   hasProfile: boolean | null;
   /** Call after onboarding-complete succeeded: the signed-in app opens. */
   profileSaved: () => void;
+  /** profiles.timezone, which follows the phone's time zone; null while unknown. A screen that
+   * counts days reloads when it changes. */
+  timeZone: string | null;
 };
 
-const SessionContext = createContext<SessionState>({ loading: true, session: null, hasProfile: null, profileSaved: () => {} });
+const SessionContext = createContext<SessionState>({ loading: true, session: null, hasProfile: null, profileSaved: () => {}, timeZone: null });
+
+/** Days follow the phone's time zone (spec.md, edge cases: the user travels), so the profile, which
+ * the server counts days by, takes the phone's zone when they differ. Returns the zone in force. */
+async function followPhone(userId: string, stored: string, phone: string | null | undefined): Promise<string> {
+  if (!phone || phone === stored) return stored;
+  const { error } = await supabase.from('profiles').update({ timezone: phone }).eq('id', userId);
+  return error ? stored : phone;
+}
 
 /** Reads the stored session once (INITIAL_SESSION), then follows sign-in, refresh and sign-out. */
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [booted, setBooted] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
-  const [profile, setProfile] = useState<{ userId: string; exists: boolean } | null>(null);
+  const [profile, setProfile] = useState<{ userId: string; exists: boolean; timeZone: string | null } | null>(null);
   const userId = session?.user.id;
+  // Re-renders when the phone's settings change (expo-localization).
+  const phoneZone = useCalendars()[0]?.timeZone;
 
   useEffect(() => {
     // ponytail: offline with an expired access token, INITIAL_SESSION is null although the session
@@ -36,20 +50,23 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return () => data.subscription.unsubscribe();
   }, []);
 
-  // Read outside the auth callback: the client must not wait on itself inside it.
+  // Read outside the auth callback: the client must not wait on itself inside it. The time zone is
+  // followed before the app opens, so the first screens already count days by the phone's zone.
   useEffect(() => {
     if (!userId) return;
     let current = true;
     void supabase
       .from('profiles')
-      .select('id')
+      .select('timezone')
       .eq('id', userId)
       .maybeSingle()
-      .then(({ data, error }) => {
+      .overrideTypes<{ timezone: string } | null, { merge: false }>()
+      .then(async ({ data, error }) => {
+        const timeZone = data ? await followPhone(userId, data.timezone, getCalendars()[0]?.timeZone) : null;
         if (!current) return;
         // ponytail: a failed read (no connection) counts as a saved plan, so a returning user is not
         // sent back to sign-up; a user without one meets the tabs' own error state until the next launch.
-        setProfile({ userId, exists: error !== null || data !== null });
+        setProfile({ userId, exists: error !== null || data !== null, timeZone });
         setBooted(true);
       });
     return () => {
@@ -57,13 +74,28 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     };
   }, [userId]);
 
+  // The phone's zone changed while the app runs (a flight): the profile follows it.
+  const known = userId && profile?.userId === userId ? profile.timeZone : null;
+  useEffect(() => {
+    if (!userId || !known) return;
+    let current = true;
+    void followPhone(userId, known, phoneZone).then((timeZone) => {
+      if (current && timeZone !== known) setProfile((p) => (p?.userId === userId ? { ...p, timeZone } : p));
+    });
+    return () => {
+      current = false;
+    };
+  }, [userId, known, phoneZone]);
+
   const value: SessionState = {
     loading: !booted,
     session,
     hasProfile: userId && profile?.userId === userId ? profile.exists : null,
     profileSaved: () => {
-      if (userId) setProfile({ userId, exists: true });
+      // onboarding-complete wrote the phone's zone (app/(auth)/sign-up.tsx).
+      if (userId) setProfile({ userId, exists: true, timeZone: getCalendars()[0]?.timeZone ?? null });
     },
+    timeZone: known,
   };
   return <SessionContext value={value}>{children}</SessionContext>;
 }

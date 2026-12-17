@@ -1,0 +1,48 @@
+{
+  "subtitle": "Knows you and gives advice that suits you.",
+  "notesLink": "What you know about me",
+  "today": {
+    "one": "{{count}} meal logged today · {{kcal}} kcal",
+    "other": "{{count}} meals logged today · {{kcal}} kcal"
+  },
+  "input": "Write to your dietitian",
+  "send": "Send",
+  "writing": "Typing",
+  "actions": {
+    "open_scan": "Snap the plate",
+    "open_menu": "Weekly menu",
+    "open_weigh_in": "Weigh in"
+  },
+  "errors": {
+    "limit": "You've used up today's questions. You can write again tomorrow. Logging meals and plate photos aren't affected.",
+    "unavailable": "I couldn't answer just now. Your message is still there, you can send it again.",
+    "offline": "No internet connection. Your message is still there, you can send it again once you're connected.",
+    "retry": "Try again"
+  },
+  "notes": {
+    "title": "What I know about you",
+    "intro": "I base my advice on these. Delete anything that's wrong and I'll correct it right away.",
+    "plan": "Your goal and plan",
+    "target": "Goal",
+    "targetValue": "{{target}} kg · {{left}} kg to go",
+    "targetKeep": "Keep your weight",
+    "pace": "Pace",
+    "paceValue": "{{pace}} · {{kcal}} kcal",
+    "paceKeep": "Maintenance",
+    "health": "Health conditions",
+    "none": "Not stated",
+    "obstacles": "What you find hard",
+    "obstacle": {
+      "consistency": "Consistency",
+      "portions": "Portions",
+      "eating_out": "Eating out",
+      "sweets": "Sweets",
+      "cooking": "Cooking"
+    },
+    "noticed": "What I've noticed",
+    "evidence": "It happened {{count}} times in the last {{days}} days.",
+    "delete": "Delete this note",
+    "done": "What I've changed because of it",
+    "private": "Only you can see these notes."
+  }
+}

@@ -19,6 +19,14 @@ if [ -f mobile/package.json ]; then
 fi
 if [ "$1" = "--db" ]; then
   supabase db reset >/dev/null
+  # The API reconnects to the database after a reset; tests that start before that fail with
+  # "Database client error". Wait until both the table API and sign-in answer.
+  eval "$(supabase status -o env 2>/dev/null | grep -E '^(API_URL|ANON_KEY)=')"
+  n=0
+  until curl -sf -o /dev/null -H "apikey: $ANON_KEY" "$API_URL/rest/v1/" && curl -sf -o /dev/null -H "apikey: $ANON_KEY" "$API_URL/auth/v1/health"; do
+    n=$((n + 1)); [ "$n" -gt 90 ] && { echo "the local stack did not come back after the reset" >&2; exit 1; }
+    sleep 1
+  done
   deno test -A --quiet --config supabase/functions/deno.json supabase/tests/
 fi
 echo "all checks passed"
