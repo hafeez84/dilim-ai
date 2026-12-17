@@ -68,14 +68,37 @@ Work must be resumable at any moment, also after an abrupt stop:
   brief says how). When a package is committed, its notes are folded into `STATE.md` and the
   file is removed.
 - `scripts/snapshot.sh` pushes the whole working tree, committed or not, to the branch
-  `wip/snapshot` without touching `main`. It runs every ten minutes while builders work, and
-  once more before stopping.
+  `wip/snapshot` without touching `main`, each snapshot on top of the last, so none is
+  overwritten. It runs every ten minutes while builders work, and once more before stopping.
 
-The owner's limit (17 December 2026): the build runs until the account's **weekly usage reaches
-50%**, then stops. Stopping means: no new package is started; running builders finish the step
-they are in and update their notes; the snapshot is pushed; `STATE.md` is brought up to date;
-the architect reports. The figure comes from `build-state/usage.json`, written by the status line script
-`scripts/usage-statusline.py`; `build-state/STATE.md` says how it is read and whether it is switched on.
+The owner's usage rule (17 December 2026), read with `python3 scripts/usage.py`:
+
+| Weekly usage | Band | Who writes code | Who decides, reviews and verifies |
+|---|---|---|---|
+| under 50% | `opus` | Opus builders, as described above | the architect (Fable) |
+| 50% to 70% | `free` | opencode with a free model: `scripts/free-builder.sh <package>` | Fable or Opus, and nothing else is spent on Claude |
+| over 70% | `stop` | nobody | full stop |
+
+The figure comes from `build-state/usage.json`, written every 30 seconds by the status line
+script `scripts/usage-statusline.py`. The architect reads it before starting a package and at
+every hand-back. `unknown` (no fresh figure) is treated as a reason to ask the owner, not as
+permission to carry on with large packages.
+
+In the `free` band a package runs like this: the architect writes the brief to
+`build-state/<package>.brief.md` (tasks, files owned, checks, what is left); the free builder
+works from it and keeps `build-state/<package>.md` like any builder; when it stops, the
+architect or an Opus reviewer reads the whole diff, runs `scripts/check.sh`, compares screens
+with their boards, and sends defects back with `scripts/free-builder.sh <package> <model>
+--continue`. Free models are weaker: review everything, trust nothing unseen. `opencode.json`
+denies the free builder commits, pushes, resets, database resets and deploys; `AGENTS.md` gives
+it the same standing brief as the Opus builders.
+
+Crossing a line while builders run: they finish the step they are in and update their notes;
+the snapshot is pushed; `STATE.md` is brought up to date; over 70% the architect reports and
+stops, between 50% and 70% the rest of the package is handed to a free builder.
+
+The five-hour session limit is separate: when it runs out, every Claude agent pauses until it
+resets, and nothing can drive the free builders either. Work continues from the notes.
 
 ## Starting or resuming
 
