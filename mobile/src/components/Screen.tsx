@@ -16,8 +16,9 @@ type ScreenProps = {
   children: ReactNode;
   /** Actions pinned to the bottom, outside the scrolling area (the "Devam et" button). */
   footer?: ReactNode;
-  /** The round 44-point back button; the label is read by screen readers ("Geri"). */
-  back?: { label: string; onPress: () => void };
+  /** The round 44-point back button; the label is read by screen readers ("Geri"). `icon: 'close'`
+   * draws the X of the boards that close a flow instead (41, 90, 100). */
+  back?: { label: string; onPress: () => void; icon?: 'back' | 'close' };
   /** Title beside the back button, 20/700 (board 49). */
   title?: string;
   /** Sign-up progress beside the back button, 0 to 1 (boards 02 to 10). */
@@ -48,7 +49,7 @@ export function Screen({ children, footer, back, title, progress, headerGap = sp
               accessibilityLabel={back.label}
               style={({ pressed }) => [styles.back, pressed && styles.pressed]}
             >
-              <Icon name="back" color={colors.text} size={size.icon} />
+              <Icon name={back.icon ?? 'back'} color={colors.text} size={size.icon} />
             </Pressable>
           )}
           {progress !== undefined && <StepProgress value={progress} />}

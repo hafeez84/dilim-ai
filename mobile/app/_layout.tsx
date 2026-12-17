@@ -2,13 +2,19 @@ import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
 import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
 import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
 import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
+import { isAuthRetryableFetchError } from '@supabase/supabase-js';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { router, Stack, useGlobalSearchParams, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 
+import { OfflineScreen } from '@/components/OfflineScreen';
 import '@/lib/i18n';
+import { showOffline, useOfflineGate, useQueuedPhotos, type QueuedPhoto } from '@/lib/offlineQueue';
+import { backToToday, overrideScanNow, resumeQueued } from '@/lib/scanFlow';
 import { SessionProvider, useSession } from '@/lib/session';
+import { supabase } from '@/lib/supabase';
 import { colors, fontFamily } from '@/theme/tokens';
 
 void SplashScreen.preventAutoHideAsync();
@@ -30,6 +36,36 @@ function Routes() {
   });
   const { loading, session, hasProfile } = useSession();
   const ready = (fontsLoaded || fontError !== null) && !loading;
+  const signedIn = session !== null;
+  const planSaved = signedIn && hasProfile === true;
+
+  // Development only: ?now=2026-12-28T19:34 on any route (Today reads it too) moves the camera's
+  // clock to the story day of the boards, until the app restarts.
+  const { now } = useGlobalSearchParams<{ now?: string }>();
+  if (__DEV__ && now) overrideScanNow(now);
+
+  // Board 83 over everything: a photo went into the queue, or a stored session could not be renewed
+  // for want of a connection (then the client starts signed out; the session returns once the
+  // client renews it, so the welcome screen must not show meanwhile).
+  const queued = useOfflineGate();
+  const storedSession = useStoredSessionOffline(ready && !signedIn);
+  const pathname = usePathname();
+  const sendQueued = useCallback(
+    (photo: QueuedPhoto) => {
+      if (pathname.startsWith('/scan')) return; // a scan is running: the photo waits for the next check
+      showOffline(false);
+      resumeQueued(photo);
+      router.push('/scan/analysing');
+    },
+    [pathname],
+  );
+  const checkQueue = useQueuedPhotos(planSaved, sendQueued);
+  const retry = () => {
+    if (storedSession.offline) return storedSession.retry();
+    showOffline(false);
+    backToToday(); // Today shows the last known numbers (FR-150)
+    checkQueue();
+  };
 
   useEffect(() => {
     if (ready) SplashScreen.hide();
@@ -44,20 +80,44 @@ function Routes() {
   // only the questions and the account screen, which saves it (app/(auth)/_layout.tsx narrows
   // this further). While a new sign-in's profile is read (hasProfile null) the user stays where
   // they are. Routes outside every guard (app/dev/, development builds only) are always reachable.
-  const signedIn = session !== null;
-  const planSaved = signedIn && hasProfile === true;
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.canvas } }}>
-      <Stack.Protected guard={!signedIn} redirectTo={planSaved ? '(tabs)' : '(auth)'}>
-        <Stack.Screen name="index" />
-      </Stack.Protected>
-      <Stack.Protected guard={!planSaved}>
-        <Stack.Screen name="(auth)" />
-        <Stack.Screen name="(onboarding)" />
-      </Stack.Protected>
-      <Stack.Protected guard={planSaved}>
-        <Stack.Screen name="(tabs)" />
-      </Stack.Protected>
-    </Stack>
+    <View style={styles.root}>
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.canvas } }}>
+        <Stack.Protected guard={!signedIn} redirectTo={planSaved ? '(tabs)' : '(auth)'}>
+          <Stack.Screen name="index" />
+        </Stack.Protected>
+        <Stack.Protected guard={!planSaved}>
+          <Stack.Screen name="(auth)" />
+          <Stack.Screen name="(onboarding)" />
+        </Stack.Protected>
+        <Stack.Protected guard={planSaved}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="scan" options={{ presentation: 'fullScreenModal' }} />
+          {/* Board 39 slides up over Today, which stays visible behind it. */}
+          <Stack.Screen name="add" options={{ presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }} />
+          <Stack.Screen name="meal/[id]" />
+        </Stack.Protected>
+      </Stack>
+      {(queued || storedSession.offline) && (
+        <View style={StyleSheet.absoluteFill} accessibilityViewIsModal>
+          <OfflineScreen onRetry={retry} />
+        </View>
+      )}
+    </View>
   );
 }
+
+/** Signed out at start although a session is stored, because renewing it failed for want of a
+ * connection (supabase-js keeps the session then and renews it later by itself). */
+function useStoredSessionOffline(signedOut: boolean) {
+  const [offline, setOffline] = useState(false);
+  const retry = useCallback(() => {
+    void supabase.auth.getSession().then(({ error }) => setOffline(error !== null && isAuthRetryableFetchError(error)));
+  }, []);
+  useEffect(() => {
+    if (signedOut) retry();
+  }, [signedOut, retry]);
+  return { offline: signedOut && offline, retry };
+}
+
+const styles = StyleSheet.create({ root: { flex: 1, backgroundColor: colors.canvas } });

@@ -1,0 +1,32 @@
+{
+  "back": "Back",
+  "kcal": "kcal",
+  "grams": "{{value}} g",
+  "asAdvised": "You ate as advised",
+  "notAsAdvised": "You ate differently from the advice",
+  "item": "{{name}}, {{portion}}",
+  "edit": "Edit",
+  "save": "Save to my meals",
+  "saved": "{{name}} saved",
+  "fix": {
+    "title": "Edit meal",
+    "subtitle": "Change the amount you ate. Your totals update to match.",
+    "decrease": "Less {{name}}",
+    "increase": "More {{name}}",
+    "addMissing": "Add something missing",
+    "save": "Save",
+    "delete": "Delete meal"
+  },
+  "deleteDialog": {
+    "title": "Delete this meal?",
+    "messageToday": "{{title}} and its {{kcal}} kcal are removed from today's log. This can't be undone.",
+    "message": "{{title}} and its {{kcal}} kcal are removed from your log. This can't be undone.",
+    "confirm": "Delete meal",
+    "cancel": "Cancel"
+  },
+  "error": {
+    "title": "No internet connection",
+    "message": "The change was not saved. Check your internet and try again.",
+    "ok": "OK"
+  }
+}

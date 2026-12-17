@@ -1,0 +1,32 @@
+{
+  "back": "Geri",
+  "kcal": "kcal",
+  "grams": "{{value}} g",
+  "asAdvised": "Önerilen kadar yedin",
+  "notAsAdvised": "Önerilenden farklı yedin",
+  "item": "{{name}}, {{portion}}",
+  "edit": "Düzenle",
+  "save": "Öğünlerime kaydet",
+  "saved": "{{name}} kaydedildi",
+  "fix": {
+    "title": "Öğünü düzenle",
+    "subtitle": "Yediğin miktarı değiştir. Toplamların buna göre güncellenir.",
+    "decrease": "{{name}} azalt",
+    "increase": "{{name}} artır",
+    "addMissing": "Eksik bir şey ekle",
+    "save": "Kaydet",
+    "delete": "Öğünü sil"
+  },
+  "deleteDialog": {
+    "title": "Öğün silinsin mi?",
+    "messageToday": "{{title}} ve {{kcal}} kcal’si bugünkü kayıtlarından çıkar. Bu işlem geri alınamaz.",
+    "message": "{{title}} ve {{kcal}} kcal’si kayıtlarından çıkar. Bu işlem geri alınamaz.",
+    "confirm": "Öğünü sil",
+    "cancel": "Vazgeç"
+  },
+  "error": {
+    "title": "İnternet bağlantısı yok",
+    "message": "Değişiklik kaydedilmedi. İnternetini kontrol edip tekrar dene.",
+    "ok": "Tamam"
+  }
+}

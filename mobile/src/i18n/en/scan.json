@@ -1,0 +1,113 @@
+{
+  "slots": {
+    "breakfast": "Breakfast",
+    "lunch": "Lunch",
+    "snack": "Snack",
+    "dinner": "Dinner",
+    "evening_snack": "Late snack",
+    "iftar": "Iftar",
+    "sahur": "Suhoor"
+  },
+  "close": "Close",
+  "back": "Back",
+  "typeMeal": "Type the meal instead",
+  "camera": {
+    "tips": "Scanning tips",
+    "budget": "Budget {{kcal}} kcal",
+    "hint": "Keep the whole plate in the frame",
+    "frame": "Camera view",
+    "plate": "Plate",
+    "barcode": "Barcode",
+    "label": "Label",
+    "shutter": "Take the photo",
+    "deniedTitle": "Camera access is off",
+    "deniedText": "We need the camera to recognise the food on your plate and suggest your portions.",
+    "openSettings": "Open Settings"
+  },
+  "tips": {
+    "image": "Drawing of an Adana kebab plate",
+    "title": "For the best scan",
+    "steady": "Hold the phone steady",
+    "light": "Shoot in good light",
+    "whole": "Show the whole plate and what is next to it",
+    "ok": "Got it"
+  },
+  "analysing": {
+    "cancel": "Cancel",
+    "photo": "The plate you photographed",
+    "title": "Looking at your plate",
+    "percent": "{{percent}}%",
+    "progress": "{{percent}} percent done",
+    "recognising": "Recognising the food",
+    "recognised": "Food recognised",
+    "recognisedCount": "{{foods}} foods recognised",
+    "portions": "Measuring the portions",
+    "advice": "Preparing advice for you",
+    "wait": "This takes a few seconds. Wait before you start eating."
+  },
+  "failed": {
+    "title": "I couldn't recognise the plate",
+    "text": "The photo may be dark or blurred. Try again somewhere brighter, with the whole plate in view.",
+    "retake": "Retake"
+  },
+  "limit": {
+    "title": "You've used today's plate scans",
+    "text": "We can look at up to {{scans}} plates a day. You can scan again tomorrow. Keep logging today's food by typing it.",
+    "today": "Back to Today"
+  },
+  "question": {
+    "titleTwo": "I wasn't sure about two things",
+    "titleOne": "I wasn't sure about one thing",
+    "text": "If you answer, my advice will be more accurate. Skip if you don't know.",
+    "show": "Show the advice",
+    "skip": "Skip, continue with my estimate"
+  },
+  "advice": {
+    "badge": "Dietitian's advice",
+    "budget": "Budget {{kcal}}",
+    "advised": "Advised {{kcal}} kcal",
+    "plate": "Plate {{kcal}} kcal",
+    "bar": "Advised {{advised}} kcal, budget {{budget}} kcal, plate {{plate}} kcal",
+    "whole": "{{portion}}, all of it {{kcal}} kcal",
+    "kcal": "{{kcal}} kcal",
+    "all": "All",
+    "half": "Half",
+    "leave": "Leave",
+    "grams": "{{grams}} g",
+    "protein": "Protein",
+    "carbs": "Carbs",
+    "fat": "Fat",
+    "leftAfter": "After this meal you have {{kcal}} kcal left for today.",
+    "ateAdvised": "I ate as advised",
+    "ateAll": "I ate it all",
+    "fix": "Correct the estimate"
+  },
+  "fix": {
+    "title": "Correct the estimate",
+    "text": "If something was recognised wrongly, change its amount or remove it.",
+    "name": "Name of the food",
+    "less": "Less {{name}}",
+    "more": "More {{name}}",
+    "add": "Add something missing",
+    "note": "Note for the dietitian",
+    "notePlaceholder": "E.g. the kebab was lean, the rice had butter",
+    "remember": "I'll remember your corrections and recognise this dish this way next time.",
+    "update": "Update the advice"
+  },
+  "over": {
+    "title": "No problem, let's get the day back on track together",
+    "text": "You ate the whole plate: {{plate}} kcal. Today's total is now {{total}} kcal.",
+    "label": "Above your daily target",
+    "value": "+{{kcal}}",
+    "unit": "kcal",
+    "section": "Your dietitian suggests",
+    "walk": "Walk for {{minutes}} minutes this evening",
+    "walkNote": "You make up the difference today",
+    "less": "Eat {{kcal}} kcal less tomorrow",
+    "lessDays": "Eat a little less for the next {{days}} days",
+    "lessNote": "Tomorrow's target becomes {{kcal}} kcal",
+    "none": "Do nothing",
+    "noneNote": "{{kcal}} kcal won't upset your weekly plan",
+    "ok": "OK"
+  }
+}

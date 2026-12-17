@@ -1,0 +1,113 @@
+{
+  "slots": {
+    "breakfast": "Kahvaltı",
+    "lunch": "Öğle yemeği",
+    "snack": "Ara öğün",
+    "dinner": "Akşam yemeği",
+    "evening_snack": "Gece",
+    "iftar": "İftar",
+    "sahur": "Sahur"
+  },
+  "close": "Kapat",
+  "back": "Geri",
+  "typeMeal": "Yemeği yazarak ekle",
+  "camera": {
+    "tips": "Tarama ipuçları",
+    "budget": "Bütçe {{kcal}} kcal",
+    "hint": "Tabağın tamamı kadrajda olsun",
+    "frame": "Kamera görüntüsü",
+    "plate": "Tabak",
+    "barcode": "Barkod",
+    "label": "Etiket",
+    "shutter": "Fotoğrafı çek",
+    "deniedTitle": "Kamera izni kapalı",
+    "deniedText": "Tabağınızdaki yemekleri tanıyıp porsiyon önerebilmemiz için kameraya ihtiyacımız var.",
+    "openSettings": "Ayarları aç"
+  },
+  "tips": {
+    "image": "Adana kebap tabağı çizimi",
+    "title": "En iyi tarama için",
+    "steady": "Telefonu sabit tut",
+    "light": "Bol ışıkta çek",
+    "whole": "Tabağın tamamı ve yanındakiler görünsün",
+    "ok": "Anladım"
+  },
+  "analysing": {
+    "cancel": "Vazgeç",
+    "photo": "Çekilen tabak",
+    "title": "Tabağın inceleniyor",
+    "percent": "%{{percent}}",
+    "progress": "Yüzde {{percent}} tamamlandı",
+    "recognising": "Yemekler tanınıyor",
+    "recognised": "Yemekler tanındı",
+    "recognisedCount": "{{foods}} yemek tanındı",
+    "portions": "Porsiyonlar ölçülüyor",
+    "advice": "Sana göre öneri hazırlanıyor",
+    "wait": "Birkaç saniye sürer. Tabağına başlamadan bekle."
+  },
+  "failed": {
+    "title": "Tabağı tanıyamadım",
+    "text": "Fotoğraf karanlık ya da bulanık olabilir. Daha aydınlık bir yerde, tabağın tamamı görünecek şekilde tekrar dene.",
+    "retake": "Tekrar çek"
+  },
+  "limit": {
+    "title": "Bugünlük tabak inceleme hakkın doldu",
+    "text": "Günde en fazla {{scans}} tabak inceleyebiliyoruz. Yarın yeniden çekebilirsin. Bugün yediklerini yazarak eklemeye devam et.",
+    "today": "Bugüne dön"
+  },
+  "question": {
+    "titleTwo": "İki şeyden emin olamadım",
+    "titleOne": "Bir şeyden emin olamadım",
+    "text": "Cevaplarsan önerim daha doğru olur. Bilmiyorsan geç.",
+    "show": "Öneriyi göster",
+    "skip": "Geç, tahminle devam et"
+  },
+  "advice": {
+    "badge": "Diyetisyen önerisi",
+    "budget": "Bütçe {{kcal}}",
+    "advised": "Önerilen {{kcal}} kcal",
+    "plate": "Tabak {{kcal}} kcal",
+    "bar": "Önerilen {{advised}} kcal, bütçe {{budget}} kcal, tabak {{plate}} kcal",
+    "whole": "{{portion}}, tamamı {{kcal}} kcal",
+    "kcal": "{{kcal}} kcal",
+    "all": "Tamamı",
+    "half": "Yarısı",
+    "leave": "Bırak",
+    "grams": "{{grams}} g",
+    "protein": "Protein",
+    "carbs": "Karbonhidrat",
+    "fat": "Yağ",
+    "leftAfter": "Bu öğünden sonra bugün için {{kcal}} kcal kalır.",
+    "ateAdvised": "Önerilen kadar yedim",
+    "ateAll": "Hepsini yedim",
+    "fix": "Tahmini düzelt"
+  },
+  "fix": {
+    "title": "Tahmini düzelt",
+    "text": "Yanlış tanınan bir şey varsa miktarını değiştir ya da sil.",
+    "name": "Yemeğin adı",
+    "less": "{{name}} azalt",
+    "more": "{{name}} artır",
+    "add": "Eksik bir şey ekle",
+    "note": "Diyetisyene not",
+    "notePlaceholder": "Örn. kebap yağsızdı, pilav tereyağlıydı",
+    "remember": "Düzeltmelerini hatırlarım, aynı yemeği bir dahaki sefere böyle tanırım.",
+    "update": "Öneriyi güncelle"
+  },
+  "over": {
+    "title": "Sorun değil, günü birlikte toparlayalım",
+    "text": "Tabağın tamamını yedin: {{plate}} kcal. Bugün toplam {{total}} kcal oldu.",
+    "label": "Günlük hedefin üstünde",
+    "value": "+{{kcal}}",
+    "unit": "kcal",
+    "section": "Diyetisyenin önerisi",
+    "walk": "Akşam {{minutes}} dakika yürü",
+    "walkNote": "Farkı bugün kapatırsın",
+    "less": "Yarın {{kcal}} kcal az ye",
+    "lessDays": "Önümüzdeki {{days}} gün biraz az ye",
+    "lessNote": "Yarınki hedefin {{kcal}} kcal olur",
+    "none": "Bir şey yapma",
+    "noneNote": "{{kcal}} kcal haftalık planını bozmaz",
+    "ok": "Tamam"
+  }
+}
