@@ -21,7 +21,9 @@ go-ahead on 17 December 2026 ("build it with a harness; if anything is blocking,
 decision possible"). Read `HARNESS.md` for how the build runs and
 `specs/001-ai-dietitian-app/decisions.md` for every decision taken on the way. Ticked tasks in
 `specs/001-ai-dietitian-app/tasks.md` are built and verified; the first unticked task is where
-the work continues. Done so far: setup, foundation and user story 1 (sign-up to a saved plan).
+the work continues. Done so far: setup, foundation, user story 1 (sign-up to a saved plan) and user
+story 2 (plate photo to logged meal, walked against a model stub: no real plate has been
+analysed yet). `build-state/STATE.md` is the live board of the build.
 
 | Where | What |
 |---|---|

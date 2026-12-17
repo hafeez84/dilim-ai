@@ -123,20 +123,20 @@ route so it matches `design/screens/<Board>.html` and reproduces its links".
 - [x] T045 [P] [US2] Implement the advice templates in `supabase/functions/_shared/templates.ts` for the `fitPlate` fallback
 - [x] T046 [US2] Implement `supabase/functions/meal-advice/index.ts` for the kinds `plate` and `items` until T038 passes
 - [x] T047 [US2] Add the free first advice (FR-162): skip the subscription check in `supabase/functions/_shared/guard.ts` while data-model.md `profiles.free_advice_used` is false and set it when the advice is returned
-- [ ] T048 [US2] Add the questions round trip (FR-169): `questions` in `PlateAnalysis` in `supabase/functions/_shared/schemas.ts`, the `answers` request in `supabase/functions/meal-advice/index.ts`, and screen 100 in `mobile/app/scan/question.tsx`
+- [x] T048 [US2] Add the questions round trip (FR-169): `questions` in `PlateAnalysis` in `supabase/functions/_shared/schemas.ts`, the `answers` request in `supabase/functions/meal-advice/index.ts`, and screen 100 in `mobile/app/scan/question.tsx`
 - [x] T049 [US2] Add the photo cache (FR-171): hash the photo and read and write `scan_cache` in `supabase/functions/meal-advice/index.ts`
-- [ ] T050 [P] [US2] Implement `mobile/src/lib/day.ts`: load `day_totals`, `day_target` and the day's meals, compute the next meal and its budget with `mealBudget`, keep the last result on the phone
-- [ ] T051 [US2] Build screens 21 and 27 in `mobile/app/(tabs)/index.tsx` and the tab bar in `mobile/app/(tabs)/_layout.tsx`
-- [ ] T052 [P] [US2] Build screen 39 in `mobile/app/add.tsx`
-- [ ] T053 [US2] Build screens 22 and 40 in `mobile/app/scan/index.tsx` and `mobile/app/scan/tips.tsx`: camera, the system permission of board 75, photo resized to 1,568 pixels
-- [ ] T054 [US2] Build screens 23, 41 and 90 in `mobile/app/scan/analysing.tsx`, `mobile/app/scan/failed.tsx` and `mobile/app/scan/limit.tsx`
-- [ ] T055 [US2] Build screen 24 in `mobile/app/scan/advice.tsx`: "Önerilen kadar yedim" and "Hepsini yedim" write `meals` and `meal_items`
-- [ ] T056 [US2] Build screen 42 in `mobile/app/scan/fix.tsx`, sending the kind `items`; when a corrected meal is logged, save each corrected item as the user's own food with `foods.recognised_as` (FR-170), and include the user's own foods in `supabase/functions/_shared/context.ts`
-- [ ] T057 [US2] Build screen 43 in `mobile/app/scan/over-target.tsx` with `recovery`, writing `day_adjustments`
-- [ ] T058 [P] [US2] Build screen 44 in `mobile/app/meal/[id].tsx`: view, edit, delete, save to `saved_meals`
-- [ ] T059 [US2] Implement `mobile/src/lib/offlineQueue.ts` and screen 83 in `mobile/src/components/OfflineScreen.tsx`, wired into `mobile/app/_layout.tsx`
+- [x] T050 [P] [US2] Implement `mobile/src/lib/day.ts`: load `day_totals`, `day_target` and the day's meals, compute the next meal and its budget with `mealBudget`, keep the last result on the phone
+- [x] T051 [US2] Build screens 21 and 27 in `mobile/app/(tabs)/index.tsx` and the tab bar in `mobile/app/(tabs)/_layout.tsx`
+- [x] T052 [P] [US2] Build screen 39 in `mobile/app/add.tsx`
+- [x] T053 [US2] Build screens 22 and 40 in `mobile/app/scan/index.tsx` and `mobile/app/scan/tips.tsx`: camera, the system permission of board 75, photo resized to 1,568 pixels
+- [x] T054 [US2] Build screens 23, 41 and 90 in `mobile/app/scan/analysing.tsx`, `mobile/app/scan/failed.tsx` and `mobile/app/scan/limit.tsx`
+- [x] T055 [US2] Build screen 24 in `mobile/app/scan/advice.tsx`: "Önerilen kadar yedim" and "Hepsini yedim" write `meals` and `meal_items`
+- [x] T056 [US2] Build screen 42 in `mobile/app/scan/fix.tsx`, sending the kind `items`; when a corrected meal is logged, save each corrected item as the user's own food with `foods.recognised_as` (FR-170), and include the user's own foods in `supabase/functions/_shared/context.ts`
+- [x] T057 [US2] Build screen 43 in `mobile/app/scan/over-target.tsx` with `recovery`, writing `day_adjustments`
+- [x] T058 [P] [US2] Build screen 44 in `mobile/app/meal/[id].tsx`: view, edit, delete, save to `saved_meals`
+- [x] T059 [US2] Implement `mobile/src/lib/offlineQueue.ts` and screen 83 in `mobile/src/components/OfflineScreen.tsx`, wired into `mobile/app/_layout.tsx`
 - [x] T060 [US2] Build the evaluation runner `evals/run.ts` and the set format `evals/plates/README.md` (photo and weighing protocol, manifest, recognition rate and calorie error)
-- [ ] T061 [US2] Compare boards 21 to 24, 27, 39 to 44, 75, 83, 90 and 100 with the running app and run the `specs/001-ai-dietitian-app/quickstart.md` scenario US2
+- [x] T061 [US2] Compare boards 21 to 24, 27, 39 to 44, 75, 83, 90 and 100 with the running app and run the `specs/001-ai-dietitian-app/quickstart.md` scenario US2
 
 **Checkpoint**: stories 1 and 2 together are the first release candidate
 

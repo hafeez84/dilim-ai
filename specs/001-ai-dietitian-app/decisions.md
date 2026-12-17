@@ -58,3 +58,10 @@ and the code keeps it in one place so that the change is small.
 - A day's adjustments are not capped as a sum (one row is limited to −500 kcal); check against the minimum intake when story 5 or 8 touches targets.
 - The Today board shows a streak of 11 days; the fixture has meals only on the story day, so the app shows 1. Give the fixture the earlier days when the streak board (37) is built.
 - Board 21 calls the breakfast "Menemen, peynir, ekmek" and board 44 "Menemenli kahvaltı"; a meal has one title. Settle which the boards should show when story 6 touches meal titles.
+- Controls drawn as on their boards and left without effect until their story (D33): the streak pill on Today (T099), the profile circle (T132), the calorie card's day detail (T113), barcode on the add sheet and the camera screen (T108), food search, "Eksik bir şey ekle" and every "Yemeği yazarak ekle" (T109), exercise and water (T112), the section of frequent foods on the add sheet (T110), label photo on the camera screen (T108), the saved-meals list after "Öğünlerime kaydet" (T109), the three other tabs (T074, T088, T098), "Giriş yapamıyorum" on sign-in (T131).
+- The advice screen carries no mark that the first advice is free; the first-day card of Today says it (board 27). `subscription_required`, `consent_required` and `unauthorized` return to Today until stories 7 and 8 give them their screens (D31).
+- The copy of Today kept on the phone is not cleared at sign-out yet; story 8 (sign-out, account deletion) must remove the `today:*` keys and the photo queue.
+- On the reference phone the advice screen's macro cells are partly under the pinned footer until scrolled (D25); a tighter layout of that screen is a polish item.
+- React Native logs "Sending onAnimatedValueUpdate with no listeners registered" on some cold starts (a development-only toast); not from our files as far as two builders could tell.
+- The camera screen has no live recognition of dishes (the chips of board 22): the photo is analysed after it is taken.
+

@@ -6,7 +6,7 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 `specs/001-ai-dietitian-app/tasks.md`. Unfinished files are on the branch `wip/snapshot`
 (`scripts/snapshot.sh`); each running builder keeps its own notes in `build-state/<package>.md`.
 
-**Updated**: 17 December 2026, during story 2.
+**Updated**: 17 December 2026, story 2 finished (stories 1 and 2 are the first release candidate of the plan).
 
 ## Done and committed (main)
 
@@ -18,15 +18,13 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 | Story 2, server: `meal-advice` with free first advice, questions, photo cache, stub | T038, T039, T042 to T047, T049, server part of T048 | 18 test steps; three runs over HTTP with the stub |
 | Evaluation runner and plate set format | T060 | 9 tests; dry run; never run against a real model |
 | Boards 116 and 117 (edit and delete a logged meal) | design | rendered; not reviewed by the owner |
+| Story 2, app: Today, tab bar, add sheet, meal detail with edit and delete; camera, analysing, question, advice, correction, over-target, daily limit, offline | T048, T050 to T059, T061 | `scripts/check.sh --db` passes; every board of the story compared side by side (21 to 24, 27, 39 to 44, 75, 83, 90, 100, 116, 117); the whole flow walked on the simulator against the stub |
 
-## In progress (files uncommitted, in the working tree and on `wip/snapshot`)
+## In progress
 
-| Package | Tasks | Files | State | What is left |
-|---|---|---|---|---|
-| Today, add sheet, meal detail | T050, T051, T052, T058 | `mobile/app/(tabs)/**`, `mobile/app/add.tsx`, `mobile/app/meal/**`, `mobile/src/lib/day.ts`, `meals.ts`, `mobile/src/i18n/*/{today,add,meal}.json`, icon `flame` in `Icon.tsx` | **Finished and reviewed**: the builder walked edit, delete, favourite and the stored copy; the architect compared boards 21, 27, 44, 116 and 117: match. Notes in `build-state/today.md` | Nothing to build. It is committed together with the camera flow, because `meal/[id].tsx` imports from the camera flow's `scan.ts` and its routes are registered in the camera flow's `_layout.tsx`. Then tick T050, T051, T052, T058 |
-| Camera flow | T053 to T057, T059, screen of T048 | `mobile/app/scan/**`, `mobile/app/_layout.tsx`, `mobile/src/lib/api.ts`, `scan.ts`, `scanFlow.ts`, `offlineQueue.ts`, `mobile/src/components/{OfflineScreen,RoundButton,Notice}.tsx`, `mobile/assets/dev/**`, `mobile/src/i18n/*/{scan,offline}.json` | **Built and walked end to end with the stub** (as advised: 1.865 eaten, 185 left; ate all: over-target, adjustment written; dark photo; question; correction with own food; same photo twice; offline). The architect compared boards 22, 23, 24, 41, 42, 43, 75, 83, 90, 100: match. Notes in `build-state/camera-flow.md` | The builder is making two fixes: the line "185 kcal kalır" on the advice screen moves into the pinned footer (it was cut by the buttons), and the daily cap on board 90 comes from the server's `daily_limit` error (`limit`) instead of a copied constant. Then: architect looks at the new `cmp-24.png`, runs `scripts/check.sh --db`, updates `contracts/api.md` for `limit`, commits both packages, ticks T048, T050 to T059 and T061 |
+Nothing. The working tree equals `main`.
 
-## After story 2
+## Next
 
 Story 3 (the dietitian: reminders, chat, notes; tasks from T062), then 4 (weekly menu), 5
 (weigh-in and review), 6 (other logging), 7 (subscription and the guarantee), 8 (profile and

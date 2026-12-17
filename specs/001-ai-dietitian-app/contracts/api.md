@@ -27,7 +27,7 @@ tables through the Supabase client and row-level security; they have no function
 |---|---|---|
 | `not_food`, `unreadable` | 422 | 41 Scan failed |
 | `ai_unavailable` | 503 | 41 Scan failed, with the typing option |
-| `daily_limit` | 429 | 90 Daily limit reached |
+| `daily_limit` | 429 | 90 Daily limit reached; the error carries `limit`, the route's daily cap, which the screen shows |
 | `subscription_required` | 402 | 20 Free trial; Today shows board 102 |
 | `consent_required` | 403 | 64 Privacy and data |
 | `no_changes_left` | 409 | 32 Weekly menu, change button unavailable |

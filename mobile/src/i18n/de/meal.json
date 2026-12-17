@@ -1,0 +1,32 @@
+{
+  "back": "Zurück",
+  "kcal": "kcal",
+  "grams": "{{value}} g",
+  "asAdvised": "Du hast wie empfohlen gegessen",
+  "notAsAdvised": "Du hast anders als empfohlen gegessen",
+  "item": "{{name}}, {{portion}}",
+  "edit": "Bearbeiten",
+  "save": "Mahlzeit speichern",
+  "saved": "{{name}} gespeichert",
+  "fix": {
+    "title": "Mahlzeit bearbeiten",
+    "subtitle": "Ändere die Menge, die du gegessen hast. Deine Summen passen sich an.",
+    "decrease": "Weniger {{name}}",
+    "increase": "Mehr {{name}}",
+    "addMissing": "Etwas Fehlendes hinzufügen",
+    "save": "Speichern",
+    "delete": "Mahlzeit löschen"
+  },
+  "deleteDialog": {
+    "title": "Mahlzeit löschen?",
+    "messageToday": "{{title}} und die {{kcal}} kcal werden aus deinem heutigen Protokoll entfernt. Das kann nicht rückgängig gemacht werden.",
+    "message": "{{title}} und die {{kcal}} kcal werden aus deinem Protokoll entfernt. Das kann nicht rückgängig gemacht werden.",
+    "confirm": "Mahlzeit löschen",
+    "cancel": "Abbrechen"
+  },
+  "error": {
+    "title": "Keine Internetverbindung",
+    "message": "Die Änderung wurde nicht gespeichert. Prüfe deine Internetverbindung und versuche es noch einmal.",
+    "ok": "OK"
+  }
+}

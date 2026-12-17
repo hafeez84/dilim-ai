@@ -3,6 +3,7 @@ import { config } from './config';
 import type { Lang } from './format';
 import type { OnboardingAnswers } from './onboardingStore';
 import type { Goal, HealthCondition, IsoDate, MealSlot, Pace, Sex, Workouts } from './rules';
+import type { MealAdviceRequest, MealAdviceResponse } from './scan';
 import { supabase } from './supabase';
 
 /** The error codes of api.md. */
@@ -47,14 +48,14 @@ const isServerCode = (x: unknown): x is (typeof serverCodes)[number] => serverCo
 const isRecord = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
 
 /** POST to a server function with the user's session. Without a session nothing is sent. */
-export async function callFunction<T>(name: string, body: object): Promise<ApiResult<T>> {
+export async function callFunction<T>(name: string, body: object, headers?: Record<string, string>): Promise<ApiResult<T>> {
   const fail = (code: ApiErrorCode, message: string, status: number | null = null, data = {}) =>
     ({ ok: false, error: { code, message, status, data } }) as const;
 
   const { data: auth } = await supabase.auth.getSession();
   if (!auth.session) return fail('unauthorized', 'no session');
 
-  const { data, error, response } = await supabase.functions.invoke<T>(name, { body });
+  const { data, error, response } = await supabase.functions.invoke<T>(name, { body, headers });
   if (!error) return { ok: true, data: data as T }; // null only for a 204, where T is null
   if (!response) return fail('offline', error.message);
   // The gateway answers a missing or expired session itself, with its own body shape.
@@ -142,3 +143,12 @@ export function onboardingRequest(
     language: extra.language,
   };
 }
+
+// --------------------------------------------------------------------------------- meal-advice
+
+/**
+ * A plate photo or the corrected items, answered with advice or with questions. `stubCase` names
+ * the canned reply of a run without a model key (decisions.md D29); development builds only.
+ */
+export const mealAdvice = (request: MealAdviceRequest, stubCase?: string) =>
+  callFunction<MealAdviceResponse>('meal-advice', request, __DEV__ && stubCase ? { 'x-stub-case': stubCase } : undefined);
