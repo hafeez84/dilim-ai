@@ -35,12 +35,12 @@ route so it matches `design/screens/<Board>.html` and reproduces its links".
 
 **Purpose**: an empty project that builds and runs
 
-- [ ] T001 Initialise the repository at the project root: `.gitignore` (dependencies, `.env*`, `.claude/`, build output, `supabase/.temp`) and `README.md` linking to `specs/001-ai-dietitian-app/`
-- [ ] T002 Create the Expo app with TypeScript and file-based routing in `mobile/`, with `mobile/app.config.ts` reading the product name and bundle identifiers from configuration
-- [ ] T003 Initialise Supabase in `supabase/` and set Apple, Google and e-mail code sign-in in `supabase/config.toml`
-- [ ] T004 [P] Add `mobile/.env.example` and `supabase/functions/.env.example` listing every key named in quickstart.md, with no values
-- [ ] T005 [P] Configure strict type checking and linting in `mobile/tsconfig.json`, `mobile/eslint.config.js` and `supabase/functions/deno.json`
-- [ ] T006 [P] Create the configuration modules `mobile/src/lib/config.ts` and `supabase/functions/_shared/config.ts`: product name, persona title, trial length, prices, consent text versions, invite reward
+- [x] T001 Initialise the repository at the project root: `.gitignore` (dependencies, `.env*`, `.claude/`, build output, `supabase/.temp`) and `README.md` linking to `specs/001-ai-dietitian-app/`
+- [x] T002 Create the Expo app with TypeScript and file-based routing in `mobile/`, with `mobile/app.config.ts` reading the product name and bundle identifiers from configuration
+- [x] T003 Initialise Supabase in `supabase/` and set Apple, Google and e-mail code sign-in in `supabase/config.toml`
+- [x] T004 [P] Add `mobile/.env.example` and `supabase/functions/.env.example` listing every key named in quickstart.md, with no values
+- [x] T005 [P] Configure strict type checking and linting in `mobile/tsconfig.json`, `mobile/eslint.config.js` and `supabase/functions/deno.json`
+- [x] T006 [P] Create the configuration modules `mobile/src/lib/config.ts` and `supabase/functions/_shared/config.ts`: product name, persona title, trial length, prices, consent text versions, invite reward
 
 ---
 
@@ -50,22 +50,22 @@ route so it matches `design/screens/<Board>.html` and reproduces its links".
 
 **⚠️ CRITICAL**: no user story work starts before this phase is complete
 
-- [ ] T007 Write `supabase/functions/_shared/rules.test.ts`: port every assertion of `specs/001-ai-dietitian-app/contracts/rules_check.py`, add the safety-limit property test over generated profiles, and confirm it fails
-- [ ] T008 Implement `supabase/functions/_shared/rules.ts` exactly as contracts/rules.md describes (`PARAMS` and every function) until T007 passes
-- [ ] T009 Make the app load the same file: `mobile/metro.config.js` watch folder and `mobile/src/lib/rules.ts` re-export; if the bundler cannot do it, add `scripts/sync-rules.sh` that copies the file and fails when the copies differ
-- [ ] T010 Create `supabase/migrations/0001_core.sql`: all enumerations of data-model.md and the tables `profiles`, `consents`, `plans`, `weigh_ins`, `subscriptions`, `ai_calls` with their policies. Fields with a range, length, uniqueness or write rule, all defined in data-model.md: `profiles.display_name`, `profiles.birth_date`, `profiles.height_cm`, `profiles.target_weight_kg`, `profiles.meal_times`, `profiles.reminders`, `profiles.language`, `profiles.city`, `profiles.invite_code`, `profiles.tone`, `profiles.free_advice_used`; `consents` (select and insert only); `plans.start_weight_kg`, `plans.deficit_kcal`, `plans.target_kcal`, `plans.active`; `weigh_ins.local_date`, `weigh_ins.weight_kg`, `weigh_ins.source`; `subscriptions.status`, `subscriptions.verified_at`; `ai_calls.route`
-- [ ] T011 Create `supabase/tests/rls.test.ts`: two signed-in users; for every table of T010 assert that one cannot read or write the other's rows and that `plans`, `subscriptions` and `ai_calls` cannot be written from a user session
-- [ ] T012 [P] Implement `supabase/functions/_shared/guard.ts`: user from the session token, consent check, subscription check, daily cap from `ai_calls`, secret check for cron and webhooks, and the error codes of contracts/api.md
-- [ ] T013 [P] Implement `supabase/functions/_shared/models.ts` and `supabase/functions/_shared/claude.ts`: route table of contracts/agent.md, cached system blocks, explicit effort, structured-output call, stop-reason handling, fallback header, and one `ai_calls` row per call
-- [ ] T014 [P] Implement `supabase/functions/_shared/schemas.ts`: `PlateAnalysis`, `LabelReading`, `WeekMenu`, `WeekReview` and the shared enumerations as zod schemas
-- [ ] T015 [P] Create `mobile/src/theme/tokens.ts` from board 00 (colours, type scale, radii, spacing) and load the Inter font in `mobile/app/_layout.tsx`
-- [ ] T016 [P] Build the base components in `mobile/src/components/`: `Screen.tsx`, `Button.tsx`, `Card.tsx`, `OptionRow.tsx`, `Toggle.tsx`, `TextField.tsx`, `StepProgress.tsx`, matched to boards 02 to 19
-- [ ] T017 [P] Build the overlay components in `mobile/src/components/`: `Sheet.tsx`, `ConfirmDialog.tsx`, `Toast.tsx`, `TimePickerSheet.tsx`, matched to boards 39, 49, 77 and 78
-- [ ] T018 [P] Build the data components in `mobile/src/components/`: `CalorieSummary.tsx`, `MacroBars.tsx`, `MealRow.tsx`, `TabBar.tsx`, matched to board 21
-- [ ] T019 [P] Implement `mobile/src/lib/format.ts` with a self-check: Turkish numbers (1.600, 92,0), dates ("3 Haziran 2027", "Pazartesi, 28 Aralık") and conversion to lb and ft
-- [ ] T020 [P] Set up translations in `mobile/src/lib/i18n.ts` with `mobile/src/i18n/tr.json` as the source file and `en.json` and `de.json` beside it, and write `mobile/src/i18n/keys.test.ts`, which fails when a key is missing from any of the three (FR-186)
-- [ ] T021 Implement `mobile/src/lib/supabase.ts` (client with secure session storage) and `mobile/src/lib/api.ts` (typed calls to the functions of contracts/api.md and mapping of error codes to screens)
-- [ ] T022 Implement session routing in `mobile/app/_layout.tsx`: welcome for signed-out users, tabs for signed-in users
+- [x] T007 Write `supabase/functions/_shared/rules.test.ts`: port every assertion of `specs/001-ai-dietitian-app/contracts/rules_check.py`, add the safety-limit property test over generated profiles, and confirm it fails
+- [x] T008 Implement `supabase/functions/_shared/rules.ts` exactly as contracts/rules.md describes (`PARAMS` and every function) until T007 passes
+- [x] T009 Make the app load the same file: `mobile/metro.config.js` watch folder and `mobile/src/lib/rules.ts` re-export; if the bundler cannot do it, add `scripts/sync-rules.sh` that copies the file and fails when the copies differ
+- [x] T010 Create `supabase/migrations/0001_core.sql`: all enumerations of data-model.md and the tables `profiles`, `consents`, `plans`, `weigh_ins`, `subscriptions`, `ai_calls` with their policies. Fields with a range, length, uniqueness or write rule, all defined in data-model.md: `profiles.display_name`, `profiles.birth_date`, `profiles.height_cm`, `profiles.target_weight_kg`, `profiles.meal_times`, `profiles.reminders`, `profiles.language`, `profiles.city`, `profiles.invite_code`, `profiles.tone`, `profiles.free_advice_used`; `consents` (select and insert only); `plans.start_weight_kg`, `plans.deficit_kcal`, `plans.target_kcal`, `plans.active`; `weigh_ins.local_date`, `weigh_ins.weight_kg`, `weigh_ins.source`; `subscriptions.status`, `subscriptions.verified_at`; `ai_calls.route`
+- [x] T011 Create `supabase/tests/rls.test.ts`: two signed-in users; for every table of T010 assert that one cannot read or write the other's rows and that `plans`, `subscriptions` and `ai_calls` cannot be written from a user session
+- [x] T012 [P] Implement `supabase/functions/_shared/guard.ts`: user from the session token, consent check, subscription check, daily cap from `ai_calls`, secret check for cron and webhooks, and the error codes of contracts/api.md
+- [x] T013 [P] Implement `supabase/functions/_shared/models.ts` and `supabase/functions/_shared/claude.ts`: route table of contracts/agent.md, cached system blocks, explicit effort, structured-output call, stop-reason handling, fallback header, and one `ai_calls` row per call
+- [x] T014 [P] Implement `supabase/functions/_shared/schemas.ts`: `PlateAnalysis`, `LabelReading`, `WeekMenu`, `WeekReview` and the shared enumerations as zod schemas
+- [x] T015 [P] Create `mobile/src/theme/tokens.ts` from board 00 (colours, type scale, radii, spacing) and load the Inter font in `mobile/app/_layout.tsx`
+- [x] T016 [P] Build the base components in `mobile/src/components/`: `Screen.tsx`, `Button.tsx`, `Card.tsx`, `OptionRow.tsx`, `Toggle.tsx`, `TextField.tsx`, `StepProgress.tsx`, matched to boards 02 to 19
+- [x] T017 [P] Build the overlay components in `mobile/src/components/`: `Sheet.tsx`, `ConfirmDialog.tsx`, `Toast.tsx`, `TimePickerSheet.tsx`, matched to boards 39, 49, 77 and 78
+- [x] T018 [P] Build the data components in `mobile/src/components/`: `CalorieSummary.tsx`, `MacroBars.tsx`, `MealRow.tsx`, `TabBar.tsx`, matched to board 21
+- [x] T019 [P] Implement `mobile/src/lib/format.ts` with a self-check: Turkish numbers (1.600, 92,0), dates ("3 Haziran 2027", "Pazartesi, 28 Aralık") and conversion to lb and ft
+- [x] T020 [P] Set up translations in `mobile/src/lib/i18n.ts` with `mobile/src/i18n/tr.json` as the source file and `en.json` and `de.json` beside it, and write `mobile/src/i18n/keys.test.ts`, which fails when a key is missing from any of the three (FR-186)
+- [x] T021 Implement `mobile/src/lib/supabase.ts` (client with secure session storage) and `mobile/src/lib/api.ts` (typed calls to the functions of contracts/api.md and mapping of error codes to screens)
+- [x] T022 Implement session routing in `mobile/app/_layout.tsx`: welcome for signed-out users, tabs for signed-in users
 
 **Checkpoint**: `deno test` passes for rules and row-level security; the app starts and shows an empty shell in the brand style
 
