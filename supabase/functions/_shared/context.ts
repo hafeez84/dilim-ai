@@ -2,14 +2,15 @@
 // dietitian knows about the user at one moment, in one compact JSON block for the user message.
 // It holds no name, e-mail address, user id or device identifier (Constitution III). Every number
 // in it comes from the rules module or from stored rows. Fields whose data arrives with a later
-// story are added by that story: notes (story 3), water_ml (story 6), weather (story 9); Ramadan
-// slots arrive with story 10, so the day here is the normal four-meal day.
+// story are added by that story: water_ml (story 6), weather (story 9); Ramadan slots arrive with
+// story 10, so the day here is the normal four-meal day.
 
 import { admin } from "./guard.ts";
 import {
   addDays,
   adherence,
   aheadKg,
+  type DayLog,
   dayPlan,
   daysBetween,
   mealBudget,
@@ -19,6 +20,7 @@ import {
   type PlannedMeal,
   roundTo,
   season,
+  underEating,
 } from "./rules.ts";
 import type { DaySlot } from "./schemas.ts";
 import type { Language } from "./templates.ts";
@@ -114,8 +116,12 @@ export interface UserContext {
     on_plan: number;
     planned: number;
     over_budget_by_slot: Partial<Record<MealSlot, number>>;
+    /** FR-175: two fully logged days before today under 70% of the target (rules.ts). */
+    under_eating: boolean;
   };
   weigh_ins: { date: string; kg: number }[];
+  /** The active dietitian_notes (FR-046): patterns, actions and the user's preferences. */
+  notes: string[];
   my_foods: { name: string; portion: string; kcal: number; recognised_as: string | null }[];
   recent_explanations: Partial<Record<MealSlot, string[]>>;
 }
@@ -147,7 +153,8 @@ interface PlanRow {
   target_date: string | null;
 }
 
-interface MealRow {
+/** A meal as the context and the chat tools read it (MEAL_COLUMNS). */
+export interface MealRow {
   local_date: string;
   slot: MealSlot;
   title: string;
@@ -155,6 +162,84 @@ interface MealRow {
   advised_kcal: number | null;
   ate_as_advised: boolean | null;
   meal_items: { kcal: number; eaten_fraction: number }[];
+}
+
+export const MEAL_COLUMNS = "local_date, slot, title, budget_kcal, advised_kcal, " +
+  "ate_as_advised, meal_items(kcal, eaten_fraction)";
+
+/** What was eaten of a meal: each item's kcal × eaten_fraction. */
+export function mealKcal(m: MealRow): number {
+  return Math.round(m.meal_items.reduce((sum, i) => sum + i.kcal * i.eaten_fraction, 0));
+}
+
+/**
+ * The days from `from` to `to` (inclusive), counted from the plan's start: the average of the
+ * logged days (day_totals kcal by date), adherence of the planned meals (rules.ts adherence; a
+ * meal without advice is held against its stored budget or the plan's share) and the meals over
+ * their budget by slot.
+ */
+export function summarize(
+  meals: readonly MealRow[],
+  kcalByDate: ReadonlyMap<string, number>,
+  from: string,
+  to: string,
+  plan: { start_date: string; target_kcal: number },
+) {
+  const planned: PlannedMeal[] = [];
+  const overBySlot: Partial<Record<MealSlot, number>> = {};
+  const shares = dayPlan(plan.target_kcal, false);
+  let loggedDays = 0;
+  let kcalOfLoggedDays = 0;
+  for (let d = from; d <= to; d = addDays(d, 1)) {
+    if (d < plan.start_date) continue;
+    const ofDay = meals.filter((m) => m.local_date === d);
+    if (ofDay.length > 0) {
+      loggedDays += 1;
+      kcalOfLoggedDays += kcalByDate.get(d) ?? 0;
+    }
+    for (const s of PARAMS.plannedMeals.normal) {
+      const ofSlot = ofDay.filter((m) => m.slot === s);
+      const budget = (m: MealRow) => m.budget_kcal ?? shares[s] ?? 0;
+      planned.push({
+        eatenKcal: ofSlot.length ? ofSlot.reduce((sum, m) => sum + mealKcal(m), 0) : null,
+        advisedKcal: ofSlot.length && ofSlot.every((m) => m.advised_kcal !== null)
+          ? ofSlot.reduce((sum, m) => sum + m.advised_kcal!, 0)
+          : null,
+        budgetKcal: ofSlot.length ? ofSlot.reduce((sum, m) => sum + budget(m), 0) : shares[s]!,
+      });
+    }
+    for (const m of ofDay) {
+      if (mealKcal(m) > (m.budget_kcal ?? shares[m.slot] ?? Infinity)) {
+        overBySlot[m.slot] = (overBySlot[m.slot] ?? 0) + 1;
+      }
+    }
+  }
+  const week = adherence(planned);
+  return {
+    avg_kcal: loggedDays ? roundTo(kcalOfLoggedDays / loggedDays, 10) : null,
+    logged_days: loggedDays,
+    on_plan: week.onPlan,
+    planned: week.planned,
+    over_budget_by_slot: overBySlot,
+  };
+}
+
+/** One DayLog per date with a meal: its kcal and how many planned meals it has (rules.ts
+ * underEating). */
+export function dayLogs(
+  meals: readonly { local_date: string; slot: MealSlot }[],
+  kcalByDate: ReadonlyMap<string, number>,
+): DayLog[] {
+  const slots = new Map<string, Set<MealSlot>>();
+  for (const m of meals) {
+    if (!PARAMS.plannedMeals.normal.includes(m.slot)) continue;
+    slots.set(m.local_date, (slots.get(m.local_date) ?? new Set()).add(m.slot));
+  }
+  return [...new Set(meals.map((m) => m.local_date))].map((date) => ({
+    date,
+    plannedMeals: slots.get(date)?.size ?? 0,
+    kcal: kcalByDate.get(date) ?? 0,
+  }));
 }
 
 interface TotalsRow {
@@ -204,8 +289,8 @@ export async function buildUserContext(
   const weekAgo = addDays(date, -7);
   const db = admin();
 
-  const [profileQ, planQ, weighInsQ, mealsQ, totalsQ, targetQ, foodsQ, explainedQ] = await Promise
-    .all([
+  const [profileQ, planQ, weighInsQ, mealsQ, totalsQ, targetQ, foodsQ, explainedQ, notesQ] =
+    await Promise.all([
       db.from("profiles").select(
         "sex, birth_date, height_cm, workouts, goal, target_weight_kg, health_conditions, " +
           "obstacles, exclusions, meal_times, language, ramadan_mode, tone",
@@ -217,11 +302,8 @@ export async function buildUserContext(
       db.from("weigh_ins").select("local_date, weight_kg").eq("user_id", userId)
         .lte("local_date", date).order("local_date", { ascending: false }).limit(4)
         .overrideTypes<{ local_date: string; weight_kg: number }[], { merge: false }>(),
-      db.from("meals").select(
-        "local_date, slot, title, budget_kcal, advised_kcal, ate_as_advised, " +
-          "meal_items(kcal, eaten_fraction)",
-      ).eq("user_id", userId).gte("local_date", weekAgo).lte("local_date", date)
-        .order("eaten_at").overrideTypes<MealRow[], { merge: false }>(),
+      db.from("meals").select(MEAL_COLUMNS).eq("user_id", userId).gte("local_date", weekAgo)
+        .lte("local_date", date).order("eaten_at").overrideTypes<MealRow[], { merge: false }>(),
       db.from("day_totals").select("local_date, kcal, protein_g, carbs_g, fat_g")
         .eq("user_id", userId).gte("local_date", weekAgo).lte("local_date", date)
         .overrideTypes<TotalsRow[], { merge: false }>(),
@@ -231,8 +313,12 @@ export async function buildUserContext(
       db.from("meals").select("slot, advice_text").eq("user_id", userId)
         .not("advice_text", "is", null).order("eaten_at", { ascending: false }).limit(60)
         .overrideTypes<{ slot: MealSlot; advice_text: string }[], { merge: false }>(),
+      db.from("dietitian_notes").select("text").eq("user_id", userId).is("deleted_at", null)
+        .order("created_at").overrideTypes<{ text: string }[], { merge: false }>(),
     ]);
-  for (const q of [profileQ, planQ, weighInsQ, mealsQ, totalsQ, targetQ, foodsQ, explainedQ]) {
+  for (
+    const q of [profileQ, planQ, weighInsQ, mealsQ, totalsQ, targetQ, foodsQ, explainedQ, notesQ]
+  ) {
     throwIf(q.error);
   }
   const profile = profileQ.data!;
@@ -242,8 +328,6 @@ export async function buildUserContext(
   const dayTarget = targetQ.data!.target_kcal;
 
   // Today
-  const mealKcal = (m: MealRow) =>
-    Math.round(m.meal_items.reduce((sum, i) => sum + i.kcal * i.eaten_fraction, 0));
   const todays = meals.filter((m) => m.local_date === date);
   const logged = new Set(todays.map((m) => m.slot));
   const times = profile.meal_times;
@@ -252,36 +336,9 @@ export async function buildUserContext(
   const eaten = today?.kcal ?? 0;
 
   // The last seven days before today, from the plan's start
-  const planned: PlannedMeal[] = [];
-  const overBySlot: Partial<Record<MealSlot, number>> = {};
-  const shares = dayPlan(plan.target_kcal, false);
-  let loggedDays = 0;
-  let kcalOfLoggedDays = 0;
-  for (let d = addDays(date, -7); d < date; d = addDays(d, 1)) {
-    if (d < plan.start_date) continue;
-    const ofDay = meals.filter((m) => m.local_date === d);
-    if (ofDay.length > 0) {
-      loggedDays += 1;
-      kcalOfLoggedDays += totals.get(d)?.kcal ?? 0;
-    }
-    for (const s of PARAMS.plannedMeals.normal) {
-      const ofSlot = ofDay.filter((m) => m.slot === s);
-      const budget = (m: MealRow) => m.budget_kcal ?? shares[s] ?? 0;
-      planned.push({
-        eatenKcal: ofSlot.length ? ofSlot.reduce((sum, m) => sum + mealKcal(m), 0) : null,
-        advisedKcal: ofSlot.length && ofSlot.every((m) => m.advised_kcal !== null)
-          ? ofSlot.reduce((sum, m) => sum + m.advised_kcal!, 0)
-          : null,
-        budgetKcal: ofSlot.length ? ofSlot.reduce((sum, m) => sum + budget(m), 0) : shares[s]!,
-      });
-    }
-    for (const m of ofDay) {
-      if (mealKcal(m) > (m.budget_kcal ?? shares[m.slot] ?? Infinity)) {
-        overBySlot[m.slot] = (overBySlot[m.slot] ?? 0) + 1;
-      }
-    }
-  }
-  const week = adherence(planned);
+  const kcalByDate = new Map([...totals].map(([d, t]) => [d, t.kcal]));
+  const before = meals.filter((m) => m.local_date < date);
+  const week = summarize(before, kcalByDate, weekAgo, addDays(date, -1), plan);
 
   // Weight and progress
   const latest = weighInsQ.data![0];
@@ -361,14 +418,12 @@ export async function buildUserContext(
       },
     },
     last_7_days: {
-      avg_kcal: loggedDays ? roundTo(kcalOfLoggedDays / loggedDays, 10) : null,
-      logged_days: loggedDays,
-      on_plan: week.onPlan,
-      planned: week.planned,
-      over_budget_by_slot: overBySlot,
+      ...week,
+      under_eating: underEating(dayLogs(before, kcalByDate), plan.target_kcal),
     },
     weigh_ins: weighInsQ.data!.map((w) => ({ date: w.local_date, kg: Number(w.weight_kg) }))
       .reverse(),
+    notes: notesQ.data!.map((n) => n.text),
     my_foods: myFoods,
     recent_explanations: explanations,
   };

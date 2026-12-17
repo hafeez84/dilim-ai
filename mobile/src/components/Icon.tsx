@@ -16,6 +16,10 @@ const paths = {
   /** Time picker (board 77). */
   chevronUp: 'M6 15l6-6 6 6',
   chevronDown: 'M6 9l6 6 6-6',
+  /** List rows that open another screen (board 26). */
+  chevronRight: 'M9 6l6 6-6 6',
+  /** The chat's send button (board 25). */
+  send: 'M12 19V5M6 11l6-6 6 6',
   /** Tab bar (board 21). */
   home: 'M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z',
   calendar: 'M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM4 10h16M8 3v4M16 3v4',

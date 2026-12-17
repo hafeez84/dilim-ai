@@ -5,7 +5,18 @@
 import { assert, assertEquals } from "@std/assert";
 import { fitPlate } from "./rules.ts";
 import type { DaySlot } from "./schemas.ts";
-import { adviceText, headline, LANGUAGES, slotTitle, usableExplanation } from "./templates.ts";
+import {
+  adviceText,
+  eveningMessage,
+  headline,
+  LANGUAGES,
+  missedMealMessage,
+  morningMessage,
+  nudgeMessage,
+  preMealMessage,
+  slotTitle,
+  usableExplanation,
+} from "./templates.ts";
 
 /** The reference plate (rules.md, fitPlate) and the fractions fitPlate gives it at 650 kcal. */
 const PLATE = [
@@ -108,4 +119,157 @@ Deno.test("a model explanation is used only without numbers, grading words or re
   assert(!usableExplanation("", []));
   assert(usableExplanation("Leave the bread; the kebab keeps your protein up.", []));
   assert(usableExplanation("Bademli tatlının yarısını ye.", []), "not 'bad' inside 'badem'");
+});
+
+// The dietitian's own messages of the day (agent.md, Templated messages; FR-043, FR-047, FR-175)
+
+/** Words that would praise eating little or grade a day, in the three languages (FR-174, FR-175). */
+const PRAISE =
+  /aferin|harika|tebrik|süper|bravo|mükemmel|başardın|great|well done|congrat|good job|proud|awesome|toll|prima|super|glückwunsch|gut gemacht|stolz|klasse/i;
+const GRADES =
+  /kötü|kaçamak|ceza|hak ettin|\bbad\b|cheat|punish|deserv|schlecht|sünde|straf|verdien/i;
+
+const TIMED = ["breakfast", "lunch", "snack", "dinner"] as const;
+
+Deno.test("morning greeting: board 25, with the day's target; the menu breakfast once there is a menu", () => {
+  assertEquals(
+    morningMessage("tr", { name: "Deniz", targetKcal: 2050, breakfast: "Menemen" }),
+    "Günaydın Deniz. Bugünkü hedefin 2.050 kcal. Kahvaltıda menemen var.",
+  );
+  assertEquals(
+    morningMessage("tr", { name: null, targetKcal: 2050, breakfast: null }),
+    "Günaydın. Bugünkü hedefin 2.050 kcal.",
+  );
+  assertEquals(
+    morningMessage("en", { name: "Deniz", targetKcal: 2050, breakfast: "Menemen" }),
+    "Good morning, Deniz. Your target today is 2,050 kcal. Breakfast on your menu: Menemen.",
+  );
+  assertEquals(
+    morningMessage("de", { name: null, targetKcal: 2050, breakfast: null }),
+    "Guten Morgen. Dein Ziel heute: 2.050 kcal.",
+  );
+});
+
+Deno.test("pre-meal message: board 25 and agent.md, the numbers passed in", () => {
+  const story = { slot: "dinner", minutes: 15, leftKcal: 770, budgetKcal: 650 } as const;
+  assertEquals(
+    preMealMessage("tr", story),
+    "Akşam yemeğine 15 dakika var. Bugün 770 kcal hakkın kaldı, akşam için 650 kcal ayırdım.",
+  );
+  assertEquals(
+    preMealMessage("tr", { ...story, minutes: 0 }),
+    "Akşam yemeği vakti. Bugün 770 kcal hakkın kaldı, akşam için 650 kcal ayırdım.",
+  );
+  assertEquals(
+    preMealMessage("tr", { slot: "breakfast", minutes: 10, leftKcal: 2050, budgetKcal: 480 }),
+    "Kahvaltıya 10 dakika var. Bugün 2.050 kcal hakkın kaldı, kahvaltı için 480 kcal ayırdım.",
+  );
+  assertEquals(
+    preMealMessage("tr", { ...story, leftKcal: -40, budgetKcal: 300 }),
+    "Akşam yemeğine 15 dakika var. Bugünün kalorisi doldu, akşam için yine de 300 kcal ayırdım.",
+    "never a negative number",
+  );
+  assertEquals(
+    preMealMessage("en", story),
+    "Dinner is in 15 minutes. You have 770 kcal left today; I set aside 650 kcal for dinner.",
+  );
+  assertEquals(
+    preMealMessage("de", { ...story, minutes: 1 }),
+    "In 1 Minute ist Zeit fürs Abendessen. Heute hast du noch 770 kcal, fürs Abendessen habe " +
+      "ich 650 kcal eingeplant.",
+  );
+});
+
+Deno.test("missed-meal question asks whether the user ate", () => {
+  assertEquals(
+    missedMealMessage("tr", "dinner"),
+    "Akşam yemeği kaydı görünmüyor. Yedin mi? Yediysen birlikte ekleyelim.",
+  );
+  assertEquals(
+    missedMealMessage("en", "lunch"),
+    "I don't see your lunch yet. Did you eat? If you did, let's add it.",
+  );
+  assertEquals(
+    missedMealMessage("de", "snack"),
+    "Ich sehe noch keine Zwischenmahlzeit. Hast du schon gegessen? Wenn ja, tragen wir die " +
+      "Mahlzeit zusammen ein.",
+  );
+});
+
+Deno.test("evening summary: the day's numbers, no grade", () => {
+  const day = { meals: 4, eatenKcal: 1930, targetKcal: 2050, underEating: false };
+  assertEquals(
+    eveningMessage("tr", day),
+    "Bugün 4 öğün kaydettin: toplam 1.930 kcal, hedefin 2.050 kcal.",
+  );
+  assertEquals(
+    eveningMessage("en", { ...day, meals: 1 }),
+    "You logged 1 meal today: 1,930 kcal in total, your target is 2,050 kcal.",
+  );
+  assertEquals(
+    eveningMessage("tr", { ...day, meals: 0, eatenKcal: 0 }),
+    "Bugün kayıtlı öğün görünmüyor. Yediklerini eklemek istersen buradayım.",
+  );
+});
+
+Deno.test("evening summary after two days under 70%: checks in gently, never praises (FR-175)", () => {
+  for (const lang of LANGUAGES) {
+    const day = { meals: 4, eatenKcal: 1100, targetKcal: 2050, underEating: false };
+    const plain = eveningMessage(lang, day);
+    const checked = eveningMessage(lang, { ...day, underEating: true });
+    assert(checked.startsWith(plain), lang);
+    assert(checked.length > plain.length + 40, `${lang}: a check-in is added`);
+    assert(!PRAISE.test(checked), `${lang}: ${checked}`);
+    assert(!GRADES.test(checked), `${lang}: ${checked}`);
+  }
+  assert(
+    eveningMessage("tr", { meals: 3, eatenKcal: 1100, targetKcal: 2050, underEating: true })
+      .includes("hedefinin epey altında"),
+  );
+});
+
+Deno.test("the nudge after two silent days (FR-047)", () => {
+  assertEquals(
+    nudgeMessage("tr", "Deniz"),
+    "Deniz, iki gündür öğün kaydı görmedim. Nasıl gidiyor? Bugün tek bir öğünü kaydetmen yeter, " +
+      "buradayım.",
+  );
+  assert(nudgeMessage("tr", null).startsWith("İki gündür"));
+  assert(nudgeMessage("de", null).startsWith("Seit zwei Tagen"));
+});
+
+Deno.test("every templated message exists in every language without grading or praise", () => {
+  for (const lang of LANGUAGES) {
+    const texts = [
+      morningMessage(lang, { name: "Deniz", targetKcal: 1850, breakfast: "Menemen" }),
+      morningMessage(lang, { name: null, targetKcal: 1850, breakfast: null }),
+      nudgeMessage(lang, "Deniz"),
+      nudgeMessage(lang, null),
+      ...[0, 1, 15].flatMap((meals) =>
+        [true, false].map((underEating) =>
+          eveningMessage(lang, { meals, eatenKcal: meals * 400, targetKcal: 2050, underEating })
+        )
+      ),
+      ...TIMED.flatMap((slot) => [
+        missedMealMessage(lang, slot),
+        ...[0, 1, 15].flatMap((minutes) =>
+          [-30, 0, 1280].map((leftKcal) =>
+            preMealMessage(lang, { slot, minutes, leftKcal, budgetKcal: 300 })
+          )
+        ),
+      ]),
+    ];
+    for (const text of texts) {
+      assert(text.length > 10 && text.length <= 2000, text);
+      assert(!/undefined|NaN|null|-\d/.test(text), text);
+      assert(!GRADES.test(text) && !PRAISE.test(text), text);
+    }
+  }
+});
+
+Deno.test("a model explanation that repeats one sentence of a recent one is not used (FR-174)", () => {
+  const recent = ["Lavaşı bırak, pilavın yarısını ye. Kebap protein hedefin için kalsın."];
+  assert(!usableExplanation("Ayranı iç. Kebap protein hedefin için kalsın.", recent));
+  assert(!usableExplanation("Ayranı iç.  kebap protein hedefin için kalsın!", recent), "case");
+  assert(usableExplanation("Ayranı iç, salatayı bitir. Kebabın tamamı senin.", recent));
 });

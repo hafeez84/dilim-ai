@@ -1,0 +1,29 @@
+{
+  "save": "Kaydet",
+  "notifications": {
+    "title": "Öğün vaktinde haber verelim",
+    "subtitle": "Her öğünden {{minutes}} dakika önce bildirim gelir. Tabağını çek, ne kadarını yiyeceğini söyleyelim.",
+    "weighInWhen": "Pazartesi {{time}}",
+    "allow": "Bildirimlere izin ver"
+  },
+  "mealTimes": {
+    "title": "Öğünlerini ne zaman yersin?",
+    "subtitle": "Menünü ve hatırlatmaları bu saatlere göre ayarlarız.",
+    "slots": { "breakfast": "Kahvaltı", "lunch": "Öğle yemeği", "snack": "Ara öğün", "dinner": "Akşam yemeği" },
+    "pickerTitle": { "breakfast": "Kahvaltı saati", "lunch": "Öğle yemeği saati", "snack": "Ara öğün saati", "dinner": "Akşam yemeği saati" },
+    "ramadan": "Ramazan modu (iftar ve sahur saatleri)",
+    "cancel": "Vazgeç",
+    "picker": { "hourUp": "Saati artır", "hourDown": "Saati azalt", "minuteUp": "Dakikayı artır", "minuteDown": "Dakikayı azalt" }
+  },
+  "obstacles": {
+    "title": "Seni en çok ne zorluyor?",
+    "subtitle": "Diyetisyenin sana buna göre destek olur.",
+    "options": {
+      "consistency": "Düzenli olamıyorum",
+      "portions": "Porsiyonu ayarlayamıyorum",
+      "eating_out": "Dışarıda çok yiyorum",
+      "sweets": "Tatlıdan vazgeçemiyorum",
+      "cooking": "Ne pişireceğimi bilmiyorum"
+    }
+  }
+}
