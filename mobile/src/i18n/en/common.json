@@ -1,0 +1,10 @@
+{
+  "brand": {
+    "tagline": "Your personal AI dietitian"
+  },
+  "actions": {
+    "back": "Back",
+    "continue": "Continue",
+    "notNow": "Not now"
+  }
+}

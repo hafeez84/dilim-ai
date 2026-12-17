@@ -9,6 +9,8 @@ if [ -f supabase/functions/deno.json ]; then
   (cd supabase/functions && deno check . && deno lint && deno test -A --quiet _shared/)
 fi
 if [ -f mobile/package.json ]; then
+  # the Expo SDK needs a newer Node than this machine's default: take the one in mobile/.nvmrc
+  if [ -s "$HOME/.nvm/nvm.sh" ]; then . "$HOME/.nvm/nvm.sh" && (cd mobile && nvm use >/dev/null) && export PATH="$(cd mobile && nvm which current | xargs dirname):$PATH"; fi
   (cd mobile && npx tsc --noEmit && npx expo lint)
   if ls mobile/src/lib/*.test.ts mobile/src/i18n/*.test.ts >/dev/null 2>&1; then deno test -A --quiet mobile/src/; fi
 fi

@@ -1,0 +1,10 @@
+{
+  "brand": {
+    "tagline": "Dein persönlicher KI-Ernährungsberater"
+  },
+  "actions": {
+    "back": "Zurück",
+    "continue": "Weiter",
+    "notNow": "Jetzt nicht"
+  }
+}

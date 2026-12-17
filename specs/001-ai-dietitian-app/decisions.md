@@ -26,6 +26,7 @@ and the code keeps it in one place so that the change is small.
 | D16 | 2026-12-17 | Two rules added to contracts/rules.md after the first build of `rules.ts`: a target less than 1 kg away gives a keep-the-weight plan at sign-up (it was in spec.md only), and a recovery reduction is at most 500 kcal a day (the database's limit) | The builder found both gaps. The rules contract must hold every rule, or the screens and the database disagree | Final |
 | D17 | 2026-12-17 | A user session may change only the settings columns of its own profile; everything that moves the plan (birth date, height, goal, target) goes through `plan-update`, and a name is optional | Otherwise a user could change the inputs of a plan without the plan being recomputed. No sign-up screen asks for a name | Final |
 | D18 | 2026-12-17 | The sign-in e-mail carries the six-digit code in its subject and body, in one mail written in Turkish, English and German | The hosted auth service sends one template for everyone, and the user's language is not known before sign-in | Provisional: wording to be reviewed with the legal texts |
+| D19 | 2026-12-17 | The app is built with Node 24, named in `mobile/.nvmrc`; `scripts/check.sh` switches to it through nvm. The machine's default Node is left alone | Expo SDK 58 needs Node 22.13 or newer and this machine defaults to 20; changing the default would touch the owner's other projects | Final |
 
 ## Notes for later packages
 

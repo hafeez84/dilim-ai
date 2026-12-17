@@ -1,0 +1,10 @@
+{
+  "brand": {
+    "tagline": "Sana özel yapay zekâ diyetisyen"
+  },
+  "actions": {
+    "back": "Geri",
+    "continue": "Devam et",
+    "notNow": "Şimdi değil"
+  }
+}
