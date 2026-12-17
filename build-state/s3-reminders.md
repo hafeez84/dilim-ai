@@ -20,9 +20,16 @@
 - 23:30 missed-snack notification arrived (verify/us3-reminders/fire-2330-1.png), in English: Metro reloads (other builder's edits) reset the app to the phone language, and reschedule-at-start rewrote the texts in English
 - list.sh 'once' times are now+interval-at-scheduling: approximate by the minutes since the last reschedule
 
+- 23:35 pre-dinner notification arrived (fire-2335.png; delivered-2330-2335.png shows both in Notification Center)
+- tap: a test notification (data kind pre_meal) banner tapped -> camera opened (after-tap.png); Notification Center taps could not be driven by Maestro
+- log dinner via app-eval scanFlow.logMeal (functions server down, so no camera walk): 30 -> 29, exactly missed_meal:dinner:2026-12-17 gone; deleteMeal -> back to 30, it returns
+- restored: evening on (via board 58 tap), meal_times defaults; camera permission allowed again after reinstall
+- _layout.tsx: added <Stack.Screen name="dietitian-notes" /> for the other screen builder (architect's request)
+
+- final checks: tsc 0 errors, expo lint clean, expo-doctor 20/20, deno test -A mobile/src/ 40 passed (reminderPlan 7)
+
 ## Now
-- waiting for 23:30 (missed snack) and 23:35 (pre dinner) notifications; then log dinner via app-eval (functions server not running: "name resolution failed") and check missed_meal:dinner:2026-12-17 is cancelled
-- afterwards: switch evening back on
+- done; report handed back
 
 ## Left
 - T066 notifications.ts + reminderPlan.ts (+test)

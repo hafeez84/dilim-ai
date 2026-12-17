@@ -158,7 +158,8 @@ export const localToday = (timeZone: string): IsoDate => (devNow(devClock) ?? wa
  * focused (a meal logged in the camera flow shows at once). Null until one of them answers.
  * `now` is the development-only clock of `devNow`. */
 export function useToday(now?: string): Today | null {
-  const userId = useSession().session?.user.id;
+  const { session, timeZone } = useSession();
+  const userId = session?.user.id;
   const [today, setToday] = useState<Today | null>(null);
 
   useEffect(() => {
@@ -191,7 +192,7 @@ export function useToday(now?: string): Today | null {
     return () => {
       current = false;
     };
-  }, [userId, now, focused]);
+  }, [userId, now, focused, timeZone]); // a new zone (the phone's, session.tsx) can move the day
 
   return today;
 }

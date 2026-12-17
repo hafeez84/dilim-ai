@@ -6,6 +6,7 @@ import { router } from 'expo-router';
 
 import { mealAdvice, type ApiError, type ApiErrorCode, type ApiResult } from './api';
 import type { Lang } from './format';
+import { mealLogged } from './notifications';
 import { dequeue, devOffline, enqueue, showOffline, type QueuedPhoto } from './offlineQueue';
 import { addDays, PARAMS, recovery, type IsoDate, type Recovery, type Sex } from './rules';
 import {
@@ -284,6 +285,7 @@ export async function logMeal(eaten: EatenAs, lang: Lang): Promise<OverTarget | 
     throw items.error;
   }
   s.mealId = meal.data.id;
+  mealLogged(advice.slot, date);
 
   const corrected = advice.items.filter((item) => s.recognisedAs[item.name] !== undefined);
   if (corrected.length > 0) {

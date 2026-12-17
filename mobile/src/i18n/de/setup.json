@@ -1,0 +1,29 @@
+{
+  "save": "Speichern",
+  "notifications": {
+    "title": "Wir sagen dir rechtzeitig Bescheid",
+    "subtitle": "{{minutes}} Minuten vor jeder Mahlzeit bekommst du eine Benachrichtigung. Fotografiere deinen Teller, und wir sagen dir, wie viel davon du essen sollst.",
+    "weighInWhen": "Montag {{time}}",
+    "allow": "Benachrichtigungen erlauben"
+  },
+  "mealTimes": {
+    "title": "Wann isst du deine Mahlzeiten?",
+    "subtitle": "Wir richten deinen Speiseplan und deine Erinnerungen nach diesen Zeiten.",
+    "slots": { "breakfast": "Frühstück", "lunch": "Mittagessen", "snack": "Snack", "dinner": "Abendessen" },
+    "pickerTitle": { "breakfast": "Uhrzeit fürs Frühstück", "lunch": "Uhrzeit fürs Mittagessen", "snack": "Uhrzeit für den Snack", "dinner": "Uhrzeit fürs Abendessen" },
+    "ramadan": "Ramadan-Modus (Iftar- und Sahur-Zeiten)",
+    "cancel": "Abbrechen",
+    "picker": { "hourUp": "Stunde erhöhen", "hourDown": "Stunde verringern", "minuteUp": "Minuten erhöhen", "minuteDown": "Minuten verringern" }
+  },
+  "obstacles": {
+    "title": "Was fällt dir am schwersten?",
+    "subtitle": "Dein Ernährungsberater unterstützt dich genau dabei.",
+    "options": {
+      "consistency": "Ich bleibe nicht dran",
+      "portions": "Ich bekomme die Portionen nicht hin",
+      "eating_out": "Auswärts esse ich zu viel",
+      "sweets": "Ich komme nicht von Süßem los",
+      "cooking": "Ich weiß nicht, was ich kochen soll"
+    }
+  }
+}

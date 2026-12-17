@@ -11,11 +11,12 @@
 - D41 applied: limit message has no number
 - checks: deno test -A mobile/src/ 40 pass; tsc clean; expo lint clean
 
-## Left (review follow-ups, 17 Dec late)
-- D44: deleting a pattern also deletes its action note (key action_<pattern key>); both back on refusal; walk it
-- time zone: phone zone (expo-localization) -> profiles.timezone on start/foreground (session.tsx or small module); check on sim B
-- replace paceOf copy with paceForDeficit from rules.ts when the server builder exports it
-- checks, notes, report only changes
+## Follow-ups done (17 Dec late)
+- D44: deleting a pattern deletes its action note (key action_<pattern key>) in one update; both back on error; walked: both gone, stay gone, same deleted_at in DB
+- time zone: session.tsx follows the phone zone (expo-localization) into profiles.timezone before the app opens, and on later changes (useCalendars); context exposes timeZone; chat re-syncs on change; walked: profile Istanbul -> Brussels after launch, Today 17 Dec = chat's day
+- notes screen uses paceForDeficit from rules.ts (copy removed)
+- checks: deno 40 pass, tsc clean, lint clean
+- day.ts useToday: timeZone from useSession() added to the focus effect deps (done at the coordinator's word); checks clean
 
 ## Decided
 - pure part split as chatStream.ts (+test), chat.ts does I/O (scan.ts/scanFlow.ts pattern)
