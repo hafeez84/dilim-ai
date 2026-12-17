@@ -6,5 +6,8 @@
     "back": "Geri",
     "continue": "Devam et",
     "notNow": "Şimdi değil"
+  },
+  "tabs": {
+    "today": "Bugün"
   }
 }

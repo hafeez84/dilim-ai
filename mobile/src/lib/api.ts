@@ -1,0 +1,107 @@
+// Calls to the server functions of specs/001-ai-dietitian-app/contracts/api.md.
+import type { Lang } from './format';
+import type { Goal, HealthCondition, IsoDate, MealSlot, Pace, Sex, Workouts } from './rules';
+import { supabase } from './supabase';
+
+/** The error codes of api.md. */
+const serverCodes = [
+  'not_food',
+  'unreadable',
+  'ai_unavailable',
+  'daily_limit',
+  'subscription_required',
+  'consent_required',
+  'no_changes_left',
+  'invalid',
+  'unauthorized',
+  'not_found',
+  'internal',
+] as const;
+
+/** Plus two the app gives itself: `offline` (no answer) and `unknown` (an answer without a known
+ * code). The app also gives `unauthorized` itself when there is no session: then nothing is sent. */
+export type ApiErrorCode = (typeof serverCodes)[number] | 'offline' | 'unknown';
+
+/** `data` holds the other fields of the error object, such as `renews_on` of `no_changes_left`. */
+export type ApiError = { code: ApiErrorCode; message: string; status: number | null; data: Record<string, unknown> };
+
+export type ApiResult<T> = { ok: true; data: T } | { ok: false; error: ApiError };
+
+/** The screen that shows each code (api.md table, routes from screens.md). The others are shown
+ * on the screen that sent the request: `invalid` inline, `not_found` as its empty state,
+ * `internal`, `offline` and `unknown` as the general retry message. */
+export const errorRoute: Partial<Record<ApiErrorCode, string>> = {
+  not_food: '/scan/failed', // 41
+  unreadable: '/scan/failed', // 41
+  ai_unavailable: '/scan/failed', // 41, with the typing option
+  daily_limit: '/scan/limit', // 90
+  subscription_required: '/paywall', // 20 (Today shows board 102)
+  consent_required: '/profile/privacy', // 64
+  no_changes_left: '/menu', // 32, change button unavailable
+  unauthorized: '/sign-in', // 70
+};
+
+const isServerCode = (x: unknown): x is (typeof serverCodes)[number] => serverCodes.some((c) => c === x);
+const isRecord = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
+
+/** POST to a server function with the user's session. Without a session nothing is sent. */
+export async function callFunction<T>(name: string, body: object): Promise<ApiResult<T>> {
+  const fail = (code: ApiErrorCode, message: string, status: number | null = null, data = {}) =>
+    ({ ok: false, error: { code, message, status, data } }) as const;
+
+  const { data: auth } = await supabase.auth.getSession();
+  if (!auth.session) return fail('unauthorized', 'no session');
+
+  const { data, error, response } = await supabase.functions.invoke<T>(name, { body });
+  if (!error) return { ok: true, data: data as T }; // null only for a 204, where T is null
+  if (!response) return fail('offline', error.message);
+
+  const json: unknown = await response.json().catch(() => null);
+  const { code, message, ...rest } = isRecord(json) && isRecord(json.error) ? json.error : {};
+  if (!isServerCode(code)) return fail('unknown', error.message, response.status);
+  return fail(code, typeof message === 'string' ? message : '', response.status, rest);
+}
+
+// ------------------------------------------------------------------------ onboarding-complete
+
+export type Obstacle = 'consistency' | 'portions' | 'eating_out' | 'sweets' | 'cooking';
+export type Exclusion = 'meat_poultry' | 'seafood' | 'gluten' | 'lactose' | 'nuts';
+
+export interface OnboardingRequest {
+  display_name?: string;
+  sex: Sex;
+  birth_date: IsoDate;
+  height_cm: number;
+  workouts: Workouts;
+  weight_kg: number;
+  goal: Goal;
+  target_weight_kg: number | null;
+  health_conditions: HealthCondition[];
+  obstacles: Obstacle[];
+  exclusions: Exclusion[];
+  /** "HH:MM" per meal. */
+  meal_times: Partial<Record<MealSlot, string>>;
+  pace: Pace;
+  /** Text versions the user accepted (config.consentTextVersions); marketing is a yes or no. */
+  consents: { terms: string; health_data: string; marketing: boolean };
+  local_date: IsoDate;
+  timezone: string;
+  language: Lang;
+}
+
+export interface OnboardingResponse {
+  plan: {
+    target_kcal: number;
+    protein_g: number;
+    carbs_g: number;
+    fat_g: number;
+    deficit_kcal: number;
+    /** Null when the plan keeps the weight. */
+    target_date: IsoDate | null;
+    days: number | null;
+  };
+  menu_status: 'preparing';
+}
+
+export const completeOnboarding = (request: OnboardingRequest) =>
+  callFunction<OnboardingResponse>('onboarding-complete', request);

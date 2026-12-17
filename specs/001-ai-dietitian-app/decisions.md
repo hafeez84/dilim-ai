@@ -29,6 +29,9 @@ and the code keeps it in one place so that the change is small.
 | D19 | 2026-12-17 | The app is built with Node 24, named in `mobile/.nvmrc`; `scripts/check.sh` switches to it through nvm. The machine's default Node is left alone | Expo SDK 58 needs Node 22.13 or newer and this machine defaults to 20; changing the default would touch the owner's other projects | Final |
 | D20 | 2026-12-17 | Screens are compared with the boards on the "iPhone 17e" simulator | Its screen is 390×844 points, exactly the size of the boards, so a screenshot and a board can be laid side by side without scaling | Final |
 | D21 | 2026-12-17 | `ai_calls` records cache writes in their own column; the first migration is edited in place while nothing is deployed | Cache writes cost more than plain input; adding them to the input count would make the measured cost per user wrong | Final |
+| D22 | 2026-12-17 | `onboarding-complete` returns `menu_status: "none"` until story 4 creates the first menu; the fields asked later in context (obstacles, exclusions, meal times) are optional in its request | The menu tables do not exist before story 4, and FR-161 moved those questions out of sign-up | Until story 4 |
+| D23 | 2026-12-17 | `onboarding-complete` is idempotent: a second call for a user who already has a profile returns the existing plan | A lost response must not leave a new user stuck between an account and a plan | Final |
+| D24 | 2026-12-17 | Each function is two files: `handler.ts` exports the handler, `index.ts` only serves it. Tests call the handler directly with a real session and real rows; each function also gets one run over HTTP through the local edge runtime | Importing a file that starts a server cannot be tested; calling the handler keeps the gate fast and still exercises the database | Final |
 
 ## Notes for later packages
 

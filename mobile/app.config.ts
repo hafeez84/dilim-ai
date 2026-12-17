@@ -30,6 +30,8 @@ export default (): ExpoConfig => ({
   },
   plugins: [
     'expo-router',
+    // Keeps the session out of Android backups; no Face ID text, the app does not use Face ID.
+    ['expo-secure-store', { faceIDPermission: false }],
     ['expo-splash-screen', { backgroundColor: canvas }],
   ],
   experiments: { typedRoutes: true },
