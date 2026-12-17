@@ -1,5 +1,7 @@
 // Calls to the server functions of specs/001-ai-dietitian-app/contracts/api.md.
+import { config } from './config';
 import type { Lang } from './format';
+import type { OnboardingAnswers } from './onboardingStore';
 import type { Goal, HealthCondition, IsoDate, MealSlot, Pace, Sex, Workouts } from './rules';
 import { supabase } from './supabase';
 
@@ -55,6 +57,8 @@ export async function callFunction<T>(name: string, body: object): Promise<ApiRe
   const { data, error, response } = await supabase.functions.invoke<T>(name, { body });
   if (!error) return { ok: true, data: data as T }; // null only for a 204, where T is null
   if (!response) return fail('offline', error.message);
+  // The gateway answers a missing or expired session itself, with its own body shape.
+  if (response.status === 401) return fail('unauthorized', error.message, 401);
 
   const json: unknown = await response.json().catch(() => null);
   const { code, message, ...rest } = isRecord(json) && isRecord(json.error) ? json.error : {};
@@ -77,10 +81,11 @@ export interface OnboardingRequest {
   goal: Goal;
   target_weight_kg: number | null;
   health_conditions: HealthCondition[];
-  obstacles: Obstacle[];
-  exclusions: Exclusion[];
+  /** Asked later in context (FR-161); optional here (decisions.md D22). */
+  obstacles?: Obstacle[];
+  exclusions?: Exclusion[];
   /** "HH:MM" per meal. */
-  meal_times: Partial<Record<MealSlot, string>>;
+  meal_times?: Partial<Record<MealSlot, string>>;
   pace: Pace;
   /** Text versions the user accepted (config.consentTextVersions); marketing is a yes or no. */
   consents: { terms: string; health_data: string; marketing: boolean };
@@ -100,8 +105,40 @@ export interface OnboardingResponse {
     target_date: IsoDate | null;
     days: number | null;
   };
-  menu_status: 'preparing';
+  /** "none" until story 4 creates menus (decisions.md D22). */
+  menu_status: 'none' | 'preparing';
 }
 
 export const completeOnboarding = (request: OnboardingRequest) =>
   callFunction<OnboardingResponse>('onboarding-complete', request);
+
+/**
+ * The request from the answers kept on the phone, or null while one the plan needs is missing.
+ * The plan starts on the day it was shown (`startDate`); the answers asked later in context are
+ * left out (decisions.md D22). Accepting the account screen's two required boxes is the consent.
+ */
+export function onboardingRequest(
+  answers: OnboardingAnswers,
+  extra: { marketing: boolean; language: Lang; timezone: string; displayName?: string },
+): OnboardingRequest | null {
+  const { sex, workouts, birthDate, heightCm, weightKg10, goal, targetKg10, startDate } = answers;
+  const pace = answers.pace ?? (goal === 'keep' ? 'keep' : undefined);
+  if (!sex || !workouts || !birthDate || !heightCm || !weightKg10 || !goal || !pace || !startDate) return null;
+  if (goal !== 'keep' && targetKg10 === undefined) return null;
+  return {
+    ...(extra.displayName ? { display_name: extra.displayName.slice(0, 40) } : {}),
+    sex,
+    birth_date: birthDate,
+    height_cm: heightCm,
+    workouts,
+    weight_kg: weightKg10 / 10,
+    goal,
+    target_weight_kg: goal === 'keep' || targetKg10 === undefined ? null : targetKg10 / 10,
+    health_conditions: answers.healthConditions ?? [],
+    pace,
+    consents: { terms: config.consentTextVersions.terms, health_data: config.consentTextVersions.health_data, marketing: extra.marketing },
+    local_date: startDate,
+    timezone: extra.timezone,
+    language: extra.language,
+  };
+}

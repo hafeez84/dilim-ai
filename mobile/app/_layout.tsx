@@ -28,24 +28,34 @@ function Routes() {
     [fontFamily[600]]: Inter_600SemiBold,
     [fontFamily[700]]: Inter_700Bold,
   });
-  const { loading, session } = useSession();
+  const { loading, session, hasProfile } = useSession();
   const ready = (fontsLoaded || fontError !== null) && !loading;
 
   useEffect(() => {
     if (ready) SplashScreen.hide();
   }, [ready]);
 
-  // The splash stays until the fonts and the stored session are both read.
+  // The splash stays until the fonts, the stored session and, when signed in, whether the plan is
+  // saved are all known.
   if (!ready) return null;
 
-  // Signed out: the welcome route; signed in: the tabs. Routes outside both guards (app/dev/,
-  // development builds only) are reachable either way.
+  // Three states. Signed out: the welcome screen, the questions and sign-in/sign-up. Signed in with
+  // a saved plan: the tabs. Signed in without one (the plan was never saved, or saving failed):
+  // only the questions and the account screen, which saves it (app/(auth)/_layout.tsx narrows
+  // this further). While a new sign-in's profile is read (hasProfile null) the user stays where
+  // they are. Routes outside every guard (app/dev/, development builds only) are always reachable.
+  const signedIn = session !== null;
+  const planSaved = signedIn && hasProfile === true;
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.canvas } }}>
-      <Stack.Protected guard={!session} redirectTo="(tabs)">
+      <Stack.Protected guard={!signedIn} redirectTo={planSaved ? '(tabs)' : '(auth)'}>
         <Stack.Screen name="index" />
       </Stack.Protected>
-      <Stack.Protected guard={!!session} redirectTo="index">
+      <Stack.Protected guard={!planSaved}>
+        <Stack.Screen name="(auth)" />
+        <Stack.Screen name="(onboarding)" />
+      </Stack.Protected>
+      <Stack.Protected guard={planSaved}>
         <Stack.Screen name="(tabs)" />
       </Stack.Protected>
     </Stack>

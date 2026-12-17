@@ -16,7 +16,12 @@ slice, which is what the logo shows.
 
 ## State (17 December 2026)
 
-Design, specification and food list are done; no app code exists.
+Design, specification and food list are done. **The build has started**: the owner gave the
+go-ahead on 17 December 2026 ("build it with a harness; if anything is blocking, make the best
+decision possible"). Read `HARNESS.md` for how the build runs and
+`specs/001-ai-dietitian-app/decisions.md` for every decision taken on the way. Ticked tasks in
+`specs/001-ai-dietitian-app/tasks.md` are built and verified; the first unticked task is where
+the work continues. Done so far: setup, foundation and user story 1 (sign-up to a saved plan).
 
 | Where | What |
 |---|---|
@@ -24,6 +29,9 @@ Design, specification and food list are done; no app code exists.
 | `design/screens/<Board>.html` | One plain HTML file per board (inline styles, Turkish copy); the source of truth for the UI |
 | `design/boards.json` | The index: number, title, row, route, story |
 | `design/build.py` | Checks links, rebuilds `index.html` and `screens.md`; `--png` renders `design/png/` |
+| `mobile/` | The Expo app (SDK 58, Node 24 through `mobile/.nvmrc`) |
+| `supabase/` | Migrations, Edge Functions and their tests; runs locally with `supabase start` |
+| `scripts/check.sh` | The gate: design, rules, food list, type check, lint, all tests (`--db` resets the local database first) |
 | `.specify/memory/constitution.md` | Eight rules everything follows |
 | `specs/001-ai-dietitian-app/` | spec (103 requirements), plan, research, data model, contracts, screens, quickstart, 167 tasks |
 | `data/foods/` | The food list: 305 Turkish foods as recipes, computed from USDA data, in Turkish, English and German. Read its README |
@@ -61,7 +69,8 @@ reference only.
 - Each screen keeps one main job. Cut secondary content instead of shrinking it.
 - "Make no mistakes": verify by rendering (look at the PNGs) and by running the checks before
   reporting. Say plainly what was not verified.
-- The owner confirms each stage before the next starts: screens, then specification, then build.
+- The owner confirmed screens, then specification, then gave the go-ahead to build. During the
+  build, decisions are taken by the architect and recorded, not asked back (see `HARNESS.md`).
 - Plain, short answers. The owner writes informally and in English; the app's copy is Turkish.
 - **Commit and push every finished piece of work** (standing instruction, 17 December 2026) to
   the private repository `github.com/hafeez84/dilim-ai`, branch `main`. The local folder stays
@@ -88,8 +97,8 @@ reference only.
 
 ## Open decisions (owner said: later)
 
-1. **Go-ahead to build, and the stack**: Expo (one codebase for iOS and Android), Supabase,
-   Claude. Supabase was the owner's wish; Expo is proposed and not yet confirmed.
+1. **An Anthropic API key and the owner's approval of evaluation cost.** Every model call is
+   stubbed in tests; no real plate has been analysed yet.
 2. **Scope of the first release**: proposed stories 1 to 8; themes, Ramadan mode, health data,
    groups, widget and invitations after. Ramadan 2027 starts around 8 February 2027 (my
    estimate, not verified), which may pull Ramadan mode forward.
@@ -109,14 +118,13 @@ reference only.
    Turkey (other currencies, EU data-protection law) is not decided.
 10. **Real food photographs** for the welcome screen and store pages, or the drawings.
 
-## Next steps once the owner confirms
+## Next steps
 
-1. `specs/001-ai-dietitian-app/tasks.md`, Phases 1 and 2: project setup, then the rules module
-   and its tests (port `rules_check.py`).
-2. User stories 1 and 2 (plan at sign-up, plate advice), then the dietitian agent
-   (`contracts/agent.md`).
-3. The spec-kit commands are installed for Claude Code in `.claude/skills/` (`/speckit-analyze`,
-   `/speckit-implement`).
+Continue the build with the harness at the first unticked task of
+`specs/001-ai-dietitian-app/tasks.md` (story order: 2 plate advice, 3 dietitian, 4 weekly menu,
+5 weigh-in, 6 other logging, 7 subscription, 8 profile and privacy, then 9 to 13). Apple and
+Google developer accounts, a RevenueCat account and an Anthropic key are needed before the
+parts that depend on them can be tested for real.
 
 ## Notes
 

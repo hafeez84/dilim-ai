@@ -84,19 +84,19 @@ route so it matches `design/screens/<Board>.html` and reproduces its links".
 ### Implementation for User Story 1
 
 - [x] T024 [US1] Implement `supabase/functions/onboarding-complete/index.ts`: validate, recompute with `rules.ts`, write `profiles`, `consents`, `weigh_ins` and `plans` in one transaction
-- [ ] T025 [P] [US1] Implement `mobile/src/lib/onboardingStore.ts`: answers kept on the phone, the step to resume at, cleared after sign-up (FR-009)
-- [ ] T026 [P] [US1] Build screen 01 in `mobile/app/index.tsx`, with the number of questions, the trial length and the yearly price taken from `mobile/src/lib/config.ts` (FR-160)
-- [ ] T027 [US1] Build the flow shell with progress and back in `mobile/app/(onboarding)/_layout.tsx`: nine question screens, with the branches for the goals keep (skip 08 and 10) and gain
-- [ ] T028 [P] [US1] Build screens 02, 03 and 07 in `mobile/app/(onboarding)/sex.tsx`, `workouts.tsx` and `goal.tsx`
-- [ ] T029 [P] [US1] Build screens 04, 05 and 06 in `mobile/app/(onboarding)/birth-date.tsx`, `height.tsx` and `weight.tsx`, with the under-18 stop of board 88
-- [ ] T030 [US1] Build screen 08 in `mobile/app/(onboarding)/target-weight.tsx` using `bmi` and `minimumTargetKg10`
-- [ ] T031 [P] [US1] Build screen 09 in `mobile/app/(onboarding)/health-conditions.tsx`
-- [ ] T032 [US1] Build screens 10, 84, 85, 86 and 87 in `mobile/app/(onboarding)/pace.tsx` from `paceOptions`: three options, restricted mode, the two no-deficit notices and the two gain options
-- [ ] T033 [US1] Build screens 18 and 89 in `mobile/app/(onboarding)/plan-ready.tsx` from the local rules result
-- [ ] T034 [US1] Implement `mobile/src/lib/auth.ts`: Apple and Google through the system sheets, e-mail through a six-digit code, sign-out
-- [ ] T035 [US1] Build screen 19 in `mobile/app/(auth)/sign-up.tsx`: three consent boxes, sign-up, the call to `onboarding-complete`, then Today with the free first plate (board 27)
-- [ ] T036 [P] [US1] Build screens 70, 71 and 72 in `mobile/app/(auth)/sign-in.tsx`, `email.tsx` and `email-code.tsx` with the 60-second resend
-- [ ] T037 [US1] Compare boards 01 to 10, 18, 19, 70 to 72 and 84 to 89 with the running app side by side and run the `specs/001-ai-dietitian-app/quickstart.md` scenario US1
+- [x] T025 [P] [US1] Implement `mobile/src/lib/onboardingStore.ts`: answers kept on the phone, the step to resume at, cleared after sign-up (FR-009)
+- [x] T026 [P] [US1] Build screen 01 in `mobile/app/index.tsx`, with the number of questions, the trial length and the yearly price taken from `mobile/src/lib/config.ts` (FR-160)
+- [x] T027 [US1] Build the flow shell with progress and back in `mobile/app/(onboarding)/_layout.tsx`: nine question screens, with the branches for the goals keep (skip 08 and 10) and gain
+- [x] T028 [P] [US1] Build screens 02, 03 and 07 in `mobile/app/(onboarding)/sex.tsx`, `workouts.tsx` and `goal.tsx`
+- [x] T029 [P] [US1] Build screens 04, 05 and 06 in `mobile/app/(onboarding)/birth-date.tsx`, `height.tsx` and `weight.tsx`, with the under-18 stop of board 88
+- [x] T030 [US1] Build screen 08 in `mobile/app/(onboarding)/target-weight.tsx` using `bmi` and `minimumTargetKg10`
+- [x] T031 [P] [US1] Build screen 09 in `mobile/app/(onboarding)/health-conditions.tsx`
+- [x] T032 [US1] Build screens 10, 84, 85, 86 and 87 in `mobile/app/(onboarding)/pace.tsx` from `paceOptions`: three options, restricted mode, the two no-deficit notices and the two gain options
+- [x] T033 [US1] Build screens 18 and 89 in `mobile/app/(onboarding)/plan-ready.tsx` from the local rules result
+- [x] T034 [US1] Implement `mobile/src/lib/auth.ts`: Apple and Google through the system sheets, e-mail through a six-digit code, sign-out
+- [x] T035 [US1] Build screen 19 in `mobile/app/(auth)/sign-up.tsx`: three consent boxes, sign-up, the call to `onboarding-complete`, then Today with the free first plate (board 27)
+- [x] T036 [P] [US1] Build screens 70, 71 and 72 in `mobile/app/(auth)/sign-in.tsx`, `email.tsx` and `email-code.tsx` with the 60-second resend
+- [x] T037 [US1] Compare boards 01 to 10, 18, 19, 70 to 72 and 84 to 89 with the running app side by side and run the `specs/001-ai-dietitian-app/quickstart.md` scenario US1
 
 **Checkpoint**: a user can sign up and owns a plan; nothing else is needed to demonstrate it
 

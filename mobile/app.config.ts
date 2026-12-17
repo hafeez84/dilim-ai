@@ -20,8 +20,9 @@ export default (): ExpoConfig => ({
   ios: {
     bundleIdentifier: config.bundleId,
     supportsTablet: false,
-    // Capability only; the button stays hidden until the provider is switched on (D26).
-    usesAppleSignIn: true,
+    // The entitlement follows the provider flag (D26, D28): while Apple is off the build needs no
+    // signing certificate for it. Switching the flag on needs a rebuild.
+    usesAppleSignIn: config.authProviders.apple,
     infoPlist: {
       // Turkish is the fallback; locales/ holds the text per phone language (board 75).
       NSCameraUsageDescription: tr.ios.NSCameraUsageDescription,

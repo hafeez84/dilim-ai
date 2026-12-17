@@ -14,6 +14,11 @@ export const config = {
   /** Shown only until the store answers with its own prices. */
   fallbackPrices: { yearly: 849.99, monthly: 149.99, currency: 'TRY' },
   guaranteeDays: 30,
+  /** Sign-in providers besides the e-mail code; a button shows only when its provider is on (D26). */
+  authProviders: { apple: false, google: false },
+  /** The e-mail code: a new one after 60 seconds (FR-010); its lifetime is `otp_expiry` in
+   * supabase/config.toml, change both together. */
+  emailCode: { length: 6, resendSeconds: 60, expirySeconds: 3600 },
   /** Version of each consent text, stored with every consents row (data-model.md). */
   consentTextVersions: {
     terms: '2026-12-17',

@@ -1,0 +1,159 @@
+{
+  "units": {
+    "cm": "cm",
+    "kg": "kg",
+    "kcal": "kcal",
+    "g": "g"
+  },
+  "sex": {
+    "title": "What is your sex?",
+    "subtitle": "We use it to calculate your daily calorie needs.",
+    "male": "Male",
+    "female": "Female",
+    "unspecified": "Prefer not to say"
+  },
+  "workouts": {
+    "title": "How many days a week do you work out?",
+    "subtitle": "We'll set up your plan accordingly.",
+    "0-2": { "label": "0-2 days", "description": "I move now and then" },
+    "3-5": { "label": "3-5 days", "description": "I work out regularly" },
+    "6+": { "label": "6 days or more", "description": "I train hard" }
+  },
+  "birthDate": {
+    "title": "When were you born?",
+    "subtitle": "Your age affects your daily calorie needs.",
+    "day": "Day",
+    "month": "Month",
+    "year": "Year",
+    "close": "Close"
+  },
+  "underAge": {
+    "title": "{{product}} is for people aged {{age}} and over",
+    "text": "Cutting calories while you are still growing can harm your health. If you have a goal about what you eat, talk to a doctor or a dietitian together with your family.",
+    "fix": "Correct my birth date",
+    "restart": "Back to the start"
+  },
+  "height": {
+    "title": "How tall are you?",
+    "subtitle": "We use it to calculate your daily calorie needs.",
+    "label": "Height",
+    "decrease": "Decrease by 1 cm",
+    "increase": "Increase by 1 cm"
+  },
+  "weight": {
+    "title": "How much do you weigh now?",
+    "subtitle": "Enter your weight from the morning, before you eat.",
+    "label": "Weight",
+    "decrease": "Decrease by 0.1 kg",
+    "increase": "Increase by 0.1 kg"
+  },
+  "goal": {
+    "title": "What is your goal?",
+    "subtitle": "We build your calorie plan around this goal.",
+    "lose": "Lose weight",
+    "keep": "Keep my weight",
+    "gain": "Gain weight"
+  },
+  "target": {
+    "title": "What is your target weight?",
+    "subtitle": "You weigh {{weight}}\u00a0kg now.",
+    "label": "Target weight",
+    "decrease": "Decrease by 0.5 kg",
+    "increase": "Increase by 0.5 kg",
+    "lose": "Losing <hl>{{kg}}\u00a0kg</hl> starts with a plan",
+    "gain": "Gaining <hl>{{kg}}\u00a0kg</hl> starts with a plan",
+    "bmiDown": "Your body mass index will go down from {{from}} to {{to}}. The healthy range is {{low}} to {{high}}.",
+    "bmiUp": "Your body mass index will go up from {{from}} to {{to}}. The healthy range is {{low}} to {{high}}.",
+    "nearTitle": "Your target is very close to your weight",
+    "near": "The difference is less than {{kg}}\u00a0kg, so we will build a plan that keeps your weight.",
+    "tooLowTitle": "This target is below the healthy range",
+    "tooLow": "At this weight your body mass index would be {{bmi}}; it should be at least {{low}}. For your height the lowest target is {{min}}\u00a0kg."
+  },
+  "health": {
+    "title": "Is there anything we should keep in mind?",
+    "subtitle": "We'll build your plan more carefully around it. You can choose more than one.",
+    "conditions": {
+      "diabetes": "Diabetes",
+      "hypertension": "High blood pressure",
+      "heart_kidney": "Heart or kidney disease",
+      "thyroid": "Thyroid",
+      "pregnancy_breastfeeding": "Pregnancy or breastfeeding",
+      "eating_disorder_history": "History of eating disorders"
+    },
+    "none": "None",
+    "note": "If any of these apply, we turn off the fast plan and give more cautious advice. {{product}} does not diagnose or suggest treatment. What your doctor says always comes first."
+  },
+  "pace": {
+    "title": "How fast do you want to reach your goal?",
+    "ways": {
+      "lose1": "There is one way to get from {{from}}\u00a0kg down to {{to}}\u00a0kg.",
+      "lose2": "There are two ways to get from {{from}}\u00a0kg down to {{to}}\u00a0kg.",
+      "lose3": "There are three ways to get from {{from}}\u00a0kg down to {{to}}\u00a0kg.",
+      "gain": "There are two ways to get from {{from}}\u00a0kg up to {{to}}\u00a0kg."
+    },
+    "names": {
+      "fast": "Fast",
+      "balanced": "Balanced",
+      "slow": "Slow"
+    },
+    "recommended": "Recommended",
+    "hardest": "Hardest",
+    "easiest": "Easiest",
+    "days": "{{days}} days",
+    "targetDate": "Target date: {{date}}",
+    "perDay": "{{kcal}}\u00a0kcal a day · about {{kg}}\u00a0kg a week",
+    "safety": "The shortest time follows the safe limits: a daily deficit of at most {{deficit}}\u00a0kcal and a daily intake of at least {{intake}}\u00a0kcal.",
+    "restrictedSafety": "With a health condition, the daily deficit is at most {{deficit}}\u00a0kcal. What your doctor says always comes first.",
+    "gainSafety": "Weight gained faster is mostly fat. That is why the daily surplus is at most {{surplus}}\u00a0kcal.",
+    "restricted": {
+      "diabetes": "Because you mentioned diabetes, we turned off the fast plan. Talk to your doctor before you start.",
+      "hypertension": "Because you mentioned high blood pressure, we turned off the fast plan. Talk to your doctor before you start.",
+      "heart_kidney": "Because you mentioned heart or kidney disease, we turned off the fast plan. Talk to your doctor before you start.",
+      "thyroid": "Because you mentioned a thyroid condition, we turned off the fast plan. Talk to your doctor before you start.",
+      "several": "Because of the health conditions you mentioned, we turned off the fast plan. Talk to your doctor before you start."
+    },
+    "continue": {
+      "fast": "Continue with the fast plan",
+      "balanced": "Continue with the balanced plan",
+      "slow": "Continue with the slow plan"
+    },
+    "pregnancy": {
+      "title": "We don't make weight-loss plans at this time",
+      "text": "Cutting calories during pregnancy and breastfeeding can harm you and your baby. We are building your plan to keep your weight.",
+      "keepPlan": "Weight-keeping plan · no calorie deficit",
+      "fine": "Your needs change at this time. Your doctor or dietitian decides the right amount, and what they say always comes first."
+    },
+    "eating": {
+      "title": "We don't suggest a plan that restricts calories for you",
+      "text": "You told us you have a history of eating disorders. Plans that restrict calories may not be good for you. If you like, you can continue with a plan built on regular meals that keeps your weight.",
+      "notice": "We suggest you talk to a doctor or a psychologist first. They know the best way for you."
+    },
+    "keep": "Continue and keep my weight",
+    "change": "Change my answer"
+  },
+  "plan": {
+    "ready": "Your plan is ready",
+    "lose": "You'll lose <hl>{{kg}}\u00a0kg</hl> by {{date}}",
+    "gain": "You'll gain <hl>{{kg}}\u00a0kg</hl> by {{date}}",
+    "keep": "Your daily target to <hl>keep</hl> your weight is ready",
+    "names": {
+      "fast": "Fast plan",
+      "balanced": "Balanced plan",
+      "slow": "Slow plan"
+    },
+    "summary": "{{plan}} · {{days}} days · about {{kg}}\u00a0kg a week",
+    "keepSummary": "Keeping plan · no end date",
+    "target": "Your daily target",
+    "protein": "Protein",
+    "carbs": "Carbs",
+    "fat": "Fat",
+    "how": "How do you reach your goal?",
+    "howKeep": "How do you keep your weight?",
+    "photo": "Photograph your plate before every meal",
+    "portion": "Follow your dietitian's portion advice",
+    "menu": "Follow your weekly menu",
+    "weigh": "Weigh yourself every Monday and update your plan",
+    "weighKeep": "Weigh yourself every Monday; if your weight changes, we'll update your plan",
+    "start": "Let's start"
+  }
+}

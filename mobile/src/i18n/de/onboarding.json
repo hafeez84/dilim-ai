@@ -1,0 +1,159 @@
+{
+  "units": {
+    "cm": "cm",
+    "kg": "kg",
+    "kcal": "kcal",
+    "g": "g"
+  },
+  "sex": {
+    "title": "Was ist dein Geschlecht?",
+    "subtitle": "Wir brauchen es, um deinen täglichen Kalorienbedarf zu berechnen.",
+    "male": "Männlich",
+    "female": "Weiblich",
+    "unspecified": "Möchte ich nicht angeben"
+  },
+  "workouts": {
+    "title": "An wie vielen Tagen pro Woche machst du Sport?",
+    "subtitle": "Wir passen deinen Plan daran an.",
+    "0-2": { "label": "0-2 Tage", "description": "Ich bewege mich ab und zu" },
+    "3-5": { "label": "3-5 Tage", "description": "Ich mache regelmäßig Sport" },
+    "6+": { "label": "6 Tage oder mehr", "description": "Ich trainiere intensiv" }
+  },
+  "birthDate": {
+    "title": "Wann bist du geboren?",
+    "subtitle": "Dein Alter beeinflusst deinen täglichen Kalorienbedarf.",
+    "day": "Tag",
+    "month": "Monat",
+    "year": "Jahr",
+    "close": "Schließen"
+  },
+  "underAge": {
+    "title": "{{product}} ist für Menschen ab {{age}} Jahren",
+    "text": "Solange du noch wächst, kann es deiner Gesundheit schaden, Kalorien zu reduzieren. Wenn du ein Ziel für deine Ernährung hast, sprich gemeinsam mit deiner Familie mit einem Arzt oder einer Ernährungsberatung.",
+    "fix": "Geburtsdatum korrigieren",
+    "restart": "Zurück zum Anfang"
+  },
+  "height": {
+    "title": "Wie groß bist du?",
+    "subtitle": "Wir brauchen es, um deinen täglichen Kalorienbedarf zu berechnen.",
+    "label": "Größe",
+    "decrease": "1 cm weniger",
+    "increase": "1 cm mehr"
+  },
+  "weight": {
+    "title": "Wie viel wiegst du gerade?",
+    "subtitle": "Gib dein Gewicht von morgens vor dem Frühstück ein.",
+    "label": "Gewicht",
+    "decrease": "0,1 kg weniger",
+    "increase": "0,1 kg mehr"
+  },
+  "goal": {
+    "title": "Was ist dein Ziel?",
+    "subtitle": "Wir richten deinen Kalorienplan nach diesem Ziel aus.",
+    "lose": "Abnehmen",
+    "keep": "Gewicht halten",
+    "gain": "Zunehmen"
+  },
+  "target": {
+    "title": "Was ist dein Zielgewicht?",
+    "subtitle": "Du wiegst gerade {{weight}}\u00a0kg.",
+    "label": "Zielgewicht",
+    "decrease": "0,5 kg weniger",
+    "increase": "0,5 kg mehr",
+    "lose": "<hl>{{kg}}\u00a0kg</hl> abnehmen beginnt mit einem Plan",
+    "gain": "<hl>{{kg}}\u00a0kg</hl> zunehmen beginnt mit einem Plan",
+    "bmiDown": "Dein Body-Mass-Index sinkt von {{from}} auf {{to}}. Der gesunde Bereich liegt zwischen {{low}} und {{high}}.",
+    "bmiUp": "Dein Body-Mass-Index steigt von {{from}} auf {{to}}. Der gesunde Bereich liegt zwischen {{low}} und {{high}}.",
+    "nearTitle": "Dein Ziel liegt sehr nah an deinem Gewicht",
+    "near": "Der Unterschied ist kleiner als {{kg}}\u00a0kg, deshalb erstellen wir einen Plan, der dein Gewicht hält.",
+    "tooLowTitle": "Dieses Ziel liegt unter dem gesunden Bereich",
+    "tooLow": "Bei diesem Gewicht wäre dein Body-Mass-Index {{bmi}}; er sollte mindestens {{low}} sein. Bei deiner Größe ist das niedrigste Ziel {{min}}\u00a0kg."
+  },
+  "health": {
+    "title": "Gibt es etwas, worauf wir achten sollten?",
+    "subtitle": "Dann erstellen wir deinen Plan vorsichtiger. Du kannst mehreres auswählen.",
+    "conditions": {
+      "diabetes": "Diabetes",
+      "hypertension": "Bluthochdruck",
+      "heart_kidney": "Herz- oder Nierenerkrankung",
+      "thyroid": "Schilddrüse",
+      "pregnancy_breastfeeding": "Schwangerschaft oder Stillzeit",
+      "eating_disorder_history": "Frühere Essstörung"
+    },
+    "none": "Nichts davon",
+    "note": "Trifft etwas davon zu, schalten wir den schnellen Plan ab und beraten dich vorsichtiger. {{product}} stellt keine Diagnosen und schlägt keine Behandlung vor. Was dein Arzt sagt, hat immer Vorrang."
+  },
+  "pace": {
+    "title": "Wie schnell möchtest du dein Ziel erreichen?",
+    "ways": {
+      "lose1": "Es gibt einen Weg, um von {{from}}\u00a0kg auf {{to}}\u00a0kg abzunehmen.",
+      "lose2": "Es gibt zwei Wege, um von {{from}}\u00a0kg auf {{to}}\u00a0kg abzunehmen.",
+      "lose3": "Es gibt drei Wege, um von {{from}}\u00a0kg auf {{to}}\u00a0kg abzunehmen.",
+      "gain": "Es gibt zwei Wege, um von {{from}}\u00a0kg auf {{to}}\u00a0kg zuzunehmen."
+    },
+    "names": {
+      "fast": "Schnell",
+      "balanced": "Ausgewogen",
+      "slow": "Langsam"
+    },
+    "recommended": "Empfohlen",
+    "hardest": "Am schwersten",
+    "easiest": "Am leichtesten",
+    "days": "{{days}} Tage",
+    "targetDate": "Zieldatum: {{date}}",
+    "perDay": "{{kcal}}\u00a0kcal am Tag · etwa {{kg}}\u00a0kg pro Woche",
+    "safety": "Die kürzeste Dauer folgt sicheren Grenzen: ein tägliches Defizit von höchstens {{deficit}}\u00a0kcal und eine tägliche Zufuhr von mindestens {{intake}}\u00a0kcal.",
+    "restrictedSafety": "Mit einer angegebenen Erkrankung beträgt das tägliche Defizit höchstens {{deficit}}\u00a0kcal. Was dein Arzt sagt, hat immer Vorrang.",
+    "gainSafety": "Schneller zugenommenes Gewicht ist meist Fett. Deshalb beträgt der tägliche Überschuss höchstens {{surplus}}\u00a0kcal.",
+    "restricted": {
+      "diabetes": "Weil du Diabetes angegeben hast, haben wir den schnellen Plan abgeschaltet. Sprich vor dem Start mit deinem Arzt.",
+      "hypertension": "Weil du Bluthochdruck angegeben hast, haben wir den schnellen Plan abgeschaltet. Sprich vor dem Start mit deinem Arzt.",
+      "heart_kidney": "Weil du eine Herz- oder Nierenerkrankung angegeben hast, haben wir den schnellen Plan abgeschaltet. Sprich vor dem Start mit deinem Arzt.",
+      "thyroid": "Weil du eine Schilddrüsenerkrankung angegeben hast, haben wir den schnellen Plan abgeschaltet. Sprich vor dem Start mit deinem Arzt.",
+      "several": "Wegen der Erkrankungen, die du angegeben hast, haben wir den schnellen Plan abgeschaltet. Sprich vor dem Start mit deinem Arzt."
+    },
+    "continue": {
+      "fast": "Weiter mit dem schnellen Plan",
+      "balanced": "Weiter mit dem ausgewogenen Plan",
+      "slow": "Weiter mit dem langsamen Plan"
+    },
+    "pregnancy": {
+      "title": "In dieser Zeit erstellen wir keinen Abnehmplan",
+      "text": "In der Schwangerschaft und Stillzeit kann es dir und deinem Baby schaden, Kalorien zu reduzieren. Wir erstellen deinen Plan so, dass er dein Gewicht hält.",
+      "keepPlan": "Plan zum Gewicht halten · kein Kaloriendefizit",
+      "fine": "In dieser Zeit verändert sich dein Bedarf. Die richtige Menge bestimmen dein Arzt oder deine Ernährungsberatung, und ihr Rat hat immer Vorrang."
+    },
+    "eating": {
+      "title": "Wir empfehlen dir keinen Plan, der Kalorien reduziert",
+      "text": "Du hast angegeben, dass du früher eine Essstörung hattest. Pläne, die Kalorien reduzieren, tun dir dann womöglich nicht gut. Wenn du möchtest, kannst du mit einem Plan weitermachen, der auf regelmäßigen Mahlzeiten beruht und dein Gewicht hält.",
+      "notice": "Wir empfehlen dir, zuerst mit einem Arzt oder einer Psychologin zu sprechen. Sie wissen am besten, welcher Weg für dich richtig ist."
+    },
+    "keep": "Weiter mit Gewicht halten",
+    "change": "Antwort ändern"
+  },
+  "plan": {
+    "ready": "Dein Plan ist fertig",
+    "lose": "Bis zum {{date}} nimmst du <hl>{{kg}}\u00a0kg</hl> ab",
+    "gain": "Bis zum {{date}} nimmst du <hl>{{kg}}\u00a0kg</hl> zu",
+    "keep": "Dein Tagesziel, um dein Gewicht zu <hl>halten</hl>, ist fertig",
+    "names": {
+      "fast": "Schneller Plan",
+      "balanced": "Ausgewogener Plan",
+      "slow": "Langsamer Plan"
+    },
+    "summary": "{{plan}} · {{days}} Tage · etwa {{kg}}\u00a0kg pro Woche",
+    "keepSummary": "Plan zum Halten · ohne Enddatum",
+    "target": "Dein Tagesziel",
+    "protein": "Protein",
+    "carbs": "Kohlenhydrate",
+    "fat": "Fett",
+    "how": "Wie erreichst du dein Ziel?",
+    "howKeep": "Wie hältst du dein Gewicht?",
+    "photo": "Fotografiere vor jeder Mahlzeit deinen Teller",
+    "portion": "Folge der Portionsempfehlung deiner Ernährungsberatung",
+    "menu": "Folge deinem Wochenmenü",
+    "weigh": "Wiege dich jeden Montag und aktualisiere deinen Plan",
+    "weighKeep": "Wiege dich jeden Montag; ändert sich dein Gewicht, passen wir deinen Plan an",
+    "start": "Los geht's"
+  }
+}

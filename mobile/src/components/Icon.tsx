@@ -32,6 +32,12 @@ const paths = {
   bowl: 'M3 11h18a9 9 0 0 1-18 0zM8 7c0-1.5 1-1.5 1-3M12 7c0-1.5 1-1.5 1-3M16 7c0-1.5 1-1.5 1-3',
   /** Winter date line (board 21). */
   snowflake: 'M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9',
+  /** Notices and the under-18 stop (boards 84, 86, 88). */
+  info: 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 11v5M12 8h.01',
+  /** No weight-loss plan (boards 85, 86). */
+  heart: 'M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7C19.5 15.9 12 20.5 12 20.5z',
+  /** The keep-the-weight plan's list (board 89). */
+  checkCircle: 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M8.5 12.5l2.5 2.5 4.5-5',
 } as const;
 
 export type IconName = keyof typeof paths;
