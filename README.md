@@ -9,7 +9,7 @@ market research. No account, cloud service or network connection is needed to re
 
 | Where | What |
 |---|---|
-| `design/index.html` | Open in a browser to see all 114 screens; click one to open it, and use its buttons to move between screens |
+| `design/index.html` | Open in a browser to see all 116 screens; click one to open it, and use its buttons to move between screens |
 | `design/screens/` | One plain HTML file per screen. This is where the design is changed |
 | `design/png/` | A picture of every screen |
 | `design/screens-before-redesign/` | The 100 screens as they were before the changes that followed the competitor study (kept for reference) |

@@ -20,9 +20,9 @@ has context on each user's progress and treats each user differently (the main m
 the name "Dilim AI", chosen by the owner's request on 17 December 2026 ("dilim" is Turkish for a slice,
 which is also what the logo shows).
 
-The design in `design/` is the visual contract for this specification: 114 boards. The owner approved 107 of them on 17 December 2026; boards 109 to 115
-(the result guarantee) were drawn afterwards on the owner's instruction and still await their
-review. The approved set includes the states added while writing this specification
+The design in `design/` is the visual contract for this specification: 116 boards. The owner approved 107 of them on 17 December 2026; boards 109 to 115
+(the result guarantee) were drawn afterwards on the owner's instruction, and boards 116 and 117
+during the build; these nine still await the owner's review. The approved set includes the states added while writing this specification
 (boards 84 to 99) and the changes made after the competitor study (boards 100 to 108 and edits to
 earlier boards). All are listed, with the story each belongs to, in [screens.md](./screens.md). Numbers in this document are written in
 English notation (1,600 kcal, 92.0 kg); the app shows Turkish formats (1.600 kcal, 92,0 kg).
@@ -1032,3 +1032,4 @@ the same day. Section 6 of that report maps each complaint to the change.
 | 65 | The data controller is a person, not a company | 8 | FR-094 |
 | 109, 110, 111 | New: the result guarantee, its status, and the claim popup | 7 | FR-183 to FR-185 |
 | 112, 113, 114, 115 | New: the other states of the guarantee status (can be claimed, requested, plan worked, conditions not met) | 7 | FR-184, FR-185 |
+| 44, 116, 117 | Found during the build: editing and deleting a logged meal had no board. 116 is the edit view, 117 the delete confirmation; 44's "Düzenle" opens 116 | 2 | FR-029 |

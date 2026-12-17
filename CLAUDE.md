@@ -25,7 +25,7 @@ the work continues. Done so far: setup, foundation and user story 1 (sign-up to 
 
 | Where | What |
 |---|---|
-| `design/index.html` | Open in a browser: all 114 boards, clickable |
+| `design/index.html` | Open in a browser: all 116 boards, clickable |
 | `design/screens/<Board>.html` | One plain HTML file per board (inline styles, Turkish copy); the source of truth for the UI |
 | `design/boards.json` | The index: number, title, row, route, story |
 | `design/build.py` | Checks links, rebuilds `index.html` and `screens.md`; `--png` renders `design/png/` |
@@ -42,7 +42,8 @@ the work continues. Done so far: setup, foundation and user story 1 (sign-up to 
 The owner approved 107 boards on 17 December 2026: the first 84, the states added while writing
 the spec (84 to 99), and the redesign after the competitor study (100 to 108 and edits to about
 twenty earlier boards; boards 16 and 17 retired). Boards 109 to 115 (the result guarantee) were
-drawn later that day on the owner's instruction and have not been reviewed by the owner yet.
+drawn later that day on the owner's instruction, and boards 116 and 117 (editing and deleting a
+logged meal) during the build; these nine have not been reviewed by the owner yet.
 `design/screens-before-redesign/` holds the 100 screens as they were before the redesign, for
 reference only.
 
@@ -113,7 +114,8 @@ reference only.
    result guarantee, and what publishing as a person means for tax, VERBİS and liability.
 6. **A registered dietitian's sign-off** of the safety parameters and of `data/foods/dishes/`.
 7. **Trademark search** for "Dilim AI" at TÜRKPATENT.
-8. **Review of boards 109 to 115** (the guarantee screens).
+8. **Review of boards 109 to 115** (the guarantee screens) **and 116, 117** (editing and deleting a
+   logged meal, drawn during the build).
 9. **Markets**: German and English are languages of the app; whether it is also sold outside
    Turkey (other currencies, EU data-protection law) is not decided.
 10. **Real food photographs** for the welcome screen and store pages, or the drawings.

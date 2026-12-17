@@ -9,7 +9,8 @@
   "6. Profile, settings and groups",
   "7. Sign-in, popups and error states",
   "8. States added with the specification",
-  "9. Added after the competitor study"
+  "9. Added after the competitor study",
+  "10. Found during the build"
  ],
  "boards": [
   {
@@ -1151,6 +1152,26 @@
    "h": 844,
    "route": "app/profile/guarantee.tsx",
    "story": "US7"
+  },
+  {
+   "no": "116",
+   "file": "OgunDuzenle",
+   "title": "Edit a logged meal",
+   "row": 10,
+   "w": 390,
+   "h": 844,
+   "route": "app/meal/[id].tsx (edit)",
+   "story": "US2"
+  },
+  {
+   "no": "117",
+   "file": "OgunSil",
+   "title": "Popup: delete meal",
+   "row": 10,
+   "w": 390,
+   "h": 844,
+   "route": "src/components/ConfirmDialog.tsx, in meal/[id].tsx",
+   "story": "US2"
   }
  ]
 }

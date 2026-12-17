@@ -11,7 +11,7 @@ in front of them to eat, builds a weekly Turkish menu they can change three time
 their weight weekly and adapts the plan, and speaks to them through one dietitian persona that
 remembers how they behave.
 
-Technical approach: an Expo app whose screens are the 114 boards in `design/`; one Supabase project
+Technical approach: an Expo app whose screens are the 116 boards in `design/`; one Supabase project
 for data, sign-in, files, server functions and schedules; Claude called only from server
 functions through six narrow routes; and a single pure rules module, shared by app and server,
 that owns every number. See [research.md](./research.md) for the reasons.
@@ -48,7 +48,7 @@ within 3 seconds; a menu change ready within 30 seconds; Today opens from stored
 150 seconds until the first byte; no health data leaves the phone before consent; photos sent at
 1,568 pixels on the long edge; every number from `rules.ts`; Turkish number and date formats.
 
-**Scale/Scope**: 114 boards, 13 user stories, 12 server functions, 31 tables, three languages
+**Scale/Scope**: 116 boards, 13 user stories, 12 server functions, 31 tables, three languages
 (Turkish, English, German) at launch. Sized for the first
 10,000 active users on one Supabase Pro project; the AI cost per user is the scaling cost
 (research.md, section 3).
