@@ -1,6 +1,6 @@
 # Camera flow (US2: T053, T054, T055, T056, T057, T059, screen of T048) — builder state
 
-Updated: 2026-12-17 22:45
+Updated: 2026-12-17 22:55
 
 ## Done
 - Screens: mobile/app/scan/{_layout,index,tips,analysing,failed,limit,question,advice,fix,over-target}.tsx
@@ -14,11 +14,14 @@ Updated: 2026-12-17 22:45
 - Checks: tsc clean, expo lint clean, deno test mobile/src (scan + keys + format) pass; production export has no jpg, no x-stub-case, no preset data, no dev styles
 
 ## Now
-- Looking at German and English screenshots (verify/us2-scan/{de,en}-*.png), then final checks and report
+- Done; report sent to coordinator
 
 ## Left
-- Final run of: npx tsc --noEmit; npx expo lint; deno test -A mobile/src/ (from root)
-- Report to coordinator
+- Nothing in the brief. German and English screens checked (verify/us2-scan/grid-de-en.png)
+- Final checks 22:50: tsc exit 0, expo lint exit 0 (no output), deno test mobile/src 19 passed
+- Cold-start toast = native RN warning "Sending `onAnimatedValueUpdate` with no listeners registered" (Metro log), intermittent, present at 19:08 before these files; not from root layout or scan screens
+- advice.tsx re-renders on focus with useIsFocused (not useFocusEffect)
+- Serve process for the stub left running (pid of `supabase functions serve meal-advice`, started by this builder)
 
 ## Decisions where the documents were silent
 - Per-item advised kcal = item.kcal x advised_fraction (scan.ts advisedItemKcal); response has no per-item advised kcal
