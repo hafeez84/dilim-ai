@@ -74,7 +74,8 @@ Work must be resumable at any moment, also after an abrupt stop:
 The owner's limit (17 December 2026): the build runs until the account's **weekly usage reaches
 50%**, then stops. Stopping means: no new package is started; running builders finish the step
 they are in and update their notes; the snapshot is pushed; `STATE.md` is brought up to date;
-the architect reports. How the usage figure is read is described in `build-state/STATE.md`.
+the architect reports. The figure comes from `build-state/usage.json`, written by the status line script
+`scripts/usage-statusline.py`; `build-state/STATE.md` says how it is read and whether it is switched on.
 
 ## Starting or resuming
 

@@ -46,6 +46,21 @@ Test users are made with the fixture, for example:
 `deno eval --config supabase/functions/deno.json "import { createReference, signInCode } from './supabase/tests/fixtures/reference.ts'; await createReference('deniz-a@example.com'); console.log(await signInCode('deniz-a@example.com'));"`
 then `python3 scripts/shot.py --signin deniz-a@example.com <code>`.
 
+## The usage limit
+
+The owner's rule: stop when the account's weekly usage reaches 50%. The session cannot see that
+figure by itself. `scripts/usage-statusline.py`, set as the Claude Code status line, writes it to
+`build-state/usage.json` (not committed) every 30 seconds:
+
+```json
+{"updated_at": 1797530000, "five_hour": {"used_percentage": 41.5, "resets_at": 1797540000}, "seven_day": {"used_percentage": 23.0, "resets_at": 1797900000}}
+```
+
+Before starting a package and at every hand-back the architect reads the file. `seven_day.used_percentage`
+of 50 or more: stop as `HARNESS.md` describes. File missing or `updated_at` older than ten
+minutes: the figure is unknown; say so to the owner and do not start large packages blind.
+**State on 17 December 2026: the status line is not switched on yet; the owner was asked.**
+
 ## Taking the build up in a new session
 
 1. `git pull` on `main`; if `wip/snapshot` is ahead of it, `git restore --source origin/wip/snapshot --worktree -- .` brings the unfinished files back.
