@@ -8,3 +8,8 @@ node_modules/
 .expo/
 dist/
 supabase/.temp/
+mobile/ios/
+mobile/android/
+mobile/.expo/
+*.tsbuildinfo
+.claude/settings.local.json

@@ -1,0 +1,19 @@
+#!/bin/sh
+# The gate of the build harness. Usage: scripts/check.sh [--db]
+set -e
+cd "$(dirname "$0")/.."
+python3 design/build.py | cut -c1-24
+python3 specs/001-ai-dietitian-app/contracts/rules_check.py | head -1
+python3 data/foods/build_foods.py | cut -c1-9
+if [ -f supabase/functions/deno.json ]; then
+  (cd supabase/functions && deno check . && deno lint && deno test -A --quiet _shared/)
+fi
+if [ -f mobile/package.json ]; then
+  (cd mobile && npx tsc --noEmit && npx expo lint)
+  if ls mobile/src/lib/*.test.ts mobile/src/i18n/*.test.ts >/dev/null 2>&1; then deno test -A --quiet mobile/src/; fi
+fi
+if [ "$1" = "--db" ]; then
+  supabase db reset >/dev/null
+  deno test -A --quiet supabase/tests/
+fi
+echo "all checks passed"

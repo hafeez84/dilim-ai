@@ -92,9 +92,11 @@ assumed token counts, to be replaced by the real numbers in `ai_calls`.
 | `claude-haiku-5-5` | $0.10 / $0.50 | about $0.15 |
 | Haiku for plate, text, label and chat; Opus for menu and review | | about $1.00 |
 
-**Decision**: the default in `models.ts` is `claude-opus-5-5` for every route. Which model each
-route finally uses is the owner's decision, taken after the evaluation sets have been run on all
-three models.
+**Decision** (changed 17 December 2026, decisions.md D3): the defaults in `models.ts` are
+`claude-haiku-5-5` for plate, text, label and chat and `claude-sonnet-5-5` for menu and review,
+about $0.60 per active user per month by the estimate above. Opus on every route cannot be paid
+for at the decided price. The defaults are provisional: the evaluation sets, run on all three
+models with the owner's approval of the cost, decide what each route finally uses.
 
 **What the decided price leaves** (17 December 2026; 1 USD = 51.31 TL that day; the stores keep
 15% from small publishers, 30% otherwise):

@@ -218,14 +218,19 @@ One file, `supabase/functions/_shared/models.ts`, maps each route to a model and
 
 | Route | Model (default) | Effort | Streaming | `max_tokens` |
 |---|---|---|---|---|
-| plate, text, label | `claude-opus-5-5` | low | no | 16,000 |
-| chat | `claude-opus-5-5` | low | yes | 16,000 |
-| menu | `claude-opus-5-5` | medium | yes, read with `finalMessage()` | 32,000 |
-| review | `claude-opus-5-5` | medium | no | 16,000 |
+| plate, text, label | `claude-haiku-5-5` | low | no | 16,000 |
+| chat | `claude-haiku-5-5` | low | yes | 16,000 |
+| menu | `claude-sonnet-5-5` | medium | yes, read with `finalMessage()` | 32,000 |
+| review | `claude-sonnet-5-5` | medium | no | 16,000 |
 
-Notes that hold for this model family:
+These defaults are provisional (decisions.md, D3): they are the dearest setup the decided price
+can carry, not a measured choice. `models.ts` holds, per route, the model and every parameter
+that depends on the model, so changing a route's model is a one-line change.
 
-- Thinking is always on and cannot be switched off; depth is set only through
+Notes that hold for this model family (to be confirmed per model in the current API reference
+when `models.ts` is written; where a model does not take a parameter, `models.ts` leaves it out):
+
+- On Opus, thinking is always on and cannot be switched off; depth is set only through
   `output_config.effort`, whose default is `medium`, so it is always set explicitly.
 - Forced tool choice is rejected; fixed shapes use structured outputs.
 - `stop_reason` is checked before reading content. `refusal` and `max_tokens` are error paths

@@ -1,0 +1,44 @@
+# How Dilim AI is built
+
+The app is built by a small harness of agents, one phase of
+`specs/001-ai-dietitian-app/tasks.md` at a time.
+
+| Role | Model | Does |
+|---|---|---|
+| Architect | Fable | Takes every decision, cuts a phase into work packages, briefs the builders, reviews what comes back, verifies, records, commits and pushes. This is the main session; in a session that runs on another model, use the `architect` agent |
+| Builder | Opus | Writes the code and tests of one work package. Agent `builder` (`.claude/agents/builder.md`) |
+| Checks | none | `scripts/check.sh`: the same gate for everyone |
+
+## The loop, per phase
+
+1. **Decide.** The architect reads the phase's tasks and settles what the documents leave open.
+   Each decision goes into `specs/001-ai-dietitian-app/decisions.md` before any code depends on it.
+2. **Cut.** The phase becomes work packages. A package owns its files; no two packages that run
+   at the same time share a file. Only one package at a time uses the local database, and only
+   one uses the simulator.
+3. **Build.** One builder per package, in parallel where the files allow. A builder never
+   commits and never edits `specs/`, `design/` or `data/`.
+4. **Verify.** The architect runs `scripts/check.sh` (with `--db` when the database changed),
+   reads the diff, and for screens compares the running app with the boards' pictures.
+5. **Fix.** Defects go back to a builder with the evidence. Nothing is waved through.
+6. **Record.** Tick the tasks in `tasks.md`, update the state in `CLAUDE.md`, commit, push.
+
+## Rules of the harness
+
+- The owner asked for decisions to be taken, not asked back. A decision that is the owner's by
+  the constitution (legal texts, the dietitian's sign-off) or that spends money is taken
+  provisionally, marked as such in `decisions.md`, and reported.
+- No test and no build step calls a paid service. Model calls are stubbed until the owner
+  provides an Anthropic key and approves the cost of an evaluation run.
+- Development runs against the local Supabase stack (`supabase start`, Docker). Nothing is
+  deployed anywhere.
+
+## Starting or resuming
+
+Read `CLAUDE.md`, then this file, then `decisions.md`. Continue at the first unticked task in
+`tasks.md`. In Claude Code: "continue the build with the harness".
+
+```sh
+scripts/check.sh          # design, rules, food list, type check, lint, unit tests
+scripts/check.sh --db     # also resets the local database and runs the database tests
+```
