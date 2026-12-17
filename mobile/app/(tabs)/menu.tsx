@@ -1,8 +1,498 @@
-import { View } from 'react-native';
+// Board 32 Menu: this week's menu day by day, the changes left and "Değiştir" with the sheet of
+// board 78; board 92 while a menu is prepared (the status is read until it is ready, only while the
+// tab is open) and board 91 once the week's three changes are used. A user without a menu who was
+// never asked is sent to the exclusions question first (board 12, FR-161). Every calorie number is
+// the menu's own (weekly_menus.target_kcal, menu_meals.kcal). Development only: `?preset=board`,
+// `used`, `preparing`, `sheet` or `failed` show the boards' week without the database.
+import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Animated, Easing, Pressable, ScrollView, StyleSheet, Text, View, useAnimatedValue } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Circle, Path } from 'react-native-svg';
 
-import { colors } from '@/theme/tokens';
+import { Button } from '@/components/Button';
+import { Icon } from '@/components/Icon';
+import { Sheet } from '@/components/Sheet';
+import type { ApiError } from '@/lib/api';
+import { formatLongDate, formatNumber, type Lang } from '@/lib/format';
+import { askMenu, loadWeek, menuToday, useMenuDone, type Week } from '@/lib/menu';
+import { CHANGES_PER_WEEK, changesLeft, dishList, mealsOf, mondayOf, renewsOn, weekDays, type MenuMeal, type WeekMenu } from '@/lib/menuWeek';
+import { showOffline } from '@/lib/offlineQueue';
+import { useLang } from '@/lib/onboardingStore';
+import { useSession } from '@/lib/session';
+import { colors, fontFamily, radius, size, space, typography } from '@/theme/tokens';
 
-// Board 32 (the weekly menu) comes with story 4 (T088); until then the tab is the empty canvas.
+// Board 32 starts 20 points below the status bar (D25).
+const TOP = 20;
+const DAY_HEIGHT = 60;
+const ROW_HEIGHT = 64;
+const THUMB = 44;
+const SPINNER = 72;
+const SPINNER_STROKE = 6;
+/** Board 92's text is at most 300 wide and the block sits 40 points above the middle. */
+const PREPARING_TEXT_WIDTH = 300;
+const PREPARING_LIFT = 40;
+const PILL_PADDING_Y = 6;
+/** Text of the unavailable "Değiştir" (board 91), as Button's disabled text. */
+const DISABLED_TEXT = '#7B8380';
+const subtitleText = { ...typography.note, lineHeight: 18.2 };
+const rowText = { ...typography.note, lineHeight: 16.9 };
+const dayNumber = { ...typography.button, lineHeight: 19.2 };
+const preparingText = { ...typography.body, lineHeight: 22.5 };
+const sheetText = { ...typography.bodySmallStrong, lineHeight: 19.6 };
+const dayKeys = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
+
 export default function MenuTab() {
-  return <View style={{ flex: 1, backgroundColor: colors.canvas }} />;
+  const { preset } = useLocalSearchParams<{ preset?: string }>();
+  return __DEV__ && preset ? <PresetMenu preset={preset} /> : <LiveMenu />;
 }
+
+function LiveMenu() {
+  const { timeZone } = useSession();
+  const today = menuToday(timeZone);
+  const weekStart = mondayOf(today);
+  const focused = useIsFocused();
+  // Undefined until the first answer; null while the user has no menu this week.
+  const [week, setWeek] = useState<Week | null | undefined>(undefined);
+  const [failed, setFailed] = useState(false);
+  const [renews, setRenews] = useState<string | null>(null);
+  /** The exclusions question was opened from here: it is asked once (FR-161). */
+  const asked = useRef(false);
+
+  const refresh = useCallback(async () => {
+    try {
+      const first = await loadWeek(weekStart);
+      let found = first.week;
+      if (!found && !first.asked && !asked.current) {
+        asked.current = true;
+        router.push('/setup/exclusions'); // it asks for the first menu; back here, board 92 shows
+        return;
+      }
+      if (!found) {
+        // Asked before (or the question was left), and no menu this week: ask for it, with the
+        // exclusions already on the profile (D46).
+        const answer = await askMenu({ action: 'generate' });
+        if (!answer.ok) {
+          if (!routed(answer.error)) setFailed(true);
+          return;
+        }
+        ({ week: found } = await loadWeek(weekStart));
+      }
+      setWeek(found);
+      setFailed(!found);
+    } catch {
+      // no connection: what is on screen stays
+    }
+  }, [weekStart]);
+
+  useEffect(() => {
+    if (focused) void refresh();
+  }, [focused, refresh]);
+  useMenuDone(week?.menu.id, focused && week?.menu.status === 'preparing', () => void refresh());
+
+  const change = async () => {
+    const answer = await askMenu({ action: 'change' });
+    if (answer.ok) {
+      setWeek((w) => w && { ...w, menu: { ...w.menu, status: 'preparing' } });
+      return;
+    }
+    if (answer.error.code === 'no_changes_left') {
+      const date = answer.error.data.renews_on;
+      setRenews(typeof date === 'string' ? date : renewsOn(weekStart));
+      return;
+    }
+    routed(answer.error); // anything else: the menu that is there stays
+  };
+
+  if (week === undefined && !failed) return <View style={styles.screen} />;
+  return (
+    <MenuScreen
+      weekStart={weekStart}
+      today={today}
+      week={week ?? null}
+      failed={failed}
+      renews={renews}
+      onChange={change}
+      onRetry={() => {
+        setFailed(false);
+        void refresh();
+      }}
+      openMeal={(meal) => router.push({ pathname: '/menu/[mealId]', params: { mealId: meal.id } })}
+    />
+  );
+}
+
+/** The errors with a screen of their own (contracts/api.md); false for the others. */
+function routed(error: ApiError): boolean {
+  switch (error.code) {
+    case 'offline':
+      showOffline(true); // board 83
+      return true;
+    // D31: the trial screen comes with story 7 and board 64 with story 8; until then Today.
+    case 'subscription_required':
+    case 'consent_required':
+      router.navigate('/');
+      return true;
+    case 'unauthorized': // the session guard takes the user to sign-in
+      return true;
+    default:
+      return false;
+  }
+}
+
+type MenuScreenProps = {
+  weekStart: string;
+  today: string;
+  /** Null while the first menu is asked for. */
+  week: Week | null;
+  /** The first menu could not be prepared (no board draws this; see the report of T088). */
+  failed: boolean;
+  /** From `no_changes_left`; otherwise the next Monday once the changes are used. */
+  renews: string | null;
+  onChange: () => Promise<void>;
+  onRetry: () => void;
+  openMeal: (meal: MenuMeal) => void;
+  sheetOpen?: boolean;
+};
+
+function MenuScreen({ weekStart, today, week, failed, renews, onChange, onRetry, openMeal, sheetOpen = false }: MenuScreenProps) {
+  const { t } = useTranslation('menu');
+  const lang = useLang();
+  const insets = useSafeAreaInsets();
+  const days = weekDays(weekStart);
+  const [picked, setPicked] = useState<string | null>(null);
+  const [sheet, setSheet] = useState(sheetOpen);
+  const [busy, setBusy] = useState(false);
+  const day = picked && days.includes(picked) ? picked : days.includes(today) ? today : weekStart;
+  const menu = week?.menu;
+
+  // "28 Aralık - 3 Ocak": the long date without its year.
+  const noYear = (iso: string) => formatLongDate(iso, lang).replace(/ \d+$/, '');
+  const range = t('range', { from: noYear(weekStart), to: noYear(days[6] ?? weekStart) });
+  const left = menu ? changesLeft(menu.changes_used) : 0;
+  const preparing = menu?.status === 'preparing' || (!menu && !failed);
+  const meals = menu ? mealsOf(menu.meals, day) : [];
+
+  const confirm = async () => {
+    setBusy(true);
+    await onChange();
+    setBusy(false);
+    setSheet(false);
+  };
+
+  return (
+    <View style={[styles.screen, { paddingTop: insets.top + TOP }]}>
+      <View style={styles.header}>
+        <Text style={styles.title} accessibilityRole="header">
+          {t('title')}
+        </Text>
+        <Text style={styles.subtitle}>{menu ? t('subtitle', { range, kcal: formatNumber(menu.target_kcal, lang) }) : range}</Text>
+      </View>
+
+      {preparing ? (
+        <Preparing />
+      ) : !menu || (menu.status === 'failed' && menu.meals.length === 0) ? (
+        <Failed onRetry={onRetry} />
+      ) : (
+        <ScrollView style={styles.fill} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false} alwaysBounceVertical={false}>
+          <View style={styles.days}>
+            {days.map((d, i) => {
+              const on = d === day;
+              return (
+                <Pressable
+                  key={d}
+                  onPress={() => setPicked(d)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: on }}
+                  accessibilityLabel={formatLongDate(d, lang)}
+                  style={({ pressed }) => [styles.day, on ? styles.dayOn : styles.dayOff, pressed && styles.pressed]}
+                >
+                  <Text style={[on ? typography.tabCurrent : typography.tab, { color: on ? colors.onAccent : colors.textMuted }]}>{t(`days.${dayKeys[i] ?? 'mon'}`)}</Text>
+                  <Text style={[dayNumber, { fontFamily: fontFamily[on ? 700 : 600], color: on ? colors.onAccent : colors.text }]}>{Number(d.slice(8))}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+
+          {meals.length > 0 && (
+            <View style={styles.meals}>
+              {meals.map((meal, i) => (
+                <MealLine
+                  key={meal.id}
+                  meal={meal}
+                  week={week}
+                  lang={lang}
+                  last={i === meals.length - 1}
+                  onPress={() => openMeal(meal)}
+                />
+              ))}
+            </View>
+          )}
+
+          <ChangesCard left={renews ? 0 : left} renews={renews ?? renewsOn(weekStart)} onPress={() => setSheet(true)} />
+        </ScrollView>
+      )}
+
+      <Sheet visible={sheet} onClose={() => setSheet(false)} title={t('sheet.title')} message={t('sheet.message')} gap={space.ml + space.md}>
+        <View style={styles.sheetCard}>
+          <Text style={styles.sheetText}>{left > 1 ? t('sheet.left', { count: left, after: left - 1 }) : t('sheet.leftLast', { count: left })}</Text>
+          <Dots left={left} big />
+        </View>
+        <View style={styles.sheetActions}>
+          <Button label={t('sheet.confirm')} onPress={() => void confirm()} loading={busy} />
+          <Button variant="text" label={t('sheet.cancel')} onPress={() => setSheet(false)} disabled={busy} />
+        </View>
+      </Sheet>
+    </View>
+  );
+}
+
+function MealLine({ meal, week, lang, last, onPress }: { meal: MenuMeal; week: Week; lang: Lang; last: boolean; onPress: () => void }) {
+  const { t } = useTranslation('menu');
+  const logged = week.logged.has(meal.id);
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [styles.row, !last && styles.rowLine, pressed && styles.pressed]}>
+      {/* The boards draw each dish; the app has no drawing per food, so the bowl of Today's rows. */}
+      <View style={styles.thumb}>
+        <Icon name="bowl" color={colors.textMuted} size={size.icon} />
+      </View>
+      <View style={styles.rowText}>
+        <Text style={styles.rowTitle}>{t(`slots.${meal.slot}`)}</Text>
+        <Text style={styles.rowDishes} numberOfLines={1}>
+          {dishList(meal, week.foods, lang)}
+        </Text>
+      </View>
+      {logged && (
+        <View style={styles.logged} accessible accessibilityLabel={t('logged')}>
+          <Icon name="check" color={colors.onAccent} size={12} strokeWidth={3} />
+        </View>
+      )}
+      <Text style={styles.rowKcal}>{t('kcal', { value: formatNumber(meal.kcal, lang) })}</Text>
+    </Pressable>
+  );
+}
+
+/** "Menüden sıkıldın mı?" with the changes left, or "Bu haftaki hakların bitti" with the renewal. */
+function ChangesCard({ left, renews, onPress }: { left: number; renews: string; onPress: () => void }) {
+  const { t } = useTranslation('menu');
+  const usedUp = left === 0;
+  const [, month = '1', day = '1'] = renews.split('-');
+  return (
+    <View style={styles.changes}>
+      <View style={styles.changesText}>
+        <Text style={styles.changesTitle}>{t(usedUp ? 'change.usedUp' : 'change.title')}</Text>
+        <View style={styles.changesLine}>
+          <Dots left={left} />
+          <Text style={styles.changesNote}>
+            {usedUp ? t(`change.renews.${Number(month)}`, { day: Number(day) }) : t(left === 1 ? 'change.leftOne' : 'change.left', { count: left })}
+          </Text>
+        </View>
+      </View>
+      <Pressable
+        onPress={onPress}
+        disabled={usedUp}
+        accessibilityRole="button"
+        accessibilityState={{ disabled: usedUp }}
+        style={({ pressed }) => [styles.changeButton, usedUp && styles.changeButtonOff, pressed && styles.pressed]}
+      >
+        <Icon name="refresh" color={usedUp ? DISABLED_TEXT : colors.onAccent} size={size.iconSmall} />
+        <Text style={[styles.changeButtonText, usedUp && styles.changeButtonTextOff]}>{t('change.button')}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+/** One circle per change: used ones as rings first, then the ones left in lime (boards 32, 78, 91). */
+function Dots({ left, big = false }: { left: number; big?: boolean }) {
+  const { t } = useTranslation('menu');
+  const used = CHANGES_PER_WEEK - left;
+  const dot = big ? styles.dotBig : styles.dot;
+  return (
+    <View style={[styles.dots, big && styles.dotsBig]} accessible accessibilityRole="image" accessibilityLabel={t(`change.dots.${used}`, { total: CHANGES_PER_WEEK })}>
+      {Array.from({ length: CHANGES_PER_WEEK }, (_, i) => (
+        <View key={i} style={[dot, i < used ? styles.dotUsed : styles.dotLeft]} />
+      ))}
+    </View>
+  );
+}
+
+/** Board 92: the turning ring while the menu is prepared. */
+function Preparing() {
+  const { t } = useTranslation('menu');
+  const turn = useAnimatedValue(0);
+  useEffect(() => {
+    const loop = Animated.loop(Animated.timing(turn, { toValue: 1, duration: 1000, easing: Easing.linear, useNativeDriver: true }));
+    loop.start();
+    return () => loop.stop();
+  }, [turn]);
+  const rotate = turn.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
+  const r = (SPINNER - SPINNER_STROKE * 2) / 2;
+  const c = SPINNER / 2;
+  return (
+    <View style={styles.centre}>
+      <Animated.View style={{ transform: [{ rotate }] }} accessible accessibilityRole="progressbar" accessibilityLabel={t('preparing.label')}>
+        <Svg width={SPINNER} height={SPINNER} viewBox={`0 0 ${SPINNER} ${SPINNER}`} fill="none">
+          <Circle cx={c} cy={c} r={r} stroke={colors.line} strokeWidth={SPINNER_STROKE} />
+          <Path d={`M${c} ${c - r}a${r} ${r} 0 0 1 ${r} ${r}`} stroke={colors.accent} strokeWidth={SPINNER_STROKE} strokeLinecap="round" />
+        </Svg>
+      </Animated.View>
+      <Text style={styles.centreTitle} accessibilityRole="header">
+        {t('preparing.title')}
+      </Text>
+      <Text style={styles.centreText}>{t('preparing.text')}</Text>
+      <View style={styles.pill}>
+        <Text style={styles.pillText}>{t('preparing.pill')}</Text>
+      </View>
+    </View>
+  );
+}
+
+/** The first menu could not be prepared: board 92's place with a retry instead of the ring. */
+function Failed({ onRetry }: { onRetry: () => void }) {
+  const { t } = useTranslation('menu');
+  return (
+    <View style={styles.centre}>
+      <Text style={styles.centreTitle} accessibilityRole="header">
+        {t('failed.title')}
+      </Text>
+      <Text style={styles.centreText}>{t('failed.text')}</Text>
+      <View style={styles.retry}>
+        <Button label={t('failed.retry')} onPress={onRetry} />
+      </View>
+    </View>
+  );
+}
+
+// ------------------------------------------------------------------- development presets
+
+/** The story day's week as boards 32, 33, 78, 91 and 92 draw it (Monday 28 December 2026). */
+function PresetMenu({ preset }: { preset: string }) {
+  const meal = (slot: MenuMeal['slot'], dishes: [string, number][]): MenuMeal => ({
+    id: `preset-${slot}`,
+    day: '2026-12-28',
+    slot,
+    title: dishes.map(([name]) => name).join(', '),
+    items: dishes.map(([name, kcal]) => ({ food_id: null, name, portion_label: '', grams: 100, kcal, protein_g: 0, carbs_g: 0, fat_g: 0 })),
+    kcal: dishes.reduce((sum, [, kcal]) => sum + kcal, 0),
+    note: null,
+  });
+  const menu: WeekMenu = {
+    id: 'preset',
+    week_start: '2026-12-28',
+    target_kcal: 2050,
+    changes_used: preset === 'used' ? 3 : 1,
+    status: preset === 'preparing' ? 'preparing' : preset === 'failed' ? 'failed' : 'ready',
+    meals:
+      preset === 'failed'
+        ? []
+        : [
+            meal('breakfast', [['Menemen', 280], ['beyaz peynir', 100], ['ekmek', 100]]),
+            meal('lunch', [['Mercimek çorbası', 180], ['ızgara tavuk', 280], ['bulgur', 160]]),
+            meal('snack', [['Yoğurt', 100], ['ceviz', 80]]),
+            meal('dinner', [['Izgara köfte', 320], ['taze fasulye', 180], ['cacık', 150]]),
+            meal('evening_snack', [['Yarım simit', 115], ['çay', 5]]),
+          ],
+  };
+  return (
+    <MenuScreen
+      weekStart="2026-12-28"
+      today="2026-12-28"
+      week={{ menu, foods: new Map(), logged: new Map() }}
+      failed={preset === 'failed'}
+      renews={null}
+      onChange={() => Promise.resolve()}
+      onRetry={() => {}}
+      openMeal={() => router.push({ pathname: '/menu/[mealId]', params: { mealId: 'preset', preset: 'board' } })}
+      sheetOpen={preset === 'sheet'}
+    />
+  );
+}
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, gap: space.xl, paddingHorizontal: size.screenSide, backgroundColor: colors.canvas },
+  fill: { flex: 1 },
+  content: { gap: space.xl, paddingBottom: space.lg },
+  pressed: { opacity: 0.8 },
+  header: { gap: space.xs },
+  title: { ...typography.greeting, color: colors.text },
+  subtitle: { ...subtitleText, color: colors.textMuted },
+  days: { flexDirection: 'row', gap: space.sm },
+  day: { flex: 1, height: DAY_HEIGHT, alignItems: 'center', justifyContent: 'center', gap: 3, borderRadius: radius.control },
+  dayOn: { backgroundColor: colors.accent },
+  dayOff: { borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
+  meals: {
+    paddingVertical: space.xxs,
+    paddingLeft: space.ml,
+    paddingRight: space.xl,
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: radius.card,
+    backgroundColor: colors.card,
+  },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.lg, height: ROW_HEIGHT },
+  rowLine: { borderBottomWidth: 1, borderColor: colors.line },
+  thumb: { width: THUMB, height: THUMB, alignItems: 'center', justifyContent: 'center', borderRadius: radius.thumb, backgroundColor: colors.dialog },
+  rowText: { flex: 1, minWidth: 0, gap: 3 },
+  rowTitle: { ...typography.buttonSecondary, color: colors.text },
+  rowDishes: { ...rowText, color: colors.textMuted },
+  logged: { width: size.iconSmall, height: size.iconSmall, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill, backgroundColor: colors.accent },
+  rowKcal: { ...typography.itemTitle, flexShrink: 0, color: colors.text },
+  changes: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space.lg,
+    paddingVertical: space.xl,
+    paddingLeft: space.xxl,
+    paddingRight: space.xl,
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: radius.card,
+    backgroundColor: colors.card,
+  },
+  changesText: { flexShrink: 1, gap: space.sm },
+  changesTitle: { ...typography.buttonSecondary, color: colors.text },
+  changesLine: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  changesNote: { ...rowText, flexShrink: 1, color: colors.textMuted },
+  changeButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: space.md,
+    height: size.touch,
+    paddingHorizontal: space.xxl,
+    flexShrink: 0,
+    borderRadius: radius.controlSmall,
+    backgroundColor: colors.accent,
+  },
+  changeButtonOff: { backgroundColor: colors.line },
+  changeButtonText: { ...typography.itemTitle, color: colors.onAccent },
+  changeButtonTextOff: { color: DISABLED_TEXT },
+  dots: { flexDirection: 'row', gap: space.xs },
+  dotsBig: { gap: 5, flexShrink: 0 },
+  dot: { width: 10, height: 10, borderRadius: radius.pill },
+  dotBig: { width: 12, height: 12, borderRadius: radius.pill },
+  dotUsed: { borderWidth: 2, borderColor: colors.lineStrong },
+  dotLeft: { backgroundColor: colors.accent },
+  sheetCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space.lg,
+    paddingVertical: space.xl,
+    paddingHorizontal: space.xxl,
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: radius.panel,
+    backgroundColor: colors.canvas,
+  },
+  sheetText: { ...sheetText, flexShrink: 1, color: colors.text },
+  sheetActions: { gap: space.md },
+  centre: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xxl, paddingBottom: PREPARING_LIFT },
+  centreTitle: { ...typography.cardTitle, textAlign: 'center', color: colors.text },
+  centreText: { ...preparingText, maxWidth: PREPARING_TEXT_WIDTH, textAlign: 'center', color: colors.textMuted },
+  pill: { paddingVertical: PILL_PADDING_Y, paddingHorizontal: space.lg, borderWidth: 1, borderColor: colors.line, borderRadius: radius.pill, backgroundColor: colors.card },
+  pillText: { fontFamily: fontFamily[500], fontSize: 13, lineHeight: 16.9, color: colors.textMuted },
+  retry: { alignSelf: 'stretch' },
+});

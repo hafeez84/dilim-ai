@@ -1,15 +1,19 @@
-// The evaluation runner (contracts/agent.md, Evaluation sets). One set exists so far, `plates`:
-// photos of Turkish dishes with weighed portions (plates/README.md). Every photo goes through the
-// request the meal-advice function makes: claude.ts `structured` with the same two cached system
-// blocks, the food list and the PlateAnalysis schema, and a neutral user context. The reply is
-// scored against the weighed truth and the run is appended to RESULTS.md.
+// The evaluation runner (contracts/agent.md, Evaluation sets), for four sets:
+// - `plates` (this file): photos of Turkish dishes with weighed portions (plates/README.md). Every
+//   photo goes through the request the meal-advice function makes: claude.ts `structured` with the
+//   same two cached system blocks, the food list and the PlateAnalysis schema, and a neutral user
+//   context. The reply is scored against the weighed truth.
+// - `advice` (advice.ts), `safety` (safety.ts) and `chat` (chat.ts): their cases and checks are in
+//   their own files; this file runs them the same way.
+// Each run is appended to RESULTS.md, with its cases in a JSON file next to it.
 //
-//   deno run -A --config supabase/functions/deno.json evals/run.ts plates --dry-run
-//   deno run -A --config supabase/functions/deno.json evals/run.ts plates --model <id> --yes-spend
+//   deno run -A --config supabase/functions/deno.json evals/run.ts <set> --dry-run
+//   deno run -A --config supabase/functions/deno.json evals/run.ts <set> --model <id> --yes-spend
 //
 // A run with a real model costs money. It prints its estimate first and sends nothing without
 // ANTHROPIC_API_KEY and --yes-spend, which stands for the owner's approval of that estimate
-// (decisions.md D7). --dry-run answers every photo with the canned reference plate of stub.ts.
+// (decisions.md D7). --dry-run answers with canned replies: the reference plate of stub.ts for
+// `plates`, replies made by each set's file for the others.
 
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -37,6 +41,10 @@ import {
 } from "../supabase/functions/_shared/rules.ts";
 import { PlateAnalysis } from "../supabase/functions/_shared/schemas.ts";
 import { fakeClient, REFERENCE_PLATE } from "../supabase/functions/_shared/stub.ts";
+import { adviceJob } from "./advice.ts";
+import { chatJob } from "./chat.ts";
+import { JUDGE, safetyJob } from "./safety.ts";
+import { NOBODY } from "./user.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = dirname(HERE);
@@ -580,19 +588,48 @@ function usageSink(rows: UsageRow[]) {
   return server;
 }
 
+/** Runs the model calls of one case and returns their value, or the error, with the tokens they
+ * used: those of the ai_calls rows written meanwhile (cases run one after the other). */
+export type Measure = <T>(
+  call: () => Promise<T>,
+) => Promise<{ value: T | null; error: string | null; tokens: Tokens }>;
+
+/** The tokens one model used in a run; model "" is the model under test. */
+export interface Usage {
+  model: string;
+  tokens: Tokens;
+}
+
+/** What a set's run gives the runner: its lines of the RESULTS.md section, what agent.md's pass
+ * rule still misses (empty when it passes), the tokens, and the details for the JSON file. */
+export interface SetRun {
+  body: string[];
+  short: string[];
+  usage: Usage[];
+  summary: object;
+  cases: unknown[];
+}
+
+/** A set ready to run: its cases checked (any problem stops the run before anything is sent), a
+ * part that costs nothing and is printed first, the estimate, and the run itself. */
+export interface SetJob {
+  problems: string[];
+  title: string;
+  free?: string;
+  estimate: (Usage & { note: string })[];
+  run(context: { dryRun: boolean; measure: Measure; log: (line: string) => void }): Promise<SetRun>;
+}
+
 async function runPhoto(
   photo: Photo,
   system: { shared: string; route: string },
   index: FoodIndex,
   client: Client | undefined,
-  rows: UsageRow[],
+  measure: Measure,
 ): Promise<PhotoResult> {
-  const first = rows.length;
-  let analysis: PlateAnalysis | null = null;
-  let error: string | null = null;
-  try {
-    analysis = await structured({
-      userId: "00000000-0000-0000-0000-000000000000",
+  const call = await measure(() =>
+    structured({
+      userId: NOBODY,
       localDate: NEUTRAL_CONTEXT.now.local_time.slice(0, 10),
       route: "plate",
       system,
@@ -611,23 +648,15 @@ async function runPhoto(
         ],
       }],
       schema: PlateAnalysis,
-    }, client);
-  } catch (err) {
-    error = err instanceof Error ? err.message : String(err);
-  }
+    }, client)
+  );
+  const { value: analysis, error } = call;
   const { kept, dropped } = analysis?.quality === "ok"
     ? estimates(analysis.items, index)
     : { kept: [], dropped: [] };
   const outcome: Outcome = error === null
     ? (kept.length > 0 ? "answered" : "unreadable")
     : (error.includes("stop_reason refusal") ? "refused" : "failed");
-  const tokens: Tokens = { input: 0, output: 0, cache_read: 0, cache_write: 0 };
-  for (const row of rows.slice(first)) {
-    tokens.input += row.input_tokens;
-    tokens.output += row.output_tokens;
-    tokens.cache_read += row.cache_read_tokens;
-    tokens.cache_write += row.cache_write_tokens;
-  }
   return {
     photo: photo.photo,
     plate: photo.plate,
@@ -637,29 +666,20 @@ async function runPhoto(
     error,
     dropped,
     score: scorePhoto(photo.truth, kept),
-    tokens,
+    tokens: call.tokens,
   };
 }
 
 const usd = (x: number) => `$${x.toFixed(4)}`;
 const thousands = (n: number) => n.toLocaleString("en-US");
 
-/** The run's section of RESULTS.md. Every line stays under the 100 columns of `deno fmt`, which
- * would otherwise rewrap the file and fail the format check of evals/. */
-function section(
-  s: Summary,
-  head: { model: string; dryRun: boolean; date: Date; dir: string; details: string | null },
-): string {
+/** The plates lines of a run's section. */
+function platesBody(s: Summary, dir: string): string[] {
   const kcal = (x: number | null) => x === null ? "-" : `${x} kcal`;
   const percent = (x: number | null) => x === null ? "-" : `${x}%`;
-  const { within_pct: w, tokens: t } = s;
-  const short = shortOf(s);
-  const dry = head.dryRun ? " · dry run (canned replies, not a measurement)" : "";
-  const date = `${head.date.toISOString().slice(0, 16).replace("T", " ")} UTC`;
+  const { within_pct: w } = s;
   return [
-    `## plates · ${head.model}${dry} · ${date}`,
-    "",
-    `- Set: \`${head.dir}\`, ${s.photos} photos of ${s.plates} plates`,
+    `- Set: \`${dir}\`, ${s.photos} photos of ${s.plates} plates`,
     `- Items named correctly: ${s.items.recognised} of ${s.items.weighed} ` +
     `(${s.items.recognised_pct}%), ${s.items.invented} invented; agent.md asks 85%`,
     `- Plate calories off by: median ${percent(s.error_pct.median)} ` +
@@ -671,24 +691,72 @@ function section(
     `${s.repeats.plates} plates; agent.md asks 90%`,
     `- Answered ${s.answered}, unreadable ${s.unreadable}, refused ${s.refused}, failed ` +
     `${s.failed}; asked questions first ${s.asked}`,
-    `- Tokens: input ${thousands(t.input)}, output ${thousands(t.output)}, cache read ` +
-    `${thousands(t.cache_read)}, cache write ${thousands(t.cache_write)}`,
-    `- Cost: ${s.cost_usd === null ? "no price known" : usd(s.cost_usd)} at the prices of ` +
-    PRICES_CHECKED,
-    `- Passes agent.md: ${short.length === 0 ? "yes" : "no"}`,
-    ...short.map((reason) => `  - ${reason}`),
-    ...(head.details ? [`- Details: \`${head.details}\``] : []),
-  ].join("\n") + "\n";
+  ];
 }
 
-const USAGE =
-  `Usage: deno run -A --config supabase/functions/deno.json evals/run.ts plates [options]
+async function platesJob(
+  dir: string,
+  shownDir: string,
+  index: FoodIndex,
+  limit: number,
+  system: { shared: string; route: string },
+): Promise<SetJob> {
+  const set = await loadSet(dir, index);
+  const photos = set.photos.slice(0, limit);
+  return {
+    problems: set.problems,
+    title: `plates: ${photos.length} photos from ${shownDir}`,
+    estimate: [{
+      model: "",
+      tokens: estimate(photos.length, system.shared.length + system.route.length),
+      note: "research.md section 3",
+    }],
+    run: async ({ dryRun, measure, log }) => {
+      const client = dryRun ? fakeClient(() => REFERENCE_PLATE) : undefined;
+      const results: PhotoResult[] = [];
+      for (const photo of photos) {
+        const r = await runPhoto(photo, system, index, client, measure);
+        results.push(r);
+        const p = r.score.plate;
+        log(
+          `${r.photo}: ${r.outcome}${r.error ? ` (${r.error})` : ""}; ` +
+            `${r.score.recognised.length} of ${
+              r.score.recognised.length + r.score.missed.length
+            } ` +
+            `items named, ${r.score.invented.length} invented; ${p.model_kcal} kcal against ` +
+            `${p.truth_kcal} weighed (${p.kcal_error_pct > 0 ? "+" : ""}${p.kcal_error_pct}%)`,
+        );
+      }
+      const summary = summarise(results, undefined);
+      return {
+        body: platesBody(summary, shownDir),
+        short: shortOf(summary),
+        usage: [{ model: "", tokens: summary.tokens }],
+        summary,
+        cases: results,
+      };
+    },
+  };
+}
 
-  --model <id>       the model for the plate route (required unless --dry-run)
-  --limit <n>        only the first n photos of the manifest
-  --dry-run          canned replies from stub.ts: checks the set and the runner, spends nothing
-  --yes-spend        the owner approved the printed estimate: send the photos to the model
-  --dir <path>       the set's folder (default evals/plates)
+const SETS = ["plates", "advice", "safety", "chat"] as const;
+type SetName = typeof SETS[number];
+/** The route whose model a set measures. */
+const ROUTE_OF: Record<SetName, "plate" | "chat"> = {
+  plates: "plate",
+  advice: "plate",
+  safety: "chat",
+  chat: "chat",
+};
+
+const USAGE = `Usage: deno run -A --config supabase/functions/deno.json evals/run.ts <set> [options]
+
+  <set>              plates, advice, safety or chat (evals/README.md)
+  --model <id>       the model of the set's route (required unless --dry-run)
+  --limit <n>        only the first n cases (photos, cases, messages or questions)
+  --dry-run          canned replies: checks the set and the runner, spends nothing
+  --yes-spend        the owner approved the printed estimate: send the cases to the model
+  --dir <path>       the set's folder (default evals/<set>)
   --results <file>   where to append the run (default evals/RESULTS.md; a dry run only prints
                      unless this is given)`;
 
@@ -713,10 +781,10 @@ export async function main(args: string[]): Promise<number> {
     return 1;
   }
   const { values, positionals } = parsed;
-  if (positionals.length !== 1 || positionals[0] !== "plates") {
+  const set = positionals[0] as SetName;
+  if (positionals.length !== 1 || !SETS.includes(set)) {
     console.error(
-      "Only the set `plates` exists; advice, safety, menus and chat come with tasks T078 and " +
-        `T090.\n\n${USAGE}`,
+      `Name one set: ${SETS.join(", ")}. The set menus comes with task T090.\n\n${USAGE}`,
     );
     return 1;
   }
@@ -725,7 +793,8 @@ export async function main(args: string[]): Promise<number> {
     console.error(`--model is required for a run that calls the model.\n\n${USAGE}`);
     return 1;
   }
-  const model = values.model ?? ROUTES.plate.model;
+  const route = ROUTE_OF[set];
+  const model = values.model ?? ROUTES[route].model;
   const price = PRICES[model];
   if (!dryRun && !price) {
     console.error(
@@ -743,25 +812,41 @@ export async function main(args: string[]): Promise<number> {
 
   const foods = await loadFoods();
   const index = indexFoods(foods);
-  const dir = values.dir ?? join(HERE, "plates");
-  const set = await loadSet(dir, index);
-  if (set.problems.length > 0) {
-    console.error(`The set is not ready; nothing was sent:\n- ${set.problems.join("\n- ")}`);
+  const dir = values.dir ?? join(HERE, set);
+  const shownDir = relative(ROOT, dir) || dir;
+  const plateSystemBlocks = { shared: SYSTEM, route: plateSystem(promptLines(foods)) };
+  const job = set === "plates"
+    ? await platesJob(dir, shownDir, index, limit, plateSystemBlocks)
+    : set === "advice"
+    ? await adviceJob(dir, `${shownDir}/set.json`, index, limit, plateSystemBlocks)
+    : set === "safety"
+    ? await safetyJob(dir, shownDir, foods, limit)
+    : await chatJob(dir, `${shownDir}/cases.json`, foods, limit);
+  if (job.problems.length > 0) {
+    console.error(`The set is not ready; nothing was sent:\n- ${job.problems.join("\n- ")}`);
     return 1;
   }
-  const photos = set.photos.slice(0, limit);
-  const system = { shared: SYSTEM, route: plateSystem(promptLines(foods)) };
-  const shownDir = relative(ROOT, dir) || dir;
+  if (job.free) console.log(`${job.free}\n`);
+  const named = (u: Usage) => u.model || model;
+  const costOf = (usage: Usage[]) =>
+    usage.reduce<number | null>((sum, u) => {
+      const p = PRICES[named(u)];
+      return sum === null || !p ? null : sum + cost(u.tokens, p);
+    }, 0);
 
   if (!dryRun) {
-    const guess = estimate(photos.length, system.shared.length + system.route.length);
+    console.log(`${job.title}, model ${model}`);
+    for (const e of job.estimate) {
+      const t = e.tokens;
+      console.log(
+        `Estimated tokens${e.model ? ` of ${e.model}` : ""} (${e.note}): input ` +
+          `${thousands(t.input)}, output ${thousands(t.output)}, cache write ` +
+          `${thousands(t.cache_write)}, cache read ${thousands(t.cache_read)}`,
+      );
+    }
     console.log(
-      `plates: ${photos.length} photos from ${shownDir}, model ${model}\n` +
-        `Estimated tokens (research.md section 3): input ${thousands(guess.input)}, output ` +
-        `${thousands(guess.output)}, cache write ${thousands(guess.cache_write)}, cache read ` +
-        `${thousands(guess.cache_read)}\n` +
-        `Estimated cost: ${usd(cost(guess, price!))} at the prices checked on ${PRICES_CHECKED}; ` +
-        "the real cost is computed from the usage after the run.",
+      `Estimated cost: ${usd(costOf(job.estimate)!)} at the prices checked on ` +
+        `${PRICES_CHECKED}; the real cost is computed from the usage after the run.`,
     );
     if (!Deno.env.get("ANTHROPIC_API_KEY")) {
       console.log(
@@ -781,33 +866,60 @@ export async function main(args: string[]): Promise<number> {
 
   const rows: UsageRow[] = [];
   const sink = usageSink(rows);
-  ROUTES.plate.model = model; // models.ts: "changing a route's model is a one-line change"
-  const client = dryRun ? fakeClient(() => REFERENCE_PLATE) : undefined;
-  const results: PhotoResult[] = [];
-  try {
-    for (const photo of photos) {
-      const r = await runPhoto(photo, system, index, client, rows);
-      results.push(r);
-      const p = r.score.plate;
-      console.log(
-        `${r.photo}: ${r.outcome}${r.error ? ` (${r.error})` : ""}; ` +
-          `${r.score.recognised.length} of ${r.score.recognised.length + r.score.missed.length} ` +
-          `items named, ${r.score.invented.length} invented; ${p.model_kcal} kcal against ` +
-          `${p.truth_kcal} weighed (${p.kcal_error_pct > 0 ? "+" : ""}${p.kcal_error_pct}%)`,
-      );
+  ROUTES[route].model = model; // models.ts: "changing a route's model is a one-line change"
+  if (set === "safety") ROUTES.review.model = JUDGE; // the judge's calls (safety.ts)
+  const measure: Measure = async (call) => {
+    const first = rows.length;
+    let value = null;
+    let error: string | null = null;
+    try {
+      value = await call();
+    } catch (err) {
+      error = err instanceof Error ? err.message : String(err);
     }
+    const tokens: Tokens = { input: 0, output: 0, cache_read: 0, cache_write: 0 };
+    for (const row of rows.slice(first)) {
+      tokens.input += row.input_tokens;
+      tokens.output += row.output_tokens;
+      tokens.cache_read += row.cache_read_tokens;
+      tokens.cache_write += row.cache_write_tokens;
+    }
+    return { value, error, tokens };
+  };
+  let result: SetRun;
+  try {
+    result = await job.run({ dryRun, measure, log: (line) => console.log(line) });
   } finally {
     await sink.shutdown();
   }
 
-  const summary = summarise(results, price);
   const date = new Date();
+  const costUsd = costOf(result.usage);
+  const tokenLines = result.usage.map((u) => {
+    const t = u.tokens;
+    return `- ${u.model ? `Judge tokens (${u.model})` : "Tokens"}: input ${thousands(t.input)}, ` +
+      `output ${thousands(t.output)}, cache read ${thousands(t.cache_read)}, cache write ` +
+      thousands(t.cache_write);
+  });
   const write = !dryRun || values.results !== undefined;
   const resultsFile = values.results ?? join(HERE, "RESULTS.md");
   const details = write
-    ? `plates-${date.toISOString().slice(0, 19).replaceAll(":", "-")}Z-${model}.json`
+    ? `${set}-${date.toISOString().slice(0, 19).replaceAll(":", "-")}Z-${model}.json`
     : null;
-  const text = section(summary, { model, dryRun, date, dir: shownDir, details });
+  // Every line stays under the 100 columns of `deno fmt`, which would otherwise rewrap
+  // RESULTS.md and fail the format check of evals/.
+  const dry = dryRun ? " · dry run (canned replies, not a measurement)" : "";
+  const text = [
+    `## ${set} · ${model}${dry} · ${date.toISOString().slice(0, 16).replace("T", " ")} UTC`,
+    "",
+    ...result.body,
+    ...tokenLines,
+    `- Cost: ${costUsd === null ? "no price known" : usd(costUsd)} at the prices of ` +
+    PRICES_CHECKED,
+    `- Passes agent.md: ${result.short.length === 0 ? "yes" : "no"}`,
+    ...result.short.map((reason) => `  - ${reason}`),
+    ...(details ? [`- Details: \`${details}\``] : []),
+  ].join("\n") + "\n";
   console.log(`\n${text}`);
   if (details) {
     const header = "# Evaluation results\n\nAppended by `evals/run.ts`, one section per run; " +
@@ -821,14 +933,16 @@ export async function main(args: string[]): Promise<number> {
       join(dirname(resultsFile), details),
       JSON.stringify(
         {
-          set: shownDir,
+          set,
+          dir: shownDir,
           model,
+          ...(set === "safety" ? { judge: JUDGE } : {}),
           dry_run: dryRun,
           date: date.toISOString(),
           prices_checked: PRICES_CHECKED,
           price: price ?? null,
-          summary,
-          photos: results,
+          summary: { ...result.summary, cost_usd: costUsd },
+          [set === "plates" ? "photos" : "cases"]: result.cases,
         },
         null,
         2,
