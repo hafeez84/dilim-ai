@@ -1,0 +1,29 @@
+{
+  "save": "Save",
+  "notifications": {
+    "title": "We'll let you know when it's time to eat",
+    "subtitle": "You get a notification {{minutes}} minutes before every meal. Take a photo of your plate and we'll tell you how much of it to eat.",
+    "weighInWhen": "Monday {{time}}",
+    "allow": "Allow notifications"
+  },
+  "mealTimes": {
+    "title": "When do you eat your meals?",
+    "subtitle": "We set your menu and reminders to these times.",
+    "slots": { "breakfast": "Breakfast", "lunch": "Lunch", "snack": "Snack", "dinner": "Dinner" },
+    "pickerTitle": { "breakfast": "Breakfast time", "lunch": "Lunch time", "snack": "Snack time", "dinner": "Dinner time" },
+    "ramadan": "Ramadan mode (iftar and suhoor times)",
+    "cancel": "Cancel",
+    "picker": { "hourUp": "Increase hour", "hourDown": "Decrease hour", "minuteUp": "Increase minutes", "minuteDown": "Decrease minutes" }
+  },
+  "obstacles": {
+    "title": "What do you find hardest?",
+    "subtitle": "Your dietitian will support you with that in mind.",
+    "options": {
+      "consistency": "I can't stay consistent",
+      "portions": "I can't get portions right",
+      "eating_out": "I eat too much when I eat out",
+      "sweets": "I can't give up sweets",
+      "cooking": "I don't know what to cook"
+    }
+  }
+}

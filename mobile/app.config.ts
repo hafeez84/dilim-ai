@@ -63,6 +63,9 @@ export default (): ExpoConfig => withAppleSignInFlag({
     // Stills only: no microphone on either platform. The camera text comes from ios.infoPlist
     // and locales/.
     ['expo-camera', { microphonePermission: false, recordAudioAndroid: false }],
+    // Local reminders (FR-040). Remote pushes stay possible (the APNs entitlement needs no
+    // signing team on the simulator, D28); none is sent until the accounts exist (D38).
+    'expo-notifications',
   ],
   experiments: { typedRoutes: true },
 });

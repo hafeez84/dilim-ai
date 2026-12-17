@@ -6,8 +6,15 @@
 
 import { assert, assertEquals } from "jsr:@std/assert@1.0.19";
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
-import { mealBudget } from "../functions/_shared/rules.ts";
-import { admin, createReference, removeUser, signIn, STORY_DAY } from "./fixtures/reference.ts";
+import { daysBetween, mealBudget, streak } from "../functions/_shared/rules.ts";
+import {
+  admin,
+  createReference,
+  REFERENCE,
+  removeUser,
+  signIn,
+  STORY_DAY,
+} from "./fixtures/reference.ts";
 
 async function asUser(email: string) {
   const token = await signIn(email);
@@ -17,6 +24,20 @@ async function asUser(email: string) {
   });
 }
 
+/** The story day's totals before dinner: board 21, and board 54 for fibre, sugar and sodium. */
+const STORY_TOTALS = {
+  local_date: "2026-12-28",
+  meals: 3,
+  kcal: 1280,
+  protein_g: 78,
+  carbs_g: 150,
+  fat_g: 41,
+  fiber_g: 18,
+  sugar_g: 32,
+  sodium_mg: 1450,
+  veg_fruit_items: 1,
+};
+
 Deno.test("reference fixture: the story day of board 21", async () => {
   const email = `story-${crypto.randomUUID()}@example.com`;
   try {
@@ -24,19 +45,7 @@ Deno.test("reference fixture: the story day of board 21", async () => {
     const db = await asUser(email);
 
     const totals = await db.from("day_totals").select().eq("local_date", STORY_DAY.date).single();
-    assertEquals(totals.data, {
-      user_id: id,
-      local_date: "2026-12-28",
-      meals: 3,
-      kcal: 1280,
-      protein_g: 78,
-      carbs_g: 150,
-      fat_g: 41,
-      fiber_g: 18, // board 54
-      sugar_g: 32,
-      sodium_mg: 1450,
-      veg_fruit_items: 1,
-    });
+    assertEquals(totals.data, { user_id: id, ...STORY_TOTALS });
 
     const target = await db.rpc("day_target", { p_date: STORY_DAY.date }).single();
     assertEquals(target.data, {
@@ -101,6 +110,40 @@ Deno.test("reference fixture: without the story day's meals and weigh-in", async
     assertEquals(data?.length, 5);
     const meals = await admin.from("meals").select("id").eq("user_id", id);
     assertEquals(meals.data, [], "no meals");
+  } finally {
+    await removeUser(email);
+  }
+});
+
+Deno.test("reference fixture: with the ten days before the story day (D39)", async () => {
+  const email = `history-${crypto.randomUUID()}@example.com`;
+  try {
+    const id = await createReference(email, { history: true });
+    const db = await asUser(email);
+
+    const meals = await db.from("meals").select(
+      "local_date, slot, budget_kcal, " +
+        "meal_items(kcal, eaten_fraction)",
+    ).overrideTypes<{
+      local_date: string;
+      slot: string;
+      budget_kcal: number;
+      meal_items: { kcal: number; eaten_fraction: number }[];
+    }[], { merge: false }>();
+    if (meals.error) throw meals.error;
+    const dates = meals.data.map((m) => m.local_date);
+    assertEquals(streak(dates, STORY_DAY.date), 11, "the streak pill of board 21");
+    assertEquals(dates.toSorted()[0], "2026-12-18");
+    assertEquals(daysBetween(REFERENCE.startDate, STORY_DAY.date) + 1, 12, "days since the start");
+
+    const dinners = meals.data.filter((m) => m.slot === "dinner");
+    const eaten = (m: (typeof dinners)[number]) =>
+      m.meal_items.reduce((sum, i) => sum + i.kcal * i.eaten_fraction, 0);
+    assertEquals(dinners.length, 10);
+    assertEquals(dinners.filter((m) => eaten(m) > m.budget_kcal).length, 4, "dinners over budget");
+
+    const totals = await db.from("day_totals").select().eq("local_date", STORY_DAY.date).single();
+    assertEquals(totals.data, { user_id: id, ...STORY_TOTALS }, "the story day is unchanged");
   } finally {
     await removeUser(email);
   }

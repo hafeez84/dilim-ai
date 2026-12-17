@@ -11,6 +11,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { OfflineScreen } from '@/components/OfflineScreen';
 import '@/lib/i18n';
+import { useReminders } from '@/lib/notifications';
 import { showOffline, useOfflineGate, useQueuedPhotos, type QueuedPhoto } from '@/lib/offlineQueue';
 import { backToToday, overrideScanNow, resumeQueued } from '@/lib/scanFlow';
 import { SessionProvider, useSession } from '@/lib/session';
@@ -48,6 +49,7 @@ function Routes() {
   // for want of a connection (then the client starts signed out; the session returns once the
   // client renews it, so the welcome screen must not show meanwhile).
   const queued = useOfflineGate();
+  useReminders(ready && planSaved); // after the stack below is mounted: a tap may navigate
   const storedSession = useStoredSessionOffline(ready && !signedIn);
   const pathname = usePathname();
   const sendQueued = useCallback(
@@ -96,6 +98,11 @@ function Routes() {
           {/* Board 39 slides up over Today, which stays visible behind it. */}
           <Stack.Screen name="add" options={{ presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }} />
           <Stack.Screen name="meal/[id]" />
+          {/* Reminders (board 58) and the questions asked later (FR-161: boards 15, 13, 11). */}
+          <Stack.Screen name="profile/reminders" />
+          <Stack.Screen name="setup/notifications" />
+          <Stack.Screen name="setup/meal-times" />
+          <Stack.Screen name="setup/obstacles" />
         </Stack.Protected>
       </Stack>
       {(queued || storedSession.offline) && (
