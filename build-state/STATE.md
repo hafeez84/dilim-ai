@@ -94,3 +94,22 @@ no project package has run on it yet.
 3. Start the services of the table above that the next package needs.
 4. For each package "in progress": give a builder its tasks, its files, the column "What is left" and its notes file, and say that the files already exist.
 5. Otherwise continue at the first unticked task of `tasks.md`.
+
+## Paused: session limit reached (18 December 2026, about 00:50)
+
+The five-hour session limit was reached while six builders were running (evaluation sets, stories
+4 and 5 database, menu server, weigh-in server, menu screens, progress screens). Nothing of this
+wave is committed to `main` yet; the unfinished work is on branch `wip/snapshot` and each
+builder's notes are in `build-state/<package>.md`. State when paused:
+
+- Migrations `0004_menu.sql` and `0005_progress.sql` are final and applied (the database builder
+  reported 134 RLS steps passing); the fixture options `menu` and `review` were still being written.
+- The table shapes were sent to the two server builders and the two screen builders.
+- The `menu` and `weigh-in` functions were not yet reported ready; the screen builders had not
+  walked their flows against them.
+- Open for the owner: the demo simulator "Dilim AI demo" runs the app, but the owner did not see
+  it in DeviceHub yet; which simulator DeviceHub's window shows was not confirmed.
+
+To continue after the reset (03:30): resume each builder with SendMessage (or start a new one
+from its notes file), then review, run `bash scripts/check.sh --db` when no builder uses the
+database, compare screens with boards, commit and push.
