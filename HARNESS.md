@@ -45,6 +45,11 @@ python3 scripts/shot.py --signin EMAIL CODE                         # sign the a
 python3 scripts/compare.py /tmp/side.png Cinsiyet=/tmp/sex.png      # board and screenshot side by side
 ```
 
+Two builders of screens each get their own simulator, so that one's sign-in and data do not
+disturb the other's: the second is "iPhone 17e B" (`xcrun simctl create "iPhone 17e B"
+com.apple.CoreSimulator.SimDeviceType.iPhone-17e <runtime>`, then `xcrun simctl install` the built
+`DilimAI.app` and launch it). The tools address it through `DILIM_SIM="iPhone 17e B"`.
+
 Start Metro without `CI=1`: in CI mode it does not watch files, so edits and new routes never
 reach the app. One Metro serves everyone; only the architect starts or stops it.
 

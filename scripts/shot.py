@@ -4,14 +4,15 @@
   python3 scripts/shot.py --signin EMAIL CODE | --signout | --session
 
 ROUTE is an Expo Router path, for example "/dev/components?show=base". Needs Metro running
-(`npx expo start` in mobile/) and the app open on the "iPhone 17e" simulator. Builders share one
-simulator, so the whole step runs under a lock; if the picture shows an error from a file that is
+(`npx expo start` in mobile/) and the app open on the simulator: "iPhone 17e", or the one named in
+the environment variable DILIM_SIM. Builders may share a simulator, so the whole step runs under
+a lock; if the picture shows an error from a file that is
 not yours, another builder is mid-change: wait a minute and try again.
 """
 import fcntl, json, os, pathlib, subprocess, sys, time
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-DEVICE = "iPhone 17e"
+DEVICE = os.environ.get("DILIM_SIM", "iPhone 17e")  # a second builder gets its own simulator, e.g. DILIM_SIM="iPhone 17e B"
 SUPABASE = 'mod("src/lib/supabase.ts").supabase'
 
 
@@ -31,7 +32,7 @@ def evaluate(expression):
 
 if __name__ == "__main__":
     args = sys.argv[1:]
-    with open("/tmp/dilim-ai-simulator.lock", "w") as lock:
+    with open(f"/tmp/dilim-ai-{DEVICE.replace(' ', '-')}.lock", "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         if args[0] == "--signin":
             print(evaluate(f"{SUPABASE}.auth.verifyOtp({{ email: {json.dumps(args[1])}, token: {json.dumps(args[2])}, type: 'email' }}).then((r) => JSON.stringify({{ error: r.error && r.error.message, user: r.data.user && r.data.user.email }}))"))

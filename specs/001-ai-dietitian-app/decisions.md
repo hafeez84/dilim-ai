@@ -40,6 +40,7 @@ and the code keeps it in one place so that the change is small.
 | D30 | 2026-12-17 | The simulator has no camera, so a development build offers sample photos on the camera screen; production builds do not contain them | The quickstart already allows "the fixture photo through the test build's picker" | Final |
 | D31 | 2026-12-17 | Until story 7 exists, the reference user of the fixtures has a running trial, and `subscription_required` returns the app to Today | The trial screen and the locked state belong to story 7; story 2 must still be walkable past the free first advice | Until story 7 |
 | D32 | 2026-12-17 | The reference plate of the tests and of the stub (boards 24 and 42: 850 kcal, advised 585) carries the boards' item values as the model's own estimates, without a match in the food list. A separate test covers matched items, which take the food list's values | The boards' item values were drawn before the food list was computed and differ from it by a few kcal (Adana kebap 380 on the board, 383 in the list). The food list is not bent to fit the drawings, and the story's totals stay reproducible | Final |
+| D33 | 2026-12-17 | A control whose destination belongs to a later story is drawn as on the board and does nothing until that story is built; a comment at the control names the task that wires it | The boards are compared screen by screen while the stories arrive one after another; leaving controls out would make every comparison differ, and the app is not released between stories | Until each story lands |
 
 ## Notes for later packages
 

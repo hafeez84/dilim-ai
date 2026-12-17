@@ -1,14 +1,16 @@
 // Evaluates an async JavaScript expression inside the running app through Metro's debugger
 // endpoint (development builds only). Usage: node scripts/app-eval.mjs '<expression returning a promise>'
 // Inside the expression, mod("src/lib/supabase.ts") returns a loaded module by the end of its path.
+// The simulator is "iPhone 17e" unless the environment variable DILIM_SIM names another one.
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 const WebSocket = createRequire(fileURLToPath(new URL('../mobile/package.json', import.meta.url)))('ws');
 const [expression] = process.argv.slice(2);
 const targets = await (await fetch('http://localhost:8081/json/list')).json();
-const target = targets.find((t) => t.title?.startsWith('com.dilimai.app'));
-if (!target) throw new Error('the app is not connected to Metro: start it with `npx expo start` in mobile/ and launch the app');
+const device = process.env.DILIM_SIM || 'iPhone 17e';
+const target = targets.find((t) => t.appId === 'com.dilimai.app' && t.deviceName === device);
+if (!target) throw new Error(`the app on "${device}" is not connected to Metro: start Metro with \`npx expo start\` in mobile/ and launch the app on that simulator`);
 const ws = new WebSocket(target.webSocketDebuggerUrl, { origin: 'http://localhost:8081' });
 await new Promise((ok, fail) => { ws.onopen = ok; ws.onerror = fail; });
 let id = 0;
