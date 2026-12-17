@@ -49,6 +49,9 @@ export const MealSlot = z.enum(
     "sahur",
   ] satisfies MealSlotT[],
 );
+/** The slots of the normal day plan; iftar and sahur belong to Ramadan mode (story 10). */
+export const DaySlot = MealSlot.exclude(["iftar", "sahur"]);
+export type DaySlot = z.infer<typeof DaySlot>;
 export const MealSource = z.enum([
   "photo",
   "menu",

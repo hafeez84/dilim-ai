@@ -1,0 +1,375 @@
+// The user context every model route receives (contracts/agent.md, The user context): what the
+// dietitian knows about the user at one moment, in one compact JSON block for the user message.
+// It holds no name, e-mail address, user id or device identifier (Constitution III). Every number
+// in it comes from the rules module or from stored rows. Fields whose data arrives with a later
+// story are added by that story: notes (story 3), water_ml (story 6), weather (story 9); Ramadan
+// slots arrive with story 10, so the day here is the normal four-meal day.
+
+import { admin } from "./guard.ts";
+import {
+  addDays,
+  adherence,
+  aheadKg,
+  dayPlan,
+  daysBetween,
+  mealBudget,
+  type MealSlot,
+  type Pace,
+  PARAMS,
+  type PlannedMeal,
+  roundTo,
+  season,
+} from "./rules.ts";
+import type { DaySlot } from "./schemas.ts";
+import type { Language } from "./templates.ts";
+
+/** profiles.meal_times. */
+export interface MealTimes {
+  breakfast: string;
+  lunch: string;
+  snack: string;
+  dinner: string;
+}
+
+/** The slots of the day in their order; the evening snack has no time of its own. */
+const DAY: readonly DaySlot[] = ["breakfast", "lunch", "snack", "dinner", "evening_snack"];
+const WINDOW = PARAMS.slotOpenMinutes;
+const WEEKDAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+
+const minutesOf = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
+
+function timeOf(slot: DaySlot, times: MealTimes): number | null {
+  return slot === "evening_snack" ? null : minutesOf(times[slot]);
+}
+
+/** The slots that share what is left of the day (rules.md, mealBudget): no meal logged and not
+ * more than 120 minutes past their time. The evening snack stays open until it is logged. */
+export function openSlots(
+  now: number,
+  times: MealTimes,
+  logged: ReadonlySet<MealSlot>,
+): DaySlot[] {
+  return DAY.filter((slot) => {
+    const time = timeOf(slot, times);
+    return !logged.has(slot) && (time === null || now <= time + WINDOW);
+  });
+}
+
+/** FR-030: the open planned meal nearest in time when one is within 120 minutes of now;
+ * otherwise a snack: the afternoon snack before dinner time while it has no meal, else the
+ * evening snack. `now` is minutes after midnight. */
+export function chooseSlot(now: number, times: MealTimes, logged: ReadonlySet<MealSlot>): DaySlot {
+  let nearest: { slot: DaySlot; distance: number } | null = null;
+  for (const slot of openSlots(now, times, logged)) {
+    const time = timeOf(slot, times);
+    if (time === null) continue;
+    const distance = Math.abs(now - time);
+    if (distance <= WINDOW && (nearest === null || distance < nearest.distance)) {
+      nearest = { slot, distance };
+    }
+  }
+  if (nearest) return nearest.slot;
+  return !logged.has("snack") && now < minutesOf(times.dinner) ? "snack" : "evening_snack";
+}
+
+export interface UserContext {
+  now: { local_time: string; weekday: string; language: Language; season: string };
+  profile: {
+    sex: string;
+    age: number;
+    height_cm: number;
+    weight_kg: number;
+    goal: string;
+    target_weight_kg: number | null;
+    workouts: string;
+    obstacles: string[];
+    exclusions: string[];
+    conditions: string[];
+    restricted: boolean;
+    ramadan: boolean;
+    tone: string;
+  };
+  plan: {
+    target_kcal: number;
+    protein_g: number;
+    carbs_g: number;
+    fat_g: number;
+    pace: Pace;
+    target_date: string | null;
+    day: number;
+    ahead_kg: number;
+  };
+  today: {
+    eaten_kcal: number;
+    left_kcal: number;
+    protein_g: number;
+    carbs_g: number;
+    fat_g: number;
+    meals: { slot: MealSlot; title: string; kcal: number; as_advised: boolean | null }[];
+    next_meal: { slot: DaySlot; time: string | null; budget_kcal: number };
+  };
+  last_7_days: {
+    avg_kcal: number | null;
+    logged_days: number;
+    on_plan: number;
+    planned: number;
+    over_budget_by_slot: Partial<Record<MealSlot, number>>;
+  };
+  weigh_ins: { date: string; kg: number }[];
+  my_foods: { name: string; portion: string; kcal: number; recognised_as: string | null }[];
+  recent_explanations: Partial<Record<MealSlot, string[]>>;
+}
+
+interface ProfileRow {
+  sex: string;
+  birth_date: string;
+  height_cm: number;
+  workouts: string;
+  goal: string;
+  target_weight_kg: number | null;
+  health_conditions: string[];
+  obstacles: string[];
+  exclusions: string[];
+  meal_times: MealTimes;
+  language: Language;
+  ramadan_mode: boolean;
+  tone: string;
+}
+
+interface PlanRow {
+  start_date: string;
+  start_weight_kg: number;
+  deficit_kcal: number;
+  target_kcal: number;
+  protein_g: number;
+  carbs_g: number;
+  fat_g: number;
+  target_date: string | null;
+}
+
+interface MealRow {
+  local_date: string;
+  slot: MealSlot;
+  title: string;
+  budget_kcal: number | null;
+  advised_kcal: number | null;
+  ate_as_advised: boolean | null;
+  meal_items: { kcal: number; eaten_fraction: number }[];
+}
+
+interface TotalsRow {
+  local_date: string;
+  kcal: number;
+  protein_g: number;
+  carbs_g: number;
+  fat_g: number;
+}
+
+interface OwnFoodRow {
+  name_tr: string;
+  portion_label_tr: string;
+  kcal: number;
+  recognised_as: string | null;
+  meal_items: { count: number }[];
+}
+
+/** What `pace` the plan's deficit is (rules.ts paceOptions); a surplus is named the same way. */
+function paceOf(deficitKcal: number): Pace {
+  const rate = Math.abs(deficitKcal);
+  const balanced = PARAMS.paceKcal.balanced;
+  return rate === 0 ? "keep" : rate < balanced ? "slow" : rate === balanced ? "balanced" : "fast";
+}
+
+function ageOn(birthDate: string, date: string): number {
+  const years = Number(date.slice(0, 4)) - Number(birthDate.slice(0, 4));
+  return date.slice(5) < birthDate.slice(5) ? years - 1 : years;
+}
+
+function throwIf(error: unknown) {
+  if (error) throw error;
+}
+
+/**
+ * The context of agent.md for `userId` at `localTime` (the phone's ISO time with offset, read as
+ * the wall-clock time it shows). `slot` is the meal the request names; null lets FR-030 choose.
+ * `today.next_meal` carries that slot and its budget from mealBudget.
+ */
+export async function buildUserContext(
+  userId: string,
+  localTime: string,
+  slot: DaySlot | null = null,
+): Promise<UserContext> {
+  const date = localTime.slice(0, 10);
+  const now = minutesOf(localTime.slice(11, 16));
+  const weekAgo = addDays(date, -7);
+  const db = admin();
+
+  const [profileQ, planQ, weighInsQ, mealsQ, totalsQ, targetQ, foodsQ, explainedQ] = await Promise
+    .all([
+      db.from("profiles").select(
+        "sex, birth_date, height_cm, workouts, goal, target_weight_kg, health_conditions, " +
+          "obstacles, exclusions, meal_times, language, ramadan_mode, tone",
+      ).eq("id", userId).single<ProfileRow>(),
+      db.from("plans").select(
+        "start_date, start_weight_kg, deficit_kcal, target_kcal, protein_g, carbs_g, fat_g, " +
+          "target_date",
+      ).eq("user_id", userId).eq("active", true).single<PlanRow>(),
+      db.from("weigh_ins").select("local_date, weight_kg").eq("user_id", userId)
+        .lte("local_date", date).order("local_date", { ascending: false }).limit(4)
+        .overrideTypes<{ local_date: string; weight_kg: number }[], { merge: false }>(),
+      db.from("meals").select(
+        "local_date, slot, title, budget_kcal, advised_kcal, ate_as_advised, " +
+          "meal_items(kcal, eaten_fraction)",
+      ).eq("user_id", userId).gte("local_date", weekAgo).lte("local_date", date)
+        .order("eaten_at").overrideTypes<MealRow[], { merge: false }>(),
+      db.from("day_totals").select("local_date, kcal, protein_g, carbs_g, fat_g")
+        .eq("user_id", userId).gte("local_date", weekAgo).lte("local_date", date)
+        .overrideTypes<TotalsRow[], { merge: false }>(),
+      db.rpc("day_target", { p_date: date, p_user_id: userId }).single<{ target_kcal: number }>(),
+      db.from("foods").select("name_tr, portion_label_tr, kcal, recognised_as, meal_items(count)")
+        .eq("owner_id", userId).overrideTypes<OwnFoodRow[], { merge: false }>(),
+      db.from("meals").select("slot, advice_text").eq("user_id", userId)
+        .not("advice_text", "is", null).order("eaten_at", { ascending: false }).limit(60)
+        .overrideTypes<{ slot: MealSlot; advice_text: string }[], { merge: false }>(),
+    ]);
+  for (const q of [profileQ, planQ, weighInsQ, mealsQ, totalsQ, targetQ, foodsQ, explainedQ]) {
+    throwIf(q.error);
+  }
+  const profile = profileQ.data!;
+  const plan = planQ.data!;
+  const meals = mealsQ.data!;
+  const totals = new Map(totalsQ.data!.map((t) => [t.local_date, t]));
+  const dayTarget = targetQ.data!.target_kcal;
+
+  // Today
+  const mealKcal = (m: MealRow) =>
+    Math.round(m.meal_items.reduce((sum, i) => sum + i.kcal * i.eaten_fraction, 0));
+  const todays = meals.filter((m) => m.local_date === date);
+  const logged = new Set(todays.map((m) => m.slot));
+  const times = profile.meal_times;
+  const chosen = slot ?? chooseSlot(now, times, logged);
+  const today = totals.get(date);
+  const eaten = today?.kcal ?? 0;
+
+  // The last seven days before today, from the plan's start
+  const planned: PlannedMeal[] = [];
+  const overBySlot: Partial<Record<MealSlot, number>> = {};
+  const shares = dayPlan(plan.target_kcal, false);
+  let loggedDays = 0;
+  let kcalOfLoggedDays = 0;
+  for (let d = addDays(date, -7); d < date; d = addDays(d, 1)) {
+    if (d < plan.start_date) continue;
+    const ofDay = meals.filter((m) => m.local_date === d);
+    if (ofDay.length > 0) {
+      loggedDays += 1;
+      kcalOfLoggedDays += totals.get(d)?.kcal ?? 0;
+    }
+    for (const s of PARAMS.plannedMeals.normal) {
+      const ofSlot = ofDay.filter((m) => m.slot === s);
+      const budget = (m: MealRow) => m.budget_kcal ?? shares[s] ?? 0;
+      planned.push({
+        eatenKcal: ofSlot.length ? ofSlot.reduce((sum, m) => sum + mealKcal(m), 0) : null,
+        advisedKcal: ofSlot.length && ofSlot.every((m) => m.advised_kcal !== null)
+          ? ofSlot.reduce((sum, m) => sum + m.advised_kcal!, 0)
+          : null,
+        budgetKcal: ofSlot.length ? ofSlot.reduce((sum, m) => sum + budget(m), 0) : shares[s]!,
+      });
+    }
+    for (const m of ofDay) {
+      if (mealKcal(m) > (m.budget_kcal ?? shares[m.slot] ?? Infinity)) {
+        overBySlot[m.slot] = (overBySlot[m.slot] ?? 0) + 1;
+      }
+    }
+  }
+  const week = adherence(planned);
+
+  // Weight and progress
+  const latest = weighInsQ.data![0];
+  const weightKg = latest ? Number(latest.weight_kg) : Number(plan.start_weight_kg);
+  const line = {
+    startDate: plan.start_date,
+    startWeightKg10: Math.round(Number(plan.start_weight_kg) * 10),
+    deficitKcal: plan.deficit_kcal,
+  };
+
+  // The user's own foods, most used first (story 2, T056)
+  const myFoods = foodsQ.data!
+    .map((food) => ({ food, uses: food.meal_items[0]?.count ?? 0 }))
+    .sort((a, b) => b.uses - a.uses).slice(0, 30)
+    .map(({ food }) => ({
+      name: food.name_tr,
+      portion: food.portion_label_tr,
+      kcal: food.kcal,
+      recognised_as: food.recognised_as,
+    }));
+
+  // The last three advice texts of each meal, so that none is repeated
+  const explanations: Partial<Record<MealSlot, string[]>> = {};
+  for (const m of explainedQ.data!) {
+    const list = explanations[m.slot] ??= [];
+    if (list.length < 3) list.push(m.advice_text);
+  }
+
+  return {
+    now: {
+      local_time: localTime.slice(0, 16),
+      weekday: WEEKDAYS[new Date(`${date}T00:00:00Z`).getUTCDay()]!,
+      language: profile.language,
+      season: season(date),
+    },
+    profile: {
+      sex: profile.sex,
+      age: ageOn(profile.birth_date, date),
+      height_cm: profile.height_cm,
+      weight_kg: weightKg,
+      goal: profile.goal,
+      target_weight_kg: profile.target_weight_kg === null ? null : Number(profile.target_weight_kg),
+      workouts: profile.workouts,
+      obstacles: profile.obstacles,
+      exclusions: profile.exclusions,
+      conditions: profile.health_conditions,
+      restricted: profile.health_conditions.length > 0,
+      ramadan: profile.ramadan_mode,
+      tone: profile.tone,
+    },
+    plan: {
+      target_kcal: plan.target_kcal,
+      protein_g: plan.protein_g,
+      carbs_g: plan.carbs_g,
+      fat_g: plan.fat_g,
+      pace: paceOf(plan.deficit_kcal),
+      target_date: plan.target_date,
+      day: daysBetween(plan.start_date, date) + 1,
+      ahead_kg: aheadKg(line, Math.round(weightKg * 10), date),
+    },
+    today: {
+      eaten_kcal: eaten,
+      left_kcal: dayTarget - eaten,
+      protein_g: Math.round(today?.protein_g ?? 0),
+      carbs_g: Math.round(today?.carbs_g ?? 0),
+      fat_g: Math.round(today?.fat_g ?? 0),
+      meals: todays.map((m) => ({
+        slot: m.slot,
+        title: m.title,
+        kcal: mealKcal(m),
+        as_advised: m.ate_as_advised,
+      })),
+      next_meal: {
+        slot: chosen,
+        time: chosen === "evening_snack" ? null : times[chosen],
+        budget_kcal: mealBudget(dayTarget, eaten, openSlots(now, times, logged), chosen),
+      },
+    },
+    last_7_days: {
+      avg_kcal: loggedDays ? roundTo(kcalOfLoggedDays / loggedDays, 10) : null,
+      logged_days: loggedDays,
+      on_plan: week.onPlan,
+      planned: week.planned,
+      over_budget_by_slot: overBySlot,
+    },
+    weigh_ins: weighInsQ.data!.map((w) => ({ date: w.local_date, kg: Number(w.weight_kg) }))
+      .reverse(),
+    my_foods: myFoods,
+    recent_explanations: explanations,
+  };
+}

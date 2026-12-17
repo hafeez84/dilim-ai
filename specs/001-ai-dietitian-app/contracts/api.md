@@ -86,7 +86,12 @@ Request, exactly one of `image`, `text`, `items`:
 - `kind`: `plate` (photo of food), `label` (photo of a nutrition label), `text` (typed or spoken
   sentence), `items` (the user corrected the estimate; send the edited `items` and an optional
   `note`).
-- `slot`: null lets the server choose by `local_time` (FR-030).
+- `slot`: null lets the server choose by `local_time` (FR-030): the open slot whose time is
+  within 120 minutes; with none near, the afternoon snack while it is empty and dinner time has
+  not come, otherwise the evening snack.
+- `local_time` is the phone's wall-clock time and decides the day and the slot; it is not
+  checked against the server's date (the daily cap is, see the common rules), so a day can be
+  replayed in tests.
 - The app resizes photos to at most 1,568 pixels on the long edge, JPEG, before sending.
 
 Response 200:
@@ -109,6 +114,12 @@ Response 200:
 }
 ```
 
+When an item of the analysis fails the range checks it is left out and the response also
+carries `"dropped_items": [names]`; the app then opens the correction screen (board 42).
+
+Kind `items` makes no model call, so only the consent check applies to it: it is the
+correction of an advice the user already has.
+
 For `kind: "label"` the response is one item with the label's values and no advice fields.
 
 **Questions.** When the analysis returns questions and the request has no `answers`, the
@@ -118,7 +129,9 @@ board 100 and sends the same request again with `"answers": {"rice_fat": "Tereya
 `"answers": {}` when the user skips; the second response always contains advice.
 
 **Same photo, same result.** The function hashes the photo; a hit in `scan_cache` for this user
-is returned without a model call (answers, if any, are part of the key).
+is returned without a model call (answers, if any, are part of the key; skipped questions
+reuse the first analysis). The cache holds the analysis; the advice is computed again with the
+current budget.
 
 The explanation comes from the model when its proposed fractions pass `validateAdvice`;
 otherwise the fractions come from `fitPlate` and the explanation from a template.

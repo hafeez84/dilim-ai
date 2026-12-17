@@ -1,0 +1,532 @@
+// meal-advice (contracts/api.md) against the local stack, for the reference user on the story day
+// at 19:34: the handler is called directly with a real session (D24) and a stubbed model (D7):
+// the real SDK with a `fetch` that answers like the API, so nothing leaves the machine. The users
+// created here are deleted at the end, and their rows with them.
+//
+//   supabase db reset && deno test -A --config supabase/functions/deno.json supabase/tests/
+
+import { assert, assertEquals, assertObjectMatch } from "jsr:@std/assert@1.0.19";
+import { config } from "../../functions/_shared/config.ts";
+import { localDateOf } from "../../functions/_shared/guard.ts";
+import { plateSystem } from "../../functions/_shared/prompts/plate.ts";
+import { SYSTEM } from "../../functions/_shared/prompts/system.ts";
+import { fitPlate } from "../../functions/_shared/rules.ts";
+import { fakeClient, REFERENCE_PLATE, type Sent } from "../../functions/_shared/stub.ts";
+import { adviceText } from "../../functions/_shared/templates.ts";
+import { createHandler, handler } from "../../functions/meal-advice/handler.ts";
+import { admin, createReference, removeUser, signIn } from "../fixtures/reference.ts";
+
+const STORY_EVENING = "2026-12-28T19:34:00+03:00";
+const FRACTIONS = [1, 0.5, 0, 1, 1]; // board 24: lavaş 0, bulgur 0.5, the rest 1
+
+/** The response of api.md for the reference plate (D32: the boards' values, no food match). */
+const REFERENCE_ADVICE = {
+  slot: "dinner",
+  title: "Akşam yemeği",
+  budget_kcal: 650,
+  plate_kcal: 850,
+  advised_kcal: 585,
+  left_after_kcal: 185,
+  verdict: "eat_part",
+  headline: "Hepsini bitirme",
+  explanation: "Lavaşı bırak, pilavın yarısını ye. Kebap protein hedefin için kalsın.",
+  over_budget_minimum: false,
+  macros_advised: { protein_g: 38, carbs_g: 36, fat_g: 32 },
+  items: REFERENCE_PLATE.items.map(({ confidence: _, ...item }, i) => ({
+    ...item,
+    advised_fraction: FRACTIONS[i],
+    food_id: null,
+    estimated: true,
+  })),
+  photo_path: null,
+};
+
+const RICE_QUESTION = {
+  key: "rice_fat",
+  text: "Pilav neyle pişti?",
+  options: ["Tereyağı", "Sıvı yağ", "Yağsız", "Bilmiyorum"],
+};
+
+interface Reply {
+  status: number;
+  code?: string;
+  body: Record<string, unknown>;
+}
+
+/** A handler whose model answers with `reply`, and the requests the model received. */
+function withModel(reply: (sent: Sent) => unknown) {
+  const sent: Sent[] = [];
+  const client = fakeClient((s) => {
+    sent.push(s);
+    return reply(s);
+  }, "claude-haiku-5-5");
+  return { sent, fn: createHandler(() => client) };
+}
+
+async function post(
+  fn: (req: Request) => Promise<Response>,
+  token: string,
+  body: unknown,
+  headers: Record<string, string> = {},
+): Promise<Reply> {
+  const res = await fn(
+    new Request("http://localhost/functions/v1/meal-advice", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, ...headers },
+      body: JSON.stringify(body),
+    }),
+  );
+  const json = await res.json();
+  return { status: res.status, code: json.error?.code, body: json };
+}
+
+/** A new "photo": the model is stubbed, so any base64 will do. */
+const photo = () => btoa(`plate ${crypto.randomUUID()}`);
+
+const plate = (data = photo(), extra: Record<string, unknown> = {}) => ({
+  kind: "plate",
+  image: { media_type: "image/jpeg", data },
+  slot: null,
+  local_time: STORY_EVENING,
+  ...extra,
+});
+
+async function aiCalls(userId: string) {
+  const { data, error } = await admin.from("ai_calls").select().eq("user_id", userId)
+    .order("created_at");
+  if (error) throw error;
+  return data;
+}
+
+async function freeAdviceUsed(userId: string): Promise<boolean> {
+  const { data, error } = await admin.from("profiles").select("free_advice_used").eq("id", userId)
+    .single();
+  if (error) throw error;
+  return data.free_advice_used;
+}
+
+Deno.test("meal-advice", async (t) => {
+  const emails: string[] = [];
+  const reference = async () => {
+    const email = `meal-advice-${crypto.randomUUID()}@example.com`;
+    emails.push(email);
+    const id = await createReference(email);
+    return { id, email, token: await signIn(email) };
+  };
+
+  try {
+    const deniz = await reference();
+    const referenceModel = withModel(() => REFERENCE_PLATE);
+    const referencePhoto = photo();
+
+    await t.step("the reference plate returns the response of api.md", async () => {
+      const reply = await post(referenceModel.fn, deniz.token, plate(referencePhoto));
+      assertEquals(reply.status, 200);
+      assertEquals(reply.body, REFERENCE_ADVICE);
+      // Board 24, item by item.
+      assertEquals(
+        (reply.body.items as { name: string; kcal: number; advised_fraction: number }[])
+          .map((i) => [i.name, i.kcal, i.advised_fraction]),
+        [
+          ["Adana kebap", 380, 1],
+          ["Bulgur pilavı", 190, 0.5],
+          ["Lavaş", 170, 0],
+          ["Ayran", 75, 1],
+          ["Közlenmiş domates, biber", 35, 1],
+        ],
+      );
+
+      const calls = await aiCalls(deniz.id);
+      assertEquals(calls.length, 1);
+      assertObjectMatch(calls[0]!, {
+        route: "plate",
+        model: "claude-haiku-5-5",
+        ok: true,
+        local_date: await localDateOf(deniz.id),
+      });
+    });
+
+    await t.step(
+      "the request: two cached system blocks, then the context and the photo",
+      async () => {
+        assertEquals(referenceModel.sent.length, 1);
+        const { model, system, messages } = referenceModel.sent[0]!;
+        assertEquals(model, "claude-haiku-5-5");
+        const { data: foods } = await admin.from("foods").select("slug").is("owner_id", null);
+        assertEquals(system.length, 2);
+        assertEquals(system[0], {
+          type: "text",
+          text: SYSTEM,
+          cache_control: { type: "ephemeral" },
+        });
+        assertEquals(system[1]!.cache_control, { type: "ephemeral" });
+        assert(system[1]!.text.startsWith(plateSystem("").split("<food_list>")[0]!));
+        assertEquals(system[1]!.text.match(/^[a-z0-9_]+\|/gm)?.length, foods!.length);
+        assert(SYSTEM.length > 4 * 512, "block 1 above the 512-token minimum for caching");
+
+        assertEquals(messages.length, 1);
+        const content = messages[0]!.content as { type: string; text?: string; source?: unknown }[];
+        assertEquals(content.map((c) => c.type), ["text", "image"]);
+        assert(content[0]!.text!.startsWith("<user_context>"));
+        assert(content[0]!.text!.includes('"budget_kcal":650'));
+        for (const identity of ["Deniz", deniz.email, deniz.id]) {
+          assert(!JSON.stringify(messages).includes(identity), `the request contains ${identity}`);
+        }
+        assertEquals(content[1]!.source, {
+          type: "base64",
+          media_type: "image/jpeg",
+          data: referencePhoto,
+        });
+      },
+    );
+
+    await t.step(
+      "the same photo twice: the same result, one model call, one ai_calls row",
+      async () => {
+        const again = await post(referenceModel.fn, deniz.token, plate(referencePhoto));
+        assertEquals([again.status, again.body], [200, REFERENCE_ADVICE]);
+        assertEquals(referenceModel.sent.length, 1, "no second model call");
+        assertEquals((await aiCalls(deniz.id)).length, 1, "no second ai_calls row");
+      },
+    );
+
+    await t.step("another user's cache is never hit", async () => {
+      const other = await reference();
+      const reply = await post(referenceModel.fn, other.token, plate(referencePhoto));
+      assertEquals([reply.status, reply.body], [200, REFERENCE_ADVICE]);
+      assertEquals(referenceModel.sent.length, 2, "the model analysed it for the other user");
+      assertEquals(
+        referenceModel.sent[1]!.system,
+        referenceModel.sent[0]!.system,
+        "byte-identical",
+      );
+      assertEquals((await aiCalls(other.id)).length, 1);
+    });
+
+    await t.step(
+      "a matched item takes the food list's values, scaled by the model's grams",
+      async () => {
+        const { data: kebap, error } = await admin.from("foods").select().eq("slug", "adana_kebap")
+          .is("owner_id", null).single();
+        if (error) throw error;
+        const items = REFERENCE_PLATE.items.map((item, i) =>
+          i === 0 ? { ...item, food_id: "adana_kebap", grams: 300, portion_label: "2 şiş" } : item
+        );
+        const { fn } = withModel(() => ({ ...REFERENCE_PLATE, items }));
+        const reply = await post(fn, deniz.token, plate());
+        assertEquals(reply.status, 200);
+        const first = (reply.body.items as Record<string, unknown>[])[0]!;
+        const k = 300 / kebap.portion_g;
+        const tenth = (x: number) => Math.round(x * k * 10) / 10;
+        assertEquals(first, {
+          name: kebap.name_tr,
+          portion_label: "2 şiş",
+          grams: 300,
+          category: kebap.category,
+          kcal: Math.round(kebap.kcal * k),
+          protein_g: tenth(kebap.protein_g),
+          carbs_g: tenth(kebap.carbs_g),
+          fat_g: tenth(kebap.fat_g),
+          fiber_g: tenth(kebap.fiber_g),
+          sugar_g: tenth(kebap.sugar_g),
+          sodium_mg: Math.round(kebap.sodium_mg * k),
+          advised_fraction: first.advised_fraction,
+          food_id: kebap.id,
+          estimated: false,
+        });
+        assert(first.kcal !== 760, "not the model's 2 × 380");
+        assertEquals(reply.body.plate_kcal, Math.round(kebap.kcal * k) + 190 + 170 + 75 + 35);
+      },
+    );
+
+    await t.step(
+      "fractions that fail validateAdvice are replaced by fitPlate and a template",
+      async () => {
+        const allOfIt = REFERENCE_PLATE.items.map((_, index) => ({ index, fraction: 1 }));
+        const { fn } = withModel(() => ({ ...REFERENCE_PLATE, proposed: allOfIt })); // 850 > 650
+        const reply = await post(fn, deniz.token, plate());
+        assertEquals(reply.status, 200);
+        const fit = fitPlate(REFERENCE_PLATE.items, 650);
+        assertEquals(fit.fractions, FRACTIONS);
+        const items = REFERENCE_PLATE.items.map((i, n) => ({
+          name: i.name,
+          fraction: FRACTIONS[n]!,
+        }));
+        assertEquals(reply.body, {
+          ...REFERENCE_ADVICE,
+          explanation: adviceText("tr", items, { budget: 650, plate: 850, advised: 585 }),
+        });
+      },
+    );
+
+    await t.step(
+      "valid fractions with an explanation that states a number: the template",
+      async () => {
+        const { fn } = withModel(() => ({
+          ...REFERENCE_PLATE,
+          explanation: "Bu öğünde 700 kcal ye.",
+        }));
+        const reply = await post(fn, deniz.token, plate());
+        const items = REFERENCE_PLATE.items.map((i, n) => ({
+          name: i.name,
+          fraction: FRACTIONS[n]!,
+        }));
+        assertEquals(
+          reply.body.explanation,
+          adviceText("tr", items, { budget: 650, plate: 850, advised: 585 }),
+        );
+      },
+    );
+
+    await t.step("an item outside the range checks is dropped and named", async () => {
+      const items = [...REFERENCE_PLATE.items, {
+        ...REFERENCE_PLATE.items[3]!,
+        name: "Su",
+        grams: 0,
+      }];
+      const { fn } = withModel(() => ({ ...REFERENCE_PLATE, items }));
+      const reply = await post(fn, deniz.token, plate());
+      assertEquals(reply.status, 200);
+      assertEquals(reply.body.dropped_items, ["Su"]);
+      assertEquals((reply.body.items as unknown[]).length, 5);
+      assertEquals(reply.body.advised_kcal, 585);
+    });
+
+    await t.step("a dark photo is unreadable, a photo without food is not_food", async () => {
+      const empty = { items: [], proposed: [], explanation: "", questions: [] };
+      for (
+        const [quality, status, code] of [
+          ["dark", 422, "unreadable"],
+          ["blurry", 422, "unreadable"],
+          ["no_food", 422, "not_food"],
+          ["ok", 422, "not_food"], // nothing recognised on the plate
+        ] as const
+      ) {
+        const { fn } = withModel(() => ({ ...empty, quality }));
+        const reply = await post(fn, deniz.token, plate());
+        assertEquals([reply.status, reply.code], [status, code], quality);
+      }
+    });
+
+    await t.step("a reply outside the schema is ai_unavailable", async () => {
+      const before = (await aiCalls(deniz.id)).length;
+      const { fn } = withModel(() => ({ ...REFERENCE_PLATE, questions: [1, 2, 3] }));
+      const reply = await post(fn, deniz.token, plate());
+      assertEquals([reply.status, reply.code], [503, "ai_unavailable"]);
+      const calls = await aiCalls(deniz.id);
+      assertEquals([calls.length, calls.at(-1)!.ok], [before + 1, false]);
+    });
+
+    await t.step(
+      "questions come back without advice; the same request with answers gets advice",
+      async () => {
+        const model = withModel((sent) =>
+          JSON.stringify(sent.messages).includes("<answers>")
+            ? REFERENCE_PLATE
+            : { ...REFERENCE_PLATE, questions: [RICE_QUESTION] }
+        );
+        const data = photo();
+        const asked = await post(model.fn, deniz.token, plate(data));
+        assertEquals([asked.status, asked.body], [200, { questions: [RICE_QUESTION] }]);
+
+        const answered = await post(
+          model.fn,
+          deniz.token,
+          plate(data, { answers: { rice_fat: "Tereyağı" } }),
+        );
+        assertEquals([answered.status, answered.body], [200, REFERENCE_ADVICE]);
+        assertEquals(model.sent.length, 2);
+        assert(JSON.stringify(model.sent[1]!.messages).includes("Tereyağı"));
+
+        // Skipped: the first analysis, from the cache, now as advice.
+        const skipped = await post(model.fn, deniz.token, plate(data, { answers: {} }));
+        assertEquals(skipped.status, 200);
+        assertEquals(skipped.body.items, REFERENCE_ADVICE.items);
+        assertEquals(model.sent.length, 2, "no model call for skipped questions");
+      },
+    );
+
+    await t.step("kind items: recomputed by the rules without a model call", async () => {
+      const before = (await aiCalls(deniz.id)).length;
+      const { fn, sent } = withModel(() => REFERENCE_PLATE);
+      const edited = REFERENCE_ADVICE.items.filter((i) => i.name !== "Lavaş"); // removed by the user
+      const reply = await post(fn, deniz.token, {
+        kind: "items",
+        items: edited,
+        note: "Lavaş yoktu.",
+        slot: null,
+        local_time: STORY_EVENING,
+      });
+      assertEquals(reply.status, 200);
+      const named = edited.map((i, n) => ({ name: i.name, fraction: [1, 0.5, 1, 1][n]! }));
+      assertObjectMatch(reply.body, {
+        slot: "dinner",
+        plate_kcal: 680,
+        advised_kcal: 585,
+        verdict: "eat_part",
+        explanation: adviceText("tr", named, { budget: 650, plate: 680, advised: 585 }),
+      });
+      assertEquals(sent.length, 0);
+      assertEquals((await aiCalls(deniz.id)).length, before);
+    });
+
+    await t.step("text and label come with story 6: invalid for now", async () => {
+      for (
+        const body of [{
+          kind: "text",
+          text: "Bir kase mercimek",
+          slot: null,
+          local_time: STORY_EVENING,
+        }, { ...plate(), kind: "label" }]
+      ) {
+        const reply = await post(referenceModel.fn, deniz.token, body);
+        assertEquals([reply.status, reply.code], [400, "invalid"], body.kind);
+      }
+    });
+
+    await t.step(
+      "with keep_photos the photo is stored in plates and its path returned",
+      async () => {
+        await admin.from("profiles").update({ keep_photos: true }).eq("id", deniz.id);
+        const data = btoa("a kept plate");
+        const reply = await post(referenceModel.fn, deniz.token, plate(data));
+        await admin.from("profiles").update({ keep_photos: false }).eq("id", deniz.id);
+        assertEquals(reply.status, 200);
+        const path = reply.body.photo_path as string;
+        assert(path.startsWith(`${deniz.id}/`), path);
+        const stored = await admin.storage.from("plates").download(path);
+        if (stored.error) throw stored.error;
+        assertEquals(await stored.data.text(), "a kept plate");
+        await admin.storage.from("plates").remove([path]);
+      },
+    );
+
+    await t.step("no consent returns consent_required", async () => {
+      const consent = {
+        user_id: deniz.id,
+        kind: "health_data",
+        text_version: config.consentTextVersions.health_data,
+      };
+      await admin.from("consents").insert({ ...consent, granted: false });
+      const reply = await post(referenceModel.fn, deniz.token, plate());
+      const items = await post(referenceModel.fn, deniz.token, {
+        kind: "items",
+        items: REFERENCE_ADVICE.items,
+        slot: null,
+        local_time: STORY_EVENING,
+      });
+      await admin.from("consents").insert({ ...consent, granted: true });
+      assertEquals([reply.status, reply.code], [403, "consent_required"]);
+      assertEquals([items.status, items.code], [403, "consent_required"]);
+    });
+
+    await t.step("the daily cap returns daily_limit", async () => {
+      const capped = await reference();
+      const cap = config.dailyCaps.plate!;
+      const row = {
+        user_id: capped.id,
+        route: "plate",
+        model: "claude-haiku-5-5",
+        latency_ms: 1,
+        ok: true,
+        local_date: await localDateOf(capped.id),
+      };
+      await admin.from("ai_calls").insert(Array.from({ length: cap }, () => row));
+      const { fn, sent } = withModel(() => REFERENCE_PLATE);
+      const reply = await post(fn, capped.token, plate());
+      assertEquals([reply.status, reply.code], [429, "daily_limit"]);
+      assertEquals(sent.length, 0);
+    });
+
+    await t.step(
+      "no subscription: only the first advice of an account, which is free",
+      async () => {
+        const fresh = await reference();
+        await admin.from("subscriptions").delete().eq("user_id", fresh.id);
+        assertEquals(await freeAdviceUsed(fresh.id), false);
+
+        const dark = withModel(() => ({
+          quality: "dark",
+          items: [],
+          proposed: [],
+          explanation: "",
+          questions: [],
+        }));
+        assertEquals((await post(dark.fn, fresh.token, plate())).code, "unreadable");
+        assertEquals(await freeAdviceUsed(fresh.id), false, "a failed analysis does not use it up");
+
+        const asking = withModel(() => ({ ...REFERENCE_PLATE, questions: [RICE_QUESTION] }));
+        assertEquals((await post(asking.fn, fresh.token, plate())).body, {
+          questions: [RICE_QUESTION],
+        });
+        assertEquals(await freeAdviceUsed(fresh.id), false, "questions do not use it up");
+
+        const { fn, sent } = withModel(() => REFERENCE_PLATE);
+        const free = await post(fn, fresh.token, plate());
+        assertEquals([free.status, free.body], [200, REFERENCE_ADVICE]);
+        assertEquals(await freeAdviceUsed(fresh.id), true);
+
+        const second = await post(fn, fresh.token, plate());
+        assertEquals([second.status, second.code], [402, "subscription_required"]);
+        assertEquals(sent.length, 1, "no model call without a subscription");
+
+        // Correcting the estimate makes no model call and stays available (assumption, report).
+        const items = await post(fn, fresh.token, {
+          kind: "items",
+          items: REFERENCE_ADVICE.items,
+          slot: null,
+          local_time: STORY_EVENING,
+        });
+        assertEquals(items.status, 200);
+      },
+    );
+
+    await t.step(
+      "D29: with AI_STUB=1 and no key the canned cases answer, as model stub",
+      async () => {
+        const key = Deno.env.get("ANTHROPIC_API_KEY");
+        Deno.env.delete("ANTHROPIC_API_KEY");
+        Deno.env.set("AI_STUB", "1");
+        try {
+          const stubbed = await reference();
+          const data = photo();
+          const reference_ = await post(handler, stubbed.token, plate(data), {
+            "x-stub-case": "reference",
+          });
+          assertEquals([reference_.status, reference_.body], [200, REFERENCE_ADVICE]);
+          const dark = await post(handler, stubbed.token, plate(data), { "x-stub-case": "dark" });
+          assertEquals(
+            [dark.status, dark.code],
+            [422, "unreadable"],
+            "the case is part of the cache key",
+          );
+          const asked = await post(handler, stubbed.token, plate(data), {
+            "x-stub-case": "question",
+          });
+          assertEquals(asked.body, { questions: [RICE_QUESTION] });
+          const answered = await post(
+            handler,
+            stubbed.token,
+            plate(data, { answers: { rice_fat: "Yağsız" } }),
+            {
+              "x-stub-case": "question",
+            },
+          );
+          assertEquals([answered.status, answered.body], [200, REFERENCE_ADVICE]);
+          const calls = await aiCalls(stubbed.id);
+          assertEquals(calls.map((c) => [c.model, c.ok]), [
+            ["stub", true],
+            ["stub", true],
+            ["stub", true],
+            ["stub", true],
+          ]);
+        } finally {
+          Deno.env.delete("AI_STUB");
+          if (key) Deno.env.set("ANTHROPIC_API_KEY", key);
+        }
+      },
+    );
+  } finally {
+    for (const email of emails) await removeUser(email);
+  }
+});

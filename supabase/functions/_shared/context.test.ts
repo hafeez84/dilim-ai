@@ -1,0 +1,125 @@
+// context.ts: the slot of a scan, the open slots of the budget, and the user context of
+// contracts/agent.md for the reference user on the story day (the database part needs the local
+// stack with 0002_meals.sql and the story day of supabase/tests/fixtures/reference.ts).
+//
+//   deno test -A _shared/context.test.ts
+
+import { assert, assertEquals } from "@std/assert";
+import { chooseSlot, openSlots } from "./context.ts";
+
+const TIMES = { breakfast: "08:00", lunch: "13:00", snack: "16:30", dinner: "19:30" };
+const at = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3));
+const none = new Set<never>();
+
+Deno.test("the slot of a scan: the open planned meal nearest in time, or a snack (FR-030)", () => {
+  const story = new Set(["breakfast", "lunch", "snack"] as const);
+  assertEquals(chooseSlot(at("19:34"), TIMES, story), "dinner", "the story day");
+  assertEquals(chooseSlot(at("06:30"), TIMES, none), "breakfast", "an hour and a half early");
+  assertEquals(chooseSlot(at("12:10"), TIMES, new Set(["breakfast"] as const)), "lunch");
+  assertEquals(chooseSlot(at("14:40"), TIMES, new Set(["breakfast"] as const)), "lunch", "late");
+  assertEquals(
+    chooseSlot(at("15:10"), TIMES, new Set(["breakfast"] as const)),
+    "snack",
+    "lunch closed 120 minutes after its time; the snack is nearer",
+  );
+  assertEquals(
+    chooseSlot(at("10:30"), TIMES, new Set(["breakfast"] as const)),
+    "snack",
+    "nothing within 120 minutes: a snack",
+  );
+  assertEquals(chooseSlot(at("22:45"), TIMES, new Set(["dinner"] as const)), "evening_snack");
+  assertEquals(chooseSlot(at("23:30"), TIMES, none), "evening_snack", "after dinner's window");
+  assertEquals(
+    chooseSlot(at("13:10"), TIMES, new Set(["breakfast", "lunch"] as const)),
+    "snack",
+    "lunch already logged",
+  );
+});
+
+Deno.test("the open slots: no meal logged and not past their window; the evening snack stays open", () => {
+  const story = new Set(["breakfast", "lunch", "snack"] as const);
+  assertEquals(openSlots(at("19:34"), TIMES, story), ["dinner", "evening_snack"]);
+  assertEquals(openSlots(at("10:30"), TIMES, new Set(["breakfast"] as const)), [
+    "lunch",
+    "snack",
+    "dinner",
+    "evening_snack",
+  ]);
+  assertEquals(openSlots(at("21:31"), TIMES, story), ["evening_snack"], "dinner closed at 21:30");
+  assertEquals(openSlots(at("21:30"), TIMES, story), ["dinner", "evening_snack"]);
+  assertEquals(openSlots(at("23:00"), TIMES, new Set(["evening_snack"] as const)), []);
+});
+
+Deno.test("user context of the reference user on the story day, without identity", async () => {
+  const { createReference, removeUser, REFERENCE } = await import(
+    "../../tests/fixtures/reference.ts"
+  );
+  const { buildUserContext } = await import("./context.ts");
+  const email = `context-${crypto.randomUUID()}@example.com`;
+  try {
+    const id = await createReference(email);
+    const context = await buildUserContext(id, "2026-12-28T19:34:00+03:00");
+    assertEquals(context.now, {
+      local_time: "2026-12-28T19:34",
+      weekday: "monday",
+      language: "tr",
+      season: "winter",
+    });
+    assertEquals(context.profile, {
+      sex: "male",
+      age: 30,
+      height_cm: 178,
+      weight_kg: 90.9,
+      goal: "lose",
+      target_weight_kg: 80,
+      workouts: "0-2",
+      obstacles: ["portions"],
+      exclusions: ["seafood"],
+      conditions: [],
+      restricted: false,
+      ramadan: false,
+      tone: "gentle",
+    });
+    assertEquals(context.plan, {
+      target_kcal: 2050,
+      protein_g: 140,
+      carbs_g: 220,
+      fat_g: 68,
+      pace: "balanced",
+      target_date: "2027-06-03",
+      day: 12,
+      ahead_kg: 0.3,
+    });
+    assertEquals(
+      { ...context.today, meals: context.today.meals.map((m) => [m.slot, m.kcal]) },
+      {
+        eaten_kcal: 1280,
+        left_kcal: 770,
+        protein_g: 78,
+        carbs_g: 150,
+        fat_g: 41,
+        meals: [["breakfast", 480], ["lunch", 620], ["snack", 180]],
+        next_meal: { slot: "dinner", time: "19:30", budget_kcal: 650 },
+      },
+    );
+    assertEquals(context.weigh_ins, [
+      { date: "2026-12-21", kg: 91.5 },
+      { date: "2026-12-24", kg: 91.4 },
+      { date: "2026-12-26", kg: 91 },
+      { date: "2026-12-28", kg: 90.9 },
+    ]);
+    assertEquals(context.my_foods, []);
+
+    // A slot named by the request replaces the chosen one.
+    const snack = await buildUserContext(id, "2026-12-28T19:34:00+03:00", "evening_snack");
+    assertEquals(snack.today.next_meal, { slot: "evening_snack", time: null, budget_kcal: 120 });
+
+    const text = JSON.stringify(context);
+    for (const identity of [REFERENCE.profile.display_name, email, id, "@"]) {
+      assert(!text.includes(identity), `the context contains ${identity}`);
+    }
+    assert(text.length < 1400 * 3, `about ${Math.round(text.length / 3)} tokens`);
+  } finally {
+    await removeUser(email);
+  }
+});

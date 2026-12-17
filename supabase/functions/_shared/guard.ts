@@ -163,10 +163,34 @@ export async function checkDailyCap(userId: string, route: Route, localDate: str
   if ((count ?? 0) >= cap) throw new HttpError("daily_limit", `${route}: ${cap} calls a day`);
 }
 
-export async function checkBeforeAi(userId: string, route: Route, localDate: string) {
+/** FR-162: true while the account's first plate advice is still free (free_advice_used false). */
+async function freeAdviceLeft(userId: string): Promise<boolean> {
+  const { data, error } = await admin().from("profiles").select("free_advice_used")
+    .eq("id", userId).maybeSingle();
+  if (error) throw error;
+  return data?.free_advice_used === false;
+}
+
+/** The checks of api.md in their order. A `plate` call skips the subscription check while the
+ * first plate advice of the account is free; `free` then tells the handler to call
+ * spendFreeAdvice once that advice is returned (not an error, not questions). */
+export async function checkBeforeAi(
+  userId: string,
+  route: Route,
+  localDate: string,
+): Promise<{ free: boolean }> {
   await checkConsent(userId);
-  await checkSubscription(userId);
+  const free = route === "plate" && await freeAdviceLeft(userId);
+  if (!free) await checkSubscription(userId);
   await checkDailyCap(userId, route, localDate);
+  return { free };
+}
+
+/** Uses up the free first plate advice (data-model.md, State changes). */
+export async function spendFreeAdvice(userId: string): Promise<void> {
+  const { error } = await admin().from("profiles").update({ free_advice_used: true })
+    .eq("id", userId);
+  if (error) throw error;
 }
 
 // The wrapper --------------------------------------------------------------------------------
@@ -186,6 +210,8 @@ interface Callers {
 export type Context<S extends z.ZodType, A extends Auth> = {
   req: Request;
   body: z.output<S>;
+  /** This call is the account's free first plate advice (checkBeforeAi). */
+  free: boolean;
 } & Callers[A];
 
 async function authenticate(req: Request, auth: Auth): Promise<Callers["user_or_cron"]> {
@@ -203,12 +229,12 @@ async function authenticate(req: Request, auth: Auth): Promise<Callers["user_or_
 /**
  * Wraps a function's handler: answers the CORS preflight, authenticates the caller, parses the
  * JSON body with `body` (an empty body is `null`; a mismatch is 400 `invalid`), runs the checks
- * before an AI call when `ai` names a route and a user is calling (for cron, the function checks
- * the user it works for), and turns a thrown HttpError into its response and anything else into
- * a 500 without details.
+ * before an AI call when `ai` names a route, or returns one for this body, and a user is calling
+ * (for cron, the function checks the user it works for), and turns a thrown HttpError into its
+ * response and anything else into a 500 without details.
  */
 export function handle<S extends z.ZodType, A extends Auth>(
-  options: { auth: A; body: S; ai?: Route },
+  options: { auth: A; body: S; ai?: Route | ((body: z.output<S>) => Route | null) },
   handler: (ctx: Context<S, A>) => Promise<Response>,
 ): (req: Request) => Promise<Response> {
   return async (req) => {
@@ -226,11 +252,13 @@ export function handle<S extends z.ZodType, A extends Auth>(
       }
       const body = options.body.safeParse(raw);
       if (!body.success) throw new HttpError("invalid", z.prettifyError(body.error));
-      if (options.ai && caller.userId && caller.localDate) {
-        await checkBeforeAi(caller.userId, options.ai, caller.localDate);
+      const route = typeof options.ai === "function" ? options.ai(body.data) : options.ai;
+      let free = false;
+      if (route && caller.userId && caller.localDate) {
+        ({ free } = await checkBeforeAi(caller.userId, route, caller.localDate));
       }
       // authenticate returns the caller A allows; TypeScript cannot relate that to Callers[A].
-      const ctx = { req, body: body.data, ...caller } as unknown as Context<S, A>;
+      const ctx = { req, body: body.data, free, ...caller } as unknown as Context<S, A>;
       return await handler(ctx);
     } catch (err) {
       if (err instanceof HttpError) return errorResponse(err.code, err.message, err.extra);
