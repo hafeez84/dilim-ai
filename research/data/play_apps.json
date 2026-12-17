@@ -1,0 +1,92 @@
+{
+ "com.yazio.android": {
+  "title": "Yazio: AI Kalori Hesaplama",
+  "developer": "Yazio",
+  "installs": "50.000.000+",
+  "score": 4.6013975,
+  "ratings": 889115,
+  "reviews": 9164,
+  "histogram": [
+   41118,
+   8894,
+   37596,
+   87970,
+   713504
+  ],
+  "released": "4 Tem 2014",
+  "inAppProductPrice": "Öğe başına ₺11,99-₺6.999,99",
+  "containsAds": true
+ },
+ "app.mealbird": {
+  "title": "Mealbird: Haftalık yemek planı",
+  "developer": "Lusson LLC",
+  "installs": "100.000+",
+  "score": 4.817427,
+  "ratings": 10408,
+  "reviews": 136,
+  "histogram": [
+   256,
+   0,
+   85,
+   687,
+   9369
+  ],
+  "released": "22 Eyl 2026",
+  "inAppProductPrice": "Öğe başına ₺499,99-₺1.499,99",
+  "containsAds": false
+ },
+ "com.aisparkslabs.eatbetter": {
+  "title": "EatBetter: Kalori, Diyet Takip",
+  "developer": "AI Sparks Labs",
+  "installs": "100.000+",
+  "score": 4.46147,
+  "ratings": 11382,
+  "reviews": 1573,
+  "histogram": [
+   765,
+   181,
+   674,
+   1169,
+   8588
+  ],
+  "released": "26 Eyl 2024",
+  "inAppProductPrice": "Öğe başına ₺49,99-₺4.989,00",
+  "containsAds": false
+ },
+ "io.foodvisor.foodvisor": {
+  "title": "Foodvisor - Kalori Sayacı",
+  "developer": "Foodvisor",
+  "installs": "10.000.000+",
+  "score": 4.6455398,
+  "ratings": 225961,
+  "reviews": 943,
+  "histogram": [
+   7949,
+   2366,
+   6088,
+   28899,
+   180603
+  ],
+  "released": "8 Şub 2018",
+  "inAppProductPrice": "Öğe başına ₺44,99-₺2.299,99",
+  "containsAds": true
+ },
+ "com.fatsecret.android": {
+  "title": "fatsecret Kalori Sayacı",
+  "developer": "fatsecret",
+  "installs": "50.000.000+",
+  "score": 4.6497416,
+  "ratings": 549310,
+  "reviews": 7798,
+  "histogram": [
+   22450,
+   6450,
+   13933,
+   55248,
+   451168
+  ],
+  "released": null,
+  "inAppProductPrice": "Öğe başına ₺349,00-₺2.499,99",
+  "containsAds": false
+ }
+}

@@ -1,0 +1,165 @@
+id;name_tr;fdc_id;usda_description;kcal;protein_g;fat_g;carbs_g;fiber_g;sugar_g;sodium_mg
+pirinc;Pirinç;169756;Rice, white, long-grain, regular, raw, unenriched;365.0;7.13;0.66;79.95;1.3;0.12;5.0
+bulgur;Bulgur;170688;Bulgur, dry;342.0;12.29;1.33;75.87;12.5;0.41;17.0
+makarna;Makarna;168927;Pasta, dry, unenriched;371.0;13.04;1.51;74.67;3.2;2.67;6.0
+un;Un;169761;Wheat flour, white, all-purpose, unenriched;364.0;10.33;0.98;76.31;2.7;0.27;2.0
+tam_bugday_unu;Tam buğday unu;168893;Wheat flour, whole-grain (Includes foods for USDA's Food Distribution Program);340.0;13.21;2.5;71.97;10.7;0.41;2.0
+yulaf;Yulaf ezmesi;173904;Cereals, oats, regular and quick, not fortified, dry;379.0;13.15;6.52;67.7;10.1;0.99;6.0
+misir_unu;Mısır unu;169697;Cornmeal, whole-grain, yellow;362.0;8.12;3.59;76.89;7.3;0.64;35.0
+nisasta;Nişasta;169698;Cornstarch;381.0;0.26;0.05;91.27;0.9;0.0;9.0
+irmik;İrmik;168933;Semolina, unenriched;360.0;12.68;1.05;72.83;3.9;0.0;1.0
+ekmek_beyaz;Beyaz ekmek;174924;Bread, white, commercially prepared (includes soft bread crumbs);266.0;8.85;3.33;49.42;2.7;5.67;490.0
+ekmek_tam;Tam buğday ekmeği;172688;Bread, whole-wheat, commercially prepared;252.0;12.45;3.5;42.71;6.0;4.34;455.0
+ekmek_cavdar;Çavdar ekmeği;172684;Bread, rye;259.0;8.5;3.3;48.3;5.8;3.85;603.0
+pide;Pide ekmeği;174915;Bread, pita, white, enriched;275.0;9.1;1.2;55.7;2.2;1.3;536.0
+lavas;Lavaş;174915;Bread, pita, white, enriched;275.0;9.1;1.2;55.7;2.2;1.3;536.0
+yufka;Yufka;172791;Phyllo dough;299.0;7.1;6.0;52.6;1.9;0.18;483.0
+galeta;Galeta unu;174928;Bread, crumbs, dry, grated, plain;395.0;13.35;5.3;71.98;4.5;6.2;732.0
+kraker;Kraker;172746;Crackers, saltines (includes oyster, soda, soup);418.0;9.46;8.64;74.05;2.8;1.29;941.0
+misir_gevregi;Mısır gevreği;174648;Cereals ready-to-eat, RALSTON Corn Flakes;384.0;5.9;0.91;88.01;2.7;7.84;571.0
+kirmizi_mercimek;Kırmızı mercimek;174284;Lentils, pink or red, raw;358.0;23.91;2.17;63.1;10.8;0.0;7.0
+yesil_mercimek;Yeşil mercimek;172420;Lentils, raw;352.0;24.63;1.06;63.35;10.7;2.03;6.0
+nohut;Nohut;173756;Chickpeas (garbanzo beans, bengal gram), mature seeds, raw;378.0;20.47;6.04;62.95;12.2;10.7;24.0
+kuru_fasulye;Kuru fasulye;175202;Beans, white, mature seeds, raw;333.0;23.36;0.85;60.27;15.2;2.11;16.0
+barbunya;Barbunya;175189;Beans, cranberry (roman), mature seeds, raw;335.0;23.03;1.23;60.05;24.7;0.0;6.0
+borulce;Börülce;173758;Cowpeas, common (blackeyes, crowder, southern), mature seeds, raw;336.0;23.52;1.26;60.03;10.6;6.9;16.0
+bakla;Taze bakla;170377;Broadbeans, immature seeds, raw;72.0;5.6;0.6;11.7;4.2;0.0;50.0
+bezelye;Bezelye;170419;Peas, green, raw;81.0;5.42;0.4;14.45;5.7;5.67;5.0
+dana_kiyma;Dana kıyma;174036;Beef, ground, 80% lean meat / 20% fat, raw;254.0;17.17;20.0;0.0;0.0;0.0;66.0
+dana_kiyma_yagsiz;Yağsız dana kıyma;174030;Beef, ground, 90% lean meat / 10% fat, raw;176.0;20.0;10.0;0.0;0.0;0.0;66.0
+dana_kusbasi;Dana kuşbaşı;171206;Beef, chuck for stew, separable lean and fat, all grades, raw;128.0;21.75;4.48;0.16;0.0;0.0;80.0
+dana_biftek;Dana biftek;174055;"Beef, top sirloin, steak, separable lean only, trimmed to 1/8"" fat, all grades, raw";131.0;22.09;4.08;0.0;0.0;0.0;56.0
+kuzu_kiyma;Kuzu kıyma;174370;Lamb, ground, raw;282.0;16.56;23.41;0.0;0.0;0.0;59.0
+kuzu_kusbasi;Kuzu kuşbaşı;172508;"Lamb, cubed for stew or kabob (leg and shoulder), separable lean only, trimmed to 1/4"" fat, raw";134.0;20.21;5.28;0.0;0.0;0.0;65.0
+kuzu_pirzola;Kuzu pirzola;172551;"Lamb, loin, separable lean and fat, trimmed to 1/8"" fat, choice, raw";279.0;17.18;22.75;0.0;0.0;0.0;59.0
+tavuk_gogus;Tavuk göğsü;171077;Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw;120.0;22.5;2.62;0.0;0.0;0.0;45.0
+tavuk_but;Tavuk but;172385;Chicken, broilers or fryers, thigh, meat and skin, raw;221.0;16.52;16.61;0.25;0.0;0.0;81.0
+tavuk_kanat;Tavuk kanat;172390;Chicken, broilers or fryers, wing, meat and skin, raw;191.0;17.52;12.85;0.0;0.0;0.0;84.0
+hindi;Hindi göğsü;171098;Turkey, whole, breast, meat only, raw;114.0;23.66;1.48;0.14;0.0;0.05;113.0
+sucuk;Sucuk;174575;Pepperoni, beef and pork, sliced;504.0;19.25;46.28;1.18;0.0;0.0;1582.0
+pastirma;Pastırma;170604;Beef, cured, dried;153.0;31.1;1.94;2.76;0.0;2.7;2790.0
+sosis;Sosis;173862;Frankfurter, beef, unheated;315.0;11.69;28.1;2.97;0.0;1.17;865.0
+salam;Salam;172012;Bologna, beef;299.0;10.91;26.13;4.29;0.0;2.05;1013.0
+ciger;Dana ciğeri;169451;Beef, variety meats and by-products, liver, raw;135.0;20.36;3.63;3.89;0.0;0.0;69.0
+levrek;Levrek;175142;Fish, sea bass, mixed species, raw;97.0;18.43;2.0;0.0;0.0;0.0;68.0
+hamsi;Hamsi;174182;Fish, anchovy, european, raw;131.0;20.35;4.84;0.0;0.0;0.0;104.0
+somon;Somon;175167;Fish, salmon, Atlantic, farmed, raw;208.0;20.42;13.42;0.0;0.0;0.0;59.0
+alabalik;Alabalık;173717;Fish, trout, rainbow, farmed, raw;141.0;19.94;6.18;0.0;0.0;0.0;51.0
+palamut;Palamut;175156;Fish, tuna, fresh, skipjack, raw;103.0;22.0;1.01;0.0;0.0;0.0;37.0
+ton;Ton balığı (suda);173709;Fish, tuna, light, canned in water, drained solids (Includes foods for USDA's Food Distribution Program);86.0;19.44;0.96;0.0;0.0;0.0;247.0
+midye;Midye;174216;Mollusks, mussel, blue, raw;86.0;11.9;2.24;3.69;0.0;0.0;286.0
+karides;Karides;174210;Crustaceans, shrimp, mixed species, raw (may contain additives to retain moisture);71.0;13.61;1.01;0.91;0.0;0.0;566.0
+kalamar;Kalamar;174223;Mollusks, squid, mixed species, raw;92.0;15.58;1.38;3.08;0.0;0.0;44.0
+yumurta;Yumurta;171287;Egg, whole, raw, fresh;143.0;12.56;9.51;0.72;0.0;0.37;142.0
+sut;Süt;171265;Milk, whole, 3.25% milkfat, with added vitamin D;61.0;3.15;3.25;4.8;0.0;5.05;43.0
+sut_yarim;Yarım yağlı süt;171267;Milk, reduced fat, fluid, 2% milkfat, with added vitamin A and vitamin D;50.0;3.3;1.98;4.8;0.0;5.06;47.0
+yogurt;Yoğurt;171284;Yogurt, plain, whole milk;61.0;3.47;3.25;4.66;0.0;4.66;46.0
+yogurt_yarim;Yarım yağlı yoğurt;170886;Yogurt, plain, low fat;63.0;5.25;1.55;7.04;0.0;7.04;70.0
+suzme_yogurt;Süzme yoğurt;171304;Yogurt, Greek, plain, whole milk;97.0;9.0;5.0;3.98;0.0;4.0;35.0
+beyaz_peynir;Beyaz peynir;173420;Cheese, feta;265.0;14.21;21.49;3.88;0.0;0.0;1139.0
+kasar;Kaşar peyniri;171241;Cheese, gouda;356.0;24.94;27.44;2.22;0.0;2.22;819.0
+lor;Lor peyniri;171248;Cheese, ricotta, part skim milk;138.0;11.39;7.91;5.14;0.0;0.31;99.0
+cokelek;Çökelek;172182;Cheese, cottage, lowfat, 2% milkfat;81.0;10.45;2.27;4.76;0.0;4.0;308.0
+krem_peynir;Krem peynir;173418;Cheese, cream;350.0;6.15;34.44;5.52;0.0;3.76;314.0
+tereyagi;Tereyağı;173410;Butter, salted;717.0;0.85;81.11;0.06;0.0;0.06;643.0
+kaymak;Kaymak;170859;Cream, fluid, heavy whipping;340.0;2.84;36.08;2.84;0.0;2.92;27.0
+dondurma;Dondurma;167575;Ice creams, vanilla;207.0;3.5;11.0;23.6;0.7;21.22;80.0
+zeytinyagi;Zeytinyağı;171413;Oil, olive, salad or cooking;884.0;0.0;100.0;0.0;0.0;0.0;2.0
+aycicek_yagi;Ayçiçek yağı;171025;Oil, sunflower, linoleic, (approx. 65%);884.0;0.0;100.0;0.0;0.0;0.0;0.0
+mayonez;Mayonez;171009;Salad dressing, mayonnaise, regular;680.0;0.96;74.85;0.57;0.0;0.57;635.0
+domates;Domates;170457;Tomatoes, red, ripe, raw, year round average;18.0;0.88;0.2;3.89;1.2;2.63;5.0
+salatalik;Salatalık;168409;Cucumber, with peel, raw;15.0;0.65;0.11;3.63;0.5;1.67;2.0
+biber;Yeşil biber;170427;Peppers, sweet, green, raw;20.0;0.86;0.17;4.64;1.7;2.4;3.0
+kirmizi_biber;Kırmızı biber;170108;Peppers, sweet, red, raw;26.0;0.99;0.3;6.03;2.1;4.2;4.0
+sogan;Soğan;170000;Onions, raw;40.0;1.1;0.1;9.34;1.7;4.24;4.0
+yesil_sogan;Yeşil soğan;170005;Onions, spring or scallions (includes tops and bulb), raw;32.0;1.83;0.19;7.34;2.6;2.33;16.0
+sarimsak;Sarımsak;169230;Garlic, raw;149.0;6.36;0.5;33.06;2.1;1.0;17.0
+patates;Patates;170026;Potatoes, flesh and skin, raw;77.0;2.05;0.09;17.49;2.1;0.82;6.0
+havuc;Havuç;170393;Carrots, raw;41.0;0.93;0.24;9.58;2.8;4.74;69.0
+patlican;Patlıcan;169228;Eggplant, raw;25.0;0.98;0.18;5.88;3.0;3.53;2.0
+kabak;Kabak;169291;Squash, summer, zucchini, includes skin, raw;17.0;1.21;0.32;3.11;1.0;2.5;8.0
+ispanak;Ispanak;168462;Spinach, raw;23.0;2.86;0.39;3.63;2.2;0.42;79.0
+pazi;Pazı;169991;Chard, swiss, raw;19.0;1.8;0.2;3.74;1.6;1.1;213.0
+taze_fasulye;Taze fasulye;169961;Beans, snap, green, raw;31.0;1.83;0.22;6.97;2.7;3.26;6.0
+bamya;Bamya;169260;Okra, raw;33.0;1.93;0.19;7.45;3.2;1.48;7.0
+pirasa;Pırasa;169246;Leeks, (bulb and lower leaf-portion), raw;61.0;1.5;0.3;14.15;1.8;3.9;20.0
+lahana;Lahana;169975;Cabbage, raw;25.0;1.28;0.1;5.8;2.5;3.2;18.0
+kirmizi_lahana;Kırmızı lahana;169977;Cabbage, red, raw;31.0;1.43;0.16;7.37;2.1;3.83;27.0
+karnabahar;Karnabahar;169986;Cauliflower, raw;25.0;1.92;0.28;4.97;2.0;1.91;30.0
+brokoli;Brokoli;170379;Broccoli, raw;34.0;2.82;0.37;6.64;2.6;1.7;33.0
+kereviz;Kereviz;170400;Celeriac, raw;42.0;1.5;0.3;9.2;1.8;1.6;100.0
+enginar;Enginar;169205;Artichokes, (globe or french), raw;47.0;3.27;0.15;10.51;5.4;0.99;94.0
+semizotu;Semizotu;169274;Purslane, raw;20.0;2.03;0.36;3.39;0.0;0.0;45.0
+marul;Marul;169247;Lettuce, cos or romaine, raw;17.0;1.23;0.3;3.29;2.1;1.19;8.0
+roka;Roka;169387;Arugula, raw;25.0;2.58;0.66;3.65;1.6;2.05;27.0
+maydanoz;Maydanoz;170416;Parsley, fresh;36.0;2.97;0.79;6.33;3.3;0.85;56.0
+dereotu;Dereotu;172233;Dill weed, fresh;43.0;3.46;1.12;7.02;2.1;0.0;61.0
+nane;Nane;173475;Spearmint, fresh;44.0;3.29;0.73;8.41;6.8;0.0;30.0
+mantar;Mantar;169251;Mushrooms, white, raw;22.0;3.09;0.34;3.26;1.0;1.98;5.0
+misir;Mısır;169998;Corn, sweet, yellow, raw;86.0;3.27;1.35;18.7;2.0;6.26;15.0
+pancar;Pancar;169145;Beets, raw;43.0;1.61;0.17;9.56;2.8;6.76;78.0
+turp;Turp;169276;Radishes, raw;16.0;0.68;0.1;3.4;1.6;1.86;39.0
+asma_yapragi;Asma yaprağı;169393;Grape leaves, canned;69.0;4.27;1.97;11.71;9.9;0.0;2853.0
+salca;Domates salçası;170459;Tomato products, canned, paste, without salt added (Includes foods for USDA's Food Distribution Program);82.0;4.32;0.47;18.91;4.1;12.18;59.0
+tursu;Turşu;168558;Pickles, cucumber, dill or kosher dill;12.0;0.5;0.3;2.41;1.0;1.07;809.0
+zeytin_siyah;Siyah zeytin;169094;Olives, ripe, canned (small-extra large);116.0;0.84;10.9;6.04;1.6;0.0;735.0
+zeytin_yesil;Yeşil zeytin;169096;Olives, pickled, canned or bottled, green;145.0;1.03;15.32;3.84;3.3;0.54;1556.0
+limon_suyu;Limon suyu;167747;Lemon juice, raw;22.0;0.35;0.24;6.9;0.3;2.52;1.0
+balkabagi;Balkabağı;168448;Pumpkin, raw;26.0;1.0;0.1;6.5;0.5;2.76;1.0
+elma;Elma;171688;Apples, raw, with skin (Includes foods for USDA's Food Distribution Program);52.0;0.26;0.17;13.81;2.4;10.39;1.0
+muz;Muz;173944;Bananas, raw;89.0;1.09;0.33;22.84;2.6;12.23;1.0
+portakal;Portakal;169097;Oranges, raw, all commercial varieties;47.0;0.94;0.12;11.75;2.4;9.35;0.0
+mandalina;Mandalina;169105;Tangerines, (mandarin oranges), raw;53.0;0.81;0.31;13.34;1.8;10.58;2.0
+uzum;Üzüm;174683;Grapes, red or green (European type, such as Thompson seedless), raw;69.0;0.72;0.16;18.1;0.9;15.48;2.0
+cilek;Çilek;167762;Strawberries, raw;32.0;0.67;0.3;7.68;2.0;4.89;1.0
+karpuz;Karpuz;167765;Watermelon, raw;30.0;0.61;0.15;7.55;0.4;6.2;1.0
+kavun;Kavun;169092;Melons, cantaloupe, raw;34.0;0.84;0.19;8.16;0.9;7.86;16.0
+seftali;Şeftali;169928;Peaches, yellow, raw;39.0;0.91;0.25;9.54;1.5;8.39;0.0
+kayisi;Kayısı;171697;Apricots, raw;48.0;1.4;0.39;11.12;2.0;9.24;1.0
+kiraz;Kiraz;171719;Cherries, sweet, raw;63.0;1.06;0.2;16.01;2.1;12.82;0.0
+armut;Armut;169118;Pears, raw;57.0;0.36;0.14;15.23;3.1;9.75;1.0
+incir;Taze incir;173021;Figs, raw;74.0;0.75;0.3;19.18;2.9;16.26;1.0
+nar;Nar;169134;Pomegranates, raw;83.0;1.67;1.17;18.7;4.0;13.67;3.0
+erik;Erik;169949;Plums, raw;46.0;0.7;0.28;11.42;1.4;9.92;0.0
+kivi;Kivi;168153;Kiwifruit, green, raw;61.0;1.14;0.52;14.66;3.0;8.99;3.0
+greyfurt;Greyfurt;174673;Grapefruit, raw, pink and red, all areas;42.0;0.77;0.14;10.66;1.6;6.89;0.0
+ayva;Ayva;168163;Quinces, raw;57.0;0.4;0.1;15.3;1.9;0.0;4.0
+avokado;Avokado;171705;Avocados, raw, all commercial varieties;160.0;2.0;14.66;8.53;6.7;0.66;7.0
+hurma;Hurma;171726;Dates, deglet noor;282.0;2.45;0.39;75.03;8.0;63.35;2.0
+kuru_kayisi;Kuru kayısı;173941;Apricots, dried, sulfured, uncooked;241.0;3.39;0.51;62.64;7.3;53.44;10.0
+kuru_uzum;Kuru üzüm;168165;Raisins, dark, seedless (Includes foods for USDA's Food Distribution Program);299.0;3.3;0.25;79.32;4.5;65.18;26.0
+kuru_incir;Kuru incir;174665;Figs, dried, uncooked;249.0;3.3;0.93;63.87;9.8;47.92;10.0
+ceviz;Ceviz;170187;Nuts, walnuts, english;654.0;15.23;65.21;13.71;6.7;2.61;2.0
+findik;Fındık;170581;Nuts, hazelnuts or filberts;628.0;14.95;60.75;16.7;9.7;4.34;0.0
+badem;Badem;170567;Nuts, almonds;579.0;21.15;49.93;21.55;12.5;4.35;1.0
+antep_fistigi;Antep fıstığı;170184;Nuts, pistachio nuts, raw;560.0;20.16;45.32;27.17;10.6;7.66;1.0
+yer_fistigi;Yer fıstığı;173806;Peanuts, all types, dry-roasted, without salt;587.0;24.35;49.66;21.26;8.4;4.9;6.0
+kaju;Kaju;170162;Nuts, cashew nuts, raw;553.0;18.22;43.85;30.19;3.3;5.91;12.0
+kestane;Kestane;170190;Nuts, chestnuts, european, roasted;245.0;3.17;2.2;52.96;5.1;10.6;2.0
+ay_cekirdegi;Ay çekirdeği;170562;Seeds, sunflower seed kernels, dried;584.0;20.78;51.46;20.0;8.6;2.62;9.0
+kabak_cekirdegi;Kabak çekirdeği;170556;Seeds, pumpkin and squash seed kernels, dried;559.0;30.23;49.05;10.71;6.0;1.4;7.0
+susam;Susam;170150;Seeds, sesame seeds, whole, dried;573.0;17.73;49.67;23.45;11.8;0.3;11.0
+tahin;Tahin;170189;Seeds, sesame butter, tahini, from roasted and toasted kernels (most common type);595.0;17.0;53.76;21.19;9.3;0.49;115.0
+fistik_ezmesi;Fıstık ezmesi;172470;Peanut butter, smooth style, without salt;598.0;22.21;51.36;22.31;5.0;10.49;17.0
+seker;Şeker;169655;Sugars, granulated;387.0;0.0;0.0;99.98;0.0;99.8;1.0
+bal;Bal;169640;Honey;304.0;0.3;0.0;82.4;0.2;82.12;4.0
+pekmez;Pekmez;168820;Molasses;290.0;0.0;0.1;74.73;0.0;74.72;37.0
+recel;Reçel;169641;Jams and preserves;278.0;0.37;0.07;68.86;1.1;48.5;32.0
+cikolata_sutlu;Sütlü çikolata;167587;Candies, milk chocolate;535.0;7.65;29.66;59.4;3.4;51.5;79.0
+cikolata_bitter;Bitter çikolata;170273;Chocolate, dark, 70-85% cacao solids;598.0;7.79;42.63;45.9;10.9;23.99;20.0
+findik_kremasi;Fındık kreması;168000;Chocolate-flavored hazelnut spread;539.0;5.41;29.73;62.36;5.4;54.05;41.0
+helva;Tahin helvası;167996;Candies, halavah, plain;469.0;12.49;21.52;60.49;4.5;0.0;195.0
+lokum;Lokum;167989;Candies, gumdrops, starch jelly pieces;396.0;0.0;0.0;98.9;0.1;58.97;44.0
+biskuvi;Bisküvi;174950;Cookies, butter, commercially prepared, enriched;467.0;6.1;18.8;68.9;0.8;20.24;282.0
+gofret;Gofret;172736;Cookies, sugar wafers with creme filling, regular;502.0;3.84;23.24;70.64;1.6;42.95;103.0
+cips;Cips;169677;Snacks, potato chips, plain, salted;532.0;6.39;33.98;53.83;3.1;0.33;527.0
+kakao;Kakao;169593;Cocoa, dry powder, unsweetened;228.0;19.6;13.7;57.9;37.0;1.75;21.0
+cay;Çay;173227;Beverages, tea, black, brewed, prepared with tap water;1.0;0.0;0.0;0.3;0.0;0.0;3.0
+kahve;Kahve;171890;Beverages, coffee, brewed, prepared with tap water;1.0;0.12;0.02;0.0;0.0;0.0;2.0
+kola;Kola;174852;Beverages, carbonated, cola, regular;42.0;0.0;0.25;10.36;0.0;9.94;3.0
+gazoz;Gazoz;173205;Beverages, carbonated, lemon-lime soda, no caffeine;41.0;0.09;0.0;10.42;0.0;10.38;10.0
+portakal_suyu;Portakal suyu;169098;Orange juice, raw (Includes foods for USDA's Food Distribution Program);45.0;0.7;0.2;10.4;0.2;8.4;1.0
+elma_suyu;Elma suyu;173933;Apple juice, canned or bottled, unsweetened, without added ascorbic acid;46.0;0.1;0.13;11.3;0.2;9.62;4.0
+su;Su;173647;Beverages, water, tap, drinking;0.0;0.0;0.0;0.0;0.0;0.0;4.0
+tuz;Tuz;173468;Salt, table;0.0;0.0;0.0;0.0;0.0;0.0;38758.0
+ketcap;Ketçap;168556;Catsup;101.0;1.04;0.1;27.4;0.3;21.27;907.0

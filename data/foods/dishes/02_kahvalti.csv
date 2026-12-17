@@ -1,0 +1,50 @@
+# Kahvaltılıklar ve hamur işleri.
+menemen;Menemen;Menemen (eggs with tomato and pepper);Menemen (Rührei mit Tomaten und Paprika);protein;B;1 porsiyon;220;-;-;yumurta=100,domates=120,biber=40,zeytinyagi=10,tereyagi=3,tuz=1
+haslanmis_yumurta;Haşlanmış yumurta;Boiled egg;Gekochtes Ei;protein;BS;1 adet;50;-;-;yumurta=50
+sahanda_yumurta;Sahanda yumurta;Fried eggs;Spiegeleier;protein;B;2 yumurta;110;-;-;yumurta=100,tereyagi=8,tuz=0.8
+omlet;Omlet;Omelette;Omelett;protein;B;2 yumurtalı;120;lactose;-;yumurta=100,sut=10,tereyagi=6,tuz=0.8
+peynirli_omlet;Peynirli omlet;Cheese omelette;Käseomelett;protein;B;2 yumurtalı;140;lactose;-;yumurta=100,kasar=25,tereyagi=6,tuz=0.6
+sucuklu_yumurta;Sucuklu yumurta;Eggs with sucuk;Eier mit Sucuk;protein;B;1 porsiyon;140;meat_poultry;-;yumurta=100,sucuk=30,tereyagi=3
+pastirmali_yumurta;Pastırmalı yumurta;Eggs with pastırma;Eier mit Pastırma;protein;B;1 porsiyon;135;meat_poultry;-;yumurta=100,pastirma=25,tereyagi=5
+cilbir;Çılbır;Poached eggs on garlic yoghurt;Pochierte Eier auf Knoblauchjoghurt;protein;B;1 porsiyon;240;lactose;-;yumurta=100,yogurt=120,tereyagi=8,sarimsak=2,tuz=0.8
+yumurtali_ekmek;Yumurtalı ekmek;Egg-dipped fried bread;Brot im Eimantel;grain;B;2 dilim;130;gluten lactose;-;ekmek_beyaz=60,yumurta=50,sut=15,aycicek_yagi=10,tuz=0.5
+beyaz_peynir;Beyaz peynir;White cheese;Weißkäse;dairy;BS;1 dilim (30 g);30;lactose;-;beyaz_peynir=30
+kasar_peyniri;Kaşar peyniri;Kashar cheese;Kaşar-Käse;dairy;BS;1 dilim (25 g);25;lactose;-;kasar=25
+lor_peyniri;Lor peyniri;Lor curd cheese;Lor-Frischkäse;dairy;BS;2 yemek kaşığı (50 g);50;lactose;-;lor=50
+cokelek;Çökelek;Çökelek (dry curd cheese);Çökelek (Magerquark);dairy;BS;2 yemek kaşığı (50 g);50;lactose;-;cokelek=50
+krem_peynir;Krem peynir;Cream cheese;Frischkäse;dairy;B;1 yemek kaşığı (20 g);20;lactose;-;krem_peynir=20
+siyah_zeytin;Siyah zeytin;Black olives;Schwarze Oliven;fat;BS;5 adet (20 g);20;-;-;zeytin_siyah=20
+yesil_zeytin;Yeşil zeytin;Green olives;Grüne Oliven;fat;BS;5 adet (20 g);20;-;-;zeytin_yesil=20
+tereyagi;Tereyağı;Butter;Butter;fat;B;1 tatlı kaşığı (5 g);5;-;-;tereyagi=5
+bal;Bal;Honey;Honig;sweet;B;1 tatlı kaşığı (7 g);7;-;-;bal=7
+recel;Reçel;Jam;Konfitüre;sweet;B;1 tatlı kaşığı (10 g);10;-;-;recel=10
+bal_kaymak;Bal kaymak;Clotted cream with honey;Kaymak mit Honig;sweet;B;1 porsiyon (50 g);50;lactose;-;kaymak=30,bal=20
+tahin_pekmez;Tahin pekmez;Tahini with molasses;Tahin mit Traubensirup;sweet;B;1 yemek kaşığı (25 g);25;-;-;tahin=12,pekmez=13
+findik_kremasi;Fındık kreması;Chocolate hazelnut spread;Nuss-Nougat-Creme;sweet;B;1 yemek kaşığı (20 g);20;nuts lactose;-;findik_kremasi=20
+domates_salatalik;Domates, salatalık;Tomato and cucumber;Tomate und Gurke;vegetable;BLD;1 küçük tabak (150 g);150;-;-;domates=80,salatalik=70
+serpme_kahvalti;Kahvaltı tabağı;Turkish breakfast plate;Türkischer Frühstücksteller;mixed;B;1 tabak;350;gluten lactose;-;yumurta=50,beyaz_peynir=40,kasar=20,zeytin_siyah=20,domates=80,salatalik=60,ekmek_beyaz=60,bal=10,tereyagi=5
+simit;Simit;Simit (sesame bread ring);Simit (Sesamring);bread;BS;1 adet (100 g);100;gluten;-;un=65,susam=5,pekmez=5,tuz=1
+pogaca_sade;Sade poğaça;Plain poğaça;Poğaça (Hefegebäck);bread;BS;1 adet (70 g);70;gluten lactose;-;un=38,yogurt=10,aycicek_yagi=10,tereyagi=4,yumurta=5,tuz=0.7
+pogaca_peynirli;Peynirli poğaça;Poğaça with cheese;Poğaça mit Käse;bread;BS;1 adet (80 g);80;gluten lactose;-;un=38,yogurt=10,aycicek_yagi=10,tereyagi=4,yumurta=5,beyaz_peynir=15,tuz=0.6
+acma;Açma;Açma (soft bread roll);Açma (weiches Hefegebäck);bread;BS;1 adet (90 g);90;gluten lactose;-;un=50,sut=15,tereyagi=12,seker=5,yumurta=5,tuz=0.7
+pisi;Pişi;Pişi (fried dough);Pişi (frittierter Hefeteig);bread;B;2 adet (100 g);100;gluten lactose;-;un=60,aycicek_yagi=14,yogurt=8,tuz=0.8
+su_boregi;Su böreği;Su böreği (layered cheese pastry);Su Böreği (Teigauflauf mit Käse);grain;BLD;1 dilim (150 g);150;gluten lactose;-;un=45,yumurta=20,beyaz_peynir=35,tereyagi=12,sut=10,tuz=0.8
+peynirli_borek;Peynirli börek;Cheese börek;Börek mit Käse;grain;BLS;1 dilim (120 g);120;gluten lactose;-;yufka=60,beyaz_peynir=30,yumurta=10,sut=20,aycicek_yagi=8,tuz=0.3
+kiymali_borek;Kıymalı börek;Börek with minced meat;Börek mit Hackfleisch;grain;BLS;1 dilim (130 g);130;gluten lactose meat_poultry;-;yufka=60,dana_kiyma=30,sogan=15,aycicek_yagi=8,yumurta=8,sut=15,tuz=0.8
+ispanakli_borek;Ispanaklı börek;Spinach börek;Börek mit Spinat;grain;BLS;1 dilim (130 g);130;gluten lactose;-;yufka=60,ispanak=50,beyaz_peynir=15,sogan=10,aycicek_yagi=8,yumurta=8,tuz=0.6
+patatesli_borek;Patatesli börek;Potato börek;Börek mit Kartoffeln;grain;BLS;1 dilim (130 g);130;gluten;-;yufka=60,patates=60,sogan=15,aycicek_yagi=10,tuz=0.9
+sigara_boregi;Sigara böreği;Fried cheese rolls;Sigara Böreği (frittierte Käseröllchen);grain;BLS;3 adet (90 g);90;gluten lactose;-;yufka=45,beyaz_peynir=30,aycicek_yagi=12,maydanoz=3
+gozleme_peynirli;Peynirli gözleme;Gözleme with cheese;Gözleme mit Käse;grain;BL;1 adet (180 g);180;gluten lactose;-;un=80,beyaz_peynir=40,tereyagi=8,tuz=0.8
+gozleme_ispanakli;Ispanaklı gözleme;Gözleme with spinach;Gözleme mit Spinat;grain;BL;1 adet (200 g);200;gluten lactose;-;un=80,ispanak=60,beyaz_peynir=20,tereyagi=8,tuz=0.9
+gozleme_patatesli;Patatesli gözleme;Gözleme with potato;Gözleme mit Kartoffeln;grain;BL;1 adet (200 g);200;gluten;-;un=80,patates=70,sogan=10,tereyagi=8,tuz=1
+gozleme_kiymali;Kıymalı gözleme;Gözleme with minced meat;Gözleme mit Hackfleisch;grain;BL;1 adet (190 g);190;gluten meat_poultry;-;un=80,dana_kiyma=40,sogan=15,tereyagi=6,tuz=1
+krep;Krep;Crêpes;Crêpes;grain;B;2 adet (120 g);120;gluten lactose;-;un=40,sut=80,yumurta=25,tereyagi=5,tuz=0.3
+tost_kasarli;Kaşarlı tost;Toasted cheese sandwich;Käsetoast;grain;BLS;1 adet (110 g);110;gluten lactose;-;ekmek_beyaz=70,kasar=35,tereyagi=4
+tost_karisik;Karışık tost;Toasted sandwich with cheese and sucuk;Toast mit Käse und Sucuk;grain;BLS;1 adet (125 g);125;gluten lactose meat_poultry;-;ekmek_beyaz=70,kasar=30,sucuk=20,tereyagi=4
+yulaf_ezmesi_sutlu;Sütlü yulaf ezmesi;Porridge with milk;Haferbrei mit Milch;grain;B;1 kase (250 g);250;gluten lactose;-;yulaf=40,sut=200,bal=7
+yulaf_yogurt_meyve;Yoğurtlu yulaf ve meyve;Oats with yoghurt and fruit;Haferflocken mit Joghurt und Obst;grain;B;1 kase (250 g);250;gluten lactose nuts;-;yulaf=30,yogurt=150,muz=60,ceviz=8
+misir_gevregi_sutlu;Sütlü mısır gevreği;Cornflakes with milk;Cornflakes mit Milch;grain;B;1 kase (230 g);230;lactose;-;misir_gevregi=30,sut=200
+mihlama;Mıhlama;Mıhlama (cornmeal with melted cheese);Mıhlama (Maisgrieß mit Käse);dairy;B;1 porsiyon (150 g);150;lactose;-;misir_unu=20,kasar=50,tereyagi=15,su=65
+sosis;Sosis;Frankfurter sausages;Würstchen;protein;B;2 adet (80 g);80;meat_poultry;-;sosis=80
+izgara_sucuk;Izgara sucuk;Grilled sucuk;Gegrillte Sucuk;protein;B;5 dilim (40 g);40;meat_poultry;-;sucuk=40
+pastirma;Pastırma;Pastırma (cured beef);Pastırma (luftgetrocknetes Rindfleisch);protein;B;4 dilim (30 g);30;meat_poultry;-;pastirma=30

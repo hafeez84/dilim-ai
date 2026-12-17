@@ -1,0 +1,58 @@
+
+===== Porsiyon AI =====
+App Store [tr]: 41 results; exact-name matches: 0; names starting with it: 0
+App Store [us]: 182 results; exact-name matches: 0; names starting with it: 0
+Google Play [TR]: 12 top results checked; names containing it up front: 1
+         'Porsiyon: AI Calorie Counter' by HMT Software (com.porsiyon.app)
+
+===== Tabak AI =====
+App Store [tr]: 57 results; exact-name matches: 0; names starting with it: 0
+App Store [us]: 195 results; exact-name matches: 0; names starting with it: 0
+Google Play [TR]: 12 top results checked; names containing it up front: 0
+
+===== Öğün AI =====
+App Store [tr]: 197 results; exact-name matches: 1; names starting with it: 0
+   EXACT 'Öğün AI' by Ali Emre Akkaya (Health & Fitness) id6794319221
+App Store [us]: 54 results; exact-name matches: 1; names starting with it: 0
+   EXACT 'Öğün AI' by Ali Emre Akkaya (Health & Fitness) id6794319221
+Google Play [TR]: 12 top results checked; names containing it up front: 1
+   EXACT 'Öğün AI' by Ali Emre Akkaya (com.ogunai.app)
+
+===== Sofra AI =====
+App Store [tr]: 42 results; exact-name matches: 1; names starting with it: 0
+   EXACT 'Sofra Ai' by Murat Karagoz (Food & Drink) id6764712983
+App Store [us]: 182 results; exact-name matches: 1; names starting with it: 0
+   EXACT 'Sofra Ai' by Murat Karagoz (Food & Drink) id6764712983
+Google Play [TR]: 12 top results checked; names containing it up front: 0
+
+===== Lokma AI =====
+App Store [tr]: 17 results; exact-name matches: 0; names starting with it: 4
+         'LokmaAI Nutrition Coach' by Abdullah Enes Dogrusoy (Health & Fitness) id6759457429
+         'Lokma AI - Kalori Takibi' by Mustafa Bulut (Health & Fitness) id6799418723
+         'Lokma: AI Calorie & Health' by Ahmet Cetin (Health & Fitness) id6828494038
+         'Lokma: AI Kalori Sayacı' by Isa Yilmaz (Health & Fitness) id6843362571
+App Store [us]: 191 results; exact-name matches: 0; names starting with it: 4
+         'LokmaAI Nutrition Coach' by Abdullah Enes Dogrusoy (Health & Fitness) id6759457429
+         'Lokma AI - Kalori Takibi' by Mustafa Bulut (Health & Fitness) id6799418723
+         'Lokma: AI Calorie & Health' by Ahmet Cetin (Health & Fitness) id6828494038
+         'Lokma: AI Kalori Sayacı' by Isa Yilmaz (Health & Fitness) id6843362571
+Google Play [TR]: 12 top results checked; names containing it up front: 3
+         'Lokma AI - Kalori Takibi' by mbdev (com.mbdev.calorietracker)
+         'Lokma: AI Calorie Counter' by Erman Zeytindalı (com.lokma.kalori)
+         'LokmaAI Nutrition Coach' by Blue Lynx (com.bluelynx.lokmai)
+
+===== Porsi =====
+App Store [tr]: 8 results; exact-name matches: 0; names starting with it: 0
+App Store [us]: 19 results; exact-name matches: 0; names starting with it: 0
+Google Play [TR]: 12 top results checked; names containing it up front: 0
+
+===== Dengeli AI =====
+App Store [tr]: 179 results; exact-name matches: 0; names starting with it: 0
+App Store [us]: 182 results; exact-name matches: 0; names starting with it: 0
+Google Play [TR]: 12 top results checked; names containing it up front: 0
+
+===== Tabağım =====
+App Store [tr]: 1 results; exact-name matches: 0; names starting with it: 0
+App Store [us]: 1 results; exact-name matches: 0; names starting with it: 0
+Google Play [TR]: 12 top results checked; names containing it up front: 1
+         'Kalori Tabağım' by Metin Faruk BAL (com.kalorim.app)

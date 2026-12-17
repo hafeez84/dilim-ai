@@ -1,0 +1,1156 @@
+{
+ "rows": [
+  "Dilim AI brand",
+  "1. Onboarding, one question per screen",
+  "2. Daily meal loop",
+  "3. Season and weather themes (winter is Today, above)",
+  "4. Menu, progress and weekly review",
+  "5. Logging food, water and exercise",
+  "6. Profile, settings and groups",
+  "7. Sign-in, popups and error states",
+  "8. States added with the specification",
+  "9. Added after the competitor study"
+ ],
+ "boards": [
+  {
+   "no": "00",
+   "file": "Marka",
+   "title": "Brand sheet",
+   "row": 0,
+   "w": 1200,
+   "h": 760,
+   "route": "src/theme/tokens.ts (not a screen)",
+   "story": "Foundation"
+  },
+  {
+   "no": "01",
+   "file": "Main",
+   "title": "Welcome",
+   "row": 1,
+   "w": 390,
+   "h": 844,
+   "route": "app/index.tsx",
+   "story": "US1"
+  },
+  {
+   "no": "02",
+   "file": "Cinsiyet",
+   "title": "Sex",
+   "row": 1,
+   "w": 390,
+   "h": 844,
+   "route": "app/(onboarding)/sex.tsx",
+   "story": "US1"
+  },
+  {
+   "no": "03",
+   "file": "Spor",
+   "title": "Workouts per week",
+   "row": 1,
+   "w": 390,
+   "h": 844,
+   "route": "app/(onboarding)/workouts.tsx",
+   "story": "US1"
+  },
+  {
+   "no": "04",
+   "file": "Dogum",
+   "title": "Birth date",
+   "row": 1,
+   "w": 390,
+   "h": 844,
+   "route": "app/(onboarding)/birth-date.tsx",
+   "story": "US1"
+  },
+  {
+   "no": "05",
+   "file": "Boy",
+   "title": "Height",
+   "row": 1,
+   "w": 390,
+   "h": 844,
+   "route": "app/(onboarding)/height.tsx",
+   "story": "US1"
+  },
+  {
+   "no": "06",
+   "file": "Kilo",
+   "title": "Weight",
+   "row": 1,
+   "w": 390,
+   "h": 844,
+   "route": "app/(onboarding)/weight.tsx",
+   "story": "US1"
+  },
+  {
+   "no": "07",
+   "file": "Hedef",
+   "title": "Goal",
+   "row": 1,
+   "w": 390,
+   "h": 844,
+   "route": "app/(onboarding)/goal.tsx",
+   "story": "US1"
+  },
+  {
+   "no": "08",
+   "file": "HedefKilo",
+   "title": "Target weight",
+   "row": 1,
+   "w": 390,
+   "h": 844,
+   "route": "app/(onboarding)/target-weight.tsx",
+   "story": "US1"
+  },
+  {
+   "no": "09",
+   "file": "SaglikDurumu",
+   "title": "Health conditions",
+   "row": 1,
+   "w": 390,
+   "h": 844,
+   "route": "app/(onboarding)/health-conditions.tsx",
+   "story": "US1"
+  },
+  {
+   "no": "10",
+   "file": "Plan",
+   "title": "Pace plans",
+   "row": 1,
+   "w": 390,
+   "h": 844,
+   "route": "app/(onboarding)/pace.tsx",
+   "story": "US1"
+  },
+  {
+   "no": "11",
+   "file": "Engel",
+   "title": "Obstacles",
+   "row": 1,
+   "w": 390,
+   "h": 844,
+   "route": "app/setup/obstacles.tsx",
+   "story": "US3"
+  },
+  {
+   "no": "12",
+   "file": "Beslenme",
+   "title": "Food exclusions",
+   "row": 1,
+   "w": 390,
+   "h": 844,
+   "route": "app/setup/exclusions.tsx",
+   "story": "US4"
+  },
+  {
+   "no": "13",
+   "file": "Ogunler",
+   "title": "Meal times",
+   "row": 1,
+   "w": 390,
+   "h": 844,
+   "route": "app/setup/meal-times.tsx",
+   "story": "US3"
+  },
+  {
+   "no": "14",
+   "file": "Saglik",
+   "title": "Health sync",
+   "row": 1,
+   "w": 390,
+   "h": 844,
+   "route": "app/setup/health-sync.tsx",
+   "story": "US11"
+  },
+  {
+   "no": "15",
+   "file": "Bildirim",
+   "title": "Notifications",
+   "row": 1,
+   "w": 390,
+   "h": 844,
+   "route": "app/setup/notifications.tsx",
+   "story": "US3"
+  },
+  {
+   "no": "18",
+   "file": "PlanHazir",
+   "title": "Plan ready",
+   "row": 1,
+   "w": 390,
+   "h": 844,
+   "route": "app/(onboarding)/plan-ready.tsx",
+   "story": "US1"
+  },
+  {
+   "no": "19",
+   "file": "Hesap",
+   "title": "Save account",
+   "row": 1,
+   "w": 390,
+   "h": 844,
+   "route": "app/(auth)/sign-up.tsx",
+   "story": "US1"
+  },
+  {
+   "no": "20",
+   "file": "Deneme",
+   "title": "Free trial, shown after the first advice",
+   "row": 1,
+   "w": 390,
+   "h": 844,
+   "route": "app/paywall.tsx",
+   "story": "US7"
+  },
+  {
+   "no": "21",
+   "file": "Bugun2",
+   "title": "Today (winter theme)",
+   "row": 2,
+   "w": 390,
+   "h": 844,
+   "route": "app/(tabs)/index.tsx",
+   "story": "US2"
+  },
+  {
+   "no": "22",
+   "file": "Tarama2",
+   "title": "Meal scan",
+   "row": 2,
+   "w": 390,
+   "h": 844,
+   "route": "app/scan/index.tsx",
+   "story": "US2"
+  },
+  {
+   "no": "23",
+   "file": "TaramaAnaliz",
+   "title": "Analysing the plate",
+   "row": 2,
+   "w": 390,
+   "h": 844,
+   "route": "app/scan/analysing.tsx",
+   "story": "US2"
+  },
+  {
+   "no": "24",
+   "file": "Oneri2",
+   "title": "Portion advice",
+   "row": 2,
+   "w": 390,
+   "h": 844,
+   "route": "app/scan/advice.tsx",
+   "story": "US2"
+  },
+  {
+   "no": "25",
+   "file": "Diyetisyen",
+   "title": "Dietitian chat",
+   "row": 2,
+   "w": 390,
+   "h": 844,
+   "route": "app/(tabs)/dietitian.tsx",
+   "story": "US3"
+  },
+  {
+   "no": "26",
+   "file": "Tanidiklarim",
+   "title": "What the dietitian knows",
+   "row": 2,
+   "w": 390,
+   "h": 844,
+   "route": "app/dietitian-notes.tsx",
+   "story": "US3"
+  },
+  {
+   "no": "27",
+   "file": "BugunBos",
+   "title": "Today, first day (empty)",
+   "row": 2,
+   "w": 390,
+   "h": 844,
+   "route": "app/(tabs)/index.tsx (empty state)",
+   "story": "US2"
+  },
+  {
+   "no": "28",
+   "file": "BugunIlkbahar",
+   "title": "Today, spring theme",
+   "row": 3,
+   "w": 390,
+   "h": 844,
+   "route": "app/(tabs)/index.tsx (spring) + src/theme/seasons/Spring.tsx",
+   "story": "US9"
+  },
+  {
+   "no": "29",
+   "file": "BugunYaz",
+   "title": "Today, summer theme",
+   "row": 3,
+   "w": 390,
+   "h": 844,
+   "route": "app/(tabs)/index.tsx (summer) + src/theme/seasons/Summer.tsx",
+   "story": "US9"
+  },
+  {
+   "no": "30",
+   "file": "BugunSonbahar",
+   "title": "Today, autumn theme",
+   "row": 3,
+   "w": 390,
+   "h": 844,
+   "route": "app/(tabs)/index.tsx (autumn) + src/theme/seasons/Autumn.tsx",
+   "story": "US9"
+  },
+  {
+   "no": "31",
+   "file": "Tema",
+   "title": "Theme settings",
+   "row": 3,
+   "w": 390,
+   "h": 844,
+   "route": "app/profile/theme.tsx",
+   "story": "US9"
+  },
+  {
+   "no": "32",
+   "file": "Menu",
+   "title": "Weekly menu",
+   "row": 4,
+   "w": 390,
+   "h": 844,
+   "route": "app/(tabs)/menu.tsx",
+   "story": "US4"
+  },
+  {
+   "no": "33",
+   "file": "Tarif",
+   "title": "Menu meal",
+   "row": 4,
+   "w": 390,
+   "h": 844,
+   "route": "app/menu/[mealId].tsx",
+   "story": "US4"
+  },
+  {
+   "no": "34",
+   "file": "Ilerleme",
+   "title": "Progress",
+   "row": 4,
+   "w": 390,
+   "h": 844,
+   "route": "app/(tabs)/progress.tsx",
+   "story": "US5"
+  },
+  {
+   "no": "35",
+   "file": "Tarti",
+   "title": "Weekly weigh-in",
+   "row": 4,
+   "w": 390,
+   "h": 844,
+   "route": "app/weigh-in.tsx",
+   "story": "US5"
+  },
+  {
+   "no": "36",
+   "file": "HaftalikDegerlendirme",
+   "title": "Weekly review",
+   "row": 4,
+   "w": 390,
+   "h": 844,
+   "route": "app/weekly-review.tsx",
+   "story": "US5"
+  },
+  {
+   "no": "37",
+   "file": "Rozetler",
+   "title": "Streak and badges",
+   "row": 4,
+   "w": 390,
+   "h": 844,
+   "route": "app/badges.tsx",
+   "story": "US5"
+  },
+  {
+   "no": "38",
+   "file": "KiloGecmisi",
+   "title": "Weight history",
+   "row": 4,
+   "w": 390,
+   "h": 844,
+   "route": "app/weight-history.tsx",
+   "story": "US5"
+  },
+  {
+   "no": "39",
+   "file": "Ekle",
+   "title": "Add menu",
+   "row": 5,
+   "w": 390,
+   "h": 844,
+   "route": "app/add.tsx (sheet)",
+   "story": "US2"
+  },
+  {
+   "no": "40",
+   "file": "TaramaIpucu",
+   "title": "Scan tips",
+   "row": 5,
+   "w": 390,
+   "h": 844,
+   "route": "app/scan/tips.tsx",
+   "story": "US2"
+  },
+  {
+   "no": "41",
+   "file": "TaramaHata",
+   "title": "Scan failed",
+   "row": 5,
+   "w": 390,
+   "h": 844,
+   "route": "app/scan/failed.tsx",
+   "story": "US2"
+  },
+  {
+   "no": "42",
+   "file": "Duzelt",
+   "title": "Fix results",
+   "row": 5,
+   "w": 390,
+   "h": 844,
+   "route": "app/scan/fix.tsx",
+   "story": "US2"
+  },
+  {
+   "no": "43",
+   "file": "Telafi",
+   "title": "Ate it all",
+   "row": 5,
+   "w": 390,
+   "h": 844,
+   "route": "app/scan/over-target.tsx",
+   "story": "US2"
+  },
+  {
+   "no": "44",
+   "file": "OgunDetay",
+   "title": "Meal detail",
+   "row": 5,
+   "w": 390,
+   "h": 844,
+   "route": "app/meal/[id].tsx",
+   "story": "US2"
+  },
+  {
+   "no": "45",
+   "file": "Barkod",
+   "title": "Barcode scan",
+   "row": 5,
+   "w": 390,
+   "h": 844,
+   "route": "app/scan/barcode.tsx",
+   "story": "US6"
+  },
+  {
+   "no": "46",
+   "file": "BarkodSonuc",
+   "title": "Packaged product",
+   "row": 5,
+   "w": 390,
+   "h": 844,
+   "route": "app/scan/product.tsx",
+   "story": "US6"
+  },
+  {
+   "no": "47",
+   "file": "YemekAra",
+   "title": "Food search",
+   "row": 5,
+   "w": 390,
+   "h": 844,
+   "route": "app/food/search.tsx",
+   "story": "US6"
+  },
+  {
+   "no": "48",
+   "file": "YemekDetay",
+   "title": "Food detail",
+   "row": 5,
+   "w": 390,
+   "h": 844,
+   "route": "app/food/[id].tsx",
+   "story": "US6"
+  },
+  {
+   "no": "49",
+   "file": "YemekKayitli",
+   "title": "Saved foods",
+   "row": 5,
+   "w": 390,
+   "h": 844,
+   "route": "app/food/search.tsx (Kayıtlı tab) + src/components/Toast.tsx",
+   "story": "US6"
+  },
+  {
+   "no": "50",
+   "file": "ElleEkle",
+   "title": "Manual add",
+   "row": 5,
+   "w": 390,
+   "h": 844,
+   "route": "app/food/manual.tsx",
+   "story": "US6"
+  },
+  {
+   "no": "51",
+   "file": "Sesli",
+   "title": "Voice log",
+   "row": 5,
+   "w": 390,
+   "h": 844,
+   "route": "app/food/voice.tsx",
+   "story": "US6"
+  },
+  {
+   "no": "52",
+   "file": "EgzersizEkle",
+   "title": "Log exercise",
+   "row": 5,
+   "w": 390,
+   "h": 844,
+   "route": "app/exercise.tsx",
+   "story": "US6"
+  },
+  {
+   "no": "53",
+   "file": "SuEkle",
+   "title": "Log water",
+   "row": 5,
+   "w": 390,
+   "h": 844,
+   "route": "app/water.tsx (sheet)",
+   "story": "US6"
+  },
+  {
+   "no": "54",
+   "file": "GunDetay",
+   "title": "Day details",
+   "row": 5,
+   "w": 390,
+   "h": 844,
+   "route": "app/day/[date].tsx",
+   "story": "US6"
+  },
+  {
+   "no": "55",
+   "file": "Profil",
+   "title": "Profile and settings",
+   "row": 6,
+   "w": 390,
+   "h": 1380,
+   "route": "app/profile/index.tsx",
+   "story": "US8"
+  },
+  {
+   "no": "56",
+   "file": "KisiselBilgi",
+   "title": "Personal details",
+   "row": 6,
+   "w": 390,
+   "h": 844,
+   "route": "app/profile/personal.tsx",
+   "story": "US8"
+  },
+  {
+   "no": "57",
+   "file": "HedefDuzenle",
+   "title": "Nutrition goals",
+   "row": 6,
+   "w": 390,
+   "h": 844,
+   "route": "app/profile/nutrition-goals.tsx",
+   "story": "US8"
+  },
+  {
+   "no": "58",
+   "file": "Hatirlatma",
+   "title": "Reminders",
+   "row": 6,
+   "w": 390,
+   "h": 844,
+   "route": "app/profile/reminders.tsx",
+   "story": "US3"
+  },
+  {
+   "no": "59",
+   "file": "Tercihler",
+   "title": "Preferences",
+   "row": 6,
+   "w": 390,
+   "h": 844,
+   "route": "app/profile/preferences.tsx",
+   "story": "US8"
+  },
+  {
+   "no": "60",
+   "file": "Dil",
+   "title": "Language",
+   "row": 6,
+   "w": 390,
+   "h": 844,
+   "route": "app/profile/language.tsx",
+   "story": "US8"
+  },
+  {
+   "no": "61",
+   "file": "RamazanModu",
+   "title": "Ramazan mode",
+   "row": 6,
+   "w": 390,
+   "h": 844,
+   "route": "app/profile/ramadan.tsx",
+   "story": "US10"
+  },
+  {
+   "no": "62",
+   "file": "Abonelik",
+   "title": "Subscription",
+   "row": 6,
+   "w": 390,
+   "h": 844,
+   "route": "app/profile/subscription.tsx",
+   "story": "US7"
+  },
+  {
+   "no": "63",
+   "file": "Davet",
+   "title": "Invite a friend",
+   "row": 6,
+   "w": 390,
+   "h": 844,
+   "route": "app/profile/invite.tsx",
+   "story": "US13"
+  },
+  {
+   "no": "64",
+   "file": "Verilerim",
+   "title": "Privacy and data",
+   "row": 6,
+   "w": 390,
+   "h": 844,
+   "route": "app/profile/privacy.tsx",
+   "story": "US8"
+  },
+  {
+   "no": "65",
+   "file": "Aydinlatma",
+   "title": "Privacy notice",
+   "row": 6,
+   "w": 390,
+   "h": 844,
+   "route": "app/profile/privacy-notice.tsx",
+   "story": "US8"
+  },
+  {
+   "no": "66",
+   "file": "Widget",
+   "title": "Home screen widgets",
+   "row": 6,
+   "w": 390,
+   "h": 844,
+   "route": "app/profile/widgets.tsx",
+   "story": "US13"
+  },
+  {
+   "no": "67",
+   "file": "Gruplar",
+   "title": "Groups",
+   "row": 6,
+   "w": 390,
+   "h": 844,
+   "route": "app/groups/index.tsx",
+   "story": "US12"
+  },
+  {
+   "no": "68",
+   "file": "GrupDetay",
+   "title": "Group feed",
+   "row": 6,
+   "w": 390,
+   "h": 844,
+   "route": "app/groups/[id].tsx",
+   "story": "US12"
+  },
+  {
+   "no": "69",
+   "file": "OzelGrup",
+   "title": "Create private group",
+   "row": 6,
+   "w": 390,
+   "h": 844,
+   "route": "app/groups/new.tsx",
+   "story": "US12"
+  },
+  {
+   "no": "70",
+   "file": "Giris",
+   "title": "Sign in",
+   "row": 7,
+   "w": 390,
+   "h": 844,
+   "route": "app/(auth)/sign-in.tsx",
+   "story": "US1"
+  },
+  {
+   "no": "71",
+   "file": "Eposta",
+   "title": "E-mail",
+   "row": 7,
+   "w": 390,
+   "h": 844,
+   "route": "app/(auth)/email.tsx",
+   "story": "US1"
+  },
+  {
+   "no": "72",
+   "file": "EpostaKod",
+   "title": "E-mail code",
+   "row": 7,
+   "w": 390,
+   "h": 844,
+   "route": "app/(auth)/email-code.tsx",
+   "story": "US1"
+  },
+  {
+   "no": "73",
+   "file": "IzinBildirim",
+   "title": "Popup: notifications",
+   "row": 7,
+   "w": 390,
+   "h": 844,
+   "route": "system dialog, opened from setup/notifications.tsx",
+   "story": "US3"
+  },
+  {
+   "no": "74",
+   "file": "IzinSaglik",
+   "title": "Popup: health data",
+   "row": 7,
+   "w": 390,
+   "h": 844,
+   "route": "system sheet, opened from setup/health-sync.tsx",
+   "story": "US11"
+  },
+  {
+   "no": "75",
+   "file": "IzinKamera",
+   "title": "Popup: camera",
+   "row": 7,
+   "w": 390,
+   "h": 844,
+   "route": "system dialog, opened from scan/index.tsx",
+   "story": "US2"
+  },
+  {
+   "no": "76",
+   "file": "IzinKonum",
+   "title": "Popup: location",
+   "row": 7,
+   "w": 390,
+   "h": 844,
+   "route": "system dialog, opened from profile/theme.tsx",
+   "story": "US9"
+  },
+  {
+   "no": "77",
+   "file": "SaatSec",
+   "title": "Popup: time picker",
+   "row": 7,
+   "w": 390,
+   "h": 844,
+   "route": "src/components/TimePickerSheet.tsx",
+   "story": "US3"
+  },
+  {
+   "no": "78",
+   "file": "MenuDegistir",
+   "title": "Popup: change menu",
+   "row": 7,
+   "w": 390,
+   "h": 844,
+   "route": "src/components/ConfirmDialog.tsx, in (tabs)/menu.tsx",
+   "story": "US4"
+  },
+  {
+   "no": "79",
+   "file": "HesapSil",
+   "title": "Popup: delete account",
+   "row": 7,
+   "w": 390,
+   "h": 844,
+   "route": "src/components/ConfirmDialog.tsx, in profile/privacy.tsx",
+   "story": "US8"
+  },
+  {
+   "no": "80",
+   "file": "VeriIndir",
+   "title": "Popup: data export",
+   "row": 7,
+   "w": 390,
+   "h": 844,
+   "route": "src/components/ConfirmDialog.tsx, in profile/privacy.tsx",
+   "story": "US8"
+  },
+  {
+   "no": "81",
+   "file": "AbonelikIptal",
+   "title": "Popup: cancel subscription",
+   "row": 7,
+   "w": 390,
+   "h": 844,
+   "route": "src/components/ConfirmDialog.tsx, in profile/subscription.tsx",
+   "story": "US7"
+  },
+  {
+   "no": "82",
+   "file": "Yorumlar",
+   "title": "Popup: comments",
+   "row": 7,
+   "w": 390,
+   "h": 844,
+   "route": "app/groups/comments.tsx (sheet)",
+   "story": "US12"
+  },
+  {
+   "no": "83",
+   "file": "Baglanti",
+   "title": "No connection",
+   "row": 7,
+   "w": 390,
+   "h": 844,
+   "route": "src/components/OfflineScreen.tsx",
+   "story": "US2"
+  },
+  {
+   "no": "84",
+   "file": "PlanKisitli",
+   "title": "Pace plans, health condition",
+   "row": 8,
+   "w": 390,
+   "h": 844,
+   "route": "app/(onboarding)/pace.tsx (restricted mode)",
+   "story": "US1"
+  },
+  {
+   "no": "85",
+   "file": "PlanYok",
+   "title": "No weight-loss plan, pregnancy or breastfeeding",
+   "row": 8,
+   "w": 390,
+   "h": 844,
+   "route": "app/(onboarding)/pace.tsx (no deficit)",
+   "story": "US1"
+  },
+  {
+   "no": "86",
+   "file": "PlanYokYeme",
+   "title": "No weight-loss plan, eating-disorder history",
+   "row": 8,
+   "w": 390,
+   "h": 844,
+   "route": "app/(onboarding)/pace.tsx (no deficit)",
+   "story": "US1"
+  },
+  {
+   "no": "87",
+   "file": "PlanKiloAl",
+   "title": "Pace plans, gain weight",
+   "row": 8,
+   "w": 390,
+   "h": 844,
+   "route": "app/(onboarding)/pace.tsx (gain)",
+   "story": "US1"
+  },
+  {
+   "no": "88",
+   "file": "YasSiniri",
+   "title": "Under 18",
+   "row": 8,
+   "w": 390,
+   "h": 844,
+   "route": "app/(onboarding)/birth-date.tsx (under 18)",
+   "story": "US1"
+  },
+  {
+   "no": "89",
+   "file": "PlanHazirKoru",
+   "title": "Plan ready, keep weight",
+   "row": 8,
+   "w": 390,
+   "h": 844,
+   "route": "app/(onboarding)/plan-ready.tsx (keep)",
+   "story": "US1"
+  },
+  {
+   "no": "90",
+   "file": "GunlukSinir",
+   "title": "Daily limit reached",
+   "row": 8,
+   "w": 390,
+   "h": 844,
+   "route": "app/scan/limit.tsx",
+   "story": "US2"
+  },
+  {
+   "no": "91",
+   "file": "MenuHakBitti",
+   "title": "Weekly menu, changes used up",
+   "row": 8,
+   "w": 390,
+   "h": 844,
+   "route": "app/(tabs)/menu.tsx (no changes left)",
+   "story": "US4"
+  },
+  {
+   "no": "92",
+   "file": "MenuHazirlaniyor",
+   "title": "Weekly menu, being prepared",
+   "row": 8,
+   "w": 390,
+   "h": 844,
+   "route": "app/(tabs)/menu.tsx (preparing)",
+   "story": "US4"
+  },
+  {
+   "no": "93",
+   "file": "HedefTamam",
+   "title": "Target reached",
+   "row": 8,
+   "w": 390,
+   "h": 844,
+   "route": "app/target-reached.tsx",
+   "story": "US5"
+  },
+  {
+   "no": "94",
+   "file": "TartiOnay",
+   "title": "Popup: confirm weight",
+   "row": 8,
+   "w": 390,
+   "h": 844,
+   "route": "src/components/ConfirmDialog.tsx, in weigh-in.tsx",
+   "story": "US5"
+  },
+  {
+   "no": "95",
+   "file": "GonderiMenu",
+   "title": "Popup: post options",
+   "row": 8,
+   "w": 390,
+   "h": 844,
+   "route": "src/components/Sheet.tsx, in groups/[id].tsx and groups/comments.tsx",
+   "story": "US12"
+  },
+  {
+   "no": "96",
+   "file": "Sikayet",
+   "title": "Report content",
+   "row": 8,
+   "w": 390,
+   "h": 844,
+   "route": "app/groups/report.tsx",
+   "story": "US12"
+  },
+  {
+   "no": "97",
+   "file": "Engelle",
+   "title": "Popup: block user",
+   "row": 8,
+   "w": 390,
+   "h": 844,
+   "route": "src/components/ConfirmDialog.tsx, in groups/[id].tsx",
+   "story": "US12"
+  },
+  {
+   "no": "98",
+   "file": "Engellenenler",
+   "title": "Blocked users",
+   "row": 8,
+   "w": 390,
+   "h": 844,
+   "route": "app/groups/blocked.tsx",
+   "story": "US12"
+  },
+  {
+   "no": "99",
+   "file": "RizaGeriAl",
+   "title": "Popup: withdraw consent",
+   "row": 8,
+   "w": 390,
+   "h": 844,
+   "route": "src/components/ConfirmDialog.tsx, in profile/privacy.tsx",
+   "story": "US8"
+  },
+  {
+   "no": "100",
+   "file": "TaramaSoru",
+   "title": "Quick questions before advice",
+   "row": 9,
+   "w": 390,
+   "h": 844,
+   "route": "app/scan/question.tsx",
+   "story": "US2"
+  },
+  {
+   "no": "101",
+   "file": "YemekAraBos",
+   "title": "Food search, no result",
+   "row": 9,
+   "w": 390,
+   "h": 844,
+   "route": "app/food/search.tsx (no result)",
+   "story": "US6"
+  },
+  {
+   "no": "102",
+   "file": "BugunKilitli",
+   "title": "Today, trial not started",
+   "row": 9,
+   "w": 390,
+   "h": 844,
+   "route": "app/(tabs)/index.tsx (no trial or subscription)",
+   "story": "US7"
+  },
+  {
+   "no": "103",
+   "file": "Fark",
+   "title": "Why not a free chatbot",
+   "row": 9,
+   "w": 390,
+   "h": 844,
+   "route": "app/why.tsx",
+   "story": "US7"
+  },
+  {
+   "no": "104",
+   "file": "AbonelikIptalEdildi",
+   "title": "Subscription, cancelled",
+   "row": 9,
+   "w": 390,
+   "h": 844,
+   "route": "app/profile/subscription.tsx (cancelled)",
+   "story": "US7"
+  },
+  {
+   "no": "105",
+   "file": "IadeBilgi",
+   "title": "Popup: how to ask for a refund",
+   "row": 9,
+   "w": 390,
+   "h": 844,
+   "route": "src/components/Sheet.tsx, in profile/subscription.tsx",
+   "story": "US7"
+  },
+  {
+   "no": "106",
+   "file": "AbonelikDogrulama",
+   "title": "Popup: subscription cannot be verified",
+   "row": 9,
+   "w": 390,
+   "h": 844,
+   "route": "src/components/Sheet.tsx, in app/_layout.tsx",
+   "story": "US7"
+  },
+  {
+   "no": "107",
+   "file": "Destek",
+   "title": "Help and support",
+   "row": 9,
+   "w": 390,
+   "h": 844,
+   "route": "app/profile/support.tsx",
+   "story": "US8"
+  },
+  {
+   "no": "108",
+   "file": "PuanVer",
+   "title": "Popup: rate the app",
+   "row": 9,
+   "w": 390,
+   "h": 844,
+   "route": "system dialog, opened once from weekly-review.tsx",
+   "story": "US5"
+  },
+  {
+   "no": "109",
+   "file": "Garanti",
+   "title": "Result guarantee",
+   "row": 9,
+   "w": 390,
+   "h": 844,
+   "route": "app/guarantee.tsx",
+   "story": "US7"
+  },
+  {
+   "no": "110",
+   "file": "GarantiDurum",
+   "title": "Guarantee status",
+   "row": 9,
+   "w": 390,
+   "h": 844,
+   "route": "app/profile/guarantee.tsx",
+   "story": "US7"
+  },
+  {
+   "no": "111",
+   "file": "GarantiTalep",
+   "title": "Popup: claim the guarantee",
+   "row": 9,
+   "w": 390,
+   "h": 844,
+   "route": "src/components/ConfirmDialog.tsx, in profile/guarantee.tsx",
+   "story": "US7"
+  },
+  {
+   "no": "112",
+   "file": "GarantiHak",
+   "title": "Guarantee status: the refund can be claimed",
+   "row": 9,
+   "w": 390,
+   "h": 844,
+   "route": "app/profile/guarantee.tsx",
+   "story": "US7"
+  },
+  {
+   "no": "113",
+   "file": "GarantiIstendi",
+   "title": "Guarantee: refund requested",
+   "row": 9,
+   "w": 390,
+   "h": 844,
+   "route": "app/profile/guarantee.tsx",
+   "story": "US7"
+  },
+  {
+   "no": "114",
+   "file": "GarantiTamam",
+   "title": "Guarantee status: the plan worked",
+   "row": 9,
+   "w": 390,
+   "h": 844,
+   "route": "app/profile/guarantee.tsx",
+   "story": "US7"
+  },
+  {
+   "no": "115",
+   "file": "GarantiKosul",
+   "title": "Guarantee status: conditions not met",
+   "row": 9,
+   "w": 390,
+   "h": 844,
+   "route": "app/profile/guarantee.tsx",
+   "story": "US7"
+  }
+ ]
+}

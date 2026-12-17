@@ -1,0 +1,52 @@
+
+===== Dilim AI =====
+App Store [tr]: 22 results; exact-name matches: 0; other names containing it: 0
+App Store [us]: 186 results; exact-name matches: 0; other names containing it: 0
+Google Play [TR]: 12 top results checked; names containing it: 0
+
+===== Dilim =====
+App Store [tr]: 189 results; exact-name matches: 0; other names containing it: 1
+         'DİLİM-MEB' by EBA (Education) id6740515136
+App Store [us]: 192 results; exact-name matches: 0; other names containing it: 2
+         'DİLİM-MEB' by EBA (Education) id6740515136
+         'Dilim: LGS Hazırlık' by Soner Sahin (Education) id6843958911
+Google Play [TR]: 12 top results checked; names containing it: 2
+         'DİLİM-MEB' by Eğitim Bilişim Ağı (EBA) (tr.gov.eba.dilim)
+         'Dilim Dilim: Fraction Games' by Ahmet Altun (com.ahmetaltun.dilimdilim)
+
+===== Doz AI =====
+App Store [tr]: 149 results; exact-name matches: 0; other names containing it: 3
+         'Doz AI: Image & Video Maker' by MEHMET DENIZ OZTURK (Graphics & Design) id6839755490
+         'DozAI - Medication Reminder' by Cevat Maltas (Health & Fitness) id6760567722
+         'Doz.ai Reader: Learn English' by JuggleSoft (Education) id6749655643
+App Store [us]: 180 results; exact-name matches: 0; other names containing it: 3
+         'Doz AI: Image & Video Maker' by MEHMET DENIZ OZTURK (Graphics & Design) id6839755490
+         'Doz.ai Reader: Learn English' by JuggleSoft (Education) id6749655643
+         'DozAI - Medication Reminder' by Cevat Maltas (Health & Fitness) id6760567722
+Google Play [TR]: 12 top results checked; names containing it: 3
+         'Doz AI: Image &amp; Video Maker' by Dozhub (com.dozcreative.studio)
+         'Doz.ai Reader: Learn English' by JuggleSoft (ai.doz.reader)
+         'DozAI: Medication Reminder' by Medya Plus Yazılım (tr.medplus.dozai)
+
+===== Tok AI =====
+App Store [tr]: 177 results; exact-name matches: 0; other names containing it: 8
+         'MeowTok: AI Cat Translator' by Guangzhou Chejuban Network Technology Co., Ltd. (Entertainment) id6780336831
+         'LingoTok - AI Language Tutor' by Zero Billion, Inc. (Education) id6739009137
+         'PawTok: AI Dog Translator' by Guangzhou Chiyuetong Trading Sales CO.,Ltd。 (Entertainment) id6758817392
+         'StudyTok AI: Note,Feynman,Memo' by Dat Nguyen Thanh (Education) id6746706113
+         'DanceTok: AI Dance Video Maker' by Robert Catto-Smith (Photo & Video) id6777399197
+         'MapsTok: AI Map Video Maker' by AbdulSamet Ogretir (Photo & Video) id6795966780
+         'TaraTok: AI Vedic Guide' by WSTA (Productivity) id6749375099
+         'AutoTok: AI UGC Product Ads' by Ayush Regmi (Photo & Video) id6815886991
+App Store [us]: 180 results; exact-name matches: 0; other names containing it: 9
+         'LingoTok - AI Language Tutor' by Zero Billion, Inc. (Education) id6739009137
+         'MeowTok: AI Cat Translator' by Guangzhou Chejuban Network Technology Co., Ltd. (Entertainment) id6780336831
+         'PawTok: AI Dog Translator' by Guangzhou Chiyuetong Trading Sales CO.,Ltd。 (Entertainment) id6758817392
+         'TaraTok: AI Vedic Guide' by WSTA (Productivity) id6749375099
+         'StudyTok AI: Note,Feynman,Memo' by Dat Nguyen Thanh (Education) id6746706113
+         'DanceTok: AI Dance Video Maker' by Robert Catto-Smith (Photo & Video) id6777399197
+         'Studytok: AI Quiz & Flashcards' by Piotr Rudnicki (Education) id6795855744
+         'AutoTok: AI UGC Product Ads' by Ayush Regmi (Photo & Video) id6815886991
+         'MapsTok: AI Map Video Maker' by AbdulSamet Ogretir (Photo & Video) id6795966780
+Google Play [TR]: 12 top results checked; names containing it: 1
+         'LingoTok - AI Language Tutor' by Zero Billion, Inc. (ai.zerobillion.pdftutor)

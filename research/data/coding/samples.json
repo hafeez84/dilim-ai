@@ -1,0 +1,162 @@
+{
+ "yazio": [
+  {
+   "store": "ios",
+   "all_fetched": 593,
+   "last_12_months": 502,
+   "stars_last_12_months": [
+    243,
+    58,
+    63,
+    39,
+    99
+   ],
+   "low_star_with_text": 335,
+   "read": 200,
+   "oldest_read": "2026-05-04"
+  },
+  {
+   "store": "play",
+   "all_fetched": 2000,
+   "last_12_months": 824,
+   "stars_last_12_months": [
+    298,
+    52,
+    62,
+    62,
+    350
+   ],
+   "low_star_with_text": 354,
+   "read": 200,
+   "oldest_read": "2026-05-05"
+  }
+ ],
+ "mealbird": [
+  {
+   "store": "ios",
+   "all_fetched": 57,
+   "last_12_months": 57,
+   "stars_last_12_months": [
+    36,
+    1,
+    3,
+    2,
+    15
+   ],
+   "low_star_with_text": 31,
+   "read": 31,
+   "oldest_read": "2026-11-12"
+  },
+  {
+   "store": "play",
+   "all_fetched": 128,
+   "last_12_months": 128,
+   "stars_last_12_months": [
+    63,
+    4,
+    2,
+    2,
+    57
+   ],
+   "low_star_with_text": 42,
+   "read": 42,
+   "oldest_read": "2026-11-14"
+  }
+ ],
+ "eatbetter": [
+  {
+   "store": "ios",
+   "all_fetched": 594,
+   "last_12_months": 515,
+   "stars_last_12_months": [
+    129,
+    28,
+    37,
+    55,
+    266
+   ],
+   "low_star_with_text": 167,
+   "read": 167,
+   "oldest_read": "2025-12-21"
+  },
+  {
+   "store": "play",
+   "all_fetched": 1624,
+   "last_12_months": 872,
+   "stars_last_12_months": [
+    142,
+    21,
+    47,
+    76,
+    586
+   ],
+   "low_star_with_text": 153,
+   "read": 153,
+   "oldest_read": "2026-01-15"
+  }
+ ],
+ "foodvisor": [
+  {
+   "store": "ios",
+   "all_fetched": 288,
+   "last_12_months": 232,
+   "stars_last_12_months": [
+    84,
+    13,
+    17,
+    17,
+    101
+   ],
+   "low_star_with_text": 112,
+   "read": 112,
+   "oldest_read": "2025-12-28"
+  },
+  {
+   "store": "play",
+   "all_fetched": 898,
+   "last_12_months": 697,
+   "stars_last_12_months": [
+    161,
+    31,
+    55,
+    86,
+    364
+   ],
+   "low_star_with_text": 216,
+   "read": 200,
+   "oldest_read": "2026-01-21"
+  }
+ ],
+ "fatsecret": [
+  {
+   "store": "ios",
+   "all_fetched": 536,
+   "last_12_months": 214,
+   "stars_last_12_months": [
+    30,
+    6,
+    8,
+    12,
+    158
+   ],
+   "low_star_with_text": 39,
+   "read": 39,
+   "oldest_read": "2026-01-20"
+  },
+  {
+   "store": "play",
+   "all_fetched": 2000,
+   "last_12_months": 303,
+   "stars_last_12_months": [
+    25,
+    12,
+    14,
+    31,
+    221
+   ],
+   "low_star_with_text": 42,
+   "read": 42,
+   "oldest_read": "2026-01-05"
+  }
+ ]
+}

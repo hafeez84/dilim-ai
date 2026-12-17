@@ -1,0 +1,211 @@
+# Contract: server functions
+
+Supabase Edge Functions under `/functions/v1/`. Simple reads and writes (meals, items, water,
+exercise, weigh-in history, saved meals, own foods, settings, community) go straight to the
+tables through the Supabase client and row-level security; they have no function.
+
+## Common rules
+
+- Functions called by the app require the user's session token. Functions called by cron or by a
+  webhook require a secret and are marked so.
+- Before any AI call a function checks, in this order: health-data consent is granted (403
+  `consent_required`), a trial or subscription is active (402 `subscription_required`), the
+  daily cap for the route is not reached (429 `daily_limit`).
+- A subscription counts as active until `expires_at`, also when it was cancelled, and for
+  72 hours after `verified_at` when the store cannot be reached.
+- The first plate advice of an account skips the subscription check: `meal-advice` accepts a
+  `plate` request while `profiles.free_advice_used` is false and then sets it to true.
+- Errors are `{ "error": { "code": string, "message": string } }`. Messages are for logs; the app
+  maps codes to the designed screens.
+- Numbers in responses come from `rules.ts` or are recomputed by it. See
+  [rules.md](./rules.md).
+
+| Code | HTTP | Screen |
+|---|---|---|
+| `not_food`, `unreadable` | 422 | 41 Scan failed |
+| `ai_unavailable` | 503 | 41 Scan failed, with the typing option |
+| `daily_limit` | 429 | 90 Daily limit reached |
+| `subscription_required` | 402 | 20 Free trial; Today shows board 102 |
+| `consent_required` | 403 | 64 Privacy and data |
+| `no_changes_left` | 409 | 32 Weekly menu, change button unavailable |
+| `invalid` | 400 | inline message on the screen that sent the request |
+
+## `POST onboarding-complete`
+
+Writes the profile, consents, first weigh-in and plan, and starts the first menu.
+
+```json
+{
+  "display_name": "Deniz",
+  "sex": "male", "birth_date": "1996-03-14", "height_cm": 178, "workouts": "0-2",
+  "weight_kg": 92.0, "goal": "lose", "target_weight_kg": 80.0,
+  "health_conditions": [], "obstacles": ["portions"], "exclusions": ["seafood"],
+  "meal_times": {"breakfast": "08:00", "lunch": "13:00", "snack": "16:30", "dinner": "19:30"},
+  "pace": "balanced",
+  "consents": {"terms": "2026-12", "health_data": "2026-12", "marketing": false},
+  "local_date": "2026-12-17", "timezone": "Europe/Istanbul", "language": "tr"
+}
+```
+
+Response 200:
+
+```json
+{
+  "plan": {"target_kcal": 2050, "protein_g": 140, "carbs_g": 220, "fat_g": 68,
+           "deficit_kcal": 550, "target_date": "2027-06-03", "days": 168},
+  "menu_status": "preparing"
+}
+```
+
+`invalid` when the user is under 18, the target weight is below the minimum, a required consent
+is missing, or `pace` is not among the options `paceOptions` returns for this profile.
+
+## `POST meal-advice`
+
+Turns a plate photo, a sentence, a label photo or a corrected item list into a draft meal with
+advice. It stores nothing except the photo when `keep_photos` is on. The app writes the meal when
+the user confirms.
+
+Request, exactly one of `image`, `text`, `items`:
+
+```json
+{
+  "kind": "plate",
+  "image": {"media_type": "image/jpeg", "data": "<base64>"},
+  "slot": null,
+  "local_time": "2026-12-28T19:34:00+03:00"
+}
+```
+
+- `kind`: `plate` (photo of food), `label` (photo of a nutrition label), `text` (typed or spoken
+  sentence), `items` (the user corrected the estimate; send the edited `items` and an optional
+  `note`).
+- `slot`: null lets the server choose by `local_time` (FR-030).
+- The app resizes photos to at most 1,568 pixels on the long edge, JPEG, before sending.
+
+Response 200:
+
+```json
+{
+  "slot": "dinner", "title": "Akşam yemeği",
+  "budget_kcal": 650, "plate_kcal": 850, "advised_kcal": 585, "left_after_kcal": 185,
+  "verdict": "eat_part", "headline": "Hepsini bitirme",
+  "explanation": "Lavaşı bırak, pilavın yarısını ye. Kebap protein hedefin için kalsın.",
+  "over_budget_minimum": false,
+  "macros_advised": {"protein_g": 38, "carbs_g": 36, "fat_g": 32},
+  "items": [
+    {"name": "Adana kebap", "portion_label": "1 şiş, yaklaşık 150 g", "grams": 150,
+     "category": "protein", "kcal": 380, "protein_g": 30, "carbs_g": 2, "fat_g": 28,
+     "fiber_g": 0, "sugar_g": 0, "sodium_mg": 620,
+     "advised_fraction": 1, "food_id": "…", "estimated": false}
+  ],
+  "photo_path": null
+}
+```
+
+For `kind: "label"` the response is one item with the label's values and no advice fields.
+
+**Questions.** When the analysis returns questions and the request has no `answers`, the
+response is `{ "questions": [{"key": "rice_fat", "text": "Pilav neyle pişti?", "options":
+["Tereyağı", "Sıvı yağ", "Yağsız", "Bilmiyorum"]}] }` (at most two) and no advice. The app shows
+board 100 and sends the same request again with `"answers": {"rice_fat": "Tereyağı"}`, or with
+`"answers": {}` when the user skips; the second response always contains advice.
+
+**Same photo, same result.** The function hashes the photo; a hit in `scan_cache` for this user
+is returned without a model call (answers, if any, are part of the key).
+
+The explanation comes from the model when its proposed fractions pass `validateAdvice`;
+otherwise the fractions come from `fitPlate` and the explanation from a template.
+
+## `POST chat`
+
+Request `{ "message": "Akşam dışarıdayım, kebapçıya gidiyoruz.", "local_time": "…" }`.
+Response: a server-sent event stream.
+
+```text
+event: delta   data: {"text": "Sorun değil. "}
+event: done    data: {"message_id": "…", "action": "open_scan"}
+```
+
+The user message and the final assistant message are stored in `chat_messages`.
+
+Request `{ "sync": true, "local_time": "…" }` makes no model call: it writes the templated
+messages that are due today and not yet written (morning greeting, pre-meal, missed meal, evening
+summary) and returns 204. The app sends it when the chat opens and when a reminder is tapped.
+
+## `POST menu`
+
+Request `{ "action": "change" }` or `{ "action": "dislike", "menu_meal_id": "…" }` from the app, or `{ "action": "generate", "user_id": "…",
+"week_start": "2027-01-04" }` and `{ "action": "rebuild", "user_id": "…" }` from cron and other
+functions (secret).
+
+`dislike` replaces that one meal at the same calories, writes a preference note that keeps the
+dish out of later menus, and does not count as a change.
+
+Response 202 `{ "status": "preparing", "changes_left": 1 }`. The work continues in the
+background; the app polls `weekly_menus.status`. `no_changes_left` carries
+`{ "renews_on": "2027-01-04" }`.
+
+## `POST weigh-in`
+
+Request `{ "weight_kg": 90.9, "local_date": "2026-12-28", "choice": "same" }` with `choice` one
+of `same`, `faster`, `slower`. The app shows the options from its own copy of `rules.ts`; the
+server recomputes them and rejects a choice that is not offered.
+
+Response 200 `{ "plan": { … }, "review_status": "preparing" }`. A changed target rebuilds the
+menu; a first weigh-in of the week starts the weekly review.
+
+## `POST plan-update`
+
+Request: any subset of the profile fields that affect the plan (`height_cm`, `workouts`, `sex`,
+`birth_date`, `goal`, `target_weight_kg`, `health_conditions`, `meal_times`, `exclusions`,
+`ramadan_mode`), or `{ "override": {"target_kcal": 1900, "protein_g": 140, "carbs_g": 190,
+"fat_g": 64} }`, or `{ "override": null }` to return to the calculated plan.
+
+Response 200 `{ "plan": { … } }`. `invalid` when an override is below the minimum intake.
+
+## `POST review` (secret, or the user for their own last week)
+
+Request `{ "user_id": "…", "week_start": "2026-12-21" }`. Computes the week's statistics, asks
+the model for the review and the notes, validates them and writes `weekly_reviews` and
+`dietitian_notes`. Response 200 `{ "status": "ready" }`.
+
+## `GET barcode?code=8690000000000`
+
+Returns `{ "food": { … } }` from `foods`, or looks the code up in the product database, stores
+the result as a shared food and returns it. 404 `not_found` leads to the label photo or manual
+entry.
+
+## `POST account`
+
+`{ "action": "export" }`: builds one JSON file of all the user's rows, stores it privately for
+7 days and e-mails a link to the account's address. Response 202.
+
+`{ "action": "delete" }`: removes the user's stored files, then the auth user. Response 204.
+It does not touch the store subscription; the app warns about that first (board 79).
+
+`{ "action": "guarantee-claim" }`: recomputes `guarantee` from the user's records. When the
+status is `claimable` it writes `guarantee_claims`, asks the store for the refund and notifies
+the publisher, and access to the paid features ends; any other status returns `invalid` with
+that status. A second claim returns the first. Response 202.
+
+`{ "action": "support", "message": "…" }`: stores the message in `support_messages` and e-mails
+it to the support address with the user's id. Response 202.
+
+## `POST store-webhook` (secret)
+
+Receives subscription events from the purchases provider and upserts `subscriptions`.
+
+## Scheduled jobs
+
+Cron lives in the database (`pg_cron` calling functions through `pg_net`, secrets in Vault). Each
+job is created by the migration of the story it belongs to.
+
+| Job | When | Does |
+|---|---|---|
+| menus | Sunday 21:00 UTC, then every 10 minutes until done | calls `menu` (generate) for each user without next week's menu, 200 users a run |
+| reviews | Monday 09:00 UTC | calls `review` for each user without a review of last week |
+| push | every day 07:00 UTC | calls `push-jobs`: inactivity nudges, trial-ending reminders |
+| weather | every 3 hours | calls `weather-refresh` for the cities in use |
+
+`push-jobs` and `weather-refresh` take no request body and require the secret.

@@ -1,0 +1,26 @@
+# Salatalar, mezeler, yoğurt.
+coban_salata;Çoban salata;Shepherd's salad;Hirtensalat;vegetable;LD;1 porsiyon (200 g);200;-;-;domates=90,salatalik=70,biber=20,sogan=15,maydanoz=5,zeytinyagi=8,limon_suyu=5,tuz=0.8
+mevsim_salata;Mevsim salata;Seasonal salad;Gemischter Salat;vegetable;LD;1 porsiyon (180 g);180;-;-;marul=70,havuc=25,domates=50,salatalik=30,kirmizi_lahana=15,zeytinyagi=8,limon_suyu=5,tuz=0.6
+yesil_salata;Yeşil salata;Green salad;Grüner Salat;vegetable;LD;1 porsiyon (120 g);120;-;-;marul=80,roka=20,yesil_sogan=10,zeytinyagi=7,limon_suyu=5,tuz=0.5
+gavurdagi_salata;Gavurdağı salata;Tomato and walnut salad;Gavurdağı-Salat (Tomaten und Walnüsse);vegetable;LD;1 porsiyon (200 g);200;nuts;-;domates=110,biber=20,sogan=20,ceviz=15,maydanoz=5,zeytinyagi=8,limon_suyu=5,tuz=0.8
+ton_balikli_salata;Ton balıklı salata;Tuna salad;Thunfischsalat;protein;LD;1 porsiyon (250 g);250;seafood;-;ton=80,marul=70,domates=50,misir=20,salatalik=30,zeytinyagi=8,limon_suyu=5,tuz=0.6
+tavuklu_salata;Tavuklu salata;Chicken salad;Hähnchensalat;protein;LD;1 porsiyon (280 g);280;meat_poultry;-;tavuk_gogus=100,marul=70,domates=50,salatalik=30,misir=15,zeytinyagi=10,limon_suyu=5,tuz=0.8
+piyaz;Piyaz;Piyaz (white bean salad);Piyaz (Bohnensalat);protein;LD;1 porsiyon (180 g);180;-;-;kuru_fasulye=45,sogan=20,domates=30,maydanoz=5,yumurta=25,zeytinyagi=8,limon_suyu=5,tuz=1
+patates_salatasi;Patates salatası;Potato salad;Kartoffelsalat;grain;LD;1 porsiyon (200 g);200;-;-;patates=160,yesil_sogan=15,maydanoz=5,zeytinyagi=9,limon_suyu=6,tuz=1
+rus_salatasi;Rus salatası;Russian salad;Russischer Salat;mixed;LDS;2 yemek kaşığı (80 g);80;-;-;patates=30,havuc=15,bezelye=10,tursu=10,mayonez=15
+yogurtlu_havuc;Yoğurtlu havuç;Carrot with garlic yoghurt;Karotten mit Knoblauchjoghurt;vegetable;LDS;1 porsiyon (120 g);120;lactose;-;havuc=70,suzme_yogurt=40,zeytinyagi=5,sarimsak=2,tuz=0.5
+cacik;Cacık;Cacık (yoghurt with cucumber);Cacık (Joghurt mit Gurke);dairy;LD;1 kase (200 g);200;lactose;-;yogurt=130,salatalik=60,sarimsak=2,nane=1,tuz=0.6
+haydari;Haydari;Haydari (strained yoghurt dip);Haydari (Joghurt-Dip);dairy;LDS;2 yemek kaşığı (60 g);60;lactose;-;suzme_yogurt=50,beyaz_peynir=5,zeytinyagi=3,sarimsak=1,nane=1,tuz=0.3
+humus;Humus;Hummus;Hummus;protein;LDS;2 yemek kaşığı (60 g);60;-;-;nohut=18,tahin=10,zeytinyagi=4,limon_suyu=5,sarimsak=1,tuz=0.5
+babaganus;Babagannuş;Baba ghanoush;Baba Ghanoush;vegetable;LDS;1 porsiyon (100 g);100;-;-;patlican=90,tahin=6,zeytinyagi=4,sarimsak=2,limon_suyu=5,tuz=0.5
+patlican_salatasi;Közlenmiş patlıcan salatası;Roasted aubergine salad;Salat aus gerösteter Aubergine;vegetable;LDS;1 porsiyon (150 g);150;-;6 7 8 9;patlican=120,biber=15,domates=20,sarimsak=2,zeytinyagi=6,limon_suyu=5,tuz=0.6
+acili_ezme;Acılı ezme;Spicy tomato dip;Scharfer Tomaten-Dip (Ezme);vegetable;LDS;2 yemek kaşığı (60 g);60;-;-;domates=35,biber=10,sogan=8,salca=4,maydanoz=3,zeytinyagi=3,tuz=0.4
+yogurtlu_semizotu;Yoğurtlu semizotu;Purslane with yoghurt;Portulak mit Joghurt;vegetable;LD;1 porsiyon (150 g);150;lactose;5 6 7 8 9;semizotu=80,yogurt=70,sarimsak=2,zeytinyagi=4,tuz=0.5
+tursu;Turşu;Pickles;Eingelegtes Gemüse;vegetable;LDS;1 küçük kase (50 g);50;-;-;tursu=50
+yogurt;Yoğurt;Yoghurt;Joghurt;dairy;BLDSE;1 kase (200 g);200;lactose;-;yogurt=200
+yarim_yagli_yogurt;Yarım yağlı yoğurt;Low-fat yoghurt;Fettarmer Joghurt;dairy;BLDSE;1 kase (200 g);200;lactose;-;yogurt_yarim=200
+suzme_yogurt;Süzme yoğurt;Strained yoghurt;Abgetropfter Joghurt;dairy;BLDS;3 yemek kaşığı (100 g);100;lactose;-;suzme_yogurt=100
+yogurt_ceviz;Yoğurt, ceviz;Yoghurt with walnuts;Joghurt mit Walnüssen;dairy;SE;1 kase yoğurt, 3 ceviz;165;lactose nuts;-;yogurt=150,ceviz=13
+meyveli_yogurt;Meyveli yoğurt;Yoghurt with fruit;Joghurt mit Obst;dairy;BSE;1 kase (230 g);230;lactose;-;yogurt=150,cilek=70,bal=7
+ayran;Ayran;Ayran (yoghurt drink);Ayran (Joghurtgetränk);dairy;BLDS;1 bardak (200 ml);200;lactose;-;yogurt=120,su=80,tuz=0.6
+kefir;Kefir;Kefir;Kefir;dairy;BSE;1 su bardağı (200 ml);200;lactose;-;sut_yarim=200

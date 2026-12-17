@@ -1,0 +1,40 @@
+# Meyveler, kuru meyveler, kuruyemişler, atıştırmalıklar.
+elma;Elma;Apple;Apfel;fruit;BSE;1 orta boy (180 g);180;-;-;elma=180
+muz;Muz;Banana;Banane;fruit;BSE;1 orta boy (120 g);120;-;-;muz=120
+portakal;Portakal;Orange;Orange;fruit;BSE;1 orta boy (180 g);180;-;11 12 1 2 3 4;portakal=180
+mandalina;Mandalina;Mandarins;Mandarinen;fruit;BSE;2 adet (150 g);150;-;10 11 12 1 2;mandalina=150
+uzum;Üzüm;Grapes;Weintrauben;fruit;SE;1 küçük salkım (150 g);150;-;8 9 10;uzum=150
+cilek;Çilek;Strawberries;Erdbeeren;fruit;BSE;10 adet (150 g);150;-;4 5 6;cilek=150
+karpuz;Karpuz;Watermelon;Wassermelone;fruit;SE;1 dilim (300 g);300;-;6 7 8 9;karpuz=300
+kavun;Kavun;Melon;Honigmelone;fruit;SE;1 dilim (200 g);200;-;6 7 8 9;kavun=200
+seftali;Şeftali;Peach;Pfirsich;fruit;SE;1 orta boy (150 g);150;-;6 7 8 9;seftali=150
+kayisi;Kayısı;Apricots;Aprikosen;fruit;SE;4 adet (140 g);140;-;6 7;kayisi=140
+kiraz;Kiraz;Cherries;Kirschen;fruit;SE;15 adet (120 g);120;-;5 6 7;kiraz=120
+armut;Armut;Pear;Birne;fruit;SE;1 orta boy (170 g);170;-;8 9 10 11;armut=170
+taze_incir;Taze incir;Fresh figs;Frische Feigen;fruit;SE;2 adet (100 g);100;-;8 9;incir=100
+nar;Nar;Pomegranate;Granatapfel;fruit;SE;yarım (120 g);120;-;10 11 12;nar=120
+erik;Erik;Plums;Pflaumen;fruit;SE;4 adet (120 g);120;-;5 6 7 8;erik=120
+kivi;Kivi;Kiwi;Kiwi;fruit;BSE;1 adet (75 g);75;-;-;kivi=75
+greyfurt;Greyfurt;Grapefruit;Grapefruit;fruit;BSE;yarım (150 g);150;-;11 12 1 2 3;greyfurt=150
+ayva;Ayva;Quince;Quitte;fruit;SE;yarım (120 g);120;-;10 11 12;ayva=120
+avokado;Avokado;Avocado;Avocado;fat;BL;yarım (70 g);70;-;-;avokado=70
+meyve_salatasi;Meyve salatası;Fruit salad;Obstsalat;fruit;SE;1 kase (200 g);200;-;-;elma=60,muz=50,portakal=50,cilek=40
+hurma;Hurma;Dates;Datteln;fruit;SE;3 adet (24 g);24;-;-;hurma=24
+kuru_kayisi;Kuru kayısı;Dried apricots;Getrocknete Aprikosen;fruit;SE;4 adet (30 g);30;-;-;kuru_kayisi=30
+kuru_uzum;Kuru üzüm;Raisins;Rosinen;fruit;SE;1 avuç (25 g);25;-;-;kuru_uzum=25
+kuru_incir;Kuru incir;Dried figs;Getrocknete Feigen;fruit;SE;2 adet (40 g);40;-;-;kuru_incir=40
+ceviz;Ceviz;Walnuts;Walnüsse;fat;BSE;3 tam (15 g);15;nuts;-;ceviz=15
+findik;Fındık;Hazelnuts;Haselnüsse;fat;SE;15 adet (20 g);20;nuts;-;findik=20
+badem;Badem;Almonds;Mandeln;fat;SE;15 adet (20 g);20;nuts;-;badem=20
+antep_fistigi;Antep fıstığı;Pistachios;Pistazien;fat;SE;1 avuç (25 g);25;nuts;-;antep_fistigi=25
+yer_fistigi;Yer fıstığı;Peanuts;Erdnüsse;fat;SE;1 avuç (25 g);25;nuts;-;yer_fistigi=25
+kaju;Kaju;Cashews;Cashewkerne;fat;SE;1 avuç (25 g);25;nuts;-;kaju=25
+karisik_kuruyemis;Karışık kuruyemiş;Mixed nuts;Nussmischung;fat;SE;1 avuç (30 g);30;nuts;-;findik=8,badem=8,ceviz=7,kaju=7
+leblebi;Leblebi;Roasted chickpeas;Geröstete Kichererbsen;protein;SE;1 avuç (30 g);30;-;-;nohut=30
+ay_cekirdegi;Ay çekirdeği (iç);Sunflower seeds;Sonnenblumenkerne;fat;SE;1 avuç (25 g);25;-;-;ay_cekirdegi=25
+kabak_cekirdegi;Kabak çekirdeği (iç);Pumpkin seeds;Kürbiskerne;fat;SE;1 avuç (25 g);25;-;-;kabak_cekirdegi=25
+kestane;Kestane;Roasted chestnuts;Geröstete Maronen;grain;SE;6 adet (60 g);60;nuts;11 12 1 2;kestane=60
+fistik_ezmesi;Fıstık ezmesi;Peanut butter;Erdnussbutter;fat;BS;1 yemek kaşığı (16 g);16;nuts;-;fistik_ezmesi=16
+cips;Cips;Potato crisps;Kartoffelchips;grain;S;1 küçük paket (40 g);40;-;-;cips=40
+kraker;Kraker;Crackers;Cracker;grain;S;8 adet (30 g);30;gluten;-;kraker=30
+patlamis_misir;Patlamış mısır;Popcorn;Popcorn;grain;S;1 kase (30 g);30;-;-;misir_unu=25,aycicek_yagi=5,tuz=0.5

@@ -1,0 +1,20 @@
+# Pilav, makarna, pizza.
+pirinc_pilavi;Pirinç pilavı;Rice pilaf;Reispilaw;grain;LD;1 porsiyon (150 g);150;-;-;pirinc=55,tereyagi=7,tuz=1.2
+sehriyeli_pilav;Şehriyeli pilav;Rice pilaf with vermicelli;Reispilaw mit Fadennudeln;grain;LD;1 porsiyon (150 g);150;gluten;-;pirinc=50,makarna=6,tereyagi=7,tuz=1.2
+bulgur_pilavi;Bulgur pilavı;Bulgur pilaf;Bulgurpilaw;grain;LD;1 porsiyon (150 g);150;gluten;-;bulgur=45,tereyagi=3,sogan=10,salca=3,domates=15,tuz=1
+nohutlu_pilav;Nohutlu pilav;Rice with chickpeas;Reis mit Kichererbsen;grain;LD;1 porsiyon (180 g);180;-;-;pirinc=50,nohut=15,tereyagi=7,tuz=1.2
+ic_pilav;İç pilav;Spiced rice with currants and nuts;Gewürzreis mit Rosinen und Nüssen;grain;LD;1 porsiyon (160 g);160;nuts;-;pirinc=50,tereyagi=7,kuru_uzum=5,antep_fistigi=5,sogan=10,tuz=1.2
+domatesli_pilav;Domatesli pilav;Tomato rice;Tomatenreis;grain;LD;1 porsiyon (170 g);170;-;-;pirinc=50,domates=50,tereyagi=6,tuz=1.2
+sebzeli_pilav;Sebzeli pilav;Rice with vegetables;Gemüsereis;grain;LD;1 porsiyon (180 g);180;-;-;pirinc=50,havuc=20,bezelye=20,tereyagi=6,tuz=1.2
+tavuklu_pilav;Tavuklu pilav;Chicken with rice;Hähnchen mit Reis;grain;LD;1 porsiyon (250 g);250;meat_poultry;-;pirinc=60,tavuk_gogus=60,nohut=10,tereyagi=8,tuz=1.4
+kisir;Kısır;Kısır (bulgur salad);Kısır (Bulgursalat);grain;LDS;1 porsiyon (150 g);150;gluten;-;bulgur=40,salca=8,domates=30,yesil_sogan=15,maydanoz=8,zeytinyagi=7,limon_suyu=8,tuz=1.1
+sade_makarna;Sade makarna;Plain pasta;Nudeln mit Butter;grain;LD;1 porsiyon (180 g);180;gluten;-;makarna=75,tereyagi=5,tuz=1
+domates_soslu_makarna;Domates soslu makarna;Pasta with tomato sauce;Nudeln mit Tomatensauce;grain;LD;1 porsiyon (250 g);250;gluten;-;makarna=75,domates=80,salca=6,zeytinyagi=7,sarimsak=2,tuz=1.1
+kiymali_makarna;Kıymalı makarna;Pasta with minced meat;Nudeln mit Hackfleischsauce;grain;LD;1 porsiyon (260 g);260;gluten meat_poultry;-;makarna=75,dana_kiyma=50,domates=50,sogan=15,salca=5,aycicek_yagi=5,tuz=1.2
+peynirli_makarna;Peynirli makarna;Pasta with white cheese;Nudeln mit Weißkäse;grain;LD;1 porsiyon (210 g);210;gluten lactose;-;makarna=75,beyaz_peynir=30,tereyagi=6,tuz=0.5
+yogurtlu_makarna;Yoğurtlu makarna;Pasta with garlic yoghurt;Nudeln mit Knoblauchjoghurt;grain;LD;1 porsiyon (270 g);270;gluten lactose;-;makarna=75,yogurt=100,tereyagi=6,sarimsak=2,tuz=1
+eriste;Erişte;Erişte (Turkish egg noodles);Erişte (Eiernudeln);grain;LD;1 porsiyon (180 g);180;gluten;-;makarna=70,tereyagi=8,tuz=1
+firin_makarna;Fırın makarna;Baked pasta with béchamel;Nudelauflauf mit Béchamel;grain;LD;1 dilim (220 g);220;gluten lactose;-;makarna=60,sut=80,un=8,kasar=25,yumurta=15,tereyagi=8,tuz=1.1
+kuskus_pilavi;Kuskus pilavı;Couscous pilaf;Couscous-Pilaw;grain;LD;1 porsiyon (160 g);160;gluten;-;makarna=60,tereyagi=6,tuz=1
+pizza_karisik;Karışık pizza;Mixed pizza;Pizza mit gemischtem Belag;grain;LD;2 dilim (200 g);200;gluten lactose meat_poultry;-;un=85,kasar=50,salca=12,sucuk=15,mantar=20,biber=15,zeytinyagi=6,zeytin_siyah=8,tuz=1.2
+pizza_margarita;Margarita pizza;Pizza Margherita;Pizza Margherita;grain;LD;2 dilim (190 g);190;gluten lactose;-;un=85,kasar=55,salca=12,domates=30,zeytinyagi=6,tuz=1.2

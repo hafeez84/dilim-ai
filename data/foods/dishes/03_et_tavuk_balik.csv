@@ -1,0 +1,54 @@
+# Et, tavuk, balık, kebap, dürüm, pide.
+adana_kebap;Adana kebap;Adana kebab;Adana-Kebab;protein;LD;1 şiş (150 g);150;meat_poultry;-;kuzu_kiyma=135,kirmizi_biber=10,tuz=1.5
+urfa_kebap;Urfa kebap;Urfa kebab;Urfa-Kebab;protein;LD;1 şiş (150 g);150;meat_poultry;-;kuzu_kiyma=135,sogan=8,tuz=1.5
+izgara_kofte;Izgara köfte;Grilled meatballs;Gegrillte Köfte;protein;LD;4 adet (120 g);120;meat_poultry gluten;-;dana_kiyma=113,ekmek_beyaz=10,sogan=10,tuz=1.2
+inegol_kofte;İnegöl köfte;İnegöl meatballs;İnegöl-Köfte;protein;LD;5 adet (120 g);120;meat_poultry;-;dana_kiyma=120,sogan=5,tuz=1.3
+kuru_kofte;Kuru köfte;Fried meatballs;Gebratene Köfte;protein;LD;4 adet (120 g);120;meat_poultry gluten;-;dana_kiyma=100,ekmek_beyaz=12,sogan=10,yumurta=8,aycicek_yagi=10,tuz=1.2
+kadinbudu_kofte;Kadınbudu köfte;Kadınbudu meat and rice patties;Kadınbudu-Köfte;protein;LD;2 adet (140 g);140;meat_poultry gluten;-;dana_kiyma=80,pirinc=12,yumurta=20,un=8,aycicek_yagi=12,sogan=10,tuz=1.2
+sulu_kofte;Sulu köfte;Meatballs in broth;Köfte in Brühe;protein;LD;1 kase (300 g);300;meat_poultry gluten;-;dana_kiyma=70,pirinc=10,bulgur=8,patates=50,havuc=20,salca=6,tereyagi=5,tuz=1.4
+izmir_kofte;İzmir köfte;İzmir meatballs with potatoes;İzmir-Köfte mit Kartoffeln;protein;LD;1 porsiyon (300 g);300;meat_poultry gluten;-;dana_kiyma=90,ekmek_beyaz=10,patates=100,domates=60,biber=20,salca=6,aycicek_yagi=10,tuz=1.4
+kuzu_sis;Kuzu şiş;Lamb shish kebab;Lammspieß;protein;LD;1 porsiyon (150 g);150;meat_poultry;-;kuzu_kusbasi=160,zeytinyagi=6,tuz=1.3
+tavuk_sis;Tavuk şiş;Chicken shish kebab;Hähnchenspieß;protein;LD;1 porsiyon (150 g);150;meat_poultry lactose;-;tavuk_gogus=160,zeytinyagi=8,yogurt=10,salca=4,tuz=1.3
+izgara_tavuk;Izgara tavuk göğsü;Grilled chicken breast;Gegrillte Hähnchenbrust;protein;LD;1 porsiyon (130 g);130;meat_poultry;-;tavuk_gogus=150,zeytinyagi=5,tuz=1
+firinda_tavuk_but;Fırında tavuk but;Baked chicken leg;Hähnchenkeule aus dem Ofen;protein;LD;1 adet (150 g);150;meat_poultry;-;tavuk_but=180,tuz=1.2
+tavuk_kanat;Tavuk kanat;Chicken wings;Hähnchenflügel;protein;LD;5 adet (150 g);150;meat_poultry;-;tavuk_kanat=200,salca=5,aycicek_yagi=5,tuz=1.3
+tavuk_sote;Tavuk sote;Sautéed chicken with vegetables;Hähnchenpfanne mit Gemüse;protein;LD;1 porsiyon (250 g);250;meat_poultry;-;tavuk_gogus=120,biber=40,domates=60,sogan=30,mantar=30,aycicek_yagi=10,tuz=1.3
+tavuk_haslama;Tavuk haşlama;Boiled chicken with vegetables;Gekochtes Hähnchen mit Gemüse;protein;LD;1 porsiyon (280 g);280;meat_poultry;-;tavuk_but=150,patates=80,havuc=30,tuz=1.2
+tavuk_snitzel;Tavuk şinitzel;Chicken schnitzel;Hähnchenschnitzel;protein;LD;1 adet (150 g);150;meat_poultry gluten;-;tavuk_gogus=130,galeta=20,yumurta=15,un=8,aycicek_yagi=15,tuz=1.2
+tavuk_doner;Tavuk döner (porsiyon);Chicken döner;Hähnchen-Döner (Tellerportion);protein;LD;1 porsiyon (120 g);120;meat_poultry;-;tavuk_but=150,aycicek_yagi=3,tuz=1.3
+et_doner;Et döner (porsiyon);Döner kebab meat;Dönerfleisch (Tellerportion);protein;LD;1 porsiyon (100 g);100;meat_poultry;-;kuzu_kusbasi=70,dana_kiyma=60,tuz=1.2
+iskender;İskender kebap;İskender kebab;İskender-Kebab;protein;LD;1 porsiyon (350 g);350;meat_poultry gluten lactose;-;kuzu_kusbasi=70,dana_kiyma=60,pide=80,yogurt=80,domates=60,tereyagi=15,salca=5,tuz=1.5
+kuzu_pirzola;Kuzu pirzola;Lamb chops;Lammkoteletts;protein;LD;3 adet (150 g);150;meat_poultry;-;kuzu_pirzola=180,tuz=1.2
+kuzu_tandir;Kuzu tandır;Slow-roasted lamb;Lamm Tandır (geschmortes Lamm);protein;LD;1 porsiyon (150 g);150;meat_poultry;-;kuzu_kusbasi=200,tereyagi=5,tuz=1.3
+et_sote;Et sote;Sautéed beef with vegetables;Rindfleischpfanne mit Gemüse;protein;LD;1 porsiyon (250 g);250;meat_poultry;-;dana_kusbasi=130,biber=40,domates=60,sogan=30,aycicek_yagi=10,tuz=1.3
+tas_kebabi;Tas kebabı;Beef stew;Rindfleischeintopf (Tas Kebabı);protein;LD;1 porsiyon (250 g);250;meat_poultry;-;dana_kusbasi=130,sogan=40,domates=50,salca=6,tereyagi=8,tuz=1.4
+hunkar_begendi;Hünkâr beğendi;Lamb stew on aubergine purée;Hünkâr Beğendi (Lamm auf Auberginenpüree);protein;LD;1 porsiyon (350 g);350;meat_poultry gluten lactose;-;kuzu_kusbasi=110,patlican=150,sut=80,un=10,kasar=15,tereyagi=12,domates=40,sogan=20,tuz=1.5
+izgara_biftek;Izgara biftek;Grilled steak;Gegrilltes Steak;protein;LD;1 porsiyon (150 g);150;meat_poultry;-;dana_biftek=180,zeytinyagi=4,tuz=1.2
+ciger_tava;Ciğer tava;Fried liver;Gebratene Leber;protein;LD;1 porsiyon (150 g);150;meat_poultry gluten;-;ciger=150,un=10,aycicek_yagi=15,tuz=1.2
+kavurma;Kavurma;Kavurma (braised beef);Kavurma (geschmortes Rindfleisch);protein;BLD;1 porsiyon (100 g);100;meat_poultry;-;dana_kusbasi=130,tereyagi=8,tuz=1.3
+izgara_hindi;Izgara hindi göğsü;Grilled turkey breast;Gegrillte Putenbrust;protein;LD;1 porsiyon (130 g);130;meat_poultry;-;hindi=150,zeytinyagi=5,tuz=1
+manti;Mantı;Mantı (dumplings with yoghurt);Mantı (Teigtaschen mit Joghurt);grain;LD;1 porsiyon (300 g);300;meat_poultry gluten lactose;-;un=70,dana_kiyma=40,sogan=10,yumurta=8,yogurt=120,tereyagi=10,salca=4,sarimsak=2,tuz=1.4
+lahmacun;Lahmacun;Lahmacun;Lahmacun;grain;LD;1 adet (150 g);150;meat_poultry gluten;-;un=75,dana_kiyma=40,domates=30,sogan=15,biber=10,salca=5,aycicek_yagi=4,maydanoz=4,tuz=1.2
+kiymali_pide;Kıymalı pide;Pide with minced meat;Pide mit Hackfleisch;grain;LD;1 porsiyon (250 g);250;meat_poultry gluten;-;un=110,dana_kiyma=70,sogan=20,domates=30,biber=15,tereyagi=8,tuz=1.6
+kusbasili_pide;Kuşbaşılı pide;Pide with diced meat;Pide mit Fleischwürfeln;grain;LD;1 porsiyon (250 g);250;meat_poultry gluten;-;un=110,dana_kusbasi=80,domates=30,biber=15,tereyagi=8,tuz=1.6
+kasarli_pide;Kaşarlı pide;Pide with cheese;Pide mit Käse;grain;LD;1 porsiyon (230 g);230;gluten lactose;-;un=110,kasar=80,tereyagi=8,tuz=1.2
+tavuk_durum;Tavuk dürüm;Chicken wrap;Hähnchen-Dürüm;grain;LD;1 adet (250 g);250;meat_poultry gluten;-;lavas=90,tavuk_but=110,domates=30,marul=20,sogan=10,tuz=1.3
+et_durum;Et döner dürüm;Döner wrap;Döner-Dürüm;grain;LD;1 adet (250 g);250;meat_poultry gluten;-;lavas=90,kuzu_kusbasi=55,dana_kiyma=45,domates=30,sogan=15,marul=15,tuz=1.3
+adana_durum;Adana dürüm;Adana kebab wrap;Adana-Dürüm;grain;LD;1 adet (250 g);250;meat_poultry gluten;-;lavas=90,kuzu_kiyma=110,sogan=15,domates=30,maydanoz=5,tuz=1.4
+ekmek_arasi_doner;Ekmek arası döner;Döner in bread;Döner im Brot;grain;LD;yarım ekmek (250 g);250;meat_poultry gluten;-;ekmek_beyaz=120,kuzu_kusbasi=50,dana_kiyma=40,domates=30,sogan=10,tuz=1.3
+cig_kofte;Çiğ köfte;Çiğ köfte (spiced bulgur patties);Çiğ Köfte (würzige Bulgurbällchen);grain;LDS;1 porsiyon (150 g);150;gluten;-;bulgur=55,salca=15,sogan=15,zeytinyagi=6,maydanoz=5,yesil_sogan=10,tuz=1.3
+cig_kofte_durum;Çiğ köfte dürüm;Çiğ köfte wrap;Çiğ-Köfte-Dürüm;grain;LDS;1 adet (220 g);220;gluten;-;lavas=80,bulgur=45,salca=12,marul=25,zeytinyagi=5,domates=30,tuz=1.3
+hamburger;Hamburger;Hamburger;Hamburger;grain;LD;1 adet (220 g);220;meat_poultry gluten;-;ekmek_beyaz=70,dana_kiyma=100,domates=20,marul=10,sogan=10,ketcap=10,mayonez=8,tuz=0.8
+cheeseburger;Cheeseburger;Cheeseburger;Cheeseburger;grain;LD;1 adet (240 g);240;meat_poultry gluten lactose;-;ekmek_beyaz=70,dana_kiyma=100,kasar=20,domates=20,marul=10,sogan=10,ketcap=10,mayonez=8,tuz=0.7
+patates_kizartmasi;Patates kızartması;French fries;Pommes frites;grain;LDS;1 porsiyon (120 g);120;-;-;patates=200,aycicek_yagi=18,tuz=1
+izgara_levrek;Izgara levrek;Grilled sea bass;Gegrillter Wolfsbarsch;protein;LD;1 porsiyon (180 g);180;seafood;-;levrek=220,zeytinyagi=6,limon_suyu=5,tuz=1.2
+izgara_cipura;Izgara çipura;Grilled sea bream;Gegrillte Dorade;protein;LD;1 porsiyon (180 g);180;seafood;-;levrek=220,zeytinyagi=6,limon_suyu=5,tuz=1.2
+hamsi_tava;Hamsi tava;Pan-fried anchovies;Gebratene Sardellen;protein;LD;1 porsiyon (150 g);150;seafood;10 11 12 1 2;hamsi=180,misir_unu=15,aycicek_yagi=15,tuz=1.3
+izgara_somon;Izgara somon;Grilled salmon;Gegrillter Lachs;protein;LD;1 porsiyon (150 g);150;seafood;-;somon=170,zeytinyagi=4,limon_suyu=5,tuz=1
+izgara_alabalik;Izgara alabalık;Grilled trout;Gegrillte Forelle;protein;LD;1 adet (180 g);180;seafood;-;alabalik=200,zeytinyagi=5,tuz=1.1
+izgara_palamut;Izgara palamut;Grilled bonito;Gegrillter Bonito;protein;LD;1 porsiyon (150 g);150;seafood;9 10 11;palamut=180,zeytinyagi=6,tuz=1.2
+balik_ekmek;Balık ekmek;Fish sandwich;Fischbrötchen (Balık Ekmek);grain;LD;1 adet (250 g);250;seafood gluten;-;ekmek_beyaz=110,palamut=100,sogan=20,marul=15,aycicek_yagi=8,tuz=1.2
+ton_baligi;Ton balığı (konserve);Canned tuna;Thunfisch aus der Dose;protein;BLDS;1 kutu (80 g);80;seafood;-;ton=80
+midye_dolma;Midye dolma;Stuffed mussels;Gefüllte Miesmuscheln;mixed;LDS;5 adet (125 g);125;seafood;-;midye=50,pirinc=25,sogan=15,zeytinyagi=8,kuru_uzum=3,tuz=1
+kalamar_tava;Kalamar tava;Fried calamari;Frittierte Calamari;protein;LD;1 porsiyon (150 g);150;seafood gluten;-;kalamar=150,un=20,aycicek_yagi=18,tuz=1.2
+karides_guvec;Karides güveç;Shrimp casserole;Garnelen-Güveç;protein;LD;1 porsiyon (250 g);250;seafood lactose;-;karides=130,domates=80,biber=30,mantar=30,kasar=20,tereyagi=8,sarimsak=3,tuz=1.3

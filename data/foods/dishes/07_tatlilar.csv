@@ -1,0 +1,30 @@
+# Tatlılar ve atıştırmalık şekerlemeler.
+fistikli_baklava;Fıstıklı baklava;Pistachio baklava;Baklava mit Pistazien;sweet;S;1 dilim (40 g);40;gluten nuts;-;yufka=12,tereyagi=7,antep_fistigi=8,seker=10
+cevizli_baklava;Cevizli baklava;Walnut baklava;Baklava mit Walnüssen;sweet;S;1 dilim (40 g);40;gluten nuts;-;yufka=12,tereyagi=7,ceviz=8,seker=10
+kunefe;Künefe;Künefe;Künefe;sweet;S;1 porsiyon (150 g);150;gluten lactose nuts;-;yufka=45,kasar=40,tereyagi=18,seker=35,antep_fistigi=3
+tel_kadayif;Tel kadayıf;Kadayıf with walnuts;Kadayıf mit Walnüssen;sweet;S;1 dilim (100 g);100;gluten nuts;-;yufka=35,ceviz=15,tereyagi=12,seker=30
+sutlac;Sütlaç;Rice pudding;Milchreis (Sütlaç);sweet;SE;1 kase (200 g);200;lactose;-;sut=170,pirinc=12,seker=18,nisasta=4
+muhallebi;Muhallebi;Milk pudding;Milchpudding (Muhallebi);sweet;SE;1 kase (180 g);180;lactose;-;sut=150,seker=16,nisasta=8,pirinc=4
+kazandibi;Kazandibi;Kazandibi (caramelised milk pudding);Kazandibi (karamellisierter Milchpudding);sweet;S;1 dilim (150 g);150;lactose;-;sut=120,seker=20,nisasta=8,pirinc=5,tereyagi=3
+supangle;Supangle;Chocolate pudding;Schokoladenpudding (Supangle);sweet;S;1 kase (180 g);180;gluten lactose;-;sut=150,seker=18,kakao=6,un=6,cikolata_bitter=8,tereyagi=3
+gullac;Güllaç;Güllaç;Güllaç;sweet;S;1 dilim (150 g);150;lactose nuts;-;nisasta=15,sut=110,seker=20,ceviz=8
+asure;Aşure;Aşure (Noah's pudding);Aşure (Noahs Pudding);sweet;S;1 kase (200 g);200;gluten nuts;-;bulgur=15,nohut=8,kuru_fasulye=8,seker=22,kuru_kayisi=8,kuru_uzum=8,kuru_incir=6,ceviz=5,findik=4,su=110
+irmik_helvasi;İrmik helvası;Semolina halva;Grieß-Helva;sweet;S;1 dilim (100 g);100;gluten lactose nuts;-;irmik=30,seker=22,tereyagi=12,sut=30,antep_fistigi=3
+tahin_helvasi;Tahin helvası;Tahini halva;Tahin-Helva;sweet;BS;1 dilim (40 g);40;-;-;helva=40
+revani;Revani;Revani (semolina cake in syrup);Revani (Grießkuchen in Sirup);sweet;S;1 dilim (100 g);100;gluten lactose;-;irmik=18,un=10,yumurta=18,yogurt=12,seker=30,aycicek_yagi=6
+sekerpare;Şekerpare;Şekerpare (syrup-soaked cookies);Şekerpare (Gebäck in Sirup);sweet;S;2 adet (80 g);80;gluten nuts;-;un=28,irmik=5,tereyagi=12,yumurta=5,seker=28,findik=2
+lokma_tatlisi;Lokma tatlısı;Lokma (fried dough balls in syrup);Lokma (Teigbällchen in Sirup);sweet;S;5 adet (100 g);100;gluten;-;un=35,aycicek_yagi=12,seker=28
+tulumba;Tulumba tatlısı;Tulumba (fried dough in syrup);Tulumba (frittiertes Spritzgebäck in Sirup);sweet;S;3 adet (90 g);90;gluten;-;un=25,yumurta=10,aycicek_yagi=12,seker=28,nisasta=3
+profiterol;Profiterol;Profiteroles;Profiteroles;sweet;S;1 porsiyon (150 g);150;gluten lactose;-;un=18,yumurta=25,tereyagi=10,sut=70,seker=15,nisasta=5,cikolata_sutlu=20
+cheesecake;Cheesecake;Cheesecake;Käsekuchen;sweet;S;1 dilim (120 g);120;gluten lactose;-;krem_peynir=50,biskuvi=20,tereyagi=8,seker=15,yumurta=15,kaymak=10
+sade_kek;Sade kek;Plain sponge cake;Rührkuchen;sweet;BS;1 dilim (60 g);60;gluten lactose;-;un=22,seker=14,yumurta=12,aycicek_yagi=8,sut=8
+yas_pasta;Yaş pasta;Cream cake;Sahnetorte;sweet;S;1 dilim (120 g);120;gluten lactose;-;un=20,seker=22,yumurta=20,kaymak=30,sut=20,cikolata_sutlu=8
+un_kurabiyesi;Un kurabiyesi;Shortbread cookies;Mürbeteigplätzchen;sweet;S;2 adet (40 g);40;gluten;-;un=20,tereyagi=12,seker=8
+kabak_tatlisi;Kabak tatlısı;Candied pumpkin dessert;Kürbisdessert;sweet;S;1 dilim (150 g);150;nuts;10 11 12 1;balkabagi=150,seker=35,ceviz=8,tahin=5
+ayva_tatlisi;Ayva tatlısı;Quince dessert;Quittendessert;sweet;S;yarım ayva (150 g);150;lactose;10 11 12;ayva=130,seker=30,kaymak=15
+dondurma;Dondurma;Ice cream;Eiscreme;sweet;S;2 top (100 g);100;lactose;-;dondurma=100
+lokum;Lokum;Turkish delight;Lokum;sweet;S;2 adet (30 g);30;-;-;lokum=30
+sutlu_cikolata;Sütlü çikolata;Milk chocolate;Milchschokolade;sweet;S;4 kare (25 g);25;lactose;-;cikolata_sutlu=25
+bitter_cikolata;Bitter çikolata;Dark chocolate;Zartbitterschokolade;sweet;S;4 kare (25 g);25;-;-;cikolata_bitter=25
+gofret;Gofret;Wafer bar;Waffelriegel;sweet;S;1 adet (35 g);35;gluten lactose;-;gofret=35
+biskuvi;Bisküvi;Biscuits;Butterkekse;sweet;S;4 adet (30 g);30;gluten lactose;-;biskuvi=30

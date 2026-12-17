@@ -1,0 +1,238 @@
+# Contract: the rules module
+
+One pure TypeScript file, `supabase/functions/_shared/rules.ts`, with no imports, no network and
+no clock (dates are passed in). The app and the server functions both use it. The server's result
+is the one that is stored. Constitution Principle I applies: nothing here may be replaced by a
+model call.
+
+[`rules_check.py`](./rules_check.py) is an executable copy of this contract. It reproduces every
+number on the design boards for the reference profile and checks the safety limits over 163,213
+generated plan options. `rules.test.ts` must port every assertion in it.
+
+```sh
+python3 specs/001-ai-dietitian-app/contracts/rules_check.py
+```
+
+## Conventions
+
+- Weights are handled as integer tenths of a kilogram (92.0 kg = 920) so day counts never suffer
+  from floating-point error.
+- `roundTo(x, step)` rounds half up to a multiple of `step`.
+- All dates are calendar dates in the user's time zone. A week is Monday to Sunday.
+
+## Parameters
+
+Every constant below lives in one exported object, `PARAMS`. The column "Sign-off" marks values
+that a registered dietitian must confirm before launch.
+
+| Parameter | Value | Sign-off |
+|---|---|---|
+| Energy per kilogram of body weight | 7,700 kcal | yes |
+| Maximum daily deficit | 1,000 kcal | yes |
+| Minimum daily intake with a deficit | men 1,500, women 1,200, not given 1,500 kcal | yes |
+| Pace ladder (daily deficit) | 275, 550, 750, 1,000 kcal | yes |
+| Onboarding paces | slow 275, balanced 550, fast = largest allowed | yes |
+| Gain paces (daily surplus) | slow 275, balanced 550 kcal | yes |
+| Largest deficit in restricted mode | 550 kcal | yes |
+| Conditions that allow no deficit | pregnancy or breastfeeding, eating-disorder history | yes |
+| Minimum body mass index of a target weight | 18.5 | yes |
+| Minimum age | 18 | no |
+| Activity factor by workouts per week | 0-2: 1.375, 3-5: 1.55, 6+: 1.725 | yes |
+| Protein | 1.75 g per kg of reference weight, rounded to 5 g | yes |
+| Fat | 30% of calories | yes |
+| Meal shares | breakfast 23.5, lunch 30, snack 9, dinner 31.5, evening snack 6 | yes |
+| Ramadan shares | iftar 44, evening snack 17, sahur 39 | yes |
+| Smallest budget of a main meal | 300 kcal | yes |
+| Largest budget of a meal | 1.5 times its planned share | yes |
+| A meal slot stays open | until 120 minutes after its time | no |
+| Portion steps | 1, 0.5, 0 | no |
+| Reduction order | sweet, sugary_drink, bread, grain, fat, mixed, dairy, fruit, protein, vegetable | yes |
+| Lowest step for protein and vegetable | 0.5 | yes |
+| Carry-over cap | 10% of the daily target per day, at most 3 days | yes |
+| "Ate as advised" tolerance | 5% above the advised calories | no |
+| Rapid-loss warning | more than 1% of body weight a week, two weeks running | yes |
+| Water goal | 2,000 ml; plus 500 ml when the day's high is 30°C or more | yes |
+| Eating too little | under 70% of the target on two fully logged days in a row (three or more planned meals logged) | yes |
+| Free plate advice for a new account | 1 | no |
+| Questions before advice | at most 2, only when the answer can change the advised calories by 10% or more | no |
+| Access while a subscription cannot be verified | 72 hours | no |
+| Rating request | at most once in 90 days, after a weekly review with progress | no |
+| Result guarantee: period | 30 days, day 1 being the day the subscription starts (trial included); claims from day 30 to day 45 | owner decided; legal check |
+| Result guarantee: the user's part | meals logged on at least 24 of the 30 days (two or more planned meals on a day) and a weigh-in in each of the four weeks | owner decided |
+| Result guarantee: threshold | half of the change the plan predicts for 30 days, rounded to 0.1 kg; for keeping weight, staying within 1.5 kg of the start | yes |
+| Exercise intensity (light, moderate, intense) | walk 2.8, 3.8, 5.0; run 7.0, 9.8, 11.5; weights 3.0, 5.0, 6.0; other 3.0, 4.5, 6.5 | yes |
+
+## Functions
+
+### `energyNeed(profile, weightKg10, onDate) → kcal`
+
+Resting need by the Mifflin-St Jeor formula: `10 × kg + 6.25 × cm − 5 × age + s`, where `s` is +5
+for men, −161 for women and −78 when sex is not given. Age is in full years on `onDate`. The
+result is multiplied by the activity factor and rounded to 50.
+
+Reference: 92.0 kg, 178 cm, age 30, male, 0-2 workouts → 2,600. At 90.9 kg → 2,600.
+
+### `paceOptions(profile, weightKg10, targetKg10, startDate) → Option[]`
+
+`maxDeficit = min(1000, energyNeed − minimumIntake)`. In restricted mode `maxDeficit` is also
+capped at 550. For conditions that allow no deficit, and when `maxDeficit < 100`, the result is a
+single option that keeps the weight.
+
+Options are the distinct values among fast (`maxDeficit`, only when above 550), balanced (550)
+and slow (275) that do not exceed `maxDeficit`. When `maxDeficit` is under 275 the only option is
+`maxDeficit`. The recommended option is balanced when present, otherwise the slowest.
+
+For each option: `days = ceil(kgToLose10 × 770 / deficit)`, `targetDate = startDate + days`,
+`kcal = energyNeed − deficit`, `weeklyKg = roundTo(deficit × 7 / 7700, 0.05)`.
+
+| Reference (17 December 2026, 12 kg to lose) | Days | kcal | Date | kg a week |
+|---|---|---|---|---|
+| fast (1,000) | 93 | 1,600 | 20 March 2027 | 0.9 |
+| balanced (550) | 168 | 2,050 | 3 June 2027 | 0.5 |
+| slow (275) | 336 | 2,325 | 18 November 2027 | 0.25 |
+
+For the goal "gain" the same function returns two options with a surplus of 275 and 550. For
+"keep" it returns one option with `kcal = energyNeed` and no date.
+
+### `weighInOptions(plan, profile, weightKg10, onDate) → { same, faster?, slower? }`
+
+`same` keeps the plan's deficit. `faster` and `slower` move one step along the pace ladder.
+A step above `maxDeficit` is not returned. `slower` is preselected when the rapid-loss warning
+applies. Days and dates are computed as in `paceOptions` from `onDate` and the remaining weight.
+
+| Reference (28 December 2026, 90.9 kg, 10.9 kg to go) | kcal | Arrival |
+|---|---|---|
+| same (550) | 2,050 | 30 May 2027 |
+| faster (750) | 1,850 | 19 April 2027 |
+| slower (275) | 2,325 | 30 October 2027 |
+
+When `weightKg10 ≤ targetKg10` the result is a single keep-the-weight plan.
+
+### `macros(kcal, referenceKg) → { protein, carbs, fat }`
+
+`protein = roundTo(1.75 × referenceKg, 5)`, `fat = round(0.30 × kcal / 9)`,
+`carbs = roundTo((kcal − 4 × protein − 9 × fat) / 4, 5)`. The reference weight is the target
+weight for losing or gaining and the current weight for keeping. Protein is capped at 35% of
+calories.
+
+Reference: 2,050 kcal, 80 kg → protein 140, carbohydrate 220, fat 68.
+
+### `bmi(weightKg10, heightCm)` and `minimumTargetKg10(heightCm)`
+
+Body mass index to one decimal. Reference: 29.0 at 92.0 kg and 25.2 at 80.0 kg. The lowest
+accepted target weight is the weight at 18.5.
+
+### `dayPlan(targetKcal, ramadan) → { slot: kcal }`
+
+Splits the day by the meal shares, each rounded to 10 (50 in Ramadan mode); the last slot takes
+the remainder.
+
+Reference: 2,050 → breakfast 480, lunch 620, snack 180, dinner 650, evening snack 120.
+Ramadan, 2,050 → iftar 900, evening snack 350, sahur 800.
+
+### `mealBudget(targetKcal, eatenKcal, openSlots, slot) → kcal`
+
+`remaining = targetKcal − eatenKcal`. The budget of `slot` is
+`roundTo(remaining × share(slot) / Σ share(openSlots), 10)`, where the open slots are `slot`
+itself and every later slot that has no meal logged and is not more than 120 minutes past its
+time. The result is clamped between the smallest budget of a main meal (for main meals) and 1.5
+times the slot's planned share. `targetKcal` already includes any day adjustment.
+
+Reference: target 2,050, eaten 1,280, open slots dinner and evening snack → dinner 650, leaving
+120 for the evening snack.
+
+### `fitPlate(items, budgetKcal) → { fractions, advisedKcal, overBudgetMinimum }`
+
+Deterministic portion advice. Every item starts at 1. Categories are visited in the reduction
+order; inside a category the item with the most calories goes first; an item is stepped down
+(1 → 0.5 → 0) until the plate fits the budget or the item reaches its lowest step. Protein and
+vegetables never go below 0.5. Zero-calorie drinks are never reduced. `overBudgetMinimum` is
+true when the plate still exceeds the budget at the lowest steps.
+
+Reference: Adana kebap 380 (protein), bulgur pilavı 190 (grain), lavaş 170 (bread), ayran 75
+(dairy), közlenmiş sebze 35 (vegetable), budget 650 → lavaş 0, bulgur 0.5, the rest 1; advised
+585 kcal.
+
+### `validateAdvice(items, fractions, budgetKcal) → ok | reason`
+
+Accepts fractions proposed by the model when every value is a portion step, the total is not
+above the budget (or equals the `fitPlate` minimum when that is unavoidable), no protein or
+vegetable item is below 0.5, and no item of an earlier reduction category is kept at 1 while an
+item of a later category is reduced to 0. Otherwise the caller uses `fitPlate` and a templated
+explanation.
+
+### `recovery(overKcal, targetKcal, weightKg10, minimumIntake) → { walkMinutes?, tomorrowDelta[], none }`
+
+`walkMinutes = ceil5(overKcal / (2.8 × kg / 60))`, offered up to 60 minutes. `tomorrowDelta` is
+the reduction for each of the next days: at most 10% of the target a day, never below the minimum
+intake, over at most 3 days.
+
+Reference: 80 kcal over at 90.9 kg → 20 minutes, or tomorrow 1,970 kcal.
+
+### `planLine(plan, onDate) → kg` and `aheadKg(plan, weightKg10, onDate)`
+
+Expected weight is `startWeight − deficit × daysElapsed / 7700`. Reference: on 28 December 2026
+the plan expects 91.2 kg; at 90.9 kg the user is 0.3 kg ahead.
+
+### `exerciseKcal(kind, intensity, minutes, weightKg10) → kcal`
+
+`roundTo(intensityValue × kg × minutes / 60, 10)`. Reference: moderate walk, 30 minutes, 90.9 kg
+→ 170.
+
+### `adherence(meals) → { onPlan, planned, percent }`
+
+Counts the planned meals of a week (four a day; three in Ramadan mode). A meal is on plan when it
+was logged and the calories eaten are not more than 5% above the advised calories, or above the
+budget when there was no advice. Reference: 23 of 28 → 82%.
+
+### `underEating(days, targetKcal) → boolean`
+
+True when the two most recent fully logged days are both under 70% of the day's target. A day is
+fully logged when three or more planned meals have a meal. Used by the evening summary; the
+dietitian then checks in and never praises the low intake.
+
+### `guarantee(plan, startedOn, startKg, loggedDays, weighIns, today) → status`
+
+`day = today − startedOn + 1`. `plan` is the plan in force on `startedOn`; `startKg` is the last
+weigh-in on or before that day. A day counts as logged when two or more of its planned meals
+were logged. The four weeks are days 1 to 7, 8 to 14, 15 to 21 and 22 to 30; each needs one
+weigh-in. `changeKg` is the difference between `startKg` and the last weigh-in up to day 30, in
+the direction of the goal.
+
+`predictedKg = |deficit| × 30 / 7700` and `thresholdKg = roundTo(predictedKg / 2, 0.1)`. For a
+plan that keeps weight, the threshold is met while the weight stays within 1.5 kg of `startKg`.
+
+Returns `day`, `loggedDays`, `weeksWeighed`, `changeKg`, `thresholdKg`, `onTrack`
+(`changeKg ≥ thresholdKg`) and a status:
+
+| Status | When | Board |
+|---|---|---|
+| `running` | day 1 to 29 | 110 |
+| `claimable` | day 30 to 45, 24 or more days logged, all four weeks weighed, not on track | 112 |
+| `met` | day 30 to 45 and on track | 114 |
+| `not_eligible` | day 30 to 45, not on track, and the user's part not done | 115 |
+| `closed` | after day 45 | none: the row leaves the subscription screen |
+
+A claim that was made is data (`guarantee_claims`), not a rule; the screen then shows board 113.
+
+Reference: deficit 550 → predicted 2.1 kg, threshold 1.1 kg. Started 17 December 2026, today
+28 December 2026 → day 12, the claim opens in 18 days; with 1.1 kg lost, `onTrack` is true. On
+day 30 the claim stays open for 15 more days.
+
+### `streak(loggedDates, today) → days`
+
+Consecutive days with at least one logged meal, ending today if today has a meal, otherwise
+yesterday.
+
+### `season(date)` and `themeFor(date, weather, preference)`
+
+March to May spring, June to August summer, September to November autumn, December to February
+winter. A manual preference wins over the date.
+
+### `healthScore(dayTotals, plan) → 0..10`
+
+Five checks worth two points each: protein on track, fibre on track against 30 g a day, sugar
+under 50 g, sodium under 2,300 mg, and at least two vegetable or fruit items. "On track" means at
+least 85% of the goal scaled by the share of the day's calories already eaten; 60% earns one
+point. This formula is a first version: it has no golden test and must be finalised with the
+dietitian.

@@ -1,0 +1,17 @@
+# Çorbalar. One portion is one bowl (kase) of about 250 g.
+mercimek_corbasi;Mercimek çorbası;Red lentil soup;Rote Linsensuppe;mixed;LD;1 kase;250;gluten;-;kirmizi_mercimek=30,sogan=15,havuc=10,tereyagi=3,un=2,salca=3,tuz=1.2
+ezogelin_corbasi;Ezogelin çorbası;Ezogelin soup (lentil and bulgur);Ezogelin-Suppe (Linsen und Bulgur);mixed;LD;1 kase;250;gluten;-;kirmizi_mercimek=25,bulgur=8,pirinc=5,sogan=15,salca=6,tereyagi=4,tuz=1.2
+yesil_mercimek_corbasi;Yeşil mercimek çorbası;Green lentil soup;Grüne Linsensuppe;mixed;LD;1 kase;250;gluten;-;yesil_mercimek=30,sogan=15,havuc=10,makarna=6,zeytinyagi=5,salca=4,tuz=1.2
+yayla_corbasi;Yayla çorbası;Yoghurt soup with rice;Joghurtsuppe mit Reis;mixed;LD;1 kase;250;gluten lactose;-;yogurt=100,pirinc=12,yumurta=10,un=4,tereyagi=4,nane=1,tuz=1.2
+tarhana_corbasi;Tarhana çorbası;Tarhana soup;Tarhana-Suppe;mixed;LD;1 kase;250;gluten lactose;-;un=20,yogurt=20,domates=20,sogan=10,salca=5,tereyagi=4,tuz=1.3
+domates_corbasi;Domates çorbası;Tomato soup;Tomatensuppe;mixed;LD;1 kase;250;gluten lactose;-;domates=180,un=8,tereyagi=6,sut=40,kasar=8,tuz=1.2
+sehriye_corbasi;Şehriye çorbası;Vermicelli soup;Fadennudelsuppe;mixed;LD;1 kase;250;gluten;-;makarna=20,domates=40,salca=4,tereyagi=4,tuz=1.2
+pirinc_corbasi;Domatesli pirinç çorbası;Tomato and rice soup;Tomaten-Reis-Suppe;mixed;LD;1 kase;250;-;-;pirinc=20,domates=60,salca=4,tereyagi=4,tuz=1.2
+tavuk_corbasi;Şehriyeli tavuk çorbası;Chicken noodle soup;Hühnersuppe mit Nudeln;mixed;LD;1 kase;250;meat_poultry gluten;-;tavuk_gogus=30,makarna=12,tereyagi=3,limon_suyu=5,tuz=1.3
+dugun_corbasi;Düğün çorbası;Wedding soup (lamb and yoghurt);Hochzeitssuppe (Lamm und Joghurt);mixed;LD;1 kase;250;meat_poultry gluten lactose;-;kuzu_kusbasi=40,un=8,yumurta=8,limon_suyu=5,tereyagi=5,yogurt=20,tuz=1.3
+sebze_corbasi;Sebze çorbası;Vegetable soup;Gemüsesuppe;mixed;LD;1 kase;250;-;-;patates=40,havuc=30,kabak=30,sogan=15,bezelye=15,zeytinyagi=5,tuz=1.2
+brokoli_corbasi;Brokoli çorbası;Broccoli soup;Brokkolisuppe;mixed;LD;1 kase;250;lactose;-;brokoli=120,patates=30,sogan=15,sut=50,tereyagi=4,tuz=1.2
+mantar_corbasi;Mantar çorbası;Mushroom soup;Champignonsuppe;mixed;LD;1 kase;250;gluten lactose;-;mantar=80,un=8,tereyagi=6,sut=80,tuz=1.2
+ispanak_corbasi;Ispanak çorbası;Spinach soup;Spinatsuppe;mixed;LD;1 kase;250;lactose;10 11 12 1 2 3 4;ispanak=100,pirinc=10,sogan=15,sut=40,tereyagi=4,tuz=1.2
+balkabagi_corbasi;Balkabağı çorbası;Pumpkin soup;Kürbissuppe;mixed;LD;1 kase;250;lactose;9 10 11 12;balkabagi=150,sogan=15,sut=50,tereyagi=4,tuz=1.2
+balik_corbasi;Balık çorbası;Fish soup;Fischsuppe;mixed;LD;1 kase;250;seafood;-;levrek=60,patates=40,havuc=20,sogan=15,zeytinyagi=5,limon_suyu=5,tuz=1.3

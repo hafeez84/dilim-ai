@@ -1,0 +1,54 @@
+
+===== Tadında =====
+App Store [tr]: 23 results; exact-name matches: 1; other names containing it: 4
+   EXACT 'Tadında' by Ophanic Yazilim Teknoloji Ve Danismanlik Anonim Sirketi (Food & Drink) id6736643984
+         'Eski Tadında, güvenilir gıda' by ESKI TADINDA (Food & Drink) id1581268882
+         'Tam Tadında: Recipe Keeper' by Sercan Yalin (Food & Drink) id6820450519
+         'Deneme Tadında Video Çözüm' by FERNUS BILISIM HIZMETLERI EGI.DAN. ve TIC.LTD.STI. (Education) id1560150682
+         'Deneme Tadında Optik Okuma' by FERNUS BILISIM HIZMETLERI EGI.DAN. ve TIC.LTD.STI. (Education) id1564059823
+App Store [us]: 11 results; exact-name matches: 1; other names containing it: 3
+   EXACT 'Tadında' by Ophanic Yazilim Teknoloji Ve Danismanlik Anonim Sirketi (Food & Drink) id6736643984
+         'Eski Tadında, güvenilir gıda' by ESKI TADINDA (Food & Drink) id1581268882
+         'Deneme Tadında Video Çözüm' by FERNUS BILISIM HIZMETLERI EGI.DAN. ve TIC.LTD.STI. (Education) id1560150682
+         'Tam Tadında: Recipe Keeper' by Sercan Yalin (Food & Drink) id6820450519
+Google Play [TR]: 12 top results checked; names containing it: 2
+         'Okey 1001: 101 Tadında Okey' by Okey1001 (com.okey1001.app)
+         'Tam Tadında: Recipe Keeper' by SRCN YLN APPS (com.sercanyalin.tamtadinda)
+
+===== Kararında =====
+App Store [tr]: 36 results; exact-name matches: 0; other names containing it: 0
+App Store [us]: 11 results; exact-name matches: 0; other names containing it: 0
+Google Play [TR]: 12 top results checked; names containing it: 1
+         'Kararında: Öğün, Kalori, Adım' by Newevolve (com.newevolve.kararinda)
+
+===== Denge AI =====
+App Store [tr]: 180 results; exact-name matches: 0; other names containing it: 1
+         'Denge: AI Calorie Tracker' by DAVUT TEMEL (Health & Fitness) id6797013782
+App Store [us]: 184 results; exact-name matches: 0; other names containing it: 1
+         'Denge: AI Calorie Tracker' by DAVUT TEMEL (Health & Fitness) id6797013782
+Google Play [TR]: 12 top results checked; names containing it: 0
+
+===== Ölçülü =====
+App Store [tr]: 16 results; exact-name matches: 0; other names containing it: 0
+App Store [us]: 136 results; exact-name matches: 0; other names containing it: 1
+         'Yolculuk Dergisi' by HIZIR SEVEN (Lifestyle) id473561331
+Google Play [TR]: 9 top results checked; names containing it: 0
+
+===== Kıvam AI =====
+App Store [tr]: 0 results; exact-name matches: 0; other names containing it: 0
+App Store [us]: 0 results; exact-name matches: 0; other names containing it: 0
+Google Play [TR]: 12 top results checked; names containing it: 0
+
+===== Yarım Porsiyon =====
+App Store [tr]: 2 results; exact-name matches: 0; other names containing it: 0
+App Store [us]: 0 results; exact-name matches: 0; other names containing it: 0
+Google Play [TR]: 12 top results checked; names containing it: 0
+
+===== Dengeli =====
+App Store [tr]: 197 results; exact-name matches: 0; other names containing it: 3
+         'Dengeli Tabak: Kalori Sayacı' by ERTUGRUL AKSOY (Health & Fitness) id6818257346
+         'Dengeli Market' by QUKA YAZILIM SANAYI VE TICARET ANONIM SIRKETI (Shopping) id6740566233
+         'Dengeli Takım' by Yasar Canak (Sports) id6759769089
+App Store [us]: 190 results; exact-name matches: 0; other names containing it: 0
+Google Play [TR]: 10 top results checked; names containing it: 1
+         'Dengeli Market' by QUKA YAZILIM SANAYI VE TICARET ANONIM SIRKETI (com.qukasoft.dengelimarket)

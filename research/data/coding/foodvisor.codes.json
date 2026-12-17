@@ -1,0 +1,2669 @@
+[
+{
+"id": "ios-001",
+"primary": "REFUND",
+"codes": [
+"REFUND",
+"CHARGE"
+],
+"note": "charged during free month trial, cancelled day 4"
+},
+{
+"id": "ios-002",
+"primary": "REFUND",
+"codes": [
+"REFUND"
+],
+"note": "14-day refund window not disclosed at purchase"
+},
+{
+"id": "ios-003",
+"primary": "REFUND",
+"codes": [
+"REFUND"
+],
+"note": ""
+},
+{
+"id": "ios-004",
+"primary": "UX",
+"codes": [
+"UX",
+"OTHER"
+],
+"note": "app unlike its advert; all tracking is manual"
+},
+{
+"id": "ios-005",
+"primary": "SUPPORT",
+"codes": [
+"SUPPORT",
+"REFUND"
+],
+"note": "refund policy not honoured"
+},
+{
+"id": "ios-006",
+"primary": "REFUND",
+"codes": [
+"REFUND",
+"CHARGE"
+],
+"note": "charged in free period; refund dispute rejected twice"
+},
+{
+"id": "ios-007",
+"primary": "LOCKED",
+"codes": [
+"LOCKED",
+"PRICE"
+],
+"note": "paid yearly, still not premium; lifetime tier upsell"
+},
+{
+"id": "ios-008",
+"primary": "REFUND",
+"codes": [
+"REFUND"
+],
+"note": ""
+},
+{
+"id": "ios-009",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG",
+"BUG"
+],
+"note": "photo calories wrong; photo meals not saved"
+},
+{
+"id": "ios-010",
+"primary": "PLAN",
+"codes": [
+"PLAN",
+"LANG",
+"REFUND"
+],
+"note": "lessons in English; advice contradicts diet rules (carrots, meat for vegetarian)"
+},
+{
+"id": "ios-011",
+"primary": "REFUND",
+"codes": [
+"REFUND",
+"PLAN"
+],
+"note": "no personalised programme was made"
+},
+{
+"id": "ios-012",
+"primary": "LOGIN",
+"codes": [
+"LOGIN",
+"BUG"
+],
+"note": "crashes back to home screen at login"
+},
+{
+"id": "ios-013",
+"primary": "CHARGE",
+"codes": [
+"CHARGE",
+"REFUND"
+],
+"note": "$90 yearly charged; price not shown"
+},
+{
+"id": "ios-014",
+"primary": "CHARGE",
+"codes": [
+"CHARGE",
+"REFUND",
+"PRICE"
+],
+"note": "300 TL yearly, terms unclear; 14-day refund refused"
+},
+{
+"id": "ios-015",
+"primary": "REFUND",
+"codes": [
+"REFUND"
+],
+"note": "30-day refund promise not honoured"
+},
+{
+"id": "ios-016",
+"primary": "REFUND",
+"codes": [
+"REFUND",
+"UX"
+],
+"note": "photo scan makes user pick plate items one by one"
+},
+{
+"id": "ios-017",
+"primary": "PRICE",
+"codes": [
+"PRICE"
+],
+"note": "useless, waste of money"
+},
+{
+"id": "ios-018",
+"primary": "ONBOARD",
+"codes": [
+"ONBOARD",
+"PAYWALL"
+],
+"note": "endless questions, then subscribe screen"
+},
+{
+"id": "ios-019",
+"primary": "PLAN",
+"codes": [
+"PLAN"
+],
+"note": "1900 kcal target for 59 kg woman wanting to lose weight"
+},
+{
+"id": "ios-020",
+"primary": "CHARGE",
+"codes": [
+"CHARGE",
+"REFUND"
+],
+"note": "shown 50 TL/month, billed 600 TL yearly"
+},
+{
+"id": "ios-021",
+"primary": "REFUND",
+"codes": [
+"REFUND"
+],
+"note": ""
+},
+{
+"id": "ios-022",
+"primary": "LOGIN",
+"codes": [
+"LOGIN"
+],
+"note": "sign-up fails with incorrect password error"
+},
+{
+"id": "ios-023",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG",
+"REFUND",
+"PAYWALL"
+],
+"note": "lentil soup read as tahini; promised refund ignored"
+},
+{
+"id": "ios-024",
+"primary": "REFUND",
+"codes": [
+"REFUND",
+"CHARGE"
+],
+"note": "discount offer; undisclosed amount charged"
+},
+{
+"id": "ios-025",
+"primary": "REFUND",
+"codes": [
+"REFUND"
+],
+"note": "300 TL yearly, cancelled at once"
+},
+{
+"id": "ios-026",
+"primary": "BUG",
+"codes": [
+"BUG"
+],
+"note": "update failed error blocks app after paying"
+},
+{
+"id": "ios-027",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG"
+],
+"note": "mixed fry plate read as 100 kcal"
+},
+{
+"id": "ios-028",
+"primary": "FREE_CUT",
+"codes": [
+"FREE_CUT"
+],
+"note": "all advertised features are paid"
+},
+{
+"id": "ios-029",
+"primary": "UX",
+"codes": [
+"UX"
+],
+"note": "app will not let user add a food; cause unclear"
+},
+{
+"id": "ios-030",
+"primary": "DB_MISSING",
+"codes": [
+"DB_MISSING",
+"AI_WRONG",
+"PRICE"
+],
+"note": "most dishes missing"
+},
+{
+"id": "ios-031",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG",
+"UNITS",
+"DB_MISSING"
+],
+"note": "every soup read as lentil; correct variants hard to find manually"
+},
+{
+"id": "ios-032",
+"primary": "REFUND",
+"codes": [
+"REFUND",
+"CHARGE"
+],
+"note": "600 TL charged on first look; cancelled same day"
+},
+{
+"id": "ios-033",
+"primary": "REFUND",
+"codes": [
+"REFUND",
+"PLAN"
+],
+"note": "accidental purchase, refund rejected twice; programme only for rich, idle people"
+},
+{
+"id": "ios-034",
+"primary": "PRICE",
+"codes": [
+"PRICE"
+],
+"note": "paid full price; sibling got half price via discount wheel"
+},
+{
+"id": "ios-035",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG"
+],
+"note": "calculates arbitrarily"
+},
+{
+"id": "ios-036",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG"
+],
+"note": "Gemini said to be more accurate"
+},
+{
+"id": "ios-037",
+"primary": "BUG",
+"codes": [
+"BUG",
+"UX"
+],
+"note": "streak lost, meal entry fails; manual entry tedious"
+},
+{
+"id": "ios-038",
+"primary": "UX",
+"codes": [
+"UX",
+"ADS"
+],
+"note": "constant popups before logging a meal"
+},
+{
+"id": "ios-039",
+"primary": "CHARGE",
+"codes": [
+"CHARGE",
+"REFUND"
+],
+"note": "bought monthly, charged 600 TL yearly"
+},
+{
+"id": "ios-040",
+"primary": "LOGIN",
+"codes": [
+"LOGIN"
+],
+"note": "cannot log in on iOS to Android account"
+},
+{
+"id": "ios-041",
+"primary": "REFUND",
+"codes": [
+"REFUND"
+],
+"note": "14-day money-back promise not honoured"
+},
+{
+"id": "ios-042",
+"primary": "FEATURE",
+"codes": [
+"FEATURE",
+"UNITS"
+],
+"note": "edit each item's portion after photo; ask cooking-method follow-ups"
+},
+{
+"id": "ios-043",
+"primary": "LOGIN",
+"codes": [
+"LOGIN"
+],
+"note": "cannot log in after changing phone"
+},
+{
+"id": "ios-044",
+"primary": "CHARGE",
+"codes": [
+"CHARGE"
+],
+"note": "$90 charged without notice; friend shown 120 TL"
+},
+{
+"id": "ios-045",
+"primary": "PAYWALL",
+"codes": [
+"PAYWALL"
+],
+"note": ""
+},
+{
+"id": "ios-046",
+"primary": "DB_WRONG",
+"codes": [
+"DB_WRONG",
+"REFUND"
+],
+"note": "packaged product values differ from label"
+},
+{
+"id": "ios-047",
+"primary": "REFUND",
+"codes": [
+"REFUND",
+"SUPPORT"
+],
+"note": "sent to Apple; no refund"
+},
+{
+"id": "ios-048",
+"primary": "DB_MISSING",
+"codes": [
+"DB_MISSING"
+],
+"note": "basic foods like cherries and oat omelette missing"
+},
+{
+"id": "ios-049",
+"primary": "FEATURE",
+"codes": [
+"FEATURE",
+"AI_WRONG"
+],
+"note": "weekly and monthly calorie-deficit report"
+},
+{
+"id": "ios-050",
+"primary": "CHARGE",
+"codes": [
+"CHARGE"
+],
+"note": "monthly price shown, 600 TL yearly charged"
+},
+{
+"id": "ios-051",
+"primary": "REFUND",
+"codes": [
+"REFUND",
+"CHARGE"
+],
+"note": "cancelled in first week, still charged full year"
+},
+{
+"id": "ios-052",
+"primary": "DB_MISSING",
+"codes": [
+"DB_MISSING",
+"AI_WRONG"
+],
+"note": "Turkish dishes missing (kuru pasta, İzmir köfte); photo results random"
+},
+{
+"id": "ios-053",
+"primary": "UX",
+"codes": [
+"UX"
+],
+"note": "gamification makes logging a meal take five minutes"
+},
+{
+"id": "ios-054",
+"primary": "REFUND",
+"codes": [
+"REFUND",
+"AI_WRONG"
+],
+"note": ""
+},
+{
+"id": "ios-055",
+"primary": "REFUND",
+"codes": [
+"REFUND"
+],
+"note": "child's accidental purchase; Apple refused refund twice"
+},
+{
+"id": "ios-056",
+"primary": "BUG",
+"codes": [
+"BUG"
+],
+"note": "two months of weight entries vanished; new ones not saved"
+},
+{
+"id": "ios-057",
+"primary": "PRICE",
+"codes": [
+"PRICE"
+],
+"note": "just a food log, not worth paying"
+},
+{
+"id": "ios-058",
+"primary": "LOGIN",
+"codes": [
+"LOGIN"
+],
+"note": "cannot log in after changing phone"
+},
+{
+"id": "ios-059",
+"primary": "REFUND",
+"codes": [
+"REFUND"
+],
+"note": "3-month money-back promise; no way to claim it"
+},
+{
+"id": "ios-060",
+"primary": "CHARGE",
+"codes": [
+"CHARGE",
+"REFUND"
+],
+"note": "saw about 40 TL, charged 599 TL yearly"
+},
+{
+"id": "ios-061",
+"primary": "UX",
+"codes": [
+"UX"
+],
+"note": "unwanted gamification: crystals, quests, chests, characters"
+},
+{
+"id": "ios-062",
+"primary": "REFUND",
+"codes": [
+"REFUND"
+],
+"note": "30-day refund promise not honoured"
+},
+{
+"id": "ios-063",
+"primary": "REFUND",
+"codes": [
+"REFUND"
+],
+"note": "accidental subscription"
+},
+{
+"id": "ios-064",
+"primary": "REFUND",
+"codes": [
+"REFUND"
+],
+"note": ""
+},
+{
+"id": "ios-065",
+"primary": "PAYWALL",
+"codes": [
+"PAYWALL"
+],
+"note": "no trial; every feature prompts premium"
+},
+{
+"id": "ios-066",
+"primary": "NONE",
+"codes": [
+"NONE"
+],
+"note": ""
+},
+{
+"id": "ios-067",
+"primary": "FREE_CUT",
+"codes": [
+"FREE_CUT"
+],
+"note": "photo scan should be free"
+},
+{
+"id": "ios-068",
+"primary": "REFUND",
+"codes": [
+"REFUND",
+"CHARGE"
+],
+"note": "price shown like instalments, charged yearly; 3-day refund refused"
+},
+{
+"id": "ios-069",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG"
+],
+"note": "overestimates grams; text correction not understood"
+},
+{
+"id": "ios-070",
+"primary": "DB_MISSING",
+"codes": [
+"DB_MISSING",
+"PRICE"
+],
+"note": "most dishes missing"
+},
+{
+"id": "ios-071",
+"primary": "NONE",
+"codes": [
+"NONE"
+],
+"note": ""
+},
+{
+"id": "ios-072",
+"primary": "REFUND",
+"codes": [
+"REFUND",
+"AI_WRONG"
+],
+"note": ""
+},
+{
+"id": "ios-073",
+"primary": "PAYWALL",
+"codes": [
+"PAYWALL"
+],
+"note": ""
+},
+{
+"id": "ios-074",
+"primary": "REFUND",
+"codes": [
+"REFUND",
+"DB_WRONG"
+],
+"note": "refund-on-cancel promise not honoured"
+},
+{
+"id": "ios-075",
+"primary": "ADS",
+"codes": [
+"ADS"
+],
+"note": ""
+},
+{
+"id": "ios-076",
+"primary": "CHARGE",
+"codes": [
+"CHARGE",
+"SUPPORT",
+"AI_WRONG"
+],
+"note": "charge attempts continue after cancel; support is a bot"
+},
+{
+"id": "ios-077",
+"primary": "PLAN",
+"codes": [
+"PLAN"
+],
+"note": "judgmental 'worst meal today' comments; eating-disorder trigger"
+},
+{
+"id": "ios-078",
+"primary": "ONBOARD",
+"codes": [
+"ONBOARD"
+],
+"note": ""
+},
+{
+"id": "ios-079",
+"primary": "CHARGE",
+"codes": [
+"CHARGE",
+"REFUND"
+],
+"note": "still charged after cancelling"
+},
+{
+"id": "ios-080",
+"primary": "BUG",
+"codes": [
+"BUG"
+],
+"note": "KVKK consent page errors, cannot proceed"
+},
+{
+"id": "ios-081",
+"primary": "PRIVACY",
+"codes": [
+"PRIVACY"
+],
+"note": "camera/mic indicator showed app recording while closed"
+},
+{
+"id": "ios-082",
+"primary": "CHARGE",
+"codes": [
+"CHARGE"
+],
+"note": "$89.99 charged; spouse paid 600 TL"
+},
+{
+"id": "ios-083",
+"primary": "PRICE",
+"codes": [
+"PRICE",
+"REFUND"
+],
+"note": "worthless; refund steps troublesome"
+},
+{
+"id": "ios-084",
+"primary": "PLAN",
+"codes": [
+"PLAN",
+"UX"
+],
+"note": "food-of-the-day ratings illogical; avocado mascot step wastes time"
+},
+{
+"id": "ios-085",
+"primary": "CHARGE",
+"codes": [
+"CHARGE",
+"REFUND"
+],
+"note": "75% discount promised; charged 300 TL not 125"
+},
+{
+"id": "ios-086",
+"primary": "REFUND",
+"codes": [
+"REFUND"
+],
+"note": "30-day refund promise not honoured"
+},
+{
+"id": "ios-087",
+"primary": "REFUND",
+"codes": [
+"REFUND"
+],
+"note": "7-day refund promise not honoured"
+},
+{
+"id": "ios-088",
+"primary": "REFUND",
+"codes": [
+"REFUND",
+"PRICE",
+"MENU"
+],
+"note": "refund guarantee refused; recipes incomplete, look AI-made"
+},
+{
+"id": "ios-089",
+"primary": "REFUND",
+"codes": [
+"REFUND"
+],
+"note": "cannot create the promised easy refund"
+},
+{
+"id": "ios-090",
+"primary": "REFUND",
+"codes": [
+"REFUND"
+],
+"note": "cancelled same day, no refund"
+},
+{
+"id": "ios-091",
+"primary": "REFUND",
+"codes": [
+"REFUND"
+],
+"note": ""
+},
+{
+"id": "ios-092",
+"primary": "PRICE",
+"codes": [
+"PRICE",
+"REFUND"
+],
+"note": "300 TL just to count calories; FatSecret is free"
+},
+{
+"id": "ios-093",
+"primary": "REFUND",
+"codes": [
+"REFUND"
+],
+"note": ""
+},
+{
+"id": "ios-094",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG"
+],
+"note": "portion size and recognition weak; ChatGPT better"
+},
+{
+"id": "ios-095",
+"primary": "DB_MISSING",
+"codes": [
+"DB_MISSING"
+],
+"note": "even plain white bread hard to find"
+},
+{
+"id": "ios-096",
+"primary": "NONE",
+"codes": [
+"NONE"
+],
+"note": ""
+},
+{
+"id": "ios-097",
+"primary": "REFUND",
+"codes": [
+"REFUND",
+"CHARGE"
+],
+"note": "unclear refund policy; free trial abused"
+},
+{
+"id": "ios-098",
+"primary": "REFUND",
+"codes": [
+"REFUND",
+"SUPPORT"
+],
+"note": "support repeats canned answers"
+},
+{
+"id": "ios-099",
+"primary": "LOCKED",
+"codes": [
+"LOCKED"
+],
+"note": "yearly premium; menus and workouts need lifetime tier"
+},
+{
+"id": "ios-100",
+"primary": "ONBOARD",
+"codes": [
+"ONBOARD"
+],
+"note": "50 questions, 10 minutes"
+},
+{
+"id": "ios-101",
+"primary": "REFUND",
+"codes": [
+"REFUND"
+],
+"note": "30-day refund guarantee not honoured"
+},
+{
+"id": "ios-102",
+"primary": "DB_WRONG",
+"codes": [
+"DB_WRONG"
+],
+"note": "barcode data wrong (Red Bull, Doritos) and not editable"
+},
+{
+"id": "ios-103",
+"primary": "NONE",
+"codes": [
+"NONE"
+],
+"note": "asks whether billed yearly at once or monthly"
+},
+{
+"id": "ios-104",
+"primary": "CHARGE",
+"codes": [
+"CHARGE",
+"SUPPORT",
+"PLAN"
+],
+"note": "shown 39 TL, charged 300 TL; calorie target seems high"
+},
+{
+"id": "ios-105",
+"primary": "REFUND",
+"codes": [
+"REFUND",
+"OTHER"
+],
+"note": "not like the adverts"
+},
+{
+"id": "ios-106",
+"primary": "DB_MISSING",
+"codes": [
+"DB_MISSING"
+],
+"note": "simple dishes missing"
+},
+{
+"id": "ios-107",
+"primary": "LANG",
+"codes": [
+"LANG",
+"MENU",
+"PLAN"
+],
+"note": "lessons not Turkish; recipe ingredients scarce or expensive; tahini rated poor"
+},
+{
+"id": "ios-108",
+"primary": "DB_MISSING",
+"codes": [
+"DB_MISSING",
+"PAYWALL",
+"REFUND"
+],
+"note": "almost no foods found; must add manually"
+},
+{
+"id": "ios-109",
+"primary": "REFUND",
+"codes": [
+"REFUND"
+],
+"note": "refund after trial promised, not given"
+},
+{
+"id": "ios-110",
+"primary": "CHARGE",
+"codes": [
+"CHARGE",
+"REFUND"
+],
+"note": "accepted 299.90 TL, charged 350; could not find photo scan"
+},
+{
+"id": "ios-111",
+"primary": "CHARGE",
+"codes": [
+"CHARGE",
+"REFUND"
+],
+"note": "75% discount promised; charged 309.73 TL not 150"
+},
+{
+"id": "ios-112",
+"primary": "ONBOARD",
+"codes": [
+"ONBOARD"
+],
+"note": "questions cannot be skipped"
+},
+{
+"id": "play-001",
+"primary": "FEATURE",
+"codes": [
+"FEATURE"
+],
+"note": "AI support; menstrual-cycle-aware plan"
+},
+{
+"id": "play-002",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG",
+"DB_MISSING",
+"FEATURE"
+],
+"note": "some dishes missing; wants social feed and diet camps"
+},
+{
+"id": "play-003",
+"primary": "CHARGE",
+"codes": [
+"CHARGE"
+],
+"note": "implied 1-week trial, charged immediately"
+},
+{
+"id": "play-004",
+"primary": "REFUND",
+"codes": [
+"REFUND",
+"UX"
+],
+"note": "logging takes too much time"
+},
+{
+"id": "play-005",
+"primary": "CHARGE",
+"codes": [
+"CHARGE",
+"REFUND"
+],
+"note": "instalment option shown, 119.99 TL charged at once"
+},
+{
+"id": "play-006",
+"primary": "PAYWALL",
+"codes": [
+"PAYWALL",
+"ONBOARD"
+],
+"note": ""
+},
+{
+"id": "play-007",
+"primary": "ONBOARD",
+"codes": [
+"ONBOARD"
+],
+"note": ""
+},
+{
+"id": "play-008",
+"primary": "PAYWALL",
+"codes": [
+"PAYWALL",
+"ONBOARD"
+],
+"note": ""
+},
+{
+"id": "play-009",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG"
+],
+"note": "'smart add' feature poor, no detail"
+},
+{
+"id": "play-010",
+"primary": "CHARGE",
+"codes": [
+"CHARGE",
+"REFUND"
+],
+"note": "1-week trial, yearly fee charged; could not cancel"
+},
+{
+"id": "play-011",
+"primary": "REFUND",
+"codes": [
+"REFUND"
+],
+"note": ""
+},
+{
+"id": "play-012",
+"primary": "LOCKED",
+"codes": [
+"LOCKED"
+],
+"note": "yearly plan; menus and workouts need lifetime unlock"
+},
+{
+"id": "play-013",
+"primary": "ONBOARD",
+"codes": [
+"ONBOARD"
+],
+"note": ""
+},
+{
+"id": "play-014",
+"primary": "CHARGE",
+"codes": [
+"CHARGE",
+"REFUND",
+"PAYWALL"
+],
+"note": "bought monthly, charged yearly; no trial"
+},
+{
+"id": "play-015",
+"primary": "CHARGE",
+"codes": [
+"CHARGE",
+"REFUND"
+],
+"note": "learned of yearly commitment only after cancelling"
+},
+{
+"id": "play-016",
+"primary": "CHARGE",
+"codes": [
+"CHARGE"
+],
+"note": "$89 charge attempt on top of yearly plan"
+},
+{
+"id": "play-017",
+"primary": "FEATURE",
+"codes": [
+"FEATURE"
+],
+"note": "AI coach chat"
+},
+{
+"id": "play-018",
+"primary": "FEATURE",
+"codes": [
+"FEATURE"
+],
+"note": "weight-gain goal"
+},
+{
+"id": "play-019",
+"primary": "UX",
+"codes": [
+"UX"
+],
+"note": "gamification popups block quick logging"
+},
+{
+"id": "play-020",
+"primary": "UX",
+"codes": [
+"UX"
+],
+"note": "cannot re-edit meal settings"
+},
+{
+"id": "play-021",
+"primary": "LOGIN",
+"codes": [
+"LOGIN"
+],
+"note": "password reset email never arrives"
+},
+{
+"id": "play-022",
+"primary": "PAYWALL",
+"codes": [
+"PAYWALL",
+"ONBOARD"
+],
+"note": ""
+},
+{
+"id": "play-023",
+"primary": "REFUND",
+"codes": [
+"REFUND",
+"CHARGE"
+],
+"note": "subscribed unintentionally during questionnaire"
+},
+{
+"id": "play-024",
+"primary": "UX",
+"codes": [
+"UX"
+],
+"note": "too many popups when logging"
+},
+{
+"id": "play-025",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG"
+],
+"note": ""
+},
+{
+"id": "play-026",
+"primary": "CHARGE",
+"codes": [
+"CHARGE",
+"REFUND",
+"BUG"
+],
+"note": "payment error led to triple charge"
+},
+{
+"id": "play-027",
+"primary": "PLAN",
+"codes": [
+"PLAN",
+"FEATURE"
+],
+"note": "underweight user given weight-loss plan; no weight-gain goal"
+},
+{
+"id": "play-028",
+"primary": "LOCKED",
+"codes": [
+"LOCKED"
+],
+"note": "yearly plan; exercises need another payment"
+},
+{
+"id": "play-029",
+"primary": "CHARGE",
+"codes": [
+"CHARGE"
+],
+"note": "115 TL discounted, then 285 TL more without consent"
+},
+{
+"id": "play-030",
+"primary": "REFUND",
+"codes": [
+"REFUND",
+"CHARGE",
+"UX"
+],
+"note": "thought it was a trial; yearly charged"
+},
+{
+"id": "play-031",
+"primary": "ONBOARD",
+"codes": [
+"ONBOARD"
+],
+"note": ""
+},
+{
+"id": "play-032",
+"primary": "NONE",
+"codes": [
+"NONE"
+],
+"note": "asks how to see monthly average calories"
+},
+{
+"id": "play-033",
+"primary": "DB_WRONG",
+"codes": [
+"DB_WRONG"
+],
+"note": "200 g chicken döner listed as 350 kcal"
+},
+{
+"id": "play-034",
+"primary": "REFUND",
+"codes": [
+"REFUND"
+],
+"note": ""
+},
+{
+"id": "play-035",
+"primary": "LANG",
+"codes": [
+"LANG"
+],
+"note": "interface switched to English after update"
+},
+{
+"id": "play-036",
+"primary": "REFUND",
+"codes": [
+"REFUND"
+],
+"note": ""
+},
+{
+"id": "play-037",
+"primary": "PRIVACY",
+"codes": [
+"PRIVACY",
+"ONBOARD"
+],
+"note": "believes questionnaire data is sold to food and pharma firms"
+},
+{
+"id": "play-038",
+"primary": "PRICE",
+"codes": [
+"PRICE",
+"PLAN"
+],
+"note": "advice far from local life and budget"
+},
+{
+"id": "play-039",
+"primary": "DB_MISSING",
+"codes": [
+"DB_MISSING"
+],
+"note": "Turkish dishes missing (sulu köfte, türlü); mostly packaged foods"
+},
+{
+"id": "play-040",
+"primary": "PLAN",
+"codes": [
+"PLAN"
+],
+"note": "unsuited to weight gain; eating above meal suggestion marked bad"
+},
+{
+"id": "play-041",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG",
+"LOCKED",
+"PRICE"
+],
+"note": "extra premium needed for personalised lists"
+},
+{
+"id": "play-042",
+"primary": "FEATURE",
+"codes": [
+"FEATURE",
+"PLAN",
+"MENU"
+],
+"note": "vitamin data; healthy meal rated bad; non-vegan recipes for vegan"
+},
+{
+"id": "play-043",
+"primary": "CHARGE",
+"codes": [
+"CHARGE",
+"REFUND"
+],
+"note": "unwanted renewal"
+},
+{
+"id": "play-044",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG"
+],
+"note": "just a food diary; photo scan called a fairy tale"
+},
+{
+"id": "play-045",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG"
+],
+"note": ""
+},
+{
+"id": "play-046",
+"primary": "CHARGE",
+"codes": [
+"CHARGE",
+"REFUND"
+],
+"note": "$89 charged on top of 12-month plan"
+},
+{
+"id": "play-047",
+"primary": "ONBOARD",
+"codes": [
+"ONBOARD"
+],
+"note": ""
+},
+{
+"id": "play-048",
+"primary": "PRIVACY",
+"codes": [
+"PRIVACY",
+"CHARGE"
+],
+"note": "claims card details stolen after entering them in app"
+},
+{
+"id": "play-049",
+"primary": "FEATURE",
+"codes": [
+"FEATURE"
+],
+"note": "edit logged photo meal for leftovers"
+},
+{
+"id": "play-050",
+"primary": "OTHER",
+"codes": [
+"OTHER"
+],
+"note": "price shown per month but only yearly plan; wants monthly"
+},
+{
+"id": "play-051",
+"primary": "PLAN",
+"codes": [
+"PLAN",
+"DB_WRONG"
+],
+"note": "food grading: ezogelin soup and healthy foods rated poor"
+},
+{
+"id": "play-052",
+"primary": "PRICE",
+"codes": [
+"PRICE",
+"OTHER"
+],
+"note": "adverts misleading; only counts calories"
+},
+{
+"id": "play-053",
+"primary": "UX",
+"codes": [
+"UX"
+],
+"note": "mascot dress-up steps forced on every open"
+},
+{
+"id": "play-054",
+"primary": "ADS",
+"codes": [
+"ADS"
+],
+"note": ""
+},
+{
+"id": "play-055",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG"
+],
+"note": "underestimates: 700 kcal burger shown as 450"
+},
+{
+"id": "play-056",
+"primary": "MENU",
+"codes": [
+"MENU",
+"PLAN",
+"UX"
+],
+"note": "no Turkish-style meal suggestions; kefir rated bad; mascot pointless"
+},
+{
+"id": "play-057",
+"primary": "PAYWALL",
+"codes": [
+"PAYWALL",
+"ONBOARD"
+],
+"note": "no trial"
+},
+{
+"id": "play-058",
+"primary": "CHARGE",
+"codes": [
+"CHARGE",
+"REFUND"
+],
+"note": "cancelled but term runs to August 2027"
+},
+{
+"id": "play-059",
+"primary": "ONBOARD",
+"codes": [
+"ONBOARD",
+"UX"
+],
+"note": "50 screens before logging anything"
+},
+{
+"id": "play-060",
+"primary": "CHARGE",
+"codes": [
+"CHARGE"
+],
+"note": "charge attempts after subscription ended"
+},
+{
+"id": "play-061",
+"primary": "FEATURE",
+"codes": [
+"FEATURE",
+"PRICE"
+],
+"note": "insulin resistance and menstrual-cycle support"
+},
+{
+"id": "play-062",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG",
+"MENU"
+],
+"note": "recipes not Turkish: oats, fruit, pork"
+},
+{
+"id": "play-063",
+"primary": "PRICE",
+"codes": [
+"PRICE",
+"MENU"
+],
+"note": "questionnaire implies personal coaching; paid part offers few dishes"
+},
+{
+"id": "play-064",
+"primary": "BUG",
+"codes": [
+"BUG"
+],
+"note": "OMAD fasting tracker errors, needs reinstall"
+},
+{
+"id": "play-065",
+"primary": "PRICE",
+"codes": [
+"PRICE"
+],
+"note": "premium offers nothing beyond other apps"
+},
+{
+"id": "play-066",
+"primary": "ONBOARD",
+"codes": [
+"ONBOARD"
+],
+"note": ""
+},
+{
+"id": "play-067",
+"primary": "PAYWALL",
+"codes": [
+"PAYWALL",
+"ONBOARD"
+],
+"note": ""
+},
+{
+"id": "play-068",
+"primary": "PRICE",
+"codes": [
+"PRICE"
+],
+"note": "premium content feels like generic Gemini answers"
+},
+{
+"id": "play-069",
+"primary": "UX",
+"codes": [
+"UX"
+],
+"note": "calorie indicators confusing; too many extras"
+},
+{
+"id": "play-070",
+"primary": "PLAN",
+"codes": [
+"PLAN"
+],
+"note": "daily target jumped 1610 to 2160 unexplained"
+},
+{
+"id": "play-071",
+"primary": "DB_WRONG",
+"codes": [
+"DB_WRONG",
+"AI_WRONG"
+],
+"note": ""
+},
+{
+"id": "play-072",
+"primary": "FEATURE",
+"codes": [
+"FEATURE"
+],
+"note": "mascot should sleep at night and use its furniture"
+},
+{
+"id": "play-073",
+"primary": "PAYWALL",
+"codes": [
+"PAYWALL",
+"ONBOARD"
+],
+"note": ""
+},
+{
+"id": "play-074",
+"primary": "BUG",
+"codes": [
+"BUG"
+],
+"note": "app stopped working"
+},
+{
+"id": "play-075",
+"primary": "PLAN",
+"codes": [
+"PLAN"
+],
+"note": "ignores muscle gain, diabetes, weight gain; pushes loss only"
+},
+{
+"id": "play-076",
+"primary": "DB_WRONG",
+"codes": [
+"DB_WRONG",
+"UNITS",
+"PLAN"
+],
+"note": "ayran measured in slices; kefir 328 kcal, flagged to limit"
+},
+{
+"id": "play-077",
+"primary": "DB_MISSING",
+"codes": [
+"DB_MISSING",
+"AI_WRONG",
+"FEATURE"
+],
+"note": "some dishes missing; wants vitamins and minerals; UI poor"
+},
+{
+"id": "play-078",
+"primary": "PAYWALL",
+"codes": [
+"PAYWALL"
+],
+"note": ""
+},
+{
+"id": "play-079",
+"primary": "REFUND",
+"codes": [
+"REFUND",
+"CHARGE"
+],
+"note": "yearly fee taken at once"
+},
+{
+"id": "play-080",
+"primary": "AI_LIMIT",
+"codes": [
+"AI_LIMIT",
+"FREE_CUT"
+],
+"note": "one free photo scan"
+},
+{
+"id": "play-081",
+"primary": "ONBOARD",
+"codes": [
+"ONBOARD"
+],
+"note": ""
+},
+{
+"id": "play-082",
+"primary": "LOGIN",
+"codes": [
+"LOGIN",
+"CHARGE"
+],
+"note": "renewed after uninstall; cannot log in to use it"
+},
+{
+"id": "play-083",
+"primary": "ONBOARD",
+"codes": [
+"ONBOARD"
+],
+"note": ""
+},
+{
+"id": "play-084",
+"primary": "OTHER",
+"codes": [
+"OTHER"
+],
+"note": "promised features not delivered"
+},
+{
+"id": "play-085",
+"primary": "CHARGE",
+"codes": [
+"CHARGE"
+],
+"note": "charged after account deletion"
+},
+{
+"id": "play-086",
+"primary": "FEATURE",
+"codes": [
+"FEATURE",
+"PRICE"
+],
+"note": "expected a diet programme, got only calorie logging"
+},
+{
+"id": "play-087",
+"primary": "PAYWALL",
+"codes": [
+"PAYWALL",
+"ONBOARD"
+],
+"note": ""
+},
+{
+"id": "play-088",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG",
+"PRICE"
+],
+"note": "photo over- or under-counts; Samsung Health is free"
+},
+{
+"id": "play-089",
+"primary": "FREE_CUT",
+"codes": [
+"FREE_CUT"
+],
+"note": "calories and diet features all need payment"
+},
+{
+"id": "play-090",
+"primary": "LOCKED",
+"codes": [
+"LOCKED",
+"LOGIN",
+"REFUND"
+],
+"note": "yearly payment taken, subscription not shown"
+},
+{
+"id": "play-091",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG"
+],
+"note": "corn read as chickpeas"
+},
+{
+"id": "play-092",
+"primary": "CHARGE",
+"codes": [
+"CHARGE",
+"AI_WRONG"
+],
+"note": "monthly price shown, yearly charged"
+},
+{
+"id": "play-093",
+"primary": "LOCKED",
+"codes": [
+"LOCKED",
+"PRICE",
+"DB_WRONG"
+],
+"note": "240 TL plan plus 280 TL 'personal' tier; content generic"
+},
+{
+"id": "play-094",
+"primary": "UX",
+"codes": [
+"UX"
+],
+"note": "unwanted pet-simulator gamification"
+},
+{
+"id": "play-095",
+"primary": "DB_MISSING",
+"codes": [
+"DB_MISSING",
+"MENU",
+"PAYWALL"
+],
+"note": "basic foods missing; recipes not local; promised gift card ignored"
+},
+{
+"id": "play-096",
+"primary": "PAYWALL",
+"codes": [
+"PAYWALL",
+"ONBOARD"
+],
+"note": ""
+},
+{
+"id": "play-097",
+"primary": "CHARGE",
+"codes": [
+"CHARGE"
+],
+"note": "billed via phone line since cancelling in March"
+},
+{
+"id": "play-098",
+"primary": "OTHER",
+"codes": [
+"OTHER",
+"SUPPORT"
+],
+"note": "promised 20 EUR Amazon gift card for lifetime plan not given"
+},
+{
+"id": "play-099",
+"primary": "DB_MISSING",
+"codes": [
+"DB_MISSING",
+"FEATURE"
+],
+"note": "many dishes missing; wants reminders and eat/avoid guidance"
+},
+{
+"id": "play-100",
+"primary": "SYNC",
+"codes": [
+"SYNC"
+],
+"note": "Samsung Health"
+},
+{
+"id": "play-101",
+"primary": "OTHER",
+"codes": [
+"OTHER",
+"PLAN"
+],
+"note": "exercise burn double the watch; target changed 1300 to 1800"
+},
+{
+"id": "play-102",
+"primary": "LOCKED",
+"codes": [
+"LOCKED"
+],
+"note": "second tier revealed only after first purchase"
+},
+{
+"id": "play-103",
+"primary": "FEATURE",
+"codes": [
+"FEATURE",
+"PLAN",
+"MENU"
+],
+"note": "weight-gain advice; diet list; menus from ordinary home ingredients"
+},
+{
+"id": "play-104",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG",
+"DB_MISSING"
+],
+"note": "most dishes missing"
+},
+{
+"id": "play-105",
+"primary": "DB_MISSING",
+"codes": [
+"DB_MISSING"
+],
+"note": "some diet products missing"
+},
+{
+"id": "play-106",
+"primary": "FEATURE",
+"codes": [
+"FEATURE"
+],
+"note": "weight-gain goal"
+},
+{
+"id": "play-107",
+"primary": "FEATURE",
+"codes": [
+"FEATURE",
+"PRICE"
+],
+"note": "AI chat"
+},
+{
+"id": "play-108",
+"primary": "DB_WRONG",
+"codes": [
+"DB_WRONG"
+],
+"note": "search results' calories unreliable"
+},
+{
+"id": "play-109",
+"primary": "UX",
+"codes": [
+"UX",
+"ONBOARD"
+],
+"note": "gamification popups; 15-minute questionnaire"
+},
+{
+"id": "play-110",
+"primary": "BUG",
+"codes": [
+"BUG"
+],
+"note": "slow"
+},
+{
+"id": "play-111",
+"primary": "DB_MISSING",
+"codes": [
+"DB_MISSING"
+],
+"note": "Turkish dishes poorly covered"
+},
+{
+"id": "play-112",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG"
+],
+"note": "day total 800 vs dietitian's 1050"
+},
+{
+"id": "play-113",
+"primary": "PAYWALL",
+"codes": [
+"PAYWALL"
+],
+"note": ""
+},
+{
+"id": "play-114",
+"primary": "UX",
+"codes": [
+"UX",
+"FREE_CUT"
+],
+"note": "meal list truncates items; indicators confusing; free has no photo"
+},
+{
+"id": "play-115",
+"primary": "PAYWALL",
+"codes": [
+"PAYWALL",
+"ONBOARD"
+],
+"note": ""
+},
+{
+"id": "play-116",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG",
+"SYNC"
+],
+"note": "activity data differs from other platforms"
+},
+{
+"id": "play-117",
+"primary": "REFUND",
+"codes": [
+"REFUND",
+"CHARGE"
+],
+"note": "cancelled; term runs to June 2027, no refund"
+},
+{
+"id": "play-118",
+"primary": "FEATURE",
+"codes": [
+"FEATURE"
+],
+"note": "a coach or contact to ask questions"
+},
+{
+"id": "play-119",
+"primary": "CHARGE",
+"codes": [
+"CHARGE",
+"REFUND"
+],
+"note": "yearly fee still due after cancelling"
+},
+{
+"id": "play-120",
+"primary": "PAYWALL",
+"codes": [
+"PAYWALL"
+],
+"note": "no free trial; extra fees keep appearing"
+},
+{
+"id": "play-121",
+"primary": "PAYWALL",
+"codes": [
+"PAYWALL",
+"ONBOARD"
+],
+"note": ""
+},
+{
+"id": "play-122",
+"primary": "BUG",
+"codes": [
+"BUG",
+"LOCKED"
+],
+"note": "paid; app restarts from the beginning every open"
+},
+{
+"id": "play-123",
+"primary": "PAYWALL",
+"codes": [
+"PAYWALL"
+],
+"note": "listed as free but is not"
+},
+{
+"id": "play-124",
+"primary": "REFUND",
+"codes": [
+"REFUND"
+],
+"note": "accidental purchase"
+},
+{
+"id": "play-125",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG",
+"DB_WRONG",
+"MENU"
+],
+"note": "meal suggestions use foreign, expensive products"
+},
+{
+"id": "play-126",
+"primary": "LOCKED",
+"codes": [
+"LOCKED",
+"PLAN",
+"DB_WRONG"
+],
+"note": "lifetime tier shown after yearly purchase; no exercise programme; generic advice"
+},
+{
+"id": "play-127",
+"primary": "MENU",
+"codes": [
+"MENU",
+"LOCKED"
+],
+"note": "menus empty after lifetime purchase"
+},
+{
+"id": "play-128",
+"primary": "FREE_CUT",
+"codes": [
+"FREE_CUT"
+],
+"note": "each feature usable once, then premium required"
+},
+{
+"id": "play-129",
+"primary": "ONBOARD",
+"codes": [
+"ONBOARD"
+],
+"note": ""
+},
+{
+"id": "play-130",
+"primary": "PLAN",
+"codes": [
+"PLAN",
+"REFUND"
+],
+"note": "boring; weight-loss lessons seen as useless"
+},
+{
+"id": "play-131",
+"primary": "FEATURE",
+"codes": [
+"FEATURE"
+],
+"note": "AI personal dietitian that learns tastes and gives recipes"
+},
+{
+"id": "play-132",
+"primary": "LOCKED",
+"codes": [
+"LOCKED"
+],
+"note": "second purchase needed for full content"
+},
+{
+"id": "play-133",
+"primary": "LOCKED",
+"codes": [
+"LOCKED"
+],
+"note": "paid subscription but nothing personalised"
+},
+{
+"id": "play-134",
+"primary": "FREE_CUT",
+"codes": [
+"FREE_CUT"
+],
+"note": "photo scan is paid"
+},
+{
+"id": "play-135",
+"primary": "CHARGE",
+"codes": [
+"CHARGE"
+],
+"note": "unauthorised 89 EUR charge attempt despite yearly plan"
+},
+{
+"id": "play-136",
+"primary": "CHARGE",
+"codes": [
+"CHARGE",
+"REFUND"
+],
+"note": "shown 9 TL, charged 180 TL"
+},
+{
+"id": "play-137",
+"primary": "NONE",
+"codes": [
+"NONE"
+],
+"note": "asks whether app can be used free"
+},
+{
+"id": "play-138",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG",
+"DB_MISSING",
+"UNITS"
+],
+"note": "no ingredient breakdown; foods not adapted to Turkey"
+},
+{
+"id": "play-139",
+"primary": "REFUND",
+"codes": [
+"REFUND"
+],
+"note": "14-day refund refused; payments continue to 2027"
+},
+{
+"id": "play-140",
+"primary": "REFUND",
+"codes": [
+"REFUND"
+],
+"note": ""
+},
+{
+"id": "play-141",
+"primary": "PRICE",
+"codes": [
+"PRICE"
+],
+"note": ""
+},
+{
+"id": "play-142",
+"primary": "CHARGE",
+"codes": [
+"CHARGE",
+"SUPPORT"
+],
+"note": "charged after account deletion"
+},
+{
+"id": "play-143",
+"primary": "PRICE",
+"codes": [
+"PRICE"
+],
+"note": "Samsung Health is free and more complete"
+},
+{
+"id": "play-144",
+"primary": "LOCKED",
+"codes": [
+"LOCKED",
+"FREE_CUT"
+],
+"note": "menus and workouts need higher tier; free log quota"
+},
+{
+"id": "play-145",
+"primary": "PAYWALL",
+"codes": [
+"PAYWALL",
+"ONBOARD"
+],
+"note": ""
+},
+{
+"id": "play-146",
+"primary": "REFUND",
+"codes": [
+"REFUND",
+"DB_MISSING"
+],
+"note": "food database thin; refund won on second Google appeal"
+},
+{
+"id": "play-147",
+"primary": "FREE_CUT",
+"codes": [
+"FREE_CUT"
+],
+"note": "after day one photo and text logging became premium"
+},
+{
+"id": "play-148",
+"primary": "REFUND",
+"codes": [
+"REFUND"
+],
+"note": ""
+},
+{
+"id": "play-149",
+"primary": "PAYWALL",
+"codes": [
+"PAYWALL"
+],
+"note": ""
+},
+{
+"id": "play-150",
+"primary": "REFUND",
+"codes": [
+"REFUND"
+],
+"note": "recommends Diyetkolik instead"
+},
+{
+"id": "play-151",
+"primary": "LOGIN",
+"codes": [
+"LOGIN"
+],
+"note": "cannot log back in after phone broke"
+},
+{
+"id": "play-152",
+"primary": "PRICE",
+"codes": [
+"PRICE"
+],
+"note": "only calorie counting; generic AI does the same"
+},
+{
+"id": "play-153",
+"primary": "PAYWALL",
+"codes": [
+"PAYWALL",
+"ONBOARD"
+],
+"note": ""
+},
+{
+"id": "play-154",
+"primary": "REFUND",
+"codes": [
+"REFUND"
+],
+"note": "asks if cancel within 14 days is refunded"
+},
+{
+"id": "play-155",
+"primary": "CHARGE",
+"codes": [
+"CHARGE",
+"LOCKED"
+],
+"note": "charged twice; app not opening after payment"
+},
+{
+"id": "play-156",
+"primary": "UX",
+"codes": [
+"UX",
+"PRICE"
+],
+"note": "logging tedious and confusing"
+},
+{
+"id": "play-157",
+"primary": "OTHER",
+"codes": [
+"OTHER"
+],
+"note": "advertised crying-avocado water reminder not in app"
+},
+{
+"id": "play-158",
+"primary": "LOCKED",
+"codes": [
+"LOCKED"
+],
+"note": "payment taken but shown as not accepted"
+},
+{
+"id": "play-159",
+"primary": "UX",
+"codes": [
+"UX"
+],
+"note": "too many food entries to choose from"
+},
+{
+"id": "play-160",
+"primary": "PLAN",
+"codes": [
+"PLAN"
+],
+"note": "1700 kcal target and 5.8 kg/month promise seen as unrealistic"
+},
+{
+"id": "play-161",
+"primary": "ONBOARD",
+"codes": [
+"ONBOARD"
+],
+"note": ""
+},
+{
+"id": "play-162",
+"primary": "BUG",
+"codes": [
+"BUG"
+],
+"note": "duplicate meal entry cannot be deleted"
+},
+{
+"id": "play-163",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG"
+],
+"note": ""
+},
+{
+"id": "play-164",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG",
+"PRICE"
+],
+"note": ""
+},
+{
+"id": "play-165",
+"primary": "LOGIN",
+"codes": [
+"LOGIN",
+"BUG"
+],
+"note": "premium user kicked out; sign-up page on every open"
+},
+{
+"id": "play-166",
+"primary": "PLAN",
+"codes": [
+"PLAN"
+],
+"note": "lessons boring and repetitive"
+},
+{
+"id": "play-167",
+"primary": "MENU",
+"codes": [
+"MENU"
+],
+"note": "recipes unsuitable for thyroid condition and expensive"
+},
+{
+"id": "play-168",
+"primary": "LOCKED",
+"codes": [
+"LOCKED",
+"REFUND"
+],
+"note": "subscribed but premium not active"
+},
+{
+"id": "play-169",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG"
+],
+"note": "each item counted as a full portion; overestimates"
+},
+{
+"id": "play-170",
+"primary": "UX",
+"codes": [
+"UX"
+],
+"note": "does not know how to use the free version"
+},
+{
+"id": "play-171",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG"
+],
+"note": ""
+},
+{
+"id": "play-172",
+"primary": "REFUND",
+"codes": [
+"REFUND"
+],
+"note": ""
+},
+{
+"id": "play-173",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG",
+"DB_MISSING",
+"BUG"
+],
+"note": "foods hard to find in search; slow interface"
+},
+{
+"id": "play-174",
+"primary": "REFUND",
+"codes": [
+"REFUND"
+],
+"note": "cannot cancel"
+},
+{
+"id": "play-175",
+"primary": "SYNC",
+"codes": [
+"SYNC",
+"SUPPORT"
+],
+"note": "Samsung Health"
+},
+{
+"id": "play-176",
+"primary": "LOCKED",
+"codes": [
+"LOCKED",
+"BUG"
+],
+"note": "subscription lost after clearing cache; asked to pay again"
+},
+{
+"id": "play-177",
+"primary": "REFUND",
+"codes": [
+"REFUND"
+],
+"note": "wheel 75% discount, 120 TL yearly; cancelled in 2 hours"
+},
+{
+"id": "play-178",
+"primary": "CHARGE",
+"codes": [
+"CHARGE",
+"PRICE"
+],
+"note": "locked into payments until 2027"
+},
+{
+"id": "play-179",
+"primary": "LOCKED",
+"codes": [
+"LOCKED",
+"BUG"
+],
+"note": "premium not recognised on new account; entries could not be deleted"
+},
+{
+"id": "play-180",
+"primary": "MENU",
+"codes": [
+"MENU"
+],
+"note": "coach-tab menus empty, no suggestions"
+},
+{
+"id": "play-181",
+"primary": "SYNC",
+"codes": [
+"SYNC",
+"MENU",
+"FEATURE"
+],
+"note": "Google Fit manual sync; recipes all oats and banana; allergy input"
+},
+{
+"id": "play-182",
+"primary": "PLAN",
+"codes": [
+"PLAN"
+],
+"note": "three bottles of alcohol graded 'perfect meal'"
+},
+{
+"id": "play-183",
+"primary": "CHARGE",
+"codes": [
+"CHARGE",
+"REFUND"
+],
+"note": "wheel showed 119 TL yearly; actually 119 TL per month"
+},
+{
+"id": "play-184",
+"primary": "CHARGE",
+"codes": [
+"CHARGE",
+"REFUND"
+],
+"note": ""
+},
+{
+"id": "play-185",
+"primary": "REFUND",
+"codes": [
+"REFUND"
+],
+"note": "does not know how to request refund"
+},
+{
+"id": "play-186",
+"primary": "CHARGE",
+"codes": [
+"CHARGE",
+"OTHER"
+],
+"note": "advertised free trial does not exist; charged immediately"
+},
+{
+"id": "play-187",
+"primary": "REFUND",
+"codes": [
+"REFUND"
+],
+"note": "cancelled within an hour; still runs to 2027"
+},
+{
+"id": "play-188",
+"primary": "LOCKED",
+"codes": [
+"LOCKED",
+"AI_UNSTABLE",
+"AI_WRONG"
+],
+"note": "upgrade tier needed; repeated photos give different results"
+},
+{
+"id": "play-189",
+"primary": "ONBOARD",
+"codes": [
+"ONBOARD"
+],
+"note": ""
+},
+{
+"id": "play-190",
+"primary": "SYNC",
+"codes": [
+"SYNC"
+],
+"note": "Samsung Health steps lag (10,000 vs 8,000)"
+},
+{
+"id": "play-191",
+"primary": "REFUND",
+"codes": [
+"REFUND",
+"FEATURE"
+],
+"note": "expected diet and workout lists"
+},
+{
+"id": "play-192",
+"primary": "REFUND",
+"codes": [
+"REFUND"
+],
+"note": ""
+},
+{
+"id": "play-193",
+"primary": "LOCKED",
+"codes": [
+"LOCKED"
+],
+"note": ""
+},
+{
+"id": "play-194",
+"primary": "AI_UNSTABLE",
+"codes": [
+"AI_UNSTABLE",
+"DB_MISSING",
+"AI_WRONG"
+],
+"note": "kumru and tost missing; same rice photo 200 then 300 kcal"
+},
+{
+"id": "play-195",
+"primary": "CHARGE",
+"codes": [
+"CHARGE"
+],
+"note": "weekly charge attempts after cancelling"
+},
+{
+"id": "play-196",
+"primary": "SYNC",
+"codes": [
+"SYNC"
+],
+"note": "steps not counted into burned calories"
+},
+{
+"id": "play-197",
+"primary": "CHARGE",
+"codes": [
+"CHARGE",
+"REFUND"
+],
+"note": "3,900 TL charged after cancelling"
+},
+{
+"id": "play-198",
+"primary": "REFUND",
+"codes": [
+"REFUND",
+"DB_MISSING"
+],
+"note": "advert promised 15-day trial; few Turkish dishes"
+},
+{
+"id": "play-199",
+"primary": "PLAN",
+"codes": [
+"PLAN",
+"DB_MISSING",
+"UX"
+],
+"note": "generic templates, not personalised; foods not suited to Turkey"
+},
+{
+"id": "play-200",
+"primary": "ONBOARD",
+"codes": [
+"ONBOARD"
+],
+"note": ""
+}
+]

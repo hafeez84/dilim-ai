@@ -1,0 +1,66 @@
+
+===== Tabak AI =====
+App Store [tr]: 57 results; exact-name matches: 0; other names containing it: 1
+         'AI Calorie Tracker: Tabak AI' by Salim Nesefi Meric (Health & Fitness) id6748586049
+App Store [us]: 195 results; exact-name matches: 0; other names containing it: 1
+         'AI Calorie Tracker: Tabak AI' by Salim Nesefi Meric (Health & Fitness) id6748586049
+Google Play [TR]: 12 top results checked; names containing it: 1
+         'AI Calorie Tracker: Tabak AI' by Salim Nesefi Meriç (com.plate.xplateai)
+
+===== Porsi =====
+App Store [tr]: 8 results; exact-name matches: 0; other names containing it: 2
+         'AI Food Calorie Counter: Porsi' by Veranika Abrashkina (Health & Fitness) id6792376563
+         'Cek Porsi Haji' by Ahmad Saebani (Utilities) id6801187734
+App Store [us]: 19 results; exact-name matches: 0; other names containing it: 2
+         'Calorie & Food Tracker: Porsi' by Veranika Abrashkina (Health & Fitness) id6792376563
+         'Cek Porsi Haji' by Ahmad Saebani (Utilities) id6801187734
+Google Play [TR]: 12 top results checked; names containing it: 0
+
+===== Dengeli AI =====
+App Store [tr]: 179 results; exact-name matches: 0; other names containing it: 0
+App Store [us]: 182 results; exact-name matches: 0; other names containing it: 0
+Google Play [TR]: 12 top results checked; names containing it: 0
+
+===== Kaşık AI =====
+App Store [tr]: 6 results; exact-name matches: 0; other names containing it: 0
+App Store [us]: 2 results; exact-name matches: 0; other names containing it: 0
+Google Play [TR]: 12 top results checked; names containing it: 0
+
+===== Öğünüm =====
+App Store [tr]: 0 results; exact-name matches: 0; other names containing it: 0
+App Store [us]: 0 results; exact-name matches: 0; other names containing it: 0
+Google Play [TR]: 8 top results checked; names containing it: 0
+
+===== Sofram =====
+App Store [tr]: 12 results; exact-name matches: 1; other names containing it: 6
+   EXACT 'SofraM' by Sofra Grup (Food & Drink) id1532389419
+         'Sofram ai' by IBTC (Food & Drink) id6816888962
+         'Ucuza Sofram: Weekly Menu' by Artra Teknoloji Ltd. Şti. (Food & Drink) id6839407337
+         'kurye sofram' by IBTC (Navigation) id6817769794
+         'Sofram Pizza & Kebap House' by DARREL CAN ADEOJO (Food & Drink) id6778839241
+         'Sofram Ravintola' by Srikanth Yarlagadda (Food & Drink) id6762609165
+         'Sofram Eetcafe - Arnhem' by Faik Tuncer (Food & Drink) id6443677866
+App Store [us]: 39 results; exact-name matches: 1; other names containing it: 6
+   EXACT 'SofraM' by Sofra Grup (Food & Drink) id1532389419
+         'Sofram ai' by IBTC (Food & Drink) id6816888962
+         'Sofram Pizza & Kebap House' by DARREL CAN ADEOJO (Food & Drink) id6778839241
+         'Sofram Ravintola' by Srikanth Yarlagadda (Food & Drink) id6762609165
+         'Sofram Eetcafe - Arnhem' by Faik Tuncer (Food & Drink) id6443677866
+         'kurye sofram' by IBTC (Navigation) id6817769794
+         'Ucuza Sofram: Weekly Menu' by Artra Teknoloji Ltd. Şti. (Food & Drink) id6839407337
+Google Play [TR]: 12 top results checked; names containing it: 5
+   EXACT 'SofraM' by Sofra Grup (com.dijitalsahne.sofra)
+   EXACT 'Sofram' by IBTC (ai.sofram.customer)
+         'Sofram Her Yerde' by KOCATECH (com.fkm.sofraheryerde.sofra_her_yerde)
+         'Soframızdan' by Cobch Team (com.soframizdan.mobile)
+         'Ucuza Sofram: Weekly Menu' by ARTRA TEKNOLOJI LIMITED SIRKETI (com.artra.ucuzasofram)
+
+===== Doyum =====
+App Store [tr]: 4 results; exact-name matches: 0; other names containing it: 2
+         'Doyum: AI Calorie Counter' by Next App Factory LLC (Health & Fitness) id6779518217
+         'Doyum: AI Kalori Takibi' by SABRI KOC (Health & Fitness) id6795222629
+App Store [us]: 147 results; exact-name matches: 0; other names containing it: 2
+         'Doyum: AI Calorie Counter' by Next App Factory LLC (Health & Fitness) id6779518217
+         'Doyum: AI Kalori Takibi' by SABRI KOC (Health & Fitness) id6795222629
+Google Play [TR]: 12 top results checked; names containing it: 1
+         'Doyum: AI Calorie Counter' by Next App Factory LLC (com.nextappfactory.doyumai)

@@ -1,0 +1,165 @@
+id;name_tr;usda_description
+pirinc;Pirinç;Rice, white, long-grain, regular, raw, unenriched
+bulgur;Bulgur;Bulgur, dry
+makarna;Makarna;Pasta, dry, unenriched
+un;Un;Wheat flour, white, all-purpose, unenriched
+tam_bugday_unu;Tam buğday unu;Wheat flour, whole-grain (Includes foods for USDA's Food Distribution Program)
+yulaf;Yulaf ezmesi;Cereals, oats, regular and quick, not fortified, dry
+misir_unu;Mısır unu;Cornmeal, whole-grain, yellow
+nisasta;Nişasta;Cornstarch
+irmik;İrmik;Semolina, unenriched
+ekmek_beyaz;Beyaz ekmek;Bread, white, commercially prepared (includes soft bread crumbs)
+ekmek_tam;Tam buğday ekmeği;Bread, whole-wheat, commercially prepared
+ekmek_cavdar;Çavdar ekmeği;Bread, rye
+pide;Pide ekmeği;Bread, pita, white, enriched
+lavas;Lavaş;Bread, pita, white, enriched
+yufka;Yufka;Phyllo dough
+galeta;Galeta unu;Bread, crumbs, dry, grated, plain
+kraker;Kraker;Crackers, saltines (includes oyster, soda, soup)
+misir_gevregi;Mısır gevreği;Cereals ready-to-eat, RALSTON Corn Flakes
+kirmizi_mercimek;Kırmızı mercimek;Lentils, pink or red, raw
+yesil_mercimek;Yeşil mercimek;Lentils, raw
+nohut;Nohut;Chickpeas (garbanzo beans, bengal gram), mature seeds, raw
+kuru_fasulye;Kuru fasulye;Beans, white, mature seeds, raw
+barbunya;Barbunya;Beans, cranberry (roman), mature seeds, raw
+borulce;Börülce;Cowpeas, common (blackeyes, crowder, southern), mature seeds, raw
+bakla;Taze bakla;Broadbeans, immature seeds, raw
+bezelye;Bezelye;Peas, green, raw
+dana_kiyma;Dana kıyma;Beef, ground, 80% lean meat / 20% fat, raw
+dana_kiyma_yagsiz;Yağsız dana kıyma;Beef, ground, 90% lean meat / 10% fat, raw
+dana_kusbasi;Dana kuşbaşı;Beef, chuck for stew, separable lean and fat, all grades, raw
+dana_biftek;Dana biftek;Beef, top sirloin, steak, separable lean only, trimmed to 1/8" fat, all grades, raw
+kuzu_kiyma;Kuzu kıyma;Lamb, ground, raw
+kuzu_kusbasi;Kuzu kuşbaşı;Lamb, cubed for stew or kabob (leg and shoulder), separable lean only, trimmed to 1/4" fat, raw
+kuzu_pirzola;Kuzu pirzola;Lamb, loin, separable lean and fat, trimmed to 1/8" fat, choice, raw
+tavuk_gogus;Tavuk göğsü;Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw
+tavuk_but;Tavuk but;Chicken, broilers or fryers, thigh, meat and skin, raw
+tavuk_kanat;Tavuk kanat;Chicken, broilers or fryers, wing, meat and skin, raw
+hindi;Hindi göğsü;Turkey, whole, breast, meat only, raw
+sucuk;Sucuk;Pepperoni, beef and pork, sliced
+pastirma;Pastırma;Beef, cured, dried
+sosis;Sosis;Frankfurter, beef, unheated
+salam;Salam;Bologna, beef
+ciger;Dana ciğeri;Beef, variety meats and by-products, liver, raw
+levrek;Levrek;Fish, sea bass, mixed species, raw
+hamsi;Hamsi;Fish, anchovy, european, raw
+somon;Somon;Fish, salmon, Atlantic, farmed, raw
+alabalik;Alabalık;Fish, trout, rainbow, farmed, raw
+palamut;Palamut;Fish, tuna, fresh, skipjack, raw
+ton;Ton balığı (suda);Fish, tuna, light, canned in water, drained solids (Includes foods for USDA's Food Distribution Program)
+midye;Midye;Mollusks, mussel, blue, raw
+karides;Karides;Crustaceans, shrimp, mixed species, raw (may contain additives to retain moisture)
+kalamar;Kalamar;Mollusks, squid, mixed species, raw
+yumurta;Yumurta;Egg, whole, raw, fresh
+sut;Süt;Milk, whole, 3.25% milkfat, with added vitamin D
+sut_yarim;Yarım yağlı süt;Milk, reduced fat, fluid, 2% milkfat, with added vitamin A and vitamin D
+yogurt;Yoğurt;Yogurt, plain, whole milk
+yogurt_yarim;Yarım yağlı yoğurt;Yogurt, plain, low fat
+suzme_yogurt;Süzme yoğurt;Yogurt, Greek, plain, whole milk
+beyaz_peynir;Beyaz peynir;Cheese, feta
+kasar;Kaşar peyniri;Cheese, gouda
+lor;Lor peyniri;Cheese, ricotta, part skim milk
+cokelek;Çökelek;Cheese, cottage, lowfat, 2% milkfat
+krem_peynir;Krem peynir;Cheese, cream
+tereyagi;Tereyağı;Butter, salted
+kaymak;Kaymak;Cream, fluid, heavy whipping
+dondurma;Dondurma;Ice creams, vanilla
+zeytinyagi;Zeytinyağı;Oil, olive, salad or cooking
+aycicek_yagi;Ayçiçek yağı;Oil, sunflower, linoleic, (approx. 65%)
+mayonez;Mayonez;Salad dressing, mayonnaise, regular
+domates;Domates;Tomatoes, red, ripe, raw, year round average
+salatalik;Salatalık;Cucumber, with peel, raw
+biber;Yeşil biber;Peppers, sweet, green, raw
+kirmizi_biber;Kırmızı biber;Peppers, sweet, red, raw
+sogan;Soğan;Onions, raw
+yesil_sogan;Yeşil soğan;Onions, spring or scallions (includes tops and bulb), raw
+sarimsak;Sarımsak;Garlic, raw
+patates;Patates;Potatoes, flesh and skin, raw
+havuc;Havuç;Carrots, raw
+patlican;Patlıcan;Eggplant, raw
+kabak;Kabak;Squash, summer, zucchini, includes skin, raw
+ispanak;Ispanak;Spinach, raw
+pazi;Pazı;Chard, swiss, raw
+taze_fasulye;Taze fasulye;Beans, snap, green, raw
+bamya;Bamya;Okra, raw
+pirasa;Pırasa;Leeks, (bulb and lower leaf-portion), raw
+lahana;Lahana;Cabbage, raw
+kirmizi_lahana;Kırmızı lahana;Cabbage, red, raw
+karnabahar;Karnabahar;Cauliflower, raw
+brokoli;Brokoli;Broccoli, raw
+kereviz;Kereviz;Celeriac, raw
+enginar;Enginar;Artichokes, (globe or french), raw
+semizotu;Semizotu;Purslane, raw
+marul;Marul;Lettuce, cos or romaine, raw
+roka;Roka;Arugula, raw
+maydanoz;Maydanoz;Parsley, fresh
+dereotu;Dereotu;Dill weed, fresh
+nane;Nane;Spearmint, fresh
+mantar;Mantar;Mushrooms, white, raw
+misir;Mısır;Corn, sweet, yellow, raw
+pancar;Pancar;Beets, raw
+turp;Turp;Radishes, raw
+asma_yapragi;Asma yaprağı;Grape leaves, canned
+salca;Domates salçası;Tomato products, canned, paste, without salt added (Includes foods for USDA's Food Distribution Program)
+tursu;Turşu;Pickles, cucumber, dill or kosher dill
+zeytin_siyah;Siyah zeytin;Olives, ripe, canned (small-extra large)
+zeytin_yesil;Yeşil zeytin;Olives, pickled, canned or bottled, green
+limon_suyu;Limon suyu;Lemon juice, raw
+balkabagi;Balkabağı;Pumpkin, raw
+elma;Elma;Apples, raw, with skin (Includes foods for USDA's Food Distribution Program)
+muz;Muz;Bananas, raw
+portakal;Portakal;Oranges, raw, all commercial varieties
+mandalina;Mandalina;Tangerines, (mandarin oranges), raw
+uzum;Üzüm;Grapes, red or green (European type, such as Thompson seedless), raw
+cilek;Çilek;Strawberries, raw
+karpuz;Karpuz;Watermelon, raw
+kavun;Kavun;Melons, cantaloupe, raw
+seftali;Şeftali;Peaches, yellow, raw
+kayisi;Kayısı;Apricots, raw
+kiraz;Kiraz;Cherries, sweet, raw
+armut;Armut;Pears, raw
+incir;Taze incir;Figs, raw
+nar;Nar;Pomegranates, raw
+erik;Erik;Plums, raw
+kivi;Kivi;Kiwifruit, green, raw
+greyfurt;Greyfurt;Grapefruit, raw, pink and red, all areas
+ayva;Ayva;Quinces, raw
+avokado;Avokado;Avocados, raw, all commercial varieties
+hurma;Hurma;Dates, deglet noor
+kuru_kayisi;Kuru kayısı;Apricots, dried, sulfured, uncooked
+kuru_uzum;Kuru üzüm;Raisins, dark, seedless (Includes foods for USDA's Food Distribution Program)
+kuru_incir;Kuru incir;Figs, dried, uncooked
+ceviz;Ceviz;Nuts, walnuts, english
+findik;Fındık;Nuts, hazelnuts or filberts
+badem;Badem;Nuts, almonds
+antep_fistigi;Antep fıstığı;Nuts, pistachio nuts, raw
+yer_fistigi;Yer fıstığı;Peanuts, all types, dry-roasted, without salt
+kaju;Kaju;Nuts, cashew nuts, raw
+kestane;Kestane;Nuts, chestnuts, european, roasted
+ay_cekirdegi;Ay çekirdeği;Seeds, sunflower seed kernels, dried
+kabak_cekirdegi;Kabak çekirdeği;Seeds, pumpkin and squash seed kernels, dried
+susam;Susam;Seeds, sesame seeds, whole, dried
+tahin;Tahin;Seeds, sesame butter, tahini, from roasted and toasted kernels (most common type)
+fistik_ezmesi;Fıstık ezmesi;Peanut butter, smooth style, without salt
+seker;Şeker;Sugars, granulated
+bal;Bal;Honey
+pekmez;Pekmez;Molasses
+recel;Reçel;Jams and preserves
+cikolata_sutlu;Sütlü çikolata;Candies, milk chocolate
+cikolata_bitter;Bitter çikolata;Chocolate, dark, 70-85% cacao solids
+findik_kremasi;Fındık kreması;Chocolate-flavored hazelnut spread
+helva;Tahin helvası;Candies, halavah, plain
+lokum;Lokum;Candies, gumdrops, starch jelly pieces
+biskuvi;Bisküvi;Cookies, butter, commercially prepared, enriched
+gofret;Gofret;Cookies, sugar wafers with creme filling, regular
+cips;Cips;Snacks, potato chips, plain, salted
+kakao;Kakao;Cocoa, dry powder, unsweetened
+cay;Çay;Beverages, tea, black, brewed, prepared with tap water
+kahve;Kahve;Beverages, coffee, brewed, prepared with tap water
+kola;Kola;Beverages, carbonated, cola, regular
+gazoz;Gazoz;Beverages, carbonated, lemon-lime soda, no caffeine
+portakal_suyu;Portakal suyu;Orange juice, raw (Includes foods for USDA's Food Distribution Program)
+elma_suyu;Elma suyu;Apple juice, canned or bottled, unsweetened, without added ascorbic acid
+su;Su;Beverages, water, tap, drinking
+tuz;Tuz;Salt, table
+ketcap;Ketçap;Catsup

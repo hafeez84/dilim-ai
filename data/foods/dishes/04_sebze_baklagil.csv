@@ -1,0 +1,43 @@
+# Sebze yemekleri, zeytinyağlılar, dolma ve sarma, baklagiller.
+zeytinyagli_taze_fasulye;Zeytinyağlı taze fasulye;Green beans in olive oil;Grüne Bohnen in Olivenöl;vegetable;LD;1 porsiyon (200 g);200;-;6 7 8 9;taze_fasulye=150,domates=50,sogan=20,zeytinyagi=12,seker=2,tuz=1
+etli_taze_fasulye;Etli taze fasulye;Green beans with meat;Grüne Bohnen mit Fleisch;vegetable;LD;1 porsiyon (230 g);230;meat_poultry;6 7 8 9;taze_fasulye=150,dana_kusbasi=50,domates=50,sogan=20,salca=5,aycicek_yagi=8,tuz=1.2
+kuru_fasulye;Etli kuru fasulye;White bean stew with meat;Weiße-Bohnen-Eintopf mit Fleisch;protein;LD;1 kase (250 g);250;meat_poultry;-;kuru_fasulye=60,dana_kusbasi=30,sogan=20,salca=8,tereyagi=5,aycicek_yagi=3,tuz=1.5
+kuru_fasulye_etsiz;Zeytinyağlı kuru fasulye;White bean stew without meat;Weiße-Bohnen-Eintopf ohne Fleisch;protein;LD;1 kase (250 g);250;-;-;kuru_fasulye=65,sogan=20,salca=8,zeytinyagi=10,tuz=1.5
+etli_nohut;Etli nohut;Chickpea stew with meat;Kichererbseneintopf mit Fleisch;protein;LD;1 kase (250 g);250;meat_poultry;-;nohut=60,dana_kusbasi=35,sogan=20,salca=8,tereyagi=6,tuz=1.5
+nohut_etsiz;Etsiz nohut yemeği;Chickpea stew without meat;Kichererbseneintopf ohne Fleisch;protein;LD;1 kase (250 g);250;-;-;nohut=65,sogan=20,salca=8,zeytinyagi=10,tuz=1.5
+barbunya_pilaki;Barbunya pilaki;Borlotti beans in olive oil;Borlotti-Bohnen in Olivenöl;protein;LD;1 porsiyon (200 g);200;-;-;barbunya=40,havuc=25,patates=30,sogan=20,domates=30,zeytinyagi=10,seker=2,tuz=1.2
+yesil_mercimek_yemegi;Yeşil mercimek yemeği;Green lentil stew;Grüner Linseneintopf;protein;LD;1 kase (250 g);250;-;-;yesil_mercimek=60,sogan=20,salca=6,havuc=20,zeytinyagi=10,tuz=1.4
+mercimek_koftesi;Mercimek köftesi;Red lentil patties;Linsen-Köfte;grain;LDS;4 adet (120 g);120;gluten;-;kirmizi_mercimek=30,bulgur=25,sogan=15,salca=8,zeytinyagi=8,yesil_sogan=10,maydanoz=5,tuz=1.2
+imam_bayildi;İmam bayıldı;Aubergine stuffed with onion and tomato;İmam Bayıldı (gefüllte Aubergine);vegetable;LD;1 adet (200 g);200;-;6 7 8 9;patlican=150,sogan=40,domates=50,sarimsak=4,zeytinyagi=20,seker=2,tuz=1.2
+karniyarik;Karnıyarık;Aubergine stuffed with minced meat;Karnıyarık (Aubergine mit Hackfleisch);protein;LD;1 adet (250 g);250;meat_poultry;6 7 8 9;patlican=150,dana_kiyma=60,sogan=25,domates=50,biber=15,aycicek_yagi=18,salca=4,tuz=1.3
+patlican_musakka;Patlıcan musakka;Aubergine moussaka;Auberginen-Musakka;protein;LD;1 porsiyon (250 g);250;meat_poultry;6 7 8 9;patlican=150,dana_kiyma=50,sogan=25,domates=60,biber=15,aycicek_yagi=18,tuz=1.3
+patlican_kizartma;Yoğurtlu patlıcan kızartması;Fried aubergine with yoghurt;Gebratene Aubergine mit Joghurt;vegetable;LD;1 porsiyon (200 g);200;lactose;6 7 8 9;patlican=150,aycicek_yagi=20,yogurt=50,sarimsak=2,tuz=1
+saksuka;Şakşuka;Şakşuka (fried vegetables in tomato sauce);Şakşuka (gebratenes Gemüse in Tomatensauce);vegetable;LD;1 porsiyon (180 g);180;-;6 7 8 9;patlican=90,kabak=40,biber=25,patates=40,domates=50,sarimsak=3,aycicek_yagi=18,tuz=1
+kabak_mucver;Kabak mücver;Courgette fritters;Zucchinipuffer;vegetable;LD;3 adet (120 g);120;gluten lactose;-;kabak=100,yumurta=20,un=15,beyaz_peynir=15,dereotu=3,aycicek_yagi=14,tuz=0.8
+etli_kabak_dolmasi;Etli kabak dolması;Courgettes stuffed with meat;Gefüllte Zucchini mit Hackfleisch;protein;LD;3 adet (250 g);250;meat_poultry;5 6 7 8 9;kabak=180,dana_kiyma=50,pirinc=20,sogan=15,salca=5,tereyagi=5,tuz=1.3
+etli_biber_dolmasi;Etli biber dolması;Peppers stuffed with meat;Gefüllte Paprika mit Hackfleisch;protein;LD;3 adet (250 g);250;meat_poultry;-;biber=150,dana_kiyma=55,pirinc=25,sogan=15,domates=30,salca=5,tereyagi=5,tuz=1.3
+zeytinyagli_biber_dolmasi;Zeytinyağlı biber dolması;Peppers stuffed with rice in olive oil;Gefüllte Paprika mit Reis in Olivenöl;vegetable;LD;3 adet (230 g);230;-;-;biber=150,pirinc=40,sogan=25,zeytinyagi=14,kuru_uzum=4,nane=1,seker=2,tuz=1.2
+zeytinyagli_yaprak_sarma;Zeytinyağlı yaprak sarma;Vine leaves stuffed with rice;Gefüllte Weinblätter mit Reis;grain;LDS;6 adet (150 g);150;-;-;asma_yapragi=40,pirinc=35,sogan=20,zeytinyagi=12,kuru_uzum=4,nane=1,limon_suyu=5,seker=2,tuz=0.8
+etli_yaprak_sarma;Etli yaprak sarma;Vine leaves stuffed with meat;Weinblätter mit Hackfleisch;protein;LD;8 adet (200 g);200;meat_poultry;-;asma_yapragi=50,dana_kiyma=50,pirinc=25,sogan=15,salca=5,tereyagi=6,tuz=0.9
+lahana_sarmasi;Etli lahana sarması;Cabbage rolls with meat;Kohlrouladen mit Hackfleisch;protein;LD;4 adet (250 g);250;meat_poultry;10 11 12 1 2 3;lahana=150,dana_kiyma=50,pirinc=25,sogan=15,salca=5,tereyagi=6,tuz=1.3
+kiymali_ispanak;Kıymalı ıspanak;Spinach with minced meat;Spinat mit Hackfleisch;vegetable;LD;1 porsiyon (220 g);220;meat_poultry;10 11 12 1 2 3 4;ispanak=200,dana_kiyma=30,pirinc=10,sogan=20,salca=4,aycicek_yagi=8,tuz=1.2
+yumurtali_ispanak;Yumurtalı ıspanak;Spinach with eggs;Spinat mit Ei;vegetable;BLD;1 porsiyon (220 g);220;-;10 11 12 1 2 3 4;ispanak=200,yumurta=50,sogan=20,zeytinyagi=10,tuz=1.1
+etli_bamya;Etli bamya;Okra stew with meat;Okra-Eintopf mit Fleisch;vegetable;LD;1 porsiyon (220 g);220;meat_poultry;7 8 9;bamya=150,dana_kusbasi=40,domates=50,sogan=20,limon_suyu=5,aycicek_yagi=8,tuz=1.2
+etli_bezelye;Etli bezelye;Pea stew with meat;Erbseneintopf mit Fleisch;vegetable;LD;1 porsiyon (230 g);230;meat_poultry;-;bezelye=130,dana_kusbasi=40,havuc=25,patates=30,sogan=20,salca=5,aycicek_yagi=8,tuz=1.2
+turlu;Etli türlü;Mixed vegetable stew with meat;Türlü (Gemüseeintopf mit Fleisch);vegetable;LD;1 porsiyon (250 g);250;meat_poultry;6 7 8 9;patlican=50,kabak=50,taze_fasulye=40,patates=40,domates=50,biber=20,dana_kusbasi=40,sogan=20,aycicek_yagi=10,tuz=1.3
+sebze_guvec;Sebze güveç;Baked mixed vegetables;Gemüse-Güveç;vegetable;LD;1 porsiyon (250 g);250;-;6 7 8 9;patlican=60,kabak=60,taze_fasulye=40,patates=40,domates=60,biber=20,sogan=20,zeytinyagi=12,tuz=1.2
+kiymali_karnabahar;Kıymalı karnabahar;Cauliflower with minced meat;Blumenkohl mit Hackfleisch;vegetable;LD;1 porsiyon (220 g);220;meat_poultry;10 11 12 1 2 3;karnabahar=180,dana_kiyma=30,sogan=20,salca=5,aycicek_yagi=8,tuz=1.2
+firinda_karnabahar;Fırında karnabahar;Baked cauliflower with béchamel;Überbackener Blumenkohl;vegetable;LD;1 porsiyon (230 g);230;gluten lactose;10 11 12 1 2 3;karnabahar=200,kasar=20,sut=40,un=6,tereyagi=6,tuz=1
+zeytinyagli_pirasa;Zeytinyağlı pırasa;Leeks in olive oil;Lauch in Olivenöl;vegetable;LD;1 porsiyon (200 g);200;-;10 11 12 1 2 3;pirasa=180,havuc=30,pirinc=10,zeytinyagi=12,limon_suyu=5,seker=2,tuz=1.1
+zeytinyagli_kereviz;Zeytinyağlı kereviz;Celeriac in olive oil;Knollensellerie in Olivenöl;vegetable;LD;1 porsiyon (200 g);200;-;10 11 12 1 2 3;kereviz=150,havuc=30,patates=30,portakal_suyu=30,zeytinyagi=12,seker=2,tuz=1.1
+zeytinyagli_enginar;Zeytinyağlı enginar;Artichokes in olive oil;Artischocken in Olivenöl;vegetable;LD;2 adet (200 g);200;-;3 4 5 6;enginar=160,bezelye=25,havuc=20,patates=20,zeytinyagi=12,limon_suyu=8,seker=2,tuz=1.1
+kapuska;Kapuska;Kapuska (braised cabbage with meat);Kapuska (geschmorter Weißkohl mit Hackfleisch);vegetable;LD;1 porsiyon (230 g);230;meat_poultry gluten;10 11 12 1 2 3;lahana=200,dana_kiyma=30,sogan=20,salca=6,aycicek_yagi=8,bulgur=8,tuz=1.3
+etli_patates;Etli patates yemeği;Potato stew with meat;Kartoffeleintopf mit Fleisch;vegetable;LD;1 porsiyon (250 g);250;meat_poultry;-;patates=180,dana_kusbasi=40,sogan=20,salca=5,aycicek_yagi=8,tuz=1.3
+patates_puresi;Patates püresi;Mashed potatoes;Kartoffelpüree;grain;LD;1 porsiyon (150 g);150;lactose;-;patates=130,sut=30,tereyagi=8,tuz=0.9
+firinda_patates;Fırında patates;Roast potatoes;Ofenkartoffeln;grain;LD;1 porsiyon (150 g);150;-;-;patates=180,zeytinyagi=8,tuz=1
+haslanmis_patates;Haşlanmış patates;Boiled potato;Salzkartoffel;grain;LD;1 orta boy (150 g);150;-;-;patates=150,tuz=0.5
+kumpir;Kumpir;Kumpir (loaded baked potato);Kumpir (gefüllte Ofenkartoffel);mixed;LD;1 adet (400 g);400;lactose meat_poultry;-;patates=280,tereyagi=15,kasar=30,sosis=25,misir=20,tursu=15,mayonez=10,ketcap=10,zeytin_siyah=10,tuz=1
+mantar_sote;Mantar sote;Sautéed mushrooms;Champignonpfanne;vegetable;LD;1 porsiyon (150 g);150;-;-;mantar=180,biber=30,sogan=20,sarimsak=3,tereyagi=8,tuz=1
+kozlenmis_domates_biber;Közlenmiş domates ve biber;Grilled tomato and pepper;Gegrillte Tomate und Paprika;vegetable;LD;1 domates, 1 biber (140 g);140;-;-;domates=100,biber=40,zeytinyagi=1,tuz=0.3
+haslanmis_sebze;Haşlanmış sebze;Steamed vegetables;Gedünstetes Gemüse;vegetable;LD;1 porsiyon (200 g);200;-;-;brokoli=80,havuc=60,kabak=60,zeytinyagi=5,tuz=0.6
+izgara_sebze;Izgara sebze;Grilled vegetables;Grillgemüse;vegetable;LD;1 porsiyon (200 g);200;-;-;patlican=70,kabak=70,biber=40,mantar=40,zeytinyagi=8,tuz=0.8

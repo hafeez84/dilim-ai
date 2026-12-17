@@ -1,0 +1,3369 @@
+[
+{
+"id": "ios-001",
+"primary": "UX",
+"codes": [
+"UX",
+"FEATURE"
+],
+"note": "AI photo needs second shot to save; cannot crop uploaded photo"
+},
+{
+"id": "ios-002",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG"
+],
+"note": "photo AI cannot recognise dorm and home-cooked meals"
+},
+{
+"id": "ios-003",
+"primary": "LOGIN",
+"codes": [
+"LOGIN"
+],
+"note": "paid but cannot log in"
+},
+{
+"id": "ios-004",
+"primary": "ONBOARD",
+"codes": [
+"ONBOARD"
+],
+"note": "15 minutes of sign-up questions"
+},
+{
+"id": "ios-005",
+"primary": "SYNC",
+"codes": [
+"SYNC",
+"AI_UNSTABLE",
+"DB_WRONG"
+],
+"note": "Apple Health steps not counted; AI differs each time"
+},
+{
+"id": "ios-006",
+"primary": "CHARGE",
+"codes": [
+"CHARGE"
+],
+"note": ""
+},
+{
+"id": "ios-007",
+"primary": "ONBOARD",
+"codes": [
+"ONBOARD",
+"FEATURE"
+],
+"note": "vitamin and mineral tracking; too many are-you-sure questions"
+},
+{
+"id": "ios-008",
+"primary": "ONBOARD",
+"codes": [
+"ONBOARD"
+],
+"note": ""
+},
+{
+"id": "ios-009",
+"primary": "PRIVACY",
+"codes": [
+"PRIVACY"
+],
+"note": "data breach, user data leaked in cyber attack"
+},
+{
+"id": "ios-010",
+"primary": "PRIVACY",
+"codes": [
+"PRIVACY"
+],
+"note": "app notified user their data was hacked"
+},
+{
+"id": "ios-011",
+"primary": "DB_MISSING",
+"codes": [
+"DB_MISSING",
+"AI_WRONG",
+"UX"
+],
+"note": "simple vegetables like green salad; fasting timer auto-ends"
+},
+{
+"id": "ios-012",
+"primary": "BUG",
+"codes": [
+"BUG"
+],
+"note": "network error for days, cannot open, paying user"
+},
+{
+"id": "ios-013",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG"
+],
+"note": "AI wrong 80% of time, even typed input"
+},
+{
+"id": "ios-014",
+"primary": "UX",
+"codes": [
+"UX"
+],
+"note": "eaten/remaining/burned calorie display unintuitive"
+},
+{
+"id": "ios-015",
+"primary": "REFUND",
+"codes": [
+"REFUND"
+],
+"note": ""
+},
+{
+"id": "ios-016",
+"primary": "CHARGE",
+"codes": [
+"CHARGE",
+"REFUND"
+],
+"note": "shown 80 TL/month, charged ~900 TL yearly; refund refused"
+},
+{
+"id": "ios-017",
+"primary": "CHARGE",
+"codes": [
+"CHARGE",
+"REFUND"
+],
+"note": "shown 300 TL, charged 310.24 TL"
+},
+{
+"id": "ios-018",
+"primary": "LOCKED",
+"codes": [
+"LOCKED"
+],
+"note": "cancelled auto-renew, remaining paid year removed"
+},
+{
+"id": "ios-019",
+"primary": "DB_WRONG",
+"codes": [
+"DB_WRONG"
+],
+"note": "duplicate entries with conflicting values"
+},
+{
+"id": "ios-020",
+"primary": "UX",
+"codes": [
+"UX",
+"DB_WRONG"
+],
+"note": "streak popup on every open; differing calorie results"
+},
+{
+"id": "ios-021",
+"primary": "CHARGE",
+"codes": [
+"CHARGE"
+],
+"note": "charged 959 TL then extra ~1400 TL"
+},
+{
+"id": "ios-022",
+"primary": "UX",
+"codes": [
+"UX"
+],
+"note": "motivation popups after every log even on Pro"
+},
+{
+"id": "ios-023",
+"primary": "OTHER",
+"codes": [
+"OTHER"
+],
+"note": "generic: terrible, suspects bought reviews"
+},
+{
+"id": "ios-024",
+"primary": "BUG",
+"codes": [
+"BUG"
+],
+"note": "persistent storage-full warning"
+},
+{
+"id": "ios-025",
+"primary": "ADS",
+"codes": [
+"ADS"
+],
+"note": "many ads; close button opens the ad"
+},
+{
+"id": "ios-026",
+"primary": "BUG",
+"codes": [
+"BUG"
+],
+"note": "app not loading for days, streak freeze lost"
+},
+{
+"id": "ios-027",
+"primary": "ADS",
+"codes": [
+"ADS"
+],
+"note": "premium upsell and ads on every open"
+},
+{
+"id": "ios-028",
+"primary": "DB_WRONG",
+"codes": [
+"DB_WRONG",
+"UNITS"
+],
+"note": "egg measured in cups; conflicting calorie values"
+},
+{
+"id": "ios-029",
+"primary": "LOGIN",
+"codes": [
+"LOGIN"
+],
+"note": "paid; Apple ID sign-in fails"
+},
+{
+"id": "ios-030",
+"primary": "LOCKED",
+"codes": [
+"LOCKED",
+"ADS"
+],
+"note": "paid yearly, macros hidden, upsell after each meal"
+},
+{
+"id": "ios-031",
+"primary": "FEATURE",
+"codes": [
+"FEATURE",
+"AI_WRONG"
+],
+"note": "keto macros, exclude exercise calories, challenges, fasting widget"
+},
+{
+"id": "ios-032",
+"primary": "LOGIN",
+"codes": [
+"LOGIN"
+],
+"note": "paid 3 months, cannot log in"
+},
+{
+"id": "ios-033",
+"primary": "AI_UNSTABLE",
+"codes": [
+"AI_UNSTABLE",
+"AI_WRONG"
+],
+"note": "same mince photo gives 500, 800, 200 kcal"
+},
+{
+"id": "ios-034",
+"primary": "ADS",
+"codes": [
+"ADS"
+],
+"note": "ads and banners"
+},
+{
+"id": "ios-035",
+"primary": "ADS",
+"codes": [
+"ADS"
+],
+"note": "constant Pro upsell popups"
+},
+{
+"id": "ios-036",
+"primary": "ONBOARD",
+"codes": [
+"ONBOARD",
+"FREE_CUT"
+],
+"note": ""
+},
+{
+"id": "ios-037",
+"primary": "PAYWALL",
+"codes": [
+"PAYWALL"
+],
+"note": "subscription not disclosed upfront"
+},
+{
+"id": "ios-038",
+"primary": "DB_WRONG",
+"codes": [
+"DB_WRONG"
+],
+"note": "conflicting calorie entries for same food"
+},
+{
+"id": "ios-039",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG"
+],
+"note": "photo calories wrong; calls marketing misleading"
+},
+{
+"id": "ios-040",
+"primary": "LOGIN",
+"codes": [
+"LOGIN"
+],
+"note": "paid 12 months; Apple sign-in fails"
+},
+{
+"id": "ios-041",
+"primary": "LOCKED",
+"codes": [
+"LOCKED"
+],
+"note": "paid twice, Pro still not granted"
+},
+{
+"id": "ios-042",
+"primary": "UX",
+"codes": [
+"UX"
+],
+"note": "fasting timer auto-ends; wants manual end"
+},
+{
+"id": "ios-043",
+"primary": "FEATURE",
+"codes": [
+"FEATURE"
+],
+"note": "wants Q&A chat; bought by mistake"
+},
+{
+"id": "ios-044",
+"primary": "PAYWALL",
+"codes": [
+"PAYWALL"
+],
+"note": "asked everything then demanded payment"
+},
+{
+"id": "ios-045",
+"primary": "PLAN",
+"codes": [
+"PLAN"
+],
+"note": "app rejects goal weight as too low"
+},
+{
+"id": "ios-046",
+"primary": "LOGIN",
+"codes": [
+"LOGIN"
+],
+"note": "enters details, app will not open; paid"
+},
+{
+"id": "ios-047",
+"primary": "LOGIN",
+"codes": [
+"LOGIN"
+],
+"note": "paid 3 months, cannot log in"
+},
+{
+"id": "ios-048",
+"primary": "BUG",
+"codes": [
+"BUG"
+],
+"note": "after buying Pro app fails to open, freezes"
+},
+{
+"id": "ios-049",
+"primary": "BUG",
+"codes": [
+"BUG"
+],
+"note": "custom calorie and macro goals not saving"
+},
+{
+"id": "ios-050",
+"primary": "BUG",
+"codes": [
+"BUG",
+"REFUND"
+],
+"note": "stuck on opening screen"
+},
+{
+"id": "ios-051",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG"
+],
+"note": "calculations wrong, unspecified"
+},
+{
+"id": "ios-052",
+"primary": "LOGIN",
+"codes": [
+"LOGIN"
+],
+"note": "paid 12 months, cannot log in"
+},
+{
+"id": "ios-053",
+"primary": "ONBOARD",
+"codes": [
+"ONBOARD"
+],
+"note": ""
+},
+{
+"id": "ios-054",
+"primary": "LOGIN",
+"codes": [
+"LOGIN",
+"REFUND"
+],
+"note": "paid, cannot log in"
+},
+{
+"id": "ios-055",
+"primary": "PLAN",
+"codes": [
+"PLAN"
+],
+"note": "AI insights judgmental, demonise carbs and desserts"
+},
+{
+"id": "ios-056",
+"primary": "SYNC",
+"codes": [
+"SYNC",
+"REFUND"
+],
+"note": "Garmin workout import broken; refund refused"
+},
+{
+"id": "ios-057",
+"primary": "ADS",
+"codes": [
+"ADS"
+],
+"note": ""
+},
+{
+"id": "ios-058",
+"primary": "CHARGE",
+"codes": [
+"CHARGE"
+],
+"note": "account deletion needed e-mail confirm; yearly fee charged anyway"
+},
+{
+"id": "ios-059",
+"primary": "REFUND",
+"codes": [
+"REFUND",
+"CHARGE"
+],
+"note": "cannot cancel after trial; daily charge attempts"
+},
+{
+"id": "ios-060",
+"primary": "SUPPORT",
+"codes": [
+"SUPPORT",
+"DB_WRONG",
+"LANG"
+],
+"note": "micronutrients missing or wrong; no Turkish-language support"
+},
+{
+"id": "ios-061",
+"primary": "LOGIN",
+"codes": [
+"LOGIN",
+"ONBOARD"
+],
+"note": "account not found after 2 days; must redo questionnaire"
+},
+{
+"id": "ios-062",
+"primary": "DB_WRONG",
+"codes": [
+"DB_WRONG"
+],
+"note": ""
+},
+{
+"id": "ios-063",
+"primary": "BUG",
+"codes": [
+"BUG"
+],
+"note": "birth date picker not working"
+},
+{
+"id": "ios-064",
+"primary": "PRIVACY",
+"codes": [
+"PRIVACY",
+"ONBOARD"
+],
+"note": "100 questions, ID sign-up, feels like data harvesting"
+},
+{
+"id": "ios-065",
+"primary": "BUG",
+"codes": [
+"BUG"
+],
+"note": "1000-diamond reward (3-day Pro) not granted"
+},
+{
+"id": "ios-066",
+"primary": "AI_FAIL",
+"codes": [
+"AI_FAIL",
+"BUG"
+],
+"note": "camera stays black in AI photo scan"
+},
+{
+"id": "ios-067",
+"primary": "PAYWALL",
+"codes": [
+"PAYWALL",
+"ONBOARD"
+],
+"note": "10 minutes of questions, payment before seeing app"
+},
+{
+"id": "ios-068",
+"primary": "FEATURE",
+"codes": [
+"FEATURE"
+],
+"note": "friends' meal photos, likes, weekly/monthly progress analysis (removed)"
+},
+{
+"id": "ios-069",
+"primary": "FREE_CUT",
+"codes": [
+"FREE_CUT",
+"ONBOARD"
+],
+"note": ""
+},
+{
+"id": "ios-070",
+"primary": "ONBOARD",
+"codes": [
+"ONBOARD"
+],
+"note": "many questions; odd hold-your-finger step"
+},
+{
+"id": "ios-071",
+"primary": "LOGIN",
+"codes": [
+"LOGIN"
+],
+"note": "all logged data vanished"
+},
+{
+"id": "ios-072",
+"primary": "FREE_CUT",
+"codes": [
+"FREE_CUT"
+],
+"note": ""
+},
+{
+"id": "ios-073",
+"primary": "ONBOARD",
+"codes": [
+"ONBOARD"
+],
+"note": ""
+},
+{
+"id": "ios-074",
+"primary": "AI_UNSTABLE",
+"codes": [
+"AI_UNSTABLE",
+"PRICE"
+],
+"note": "same food photographed 3 times, 3 different values"
+},
+{
+"id": "ios-075",
+"primary": "ONBOARD",
+"codes": [
+"ONBOARD"
+],
+"note": ""
+},
+{
+"id": "ios-076",
+"primary": "LOGIN",
+"codes": [
+"LOGIN"
+],
+"note": "paid 12 months, cannot log in, no forgot-password"
+},
+{
+"id": "ios-077",
+"primary": "OTHER",
+"codes": [
+"OTHER"
+],
+"note": "calorie counting causes stress, gained weight"
+},
+{
+"id": "ios-078",
+"primary": "ADS",
+"codes": [
+"ADS",
+"PRICE"
+],
+"note": "AI update added mascot and ads; cheap yearly deal gone"
+},
+{
+"id": "ios-079",
+"primary": "ONBOARD",
+"codes": [
+"ONBOARD"
+],
+"note": ""
+},
+{
+"id": "ios-080",
+"primary": "ADS",
+"codes": [
+"ADS"
+],
+"note": "Pro upsell on every open and every meal log"
+},
+{
+"id": "ios-081",
+"primary": "CHARGE",
+"codes": [
+"CHARGE",
+"LOGIN",
+"REFUND"
+],
+"note": "shown as monthly, full year charged; account then not found"
+},
+{
+"id": "ios-082",
+"primary": "BUG",
+"codes": [
+"BUG"
+],
+"note": "day's entries reset, calorie goal changed itself"
+},
+{
+"id": "ios-083",
+"primary": "CHARGE",
+"codes": [
+"CHARGE",
+"REFUND"
+],
+"note": "expected monthly, full year charged; refund pending"
+},
+{
+"id": "ios-084",
+"primary": "FEATURE",
+"codes": [
+"FEATURE"
+],
+"note": "bring back friends' shared calories, fasts and workouts view"
+},
+{
+"id": "ios-085",
+"primary": "UX",
+"codes": [
+"UX"
+],
+"note": "forced motivation, commitment and diamond screens after each log"
+},
+{
+"id": "ios-086",
+"primary": "DB_WRONG",
+"codes": [
+"DB_WRONG",
+"ADS",
+"UNITS"
+],
+"note": "unverified user entries (kJ as kcal); cup units; upsell ads"
+},
+{
+"id": "ios-087",
+"primary": "CHARGE",
+"codes": [
+"CHARGE",
+"REFUND"
+],
+"note": "daily charge attempts after cancelling and deleting account"
+},
+{
+"id": "ios-088",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG"
+],
+"note": "photo of a drink read as 70 g protein"
+},
+{
+"id": "ios-089",
+"primary": "OTHER",
+"codes": [
+"OTHER"
+],
+"note": "new app icon ugly, prefers old one"
+},
+{
+"id": "ios-090",
+"primary": "UX",
+"codes": [
+"UX"
+],
+"note": "endless animations slow logging; feels made for kids"
+},
+{
+"id": "ios-091",
+"primary": "UX",
+"codes": [
+"UX",
+"FEATURE"
+],
+"note": "quick add (manual kcal entry) removed"
+},
+{
+"id": "ios-092",
+"primary": "UX",
+"codes": [
+"UX",
+"FEATURE"
+],
+"note": "manual quick add replaced by AI entry"
+},
+{
+"id": "ios-093",
+"primary": "FEATURE",
+"codes": [
+"FEATURE"
+],
+"note": "current-weight entry missing; start weight edit shows gain"
+},
+{
+"id": "ios-094",
+"primary": "LOCKED",
+"codes": [
+"LOCKED"
+],
+"note": "yearly fee charged, still free tier and asked to pay"
+},
+{
+"id": "ios-095",
+"primary": "UX",
+"codes": [
+"UX",
+"AI_WRONG",
+"FEATURE"
+],
+"note": "manual quick add replaced by AI entry"
+},
+{
+"id": "ios-096",
+"primary": "UX",
+"codes": [
+"UX",
+"FEATURE"
+],
+"note": "Express Entry (manual kcal/macros) replaced by slower AI"
+},
+{
+"id": "ios-097",
+"primary": "LOGIN",
+"codes": [
+"LOGIN"
+],
+"note": "paid 3 months, no sign-in method works"
+},
+{
+"id": "ios-098",
+"primary": "LOGIN",
+"codes": [
+"LOGIN"
+],
+"note": "paid, cannot log in"
+},
+{
+"id": "ios-099",
+"primary": "UX",
+"codes": [
+"UX",
+"FEATURE"
+],
+"note": "manual quick add (name + kcal) removed"
+},
+{
+"id": "ios-100",
+"primary": "UX",
+"codes": [
+"UX"
+],
+"note": "cannot set fasting hours"
+},
+{
+"id": "ios-101",
+"primary": "LOGIN",
+"codes": [
+"LOGIN"
+],
+"note": "paid yearly, cannot log in with Apple or e-mail"
+},
+{
+"id": "ios-102",
+"primary": "LOCKED",
+"codes": [
+"LOCKED"
+],
+"note": "paid, app never opened"
+},
+{
+"id": "ios-103",
+"primary": "UX",
+"codes": [
+"UX",
+"AI_WRONG",
+"LOGIN"
+],
+"note": "logged out after paying, answers lost; foods hard to find"
+},
+{
+"id": "ios-104",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG"
+],
+"note": "AI reuses yesterday's foods; cannot estimate portions"
+},
+{
+"id": "ios-105",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG"
+],
+"note": "calories usually too low; plate items misrecognised"
+},
+{
+"id": "ios-106",
+"primary": "UX",
+"codes": [
+"UX",
+"AI_WRONG",
+"UNITS"
+],
+"note": "no copy of yesterday's meal; no gram edit on photo entries"
+},
+{
+"id": "ios-107",
+"primary": "LOCKED",
+"codes": [
+"LOCKED"
+],
+"note": "charged, Pro not active, still sees ads"
+},
+{
+"id": "ios-108",
+"primary": "PAYWALL",
+"codes": [
+"PAYWALL"
+],
+"note": ""
+},
+{
+"id": "ios-109",
+"primary": "CHARGE",
+"codes": [
+"CHARGE"
+],
+"note": "charged without subscribing"
+},
+{
+"id": "ios-110",
+"primary": "DB_WRONG",
+"codes": [
+"DB_WRONG",
+"AI_WRONG",
+"OTHER"
+],
+"note": "user-entered data wrong; price drops each time offer is declined"
+},
+{
+"id": "ios-111",
+"primary": "LOGIN",
+"codes": [
+"LOGIN",
+"LOCKED",
+"REFUND"
+],
+"note": "paid yearly, cannot log in, asked to pay again"
+},
+{
+"id": "ios-112",
+"primary": "AI_UNSTABLE",
+"codes": [
+"AI_UNSTABLE",
+"DB_MISSING",
+"MENU"
+],
+"note": "etli pide not found; recipe ingredients hard to find in Turkey"
+},
+{
+"id": "ios-113",
+"primary": "UX",
+"codes": [
+"UX"
+],
+"note": "long gamified animations slow down use"
+},
+{
+"id": "ios-114",
+"primary": "LOGIN",
+"codes": [
+"LOGIN"
+],
+"note": "paid, cannot log in"
+},
+{
+"id": "ios-115",
+"primary": "ONBOARD",
+"codes": [
+"ONBOARD"
+],
+"note": ""
+},
+{
+"id": "ios-116",
+"primary": "UX",
+"codes": [
+"UX",
+"AI_WRONG"
+],
+"note": "photo useless, must search every food one by one"
+},
+{
+"id": "ios-117",
+"primary": "PLAN",
+"codes": [
+"PLAN"
+],
+"note": "app refuses desired goal weight"
+},
+{
+"id": "ios-118",
+"primary": "DB_WRONG",
+"codes": [
+"DB_WRONG"
+],
+"note": "5 hazelnuts shown as 185 kcal"
+},
+{
+"id": "ios-119",
+"primary": "ADS",
+"codes": [
+"ADS"
+],
+"note": "5-7 unskippable ads after each meal entry"
+},
+{
+"id": "ios-120",
+"primary": "LOCKED",
+"codes": [
+"LOCKED"
+],
+"note": "paid twice (~1000 TL), Pro not active"
+},
+{
+"id": "ios-121",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG"
+],
+"note": ""
+},
+{
+"id": "ios-122",
+"primary": "SYNC",
+"codes": [
+"SYNC",
+"BUG"
+],
+"note": "Watch water widget deletes entries; Health sync intermittent"
+},
+{
+"id": "ios-123",
+"primary": "ADS",
+"codes": [
+"ADS"
+],
+"note": "ads pushing Pro"
+},
+{
+"id": "ios-124",
+"primary": "PRICE",
+"codes": [
+"PRICE",
+"DB_WRONG",
+"FEATURE"
+],
+"note": "wanted meal-time alarms; barely 20 recipes; steps asked in metres"
+},
+{
+"id": "ios-125",
+"primary": "DB_MISSING",
+"codes": [
+"DB_MISSING",
+"AI_WRONG",
+"ADS"
+],
+"note": "few foods generally; AI entry not editable, no portion choice"
+},
+{
+"id": "ios-126",
+"primary": "BUG",
+"codes": [
+"BUG"
+],
+"note": "frequent app errors for three months"
+},
+{
+"id": "ios-127",
+"primary": "ADS",
+"codes": [
+"ADS"
+],
+"note": "long Pro upsell ads when logging meals"
+},
+{
+"id": "ios-128",
+"primary": "LOCKED",
+"codes": [
+"LOCKED"
+],
+"note": "account shows Pro but features lead to payment screen"
+},
+{
+"id": "ios-129",
+"primary": "PAYWALL",
+"codes": [
+"PAYWALL"
+],
+"note": ""
+},
+{
+"id": "ios-130",
+"primary": "ADS",
+"codes": [
+"ADS"
+],
+"note": "Pro upsell on every button"
+},
+{
+"id": "ios-131",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG",
+"REFUND"
+],
+"note": "photo values unrelated to product label"
+},
+{
+"id": "ios-132",
+"primary": "BUG",
+"codes": [
+"BUG",
+"UX"
+],
+"note": "scrolling lags after update; barcode scanner harder to reach"
+},
+{
+"id": "ios-133",
+"primary": "LOGIN",
+"codes": [
+"LOGIN",
+"REFUND"
+],
+"note": "paid via Apple; Apple sign-in fails"
+},
+{
+"id": "ios-134",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG",
+"UX"
+],
+"note": "chicken rice plate read as 95 g protein"
+},
+{
+"id": "ios-135",
+"primary": "BUG",
+"codes": [
+"BUG"
+],
+"note": "phone overheats (iPhone 17 Pro)"
+},
+{
+"id": "ios-136",
+"primary": "ONBOARD",
+"codes": [
+"ONBOARD",
+"ADS"
+],
+"note": ""
+},
+{
+"id": "ios-137",
+"primary": "BUG",
+"codes": [
+"BUG"
+],
+"note": "custom calorie/macro goals not applied on home screen"
+},
+{
+"id": "ios-138",
+"primary": "LOCKED",
+"codes": [
+"LOCKED"
+],
+"note": "bought yearly, Pro asks for payment again"
+},
+{
+"id": "ios-139",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG",
+"DB_MISSING"
+],
+"note": "most branded products missing"
+},
+{
+"id": "ios-140",
+"primary": "PAYWALL",
+"codes": [
+"PAYWALL",
+"ONBOARD"
+],
+"note": "20 minutes of forms, then payment"
+},
+{
+"id": "ios-141",
+"primary": "BUG",
+"codes": [
+"BUG"
+],
+"note": "macro targets fluctuate daily despite fixed percentages, after Pro"
+},
+{
+"id": "ios-142",
+"primary": "FEATURE",
+"codes": [
+"FEATURE"
+],
+"note": "better fibre tracking"
+},
+{
+"id": "ios-143",
+"primary": "FEATURE",
+"codes": [
+"FEATURE"
+],
+"note": "PDF export of diary to share with doctor"
+},
+{
+"id": "ios-144",
+"primary": "ADS",
+"codes": [
+"ADS"
+],
+"note": "constant Pro upsell ads"
+},
+{
+"id": "ios-145",
+"primary": "FEATURE",
+"codes": [
+"FEATURE"
+],
+"note": "friends' data no longer visible after update"
+},
+{
+"id": "ios-146",
+"primary": "BUG",
+"codes": [
+"BUG"
+],
+"note": "friend-request popup blocks screen"
+},
+{
+"id": "ios-147",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG"
+],
+"note": ""
+},
+{
+"id": "ios-148",
+"primary": "FEATURE",
+"codes": [
+"FEATURE"
+],
+"note": "friends' daily calorie view gone after update"
+},
+{
+"id": "ios-149",
+"primary": "FEATURE",
+"codes": [
+"FEATURE",
+"ADS"
+],
+"note": "offline logging; app needs internet"
+},
+{
+"id": "ios-150",
+"primary": "AI_UNSTABLE",
+"codes": [
+"AI_UNSTABLE",
+"AI_WRONG"
+],
+"note": "same yoghurt gives different calories each time"
+},
+{
+"id": "ios-151",
+"primary": "BUG",
+"codes": [
+"BUG",
+"REFUND"
+],
+"note": "paid yearly, app not opening for 10 days"
+},
+{
+"id": "ios-152",
+"primary": "PAYWALL",
+"codes": [
+"PAYWALL",
+"ONBOARD"
+],
+"note": ""
+},
+{
+"id": "ios-153",
+"primary": "LOCKED",
+"codes": [
+"LOCKED"
+],
+"note": "paid 479 TL for 3 months, Pro not enabled"
+},
+{
+"id": "ios-154",
+"primary": "DB_WRONG",
+"codes": [
+"DB_WRONG",
+"REFUND"
+],
+"note": ""
+},
+{
+"id": "ios-155",
+"primary": "LOGIN",
+"codes": [
+"LOGIN",
+"BUG"
+],
+"note": "subscribed, app errors and will not open"
+},
+{
+"id": "ios-156",
+"primary": "ADS",
+"codes": [
+"ADS"
+],
+"note": "premium upsell ads"
+},
+{
+"id": "ios-157",
+"primary": "AI_UNSTABLE",
+"codes": [
+"AI_UNSTABLE",
+"AI_WRONG"
+],
+"note": "same food differs daily; hummus read as fried chicken skin"
+},
+{
+"id": "ios-158",
+"primary": "UX",
+"codes": [
+"UX"
+],
+"note": "friends tab data wrong after update; wants rollback"
+},
+{
+"id": "ios-159",
+"primary": "UNITS",
+"codes": [
+"UNITS"
+],
+"note": "AI entries show no gram weight"
+},
+{
+"id": "ios-160",
+"primary": "CHARGE",
+"codes": [
+"CHARGE",
+"REFUND"
+],
+"note": "shown 30 TL/month (~400/yr), charged 959 TL"
+},
+{
+"id": "ios-161",
+"primary": "ADS",
+"codes": [
+"ADS",
+"FREE_CUT"
+],
+"note": "long ads after every button and meal; free use impossible"
+},
+{
+"id": "ios-162",
+"primary": "LOGIN",
+"codes": [
+"LOGIN",
+"SUPPORT"
+],
+"note": "paid Pro; Apple and Google sign-in fail; no reply"
+},
+{
+"id": "ios-163",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG"
+],
+"note": "photo recognition not working properly"
+},
+{
+"id": "ios-164",
+"primary": "LOCKED",
+"codes": [
+"LOCKED"
+],
+"note": "84% discount offer bought, Pro not unlocked"
+},
+{
+"id": "ios-165",
+"primary": "LOCKED",
+"codes": [
+"LOCKED"
+],
+"note": "paid 3 months, Pro not active"
+},
+{
+"id": "ios-166",
+"primary": "DB_WRONG",
+"codes": [
+"DB_WRONG",
+"REFUND"
+],
+"note": "calorie values unrealistic; no refund; suspects fake reviews"
+},
+{
+"id": "ios-167",
+"primary": "CHARGE",
+"codes": [
+"CHARGE",
+"SUPPORT"
+],
+"note": "yearly fee charged twice; cannot find support"
+},
+{
+"id": "ios-168",
+"primary": "LOCKED",
+"codes": [
+"LOCKED"
+],
+"note": "84% offer bought, Pro not unlocked, says plan already owned"
+},
+{
+"id": "ios-169",
+"primary": "ADS",
+"codes": [
+"ADS"
+],
+"note": "ads start on day 3, block meal logging"
+},
+{
+"id": "ios-170",
+"primary": "LOCKED",
+"codes": [
+"LOCKED",
+"SUPPORT",
+"ONBOARD"
+],
+"note": "Pro not active day after purchase; no support channel"
+},
+{
+"id": "ios-171",
+"primary": "CHARGE",
+"codes": [
+"CHARGE"
+],
+"note": "shown 80 TL, charged 1000 TL"
+},
+{
+"id": "ios-172",
+"primary": "BUG",
+"codes": [
+"BUG"
+],
+"note": "Pro user, recipe contents fail to load"
+},
+{
+"id": "ios-173",
+"primary": "LOCKED",
+"codes": [
+"LOCKED"
+],
+"note": "paid 3 months, redirected to purchase again"
+},
+{
+"id": "ios-174",
+"primary": "PAYWALL",
+"codes": [
+"PAYWALL",
+"ONBOARD"
+],
+"note": "dozens of questions before price revealed"
+},
+{
+"id": "ios-175",
+"primary": "UX",
+"codes": [
+"UX"
+],
+"note": "streak and splash screens after every entry, cannot disable"
+},
+{
+"id": "ios-176",
+"primary": "OTHER",
+"codes": [
+"OTHER"
+],
+"note": "streak reset after missed days, wants it kept"
+},
+{
+"id": "ios-177",
+"primary": "PAYWALL",
+"codes": [
+"PAYWALL",
+"ONBOARD"
+],
+"note": "listed as free; hour-long survey then must pay"
+},
+{
+"id": "ios-178",
+"primary": "UX",
+"codes": [
+"UX"
+],
+"note": "unskippable animations after every action"
+},
+{
+"id": "ios-179",
+"primary": "LOGIN",
+"codes": [
+"LOGIN",
+"SUPPORT"
+],
+"note": "yearly plan, logged out, Gmail sign-in rejected for months"
+},
+{
+"id": "ios-180",
+"primary": "ONBOARD",
+"codes": [
+"ONBOARD"
+],
+"note": "too many questions"
+},
+{
+"id": "ios-181",
+"primary": "LOCKED",
+"codes": [
+"LOCKED"
+],
+"note": "yearly plan active in App Store, Pro unusable"
+},
+{
+"id": "ios-182",
+"primary": "FEATURE",
+"codes": [
+"FEATURE",
+"MENU"
+],
+"note": "per-weekday calorie goals; two food databases at once; recipes outdated"
+},
+{
+"id": "ios-183",
+"primary": "FREE_CUT",
+"codes": [
+"FREE_CUT"
+],
+"note": "photo calorie scan is paid"
+},
+{
+"id": "ios-184",
+"primary": "LOGIN",
+"codes": [
+"LOGIN"
+],
+"note": "subscribed, cannot log in"
+},
+{
+"id": "ios-185",
+"primary": "LOCKED",
+"codes": [
+"LOCKED"
+],
+"note": "cancelled auto-renew, paid period access removed"
+},
+{
+"id": "ios-186",
+"primary": "CHARGE",
+"codes": [
+"CHARGE",
+"REFUND"
+],
+"note": "shown 80 TL/month, 959 TL charged at once"
+},
+{
+"id": "ios-187",
+"primary": "REFUND",
+"codes": [
+"REFUND"
+],
+"note": ""
+},
+{
+"id": "ios-188",
+"primary": "OTHER",
+"codes": [
+"OTHER"
+],
+"note": "remaining-calories display made user eat more"
+},
+{
+"id": "ios-189",
+"primary": "UX",
+"codes": [
+"UX"
+],
+"note": "interface too complicated"
+},
+{
+"id": "ios-190",
+"primary": "ONBOARD",
+"codes": [
+"ONBOARD"
+],
+"note": "15-20 questions keep appearing"
+},
+{
+"id": "ios-191",
+"primary": "BUG",
+"codes": [
+"BUG"
+],
+"note": "cannot open app during the day (4 May 2026)"
+},
+{
+"id": "ios-192",
+"primary": "BUG",
+"codes": [
+"BUG"
+],
+"note": "paid user, app not opening (4 May 2026)"
+},
+{
+"id": "ios-193",
+"primary": "BUG",
+"codes": [
+"BUG"
+],
+"note": "app not opening for two days, paid (4 May 2026)"
+},
+{
+"id": "ios-194",
+"primary": "BUG",
+"codes": [
+"BUG",
+"SUPPORT"
+],
+"note": "errors, freezes, then cannot enter; nobody to contact"
+},
+{
+"id": "ios-195",
+"primary": "BUG",
+"codes": [
+"BUG",
+"REFUND"
+],
+"note": "app not opening, paid 12 months (4 May 2026)"
+},
+{
+"id": "ios-196",
+"primary": "BUG",
+"codes": [
+"BUG"
+],
+"note": "app not opening (4 May 2026)"
+},
+{
+"id": "ios-197",
+"primary": "BUG",
+"codes": [
+"BUG"
+],
+"note": "app not opening all day (4 May 2026)"
+},
+{
+"id": "ios-198",
+"primary": "BUG",
+"codes": [
+"BUG"
+],
+"note": "not opening, not saving, errors"
+},
+{
+"id": "ios-199",
+"primary": "BUG",
+"codes": [
+"BUG"
+],
+"note": "app not opening (4 May 2026)"
+},
+{
+"id": "ios-200",
+"primary": "BUG",
+"codes": [
+"BUG"
+],
+"note": "app stopped opening after paying (4 May 2026)"
+},
+{
+"id": "play-001",
+"primary": "UNITS",
+"codes": [
+"UNITS"
+],
+"note": "wants piece and household units (matchbox, handful), not only grams"
+},
+{
+"id": "play-002",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG",
+"UNITS"
+],
+"note": "photo 374 vs weighed 780 kcal; cannot correct grams on AI result"
+},
+{
+"id": "play-003",
+"primary": "ADS",
+"codes": [
+"ADS"
+],
+"note": "Pro upsell screen on every action"
+},
+{
+"id": "play-004",
+"primary": "PLAN",
+"codes": [
+"PLAN"
+],
+"note": "insights warn when over target, never when under-eating"
+},
+{
+"id": "play-005",
+"primary": "PRIVACY",
+"codes": [
+"PRIVACY"
+],
+"note": "data leak exposed user information"
+},
+{
+"id": "play-006",
+"primary": "ONBOARD",
+"codes": [
+"ONBOARD"
+],
+"note": "constant motivational questions"
+},
+{
+"id": "play-007",
+"primary": "ONBOARD",
+"codes": [
+"ONBOARD"
+],
+"note": ""
+},
+{
+"id": "play-008",
+"primary": "PRIVACY",
+"codes": [
+"PRIVACY"
+],
+"note": "poor security, no details"
+},
+{
+"id": "play-009",
+"primary": "UX",
+"codes": [
+"UX"
+],
+"note": "confusing, like a labyrinth"
+},
+{
+"id": "play-010",
+"primary": "ONBOARD",
+"codes": [
+"ONBOARD"
+],
+"note": "45 questions"
+},
+{
+"id": "play-011",
+"primary": "ONBOARD",
+"codes": [
+"ONBOARD"
+],
+"note": ""
+},
+{
+"id": "play-012",
+"primary": "SYNC",
+"codes": [
+"SYNC"
+],
+"note": "burned calories and steps stopped after update"
+},
+{
+"id": "play-013",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG",
+"AI_UNSTABLE"
+],
+"note": "same dish photographed twice, different calories"
+},
+{
+"id": "play-014",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG"
+],
+"note": "500 g dolma and 200 g pilav both 250-300 kcal"
+},
+{
+"id": "play-015",
+"primary": "ONBOARD",
+"codes": [
+"ONBOARD"
+],
+"note": ""
+},
+{
+"id": "play-016",
+"primary": "CHARGE",
+"codes": [
+"CHARGE"
+],
+"note": "daily attempts to charge 480 TL despite yearly plan"
+},
+{
+"id": "play-017",
+"primary": "PAYWALL",
+"codes": [
+"PAYWALL",
+"ONBOARD"
+],
+"note": "half hour of questions then payment"
+},
+{
+"id": "play-018",
+"primary": "BUG",
+"codes": [
+"BUG"
+],
+"note": "3-day Pro ticket reward lasts only 1 day"
+},
+{
+"id": "play-019",
+"primary": "BUG",
+"codes": [
+"BUG",
+"REFUND"
+],
+"note": "paid; constant check-your-internet error"
+},
+{
+"id": "play-020",
+"primary": "REFUND",
+"codes": [
+"REFUND",
+"AI_WRONG"
+],
+"note": "no refund after cancelling"
+},
+{
+"id": "play-021",
+"primary": "DB_WRONG",
+"codes": [
+"DB_WRONG"
+],
+"note": "duplicate entries; wants one standard value per food"
+},
+{
+"id": "play-022",
+"primary": "LOGIN",
+"codes": [
+"LOGIN"
+],
+"note": "paid 12 months; Google sign-in fails"
+},
+{
+"id": "play-023",
+"primary": "DB_WRONG",
+"codes": [
+"DB_WRONG",
+"UX"
+],
+"note": "calorie values wrong; silly screens pop up"
+},
+{
+"id": "play-024",
+"primary": "PAYWALL",
+"codes": [
+"PAYWALL",
+"ONBOARD"
+],
+"note": ""
+},
+{
+"id": "play-025",
+"primary": "ONBOARD",
+"codes": [
+"ONBOARD",
+"FREE_CUT"
+],
+"note": "returning users re-questioned (why back, what changed)"
+},
+{
+"id": "play-026",
+"primary": "LOGIN",
+"codes": [
+"LOGIN",
+"REFUND"
+],
+"note": "paid 3 months, login error, password reset fails"
+},
+{
+"id": "play-027",
+"primary": "ONBOARD",
+"codes": [
+"ONBOARD",
+"AI_WRONG",
+"DB_MISSING"
+],
+"note": "100 questions; searched foods not found (unspecified)"
+},
+{
+"id": "play-028",
+"primary": "ADS",
+"codes": [
+"ADS"
+],
+"note": "7 ads for a 2-minute entry"
+},
+{
+"id": "play-029",
+"primary": "PLAN",
+"codes": [
+"PLAN"
+],
+"note": "shows 0 kcal burned, ignores resting burn; deficit wrong"
+},
+{
+"id": "play-030",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG"
+],
+"note": "350 kcal breakfast read as 738; removing items raised it"
+},
+{
+"id": "play-031",
+"primary": "AI_UNSTABLE",
+"codes": [
+"AI_UNSTABLE",
+"REFUND",
+"SYNC"
+],
+"note": "780 then 385 kcal; 480 TL not refunded; few step sources"
+},
+{
+"id": "play-032",
+"primary": "DB_WRONG",
+"codes": [
+"DB_WRONG",
+"UNITS",
+"AI_WRONG"
+],
+"note": "duplicate entries; grams instead of pieces"
+},
+{
+"id": "play-033",
+"primary": "PAYWALL",
+"codes": [
+"PAYWALL",
+"ONBOARD"
+],
+"note": "150 questions before paid app opens"
+},
+{
+"id": "play-034",
+"primary": "SYNC",
+"codes": [
+"SYNC",
+"SUPPORT"
+],
+"note": "stopped sending calories to Google Health via Health Connect"
+},
+{
+"id": "play-035",
+"primary": "DB_WRONG",
+"codes": [
+"DB_WRONG"
+],
+"note": "carb values wrong (30 vs 9 elsewhere)"
+},
+{
+"id": "play-036",
+"primary": "PAYWALL",
+"codes": [
+"PAYWALL"
+],
+"note": "took personal data then asked for money; wants trial"
+},
+{
+"id": "play-037",
+"primary": "REFUND",
+"codes": [
+"REFUND"
+],
+"note": "prepaid, cancelled within a month, remainder not refunded"
+},
+{
+"id": "play-038",
+"primary": "PAYWALL",
+"codes": [
+"PAYWALL",
+"ONBOARD"
+],
+"note": "20 minutes of questions for a paid app"
+},
+{
+"id": "play-039",
+"primary": "LOGIN",
+"codes": [
+"LOGIN"
+],
+"note": "bought, login error or check-internet message"
+},
+{
+"id": "play-040",
+"primary": "FREE_CUT",
+"codes": [
+"FREE_CUT"
+],
+"note": "was usable without Premium, now not"
+},
+{
+"id": "play-041",
+"primary": "PLAN",
+"codes": [
+"PLAN",
+"FREE_CUT"
+],
+"note": "app refuses goal weight as too low; photo scan is premium"
+},
+{
+"id": "play-042",
+"primary": "LANG",
+"codes": [
+"LANG"
+],
+"note": "language changed by itself, cannot switch back to Turkish"
+},
+{
+"id": "play-043",
+"primary": "CHARGE",
+"codes": [
+"CHARGE",
+"REFUND"
+],
+"note": "renewed after cancellation without consent"
+},
+{
+"id": "play-044",
+"primary": "CHARGE",
+"codes": [
+"CHARGE",
+"REFUND"
+],
+"note": "480 TL charged despite cancelling"
+},
+{
+"id": "play-045",
+"primary": "ONBOARD",
+"codes": [
+"ONBOARD"
+],
+"note": "boring, inconsistent questions; quit before finishing"
+},
+{
+"id": "play-046",
+"primary": "PAYWALL",
+"codes": [
+"PAYWALL",
+"ONBOARD"
+],
+"note": "an hour of choices, then the price"
+},
+{
+"id": "play-047",
+"primary": "CHARGE",
+"codes": [
+"CHARGE"
+],
+"note": "renewed without asking, 420 TL"
+},
+{
+"id": "play-048",
+"primary": "ONBOARD",
+"codes": [
+"ONBOARD"
+],
+"note": "100 questions"
+},
+{
+"id": "play-049",
+"primary": "OTHER",
+"codes": [
+"OTHER"
+],
+"note": "tablet and phone treated as separate; no cross-device continuity"
+},
+{
+"id": "play-050",
+"primary": "ONBOARD",
+"codes": [
+"ONBOARD"
+],
+"note": "100 questions, then asked to sign in"
+},
+{
+"id": "play-051",
+"primary": "PAYWALL",
+"codes": [
+"PAYWALL",
+"ONBOARD"
+],
+"note": "price should be stated before the questions"
+},
+{
+"id": "play-052",
+"primary": "ONBOARD",
+"codes": [
+"ONBOARD"
+],
+"note": "100 questions before home page; returning user"
+},
+{
+"id": "play-053",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG",
+"FEATURE",
+"PLAN"
+],
+"note": "weekly/monthly deficit totals; insights ignore meal times"
+},
+{
+"id": "play-054",
+"primary": "LOGIN",
+"codes": [
+"LOGIN"
+],
+"note": "bought; Google sign-in fails claiming no internet"
+},
+{
+"id": "play-055",
+"primary": "ADS",
+"codes": [
+"ADS"
+],
+"note": "constant ads and pressure to pay"
+},
+{
+"id": "play-056",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG",
+"REFUND"
+],
+"note": "enginar read as pogaca, mercimek soup as yayla soup"
+},
+{
+"id": "play-057",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG"
+],
+"note": "pogaca read as bread"
+},
+{
+"id": "play-058",
+"primary": "ONBOARD",
+"codes": [
+"ONBOARD"
+],
+"note": "45 minutes of questions"
+},
+{
+"id": "play-059",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG"
+],
+"note": "cannot tell kuru fasulye from nohut"
+},
+{
+"id": "play-060",
+"primary": "DB_WRONG",
+"codes": [
+"DB_WRONG"
+],
+"note": "different calories shown for some foods"
+},
+{
+"id": "play-061",
+"primary": "CHARGE",
+"codes": [
+"CHARGE",
+"REFUND"
+],
+"note": "3-month plan auto-renewed without permission"
+},
+{
+"id": "play-062",
+"primary": "ONBOARD",
+"codes": [
+"ONBOARD"
+],
+"note": ""
+},
+{
+"id": "play-063",
+"primary": "PAYWALL",
+"codes": [
+"PAYWALL",
+"ONBOARD"
+],
+"note": "15 minutes of questions, then paid"
+},
+{
+"id": "play-064",
+"primary": "REFUND",
+"codes": [
+"REFUND"
+],
+"note": "accidental purchase cancelled same day, not refunded"
+},
+{
+"id": "play-065",
+"primary": "DB_WRONG",
+"codes": [
+"DB_WRONG",
+"PLAN"
+],
+"note": "daily calorie target also wrong"
+},
+{
+"id": "play-066",
+"primary": "MENU",
+"codes": [
+"MENU"
+],
+"note": "wants pork recipes removed"
+},
+{
+"id": "play-067",
+"primary": "BUG",
+"codes": [
+"BUG"
+],
+"note": "premium user, app not opening for 2 days, streak lost"
+},
+{
+"id": "play-068",
+"primary": "BUG",
+"codes": [
+"BUG",
+"PRICE"
+],
+"note": "3-day Pro ticket bought with diamonds vanishes on restart"
+},
+{
+"id": "play-069",
+"primary": "PAYWALL",
+"codes": [
+"PAYWALL",
+"ONBOARD"
+],
+"note": "500 questions then a discount offer"
+},
+{
+"id": "play-070",
+"primary": "FREE_CUT",
+"codes": [
+"FREE_CUT"
+],
+"note": "photo scan needs premium"
+},
+{
+"id": "play-071",
+"primary": "PAYWALL",
+"codes": [
+"PAYWALL"
+],
+"note": "took all personal data, then showed the fee"
+},
+{
+"id": "play-072",
+"primary": "AI_FAIL",
+"codes": [
+"AI_FAIL"
+],
+"note": "photo analysis hangs for minutes"
+},
+{
+"id": "play-073",
+"primary": "FEATURE",
+"codes": [
+"FEATURE",
+"DB_MISSING"
+],
+"note": "custom day cut-off (log after midnight); food library incomplete (unspecified)"
+},
+{
+"id": "play-074",
+"primary": "SYNC",
+"codes": [
+"SYNC"
+],
+"note": "Mi Fitness not supported"
+},
+{
+"id": "play-075",
+"primary": "BUG",
+"codes": [
+"BUG"
+],
+"note": "bought, app will not open, freezes"
+},
+{
+"id": "play-076",
+"primary": "PAYWALL",
+"codes": [
+"PAYWALL",
+"ONBOARD"
+],
+"note": ""
+},
+{
+"id": "play-077",
+"primary": "LOGIN",
+"codes": [
+"LOGIN"
+],
+"note": "error on login"
+},
+{
+"id": "play-078",
+"primary": "BUG",
+"codes": [
+"BUG"
+],
+"note": "app not opening for hours"
+},
+{
+"id": "play-079",
+"primary": "BUG",
+"codes": [
+"BUG",
+"SUPPORT"
+],
+"note": "paid, app not opening, no contact found"
+},
+{
+"id": "play-080",
+"primary": "LOCKED",
+"codes": [
+"LOCKED"
+],
+"note": "prepaid to August 2027, app shows no membership"
+},
+{
+"id": "play-081",
+"primary": "NONE",
+"codes": [
+"NONE"
+],
+"note": ""
+},
+{
+"id": "play-082",
+"primary": "BUG",
+"codes": [
+"BUG"
+],
+"note": "app not opening"
+},
+{
+"id": "play-083",
+"primary": "BUG",
+"codes": [
+"BUG"
+],
+"note": "1-year plan, app no longer opens"
+},
+{
+"id": "play-084",
+"primary": "ONBOARD",
+"codes": [
+"ONBOARD",
+"BUG"
+],
+"note": "endless questions, app never opened"
+},
+{
+"id": "play-085",
+"primary": "BUG",
+"codes": [
+"BUG"
+],
+"note": "Pro user, stuck on black splash screen for 2 days"
+},
+{
+"id": "play-086",
+"primary": "PAYWALL",
+"codes": [
+"PAYWALL",
+"ONBOARD"
+],
+"note": ""
+},
+{
+"id": "play-087",
+"primary": "LOGIN",
+"codes": [
+"LOGIN"
+],
+"note": "could not get in at all"
+},
+{
+"id": "play-088",
+"primary": "AI_UNSTABLE",
+"codes": [
+"AI_UNSTABLE"
+],
+"note": "same food 100 kcal one time, 200 another"
+},
+{
+"id": "play-089",
+"primary": "FREE_CUT",
+"codes": [
+"FREE_CUT"
+],
+"note": "AI photo scan became paid"
+},
+{
+"id": "play-090",
+"primary": "ADS",
+"codes": [
+"ADS"
+],
+"note": "ads and purchase screens for every small entry"
+},
+{
+"id": "play-091",
+"primary": "PAYWALL",
+"codes": [
+"PAYWALL",
+"ONBOARD"
+],
+"note": "price shown only at the end"
+},
+{
+"id": "play-092",
+"primary": "LOGIN",
+"codes": [
+"LOGIN"
+],
+"note": "bought, connection error on login"
+},
+{
+"id": "play-093",
+"primary": "UX",
+"codes": [
+"UX"
+],
+"note": "Turkish food search poor: mercimek returns dishes, not lentils"
+},
+{
+"id": "play-094",
+"primary": "BUG",
+"codes": [
+"BUG"
+],
+"note": "app not opening after update, has membership"
+},
+{
+"id": "play-095",
+"primary": "CHARGE",
+"codes": [
+"CHARGE",
+"REFUND"
+],
+"note": "shown 250 TL, charged 900 TL"
+},
+{
+"id": "play-096",
+"primary": "FREE_CUT",
+"codes": [
+"FREE_CUT",
+"AI_LIMIT"
+],
+"note": "free calorie-scan tries ran out, then Pro required"
+},
+{
+"id": "play-097",
+"primary": "BUG",
+"codes": [
+"BUG",
+"REFUND"
+],
+"note": "premium user, app will not open"
+},
+{
+"id": "play-098",
+"primary": "UX",
+"codes": [
+"UX",
+"FEATURE"
+],
+"note": "quick add merged into voice/text AI entry after update"
+},
+{
+"id": "play-099",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG"
+],
+"note": "cannot tell what foods are"
+},
+{
+"id": "play-100",
+"primary": "OTHER",
+"codes": [
+"OTHER"
+],
+"note": "minimum weight 35 kg and age limit block young user"
+},
+{
+"id": "play-101",
+"primary": "CHARGE",
+"codes": [
+"CHARGE",
+"LOGIN",
+"REFUND"
+],
+"note": "12-month fee charged while browsing; then cannot log in"
+},
+{
+"id": "play-102",
+"primary": "FEATURE",
+"codes": [
+"FEATURE"
+],
+"note": "screen to update current weight and log progress"
+},
+{
+"id": "play-103",
+"primary": "UX",
+"codes": [
+"UX",
+"AI_WRONG",
+"FEATURE"
+],
+"note": "manual quick add replaced by AI entry"
+},
+{
+"id": "play-104",
+"primary": "ADS",
+"codes": [
+"ADS",
+"BUG"
+],
+"note": "ads and constant loading"
+},
+{
+"id": "play-105",
+"primary": "FEATURE",
+"codes": [
+"FEATURE"
+],
+"note": "cannot view previous day's entries; no goals"
+},
+{
+"id": "play-106",
+"primary": "NONE",
+"codes": [
+"NONE"
+],
+"note": ""
+},
+{
+"id": "play-107",
+"primary": "ADS",
+"codes": [
+"ADS"
+],
+"note": "subscription upsell after every entry; returning to FatSecret"
+},
+{
+"id": "play-108",
+"primary": "REFUND",
+"codes": [
+"REFUND"
+],
+"note": ""
+},
+{
+"id": "play-109",
+"primary": "LOGIN",
+"codes": [
+"LOGIN"
+],
+"note": "paid; e-mail login failed, data transfer failed, data deleted"
+},
+{
+"id": "play-110",
+"primary": "ONBOARD",
+"codes": [
+"ONBOARD"
+],
+"note": ""
+},
+{
+"id": "play-111",
+"primary": "DB_WRONG",
+"codes": [
+"DB_WRONG"
+],
+"note": "recipe nutrition wrong: yoghurt-milk-blueberry shows 45 g protein"
+},
+{
+"id": "play-112",
+"primary": "PAYWALL",
+"codes": [
+"PAYWALL",
+"ONBOARD"
+],
+"note": "20-minute intro, then photo scan is paid"
+},
+{
+"id": "play-113",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG"
+],
+"note": ""
+},
+{
+"id": "play-114",
+"primary": "UX",
+"codes": [
+"UX",
+"FREE_CUT"
+],
+"note": "pop-ups after every food; must reselect meal each time"
+},
+{
+"id": "play-115",
+"primary": "ADS",
+"codes": [
+"ADS"
+],
+"note": "40-second unskippable ads"
+},
+{
+"id": "play-116",
+"primary": "ADS",
+"codes": [
+"ADS",
+"ONBOARD"
+],
+"note": "20-minute survey then ads"
+},
+{
+"id": "play-117",
+"primary": "ADS",
+"codes": [
+"ADS"
+],
+"note": ""
+},
+{
+"id": "play-118",
+"primary": "FEATURE",
+"codes": [
+"FEATURE"
+],
+"note": "friends' calories no longer visible after update"
+},
+{
+"id": "play-119",
+"primary": "UX",
+"codes": [
+"UX"
+],
+"note": "15+ pop-up screens on every open"
+},
+{
+"id": "play-120",
+"primary": "NONE",
+"codes": [
+"NONE"
+],
+"note": ""
+},
+{
+"id": "play-121",
+"primary": "UX",
+"codes": [
+"UX"
+],
+"note": "bloated and gamified"
+},
+{
+"id": "play-122",
+"primary": "CHARGE",
+"codes": [
+"CHARGE",
+"REFUND"
+],
+"note": "480 TL charged after 3-month plan ended and app deleted"
+},
+{
+"id": "play-123",
+"primary": "LOGIN",
+"codes": [
+"LOGIN",
+"REFUND"
+],
+"note": "paid; false no-internet error blocks entry"
+},
+{
+"id": "play-124",
+"primary": "BUG",
+"codes": [
+"BUG",
+"NOTIF"
+],
+"note": "paid; items not added, connection errors, slow start"
+},
+{
+"id": "play-125",
+"primary": "FEATURE",
+"codes": [
+"FEATURE"
+],
+"note": "correct AI photo result by describing contents and amounts"
+},
+{
+"id": "play-126",
+"primary": "ADS",
+"codes": [
+"ADS",
+"OTHER"
+],
+"note": "paid to escape ads; dislikes new app icon"
+},
+{
+"id": "play-127",
+"primary": "NONE",
+"codes": [
+"NONE"
+],
+"note": ""
+},
+{
+"id": "play-128",
+"primary": "ADS",
+"codes": [
+"ADS"
+],
+"note": "ads block adding anything; prefers FatSecret"
+},
+{
+"id": "play-129",
+"primary": "LOCKED",
+"codes": [
+"LOCKED"
+],
+"note": "cancelled auto-renew, paid year removed"
+},
+{
+"id": "play-130",
+"primary": "BUG",
+"codes": [
+"BUG"
+],
+"note": "Start button unresponsive on General Mobile GM24 Pro"
+},
+{
+"id": "play-131",
+"primary": "FREE_CUT",
+"codes": [
+"FREE_CUT",
+"DB_MISSING",
+"BUG"
+],
+"note": "some dishes missing (unspecified); 1 L water logged as 2 L"
+},
+{
+"id": "play-132",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG",
+"DB_WRONG",
+"BUG"
+],
+"note": "camera results inaccurate; edit sometimes errors"
+},
+{
+"id": "play-133",
+"primary": "CHARGE",
+"codes": [
+"CHARGE"
+],
+"note": "shown 24.99 TL for 12 months, charged 308 TL"
+},
+{
+"id": "play-134",
+"primary": "ADS",
+"codes": [
+"ADS"
+],
+"note": "ad on every item; back button triggers ad"
+},
+{
+"id": "play-135",
+"primary": "ADS",
+"codes": [
+"ADS"
+],
+"note": "ad after every save, pushes premium"
+},
+{
+"id": "play-136",
+"primary": "LOCKED",
+"codes": [
+"LOCKED"
+],
+"note": "paid via Google Play, purchase not showing"
+},
+{
+"id": "play-137",
+"primary": "UX",
+"codes": [
+"UX"
+],
+"note": "commitment pledges and nagging mascot"
+},
+{
+"id": "play-138",
+"primary": "ONBOARD",
+"codes": [
+"ONBOARD"
+],
+"note": "5-minute onboarding before app can be tried"
+},
+{
+"id": "play-139",
+"primary": "ONBOARD",
+"codes": [
+"ONBOARD"
+],
+"note": "wants skippable survey; forced wheel spins; account required"
+},
+{
+"id": "play-140",
+"primary": "REFUND",
+"codes": [
+"REFUND"
+],
+"note": "yearly fee taken upfront, cancelled, wants refund"
+},
+{
+"id": "play-141",
+"primary": "AI_FAIL",
+"codes": [
+"AI_FAIL"
+],
+"note": "AI camera hangs for hours"
+},
+{
+"id": "play-142",
+"primary": "PRICE",
+"codes": [
+"PRICE",
+"FEATURE",
+"AI_WRONG"
+],
+"note": "smart scale integration; AI assistant to consult"
+},
+{
+"id": "play-143",
+"primary": "FEATURE",
+"codes": [
+"FEATURE"
+],
+"note": "friends' nutrition values hidden after update"
+},
+{
+"id": "play-144",
+"primary": "LOCKED",
+"codes": [
+"LOCKED"
+],
+"note": "cancelled auto-renew after a month, paid year cut off"
+},
+{
+"id": "play-145",
+"primary": "LOGIN",
+"codes": [
+"LOGIN"
+],
+"note": "Google sign-in fails"
+},
+{
+"id": "play-146",
+"primary": "UNITS",
+"codes": [
+"UNITS",
+"AI_WRONG"
+],
+"note": "water only one glass size; photo ignores quantity"
+},
+{
+"id": "play-147",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG"
+],
+"note": "AI struggles with clear food photos"
+},
+{
+"id": "play-148",
+"primary": "REFUND",
+"codes": [
+"REFUND",
+"AI_WRONG"
+],
+"note": "Pro made no difference"
+},
+{
+"id": "play-149",
+"primary": "UX",
+"codes": [
+"UX",
+"AI_WRONG",
+"REFUND"
+],
+"note": "laggy animations and motivation texts; manual entry painful"
+},
+{
+"id": "play-150",
+"primary": "ONBOARD",
+"codes": [
+"ONBOARD"
+],
+"note": "no skip for tutorial"
+},
+{
+"id": "play-151",
+"primary": "ADS",
+"codes": [
+"ADS"
+],
+"note": "ad on every action; some unskippable"
+},
+{
+"id": "play-152",
+"primary": "CHARGE",
+"codes": [
+"CHARGE"
+],
+"note": "chose monthly ~80 TL, charged yearly ~900 TL"
+},
+{
+"id": "play-153",
+"primary": "ONBOARD",
+"codes": [
+"ONBOARD"
+],
+"note": ""
+},
+{
+"id": "play-154",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG",
+"PAYWALL"
+],
+"note": "plums and apricots overcounted; no free trial to check accuracy"
+},
+{
+"id": "play-155",
+"primary": "FEATURE",
+"codes": [
+"FEATURE",
+"SYNC"
+],
+"note": "repeat previous meal; step counter counts 3x too many"
+},
+{
+"id": "play-156",
+"primary": "FEATURE",
+"codes": [
+"FEATURE"
+],
+"note": "friends' calories hidden in new version, only streak shown"
+},
+{
+"id": "play-157",
+"primary": "REFUND",
+"codes": [
+"REFUND",
+"SUPPORT"
+],
+"note": "does not want to pay for unused app; no reply"
+},
+{
+"id": "play-158",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG"
+],
+"note": "small cucumber shown as 175 kcal"
+},
+{
+"id": "play-159",
+"primary": "FEATURE",
+"codes": [
+"FEATURE"
+],
+"note": "bring back following friends"
+},
+{
+"id": "play-160",
+"primary": "LOGIN",
+"codes": [
+"LOGIN",
+"SUPPORT"
+],
+"note": "paid; e-mail and Google sign-in fail; no contact"
+},
+{
+"id": "play-161",
+"primary": "NONE",
+"codes": [
+"NONE"
+],
+"note": ""
+},
+{
+"id": "play-162",
+"primary": "CHARGE",
+"codes": [
+"CHARGE",
+"REFUND"
+],
+"note": "959 TL charged without permission"
+},
+{
+"id": "play-163",
+"primary": "PRICE",
+"codes": [
+"PRICE"
+],
+"note": "1000 TL wasted; Gemini does the same"
+},
+{
+"id": "play-164",
+"primary": "UX",
+"codes": [
+"UX"
+],
+"note": "updates over last 1.5 years ruined it"
+},
+{
+"id": "play-165",
+"primary": "LOGIN",
+"codes": [
+"LOGIN",
+"BUG"
+],
+"note": "purchased; Data not loaded error blocks access"
+},
+{
+"id": "play-166",
+"primary": "DB_WRONG",
+"codes": [
+"DB_WRONG",
+"AI_WRONG"
+],
+"note": ""
+},
+{
+"id": "play-167",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG",
+"DB_WRONG"
+],
+"note": "many conflicting calorie entries for same food"
+},
+{
+"id": "play-168",
+"primary": "DB_WRONG",
+"codes": [
+"DB_WRONG"
+],
+"note": ""
+},
+{
+"id": "play-169",
+"primary": "PAYWALL",
+"codes": [
+"PAYWALL"
+],
+"note": "everything is paid"
+},
+{
+"id": "play-170",
+"primary": "PAYWALL",
+"codes": [
+"PAYWALL",
+"ONBOARD"
+],
+"note": "unclosable discount wheel; rating prompt before use; no skip"
+},
+{
+"id": "play-171",
+"primary": "FREE_CUT",
+"codes": [
+"FREE_CUT",
+"ADS"
+],
+"note": "scan and fasting tracker paid; Pro upsell and discount wheel"
+},
+{
+"id": "play-172",
+"primary": "ADS",
+"codes": [
+"ADS"
+],
+"note": ""
+},
+{
+"id": "play-173",
+"primary": "AI_WRONG",
+"codes": [
+"AI_WRONG"
+],
+"note": "AI camera needs improvement"
+},
+{
+"id": "play-174",
+"primary": "PAYWALL",
+"codes": [
+"PAYWALL",
+"ONBOARD"
+],
+"note": "an hour of survey then payment"
+},
+{
+"id": "play-175",
+"primary": "PAYWALL",
+"codes": [
+"PAYWALL",
+"ONBOARD"
+],
+"note": "half-hour survey then payment"
+},
+{
+"id": "play-176",
+"primary": "AI_UNSTABLE",
+"codes": [
+"AI_UNSTABLE",
+"AI_WRONG"
+],
+"note": "photo analysis inconsistent, misdetects products"
+},
+{
+"id": "play-177",
+"primary": "LOCKED",
+"codes": [
+"LOCKED"
+],
+"note": "bought Pro, still asked to upgrade, photo locked"
+},
+{
+"id": "play-178",
+"primary": "ADS",
+"codes": [
+"ADS"
+],
+"note": "too many ads; praises Turkish product coverage"
+},
+{
+"id": "play-179",
+"primary": "CHARGE",
+"codes": [
+"CHARGE",
+"REFUND"
+],
+"note": "expected monthly, yearly charged; not refunded after cancelling"
+},
+{
+"id": "play-180",
+"primary": "PRICE",
+"codes": [
+"PRICE",
+"AI_WRONG",
+"DB_MISSING"
+],
+"note": "home-made shake not in list, cannot be calculated"
+},
+{
+"id": "play-181",
+"primary": "AI_FAIL",
+"codes": [
+"AI_FAIL"
+],
+"note": "camera does not detect the plate"
+},
+{
+"id": "play-182",
+"primary": "NOTIF",
+"codes": [
+"NOTIF",
+"SUPPORT"
+],
+"note": "no notifications arrive; only automated e-mail replies"
+},
+{
+"id": "play-183",
+"primary": "DB_WRONG",
+"codes": [
+"DB_WRONG"
+],
+"note": "many product options with conflicting calories"
+},
+{
+"id": "play-184",
+"primary": "LOGIN",
+"codes": [
+"LOGIN"
+],
+"note": "bought; data-could-not-be-loaded error on login"
+},
+{
+"id": "play-185",
+"primary": "REFUND",
+"codes": [
+"REFUND"
+],
+"note": "accidental Pro purchase, refund refused"
+},
+{
+"id": "play-186",
+"primary": "UX",
+"codes": [
+"UX"
+],
+"note": "celebration animations waste time"
+},
+{
+"id": "play-187",
+"primary": "ADS",
+"codes": [
+"ADS"
+],
+"note": "ad after every meal entry"
+},
+{
+"id": "play-188",
+"primary": "PAYWALL",
+"codes": [
+"PAYWALL",
+"ONBOARD"
+],
+"note": ""
+},
+{
+"id": "play-189",
+"primary": "ADS",
+"codes": [
+"ADS"
+],
+"note": "AI/Pro ads after every food and meal entry"
+},
+{
+"id": "play-190",
+"primary": "ADS",
+"codes": [
+"ADS"
+],
+"note": ""
+},
+{
+"id": "play-191",
+"primary": "LOGIN",
+"codes": [
+"LOGIN"
+],
+"note": "paid; stuck on Google/e-mail login page"
+},
+{
+"id": "play-192",
+"primary": "ONBOARD",
+"codes": [
+"ONBOARD"
+],
+"note": "5 minutes of questions"
+},
+{
+"id": "play-193",
+"primary": "UX",
+"codes": [
+"UX"
+],
+"note": "questions on every open after updates; dislikes devil-like mascot"
+},
+{
+"id": "play-194",
+"primary": "CHARGE",
+"codes": [
+"CHARGE"
+],
+"note": "app said payment failed but money was taken"
+},
+{
+"id": "play-195",
+"primary": "LOGIN",
+"codes": [
+"LOGIN"
+],
+"note": "paid; Google sign-in gives data-not-loaded error"
+},
+{
+"id": "play-196",
+"primary": "OTHER",
+"codes": [
+"OTHER"
+],
+"note": "regained lost weight within a week"
+},
+{
+"id": "play-197",
+"primary": "FEATURE",
+"codes": [
+"FEATURE",
+"DB_WRONG"
+],
+"note": "fibre on main macros; quick entry for known kcal/macros"
+},
+{
+"id": "play-198",
+"primary": "DB_WRONG",
+"codes": [
+"DB_WRONG",
+"UNITS"
+],
+"note": "no spoon or piece units; duplicate entries differ"
+},
+{
+"id": "play-199",
+"primary": "UX",
+"codes": [
+"UX",
+"DB_MISSING"
+],
+"note": "cannot find dishes (unspecified); recommends FatSecret"
+},
+{
+"id": "play-200",
+"primary": "BUG",
+"codes": [
+"BUG"
+],
+"note": "on-a-break error for 2 days, paid (5 May 2026)"
+}
+]
