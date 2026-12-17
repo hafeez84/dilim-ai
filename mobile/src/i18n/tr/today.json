@@ -1,0 +1,58 @@
+{
+  "hello": "Merhaba {{name}}",
+  "helloNoName": "Merhaba",
+  "welcome": "Hoş geldin {{name}}",
+  "welcomeNoName": "Hoş geldin",
+  "streak": {
+    "one": "{{count}} gün",
+    "other": "{{count}} gün",
+    "label": "{{count}} günlük seri, rozetleri gör",
+    "none": "Seri henüz başlamadı, rozetleri gör"
+  },
+  "profile": "Profil",
+  "dayCard": "Günün detayını aç",
+  "eaten": "kcal alındı",
+  "left": "kcal kaldı",
+  "target": "hedef",
+  "ring": "Günlük kalorinin yüzde {{percent}} kadarı alındı",
+  "ringNone": "Henüz kalori alınmadı",
+  "macros": {
+    "protein": "Protein",
+    "carbs": "Karbonhidrat",
+    "fat": "Yağ",
+    "unit": "g"
+  },
+  "next": {
+    "breakfast": "Kahvaltı zamanı",
+    "lunch": "Öğle yemeği zamanı",
+    "snack": "Ara öğün zamanı",
+    "dinner": "Akşam yemeği zamanı",
+    "body": "Yemeden önce tabağını çek. Bu öğün için bütçen {{budget}} kcal."
+  },
+  "first": {
+    "title": "İlk öğününü kaydedelim",
+    "body": "Yemeden önce tabağını çek, ne kadarını yiyeceğini söyleyeyim. İlk önerin ücretsiz."
+  },
+  "snap": "Tabağı çek",
+  "meals": "Bugünkü öğünler",
+  "empty": "Henüz öğün yok. Tabağını çektiğinde burada görünür.",
+  "mealSubtitle": "{{slot}} · {{time}}",
+  "kcal": "{{value}} kcal",
+  "slots": {
+    "breakfast": "Kahvaltı",
+    "lunch": "Öğle",
+    "snack": "Ara öğün",
+    "dinner": "Akşam",
+    "evening_snack": "Gece",
+    "iftar": "İftar",
+    "sahur": "Sahur"
+  },
+  "tabs": {
+    "today": "Bugün",
+    "menu": "Menü",
+    "progress": "İlerleme",
+    "dietitian": "Diyetisyen",
+    "add": "Ekle",
+    "bar": "Ana menü"
+  }
+}

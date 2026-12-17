@@ -1,0 +1,58 @@
+{
+  "hello": "Hello {{name}}",
+  "helloNoName": "Hello",
+  "welcome": "Welcome {{name}}",
+  "welcomeNoName": "Welcome",
+  "streak": {
+    "one": "{{count}} day",
+    "other": "{{count}} days",
+    "label": "{{count}}-day streak, see badges",
+    "none": "Streak not started yet, see badges"
+  },
+  "profile": "Profile",
+  "dayCard": "Open the day's details",
+  "eaten": "kcal eaten",
+  "left": "kcal left",
+  "target": "target",
+  "ring": "{{percent}} percent of the daily calories eaten",
+  "ringNone": "No calories eaten yet",
+  "macros": {
+    "protein": "Protein",
+    "carbs": "Carbs",
+    "fat": "Fat",
+    "unit": "g"
+  },
+  "next": {
+    "breakfast": "Time for breakfast",
+    "lunch": "Time for lunch",
+    "snack": "Time for a snack",
+    "dinner": "Time for dinner",
+    "body": "Snap your plate before you eat. Your budget for this meal is {{budget}} kcal."
+  },
+  "first": {
+    "title": "Let's log your first meal",
+    "body": "Snap your plate before you eat and I'll tell you how much of it to eat. Your first advice is free."
+  },
+  "snap": "Snap the plate",
+  "meals": "Today's meals",
+  "empty": "No meals yet. They show up here once you snap your plate.",
+  "mealSubtitle": "{{slot}} · {{time}}",
+  "kcal": "{{value}} kcal",
+  "slots": {
+    "breakfast": "Breakfast",
+    "lunch": "Lunch",
+    "snack": "Snack",
+    "dinner": "Dinner",
+    "evening_snack": "Night",
+    "iftar": "Iftar",
+    "sahur": "Suhoor"
+  },
+  "tabs": {
+    "today": "Today",
+    "menu": "Menu",
+    "progress": "Progress",
+    "dietitian": "Dietitian",
+    "add": "Add",
+    "bar": "Main menu"
+  }
+}

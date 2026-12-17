@@ -48,18 +48,18 @@ then `python3 scripts/shot.py --signin deniz-a@example.com <code>`.
 
 ## The usage limit
 
-The owner's rule: stop when the account's weekly usage reaches 50%. The session cannot see that
-figure by itself. `scripts/usage-statusline.py`, set as the Claude Code status line, writes it to
-`build-state/usage.json` (not committed) every 30 seconds:
+The owner's rule has three bands (see `HARNESS.md`): under 50% of the weekly limit Opus builders
+write the code; from 50% to 70% opencode's free models write it and Claude only reviews and
+verifies; over 70% the build stops. `python3 scripts/usage.py` prints the band and the figures.
 
-```json
-{"updated_at": 1797530000, "five_hour": {"used_percentage": 41.5, "resets_at": 1797540000}, "seven_day": {"used_percentage": 23.0, "resets_at": 1797900000}}
-```
+The figure comes from the Claude Code status line: `scripts/usage-statusline.py` writes
+`build-state/usage.json` (not committed) every 30 seconds. It was switched on in the owner's
+account settings (`~/.claude-work/settings.json`, key `statusLine`) on 17 December 2026 at the
+owner's word. A new account or machine needs the same entry (the script's header shows it).
 
-Before starting a package and at every hand-back the architect reads the file. `seven_day.used_percentage`
-of 50 or more: stop as `HARNESS.md` describes. File missing or `updated_at` older than ten
-minutes: the figure is unknown; say so to the owner and do not start large packages blind.
-**State on 17 December 2026: the status line is not switched on yet; the owner was asked.**
+First reading, 17 December 2026, 23:10: week 4% (resets Thursday 24 December, 21:00), five-hour
+session 24%. opencode 2.5.1 is installed; a free model (`opencode/big-pickle`) fixed a test bug
+in a scratch folder in 15 seconds, so the path works; no project package has run on it yet.
 
 ## Taking the build up in a new session
 

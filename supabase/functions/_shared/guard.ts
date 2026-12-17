@@ -150,7 +150,8 @@ export async function checkSubscription(userId: string, now = new Date()): Promi
   if (!active) throw new HttpError("subscription_required", "no active trial or subscription");
 }
 
-/** 429 `daily_limit` once the route's calls of the user's day in ai_calls reach its cap. */
+/** 429 `daily_limit` once the route's calls of the user's day in ai_calls reach its cap; the
+ * error carries the cap as `limit`, which the app shows (board 90). */
 export async function checkDailyCap(userId: string, route: Route, localDate: string) {
   const cap = config.dailyCaps[route];
   if (cap === undefined) return;
@@ -160,7 +161,9 @@ export async function checkDailyCap(userId: string, route: Route, localDate: str
   })
     .eq("user_id", userId).eq("route", route).eq("local_date", localDate);
   if (error) throw error;
-  if ((count ?? 0) >= cap) throw new HttpError("daily_limit", `${route}: ${cap} calls a day`);
+  if ((count ?? 0) >= cap) {
+    throw new HttpError("daily_limit", `${route}: ${cap} calls a day`, { limit: cap });
+  }
 }
 
 /** FR-162: true while the account's first plate advice is still free (free_advice_used false). */

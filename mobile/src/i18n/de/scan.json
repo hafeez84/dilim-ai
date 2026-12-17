@@ -1,0 +1,113 @@
+{
+  "slots": {
+    "breakfast": "Frühstück",
+    "lunch": "Mittagessen",
+    "snack": "Zwischenmahlzeit",
+    "dinner": "Abendessen",
+    "evening_snack": "Spätmahlzeit",
+    "iftar": "Iftar",
+    "sahur": "Sahur"
+  },
+  "close": "Schließen",
+  "back": "Zurück",
+  "typeMeal": "Mahlzeit stattdessen eintippen",
+  "camera": {
+    "tips": "Tipps zum Scannen",
+    "budget": "Budget {{kcal}} kcal",
+    "hint": "Der ganze Teller sollte im Bild sein",
+    "frame": "Kamerabild",
+    "plate": "Teller",
+    "barcode": "Barcode",
+    "label": "Etikett",
+    "shutter": "Foto aufnehmen",
+    "deniedTitle": "Kamerazugriff ist aus",
+    "deniedText": "Wir brauchen die Kamera, um die Speisen auf deinem Teller zu erkennen und dir Portionen vorzuschlagen.",
+    "openSettings": "Einstellungen öffnen"
+  },
+  "tips": {
+    "image": "Zeichnung eines Tellers mit Adana-Kebab",
+    "title": "Für den besten Scan",
+    "steady": "Halte das Handy ruhig",
+    "light": "Fotografiere bei gutem Licht",
+    "whole": "Zeig den ganzen Teller und was danebensteht",
+    "ok": "Verstanden"
+  },
+  "analysing": {
+    "cancel": "Abbrechen",
+    "photo": "Der fotografierte Teller",
+    "title": "Dein Teller wird angesehen",
+    "percent": "{{percent}} %",
+    "progress": "{{percent}} Prozent fertig",
+    "recognising": "Speisen werden erkannt",
+    "recognised": "Speisen erkannt",
+    "recognisedCount": "{{foods}} Speisen erkannt",
+    "portions": "Portionen werden gemessen",
+    "advice": "Deine Empfehlung wird vorbereitet",
+    "wait": "Das dauert ein paar Sekunden. Warte noch, bevor du anfängst zu essen."
+  },
+  "failed": {
+    "title": "Ich konnte den Teller nicht erkennen",
+    "text": "Das Foto ist vielleicht zu dunkel oder unscharf. Versuch es an einem helleren Ort noch einmal, mit dem ganzen Teller im Bild.",
+    "retake": "Neu aufnehmen"
+  },
+  "limit": {
+    "title": "Deine Teller-Scans für heute sind aufgebraucht",
+    "text": "Wir können höchstens {{scans}} Teller am Tag ansehen. Morgen kannst du wieder fotografieren. Trag heute einfach ein, was du isst.",
+    "today": "Zurück zu Heute"
+  },
+  "question": {
+    "titleTwo": "Bei zwei Dingen war ich mir nicht sicher",
+    "titleOne": "Bei einer Sache war ich mir nicht sicher",
+    "text": "Wenn du antwortest, wird meine Empfehlung genauer. Wenn du es nicht weißt, überspring es.",
+    "show": "Empfehlung zeigen",
+    "skip": "Überspringen, mit Schätzung weiter"
+  },
+  "advice": {
+    "badge": "Tipp vom Ernährungsberater",
+    "budget": "Budget {{kcal}}",
+    "advised": "Empfohlen {{kcal}} kcal",
+    "plate": "Teller {{kcal}} kcal",
+    "bar": "Empfohlen {{advised}} kcal, Budget {{budget}} kcal, Teller {{plate}} kcal",
+    "whole": "{{portion}}, ganz {{kcal}} kcal",
+    "kcal": "{{kcal}} kcal",
+    "all": "Ganz",
+    "half": "Hälfte",
+    "leave": "Weglassen",
+    "grams": "{{grams}} g",
+    "protein": "Eiweiß",
+    "carbs": "Kohlenhydrate",
+    "fat": "Fett",
+    "leftAfter": "Nach dieser Mahlzeit bleiben dir heute noch {{kcal}} kcal.",
+    "ateAdvised": "Ich habe so viel wie empfohlen gegessen",
+    "ateAll": "Ich habe alles gegessen",
+    "fix": "Schätzung korrigieren"
+  },
+  "fix": {
+    "title": "Schätzung korrigieren",
+    "text": "Wenn etwas falsch erkannt wurde, ändere die Menge oder lösche es.",
+    "name": "Name der Speise",
+    "less": "{{name}} weniger",
+    "more": "{{name}} mehr",
+    "add": "Etwas Fehlendes hinzufügen",
+    "note": "Notiz für den Ernährungsberater",
+    "notePlaceholder": "Z. B. der Kebab war mager, der Reis mit Butter",
+    "remember": "Ich merke mir deine Korrekturen und erkenne dieses Gericht beim nächsten Mal so.",
+    "update": "Empfehlung aktualisieren"
+  },
+  "over": {
+    "title": "Kein Problem, wir bringen den Tag gemeinsam wieder ins Lot",
+    "text": "Du hast den ganzen Teller gegessen: {{plate}} kcal. Heute sind es insgesamt {{total}} kcal.",
+    "label": "Über deinem Tagesziel",
+    "value": "+{{kcal}}",
+    "unit": "kcal",
+    "section": "Dein Ernährungsberater schlägt vor",
+    "walk": "Geh heute Abend {{minutes}} Minuten spazieren",
+    "walkNote": "So gleichst du den Unterschied heute aus",
+    "less": "Iss morgen {{kcal}} kcal weniger",
+    "lessDays": "Iss in den nächsten {{days}} Tagen etwas weniger",
+    "lessNote": "Dein Ziel für morgen wird {{kcal}} kcal",
+    "none": "Nichts tun",
+    "noneNote": "{{kcal}} kcal bringen deinen Wochenplan nicht durcheinander",
+    "ok": "OK"
+  }
+}

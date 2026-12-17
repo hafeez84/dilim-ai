@@ -173,6 +173,8 @@ Deno.test("guard", async (t) => {
       assertEquals(await outcome(checkDailyCap(a.id, "label", "2026-12-28")), "ok", "cap - 1");
       await insert("ai_calls", { ...call, ok: false }); // failed calls count too
       assertEquals(await outcome(checkDailyCap(a.id, "label", "2026-12-28")), "daily_limit");
+      const limited = await checkDailyCap(a.id, "label", "2026-12-28").catch((err) => err);
+      assertEquals(limited.extra, { limit: cap }, "the error names the cap (board 90)");
       assertEquals(await outcome(checkDailyCap(a.id, "label", "2026-12-29")), "ok", "next day");
       assertEquals(await outcome(checkDailyCap(a.id, "plate", "2026-12-28")), "ok", "other route");
       assertEquals(await outcome(checkDailyCap(a.id, "review", "2026-12-28")), "ok", "no cap");

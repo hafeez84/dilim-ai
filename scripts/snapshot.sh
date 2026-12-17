@@ -12,13 +12,21 @@ cp .git/index "$tmp"
 GIT_INDEX_FILE="$tmp" git add -A          # respects .gitignore: no keys, no generated folders
 tree=$(GIT_INDEX_FILE="$tmp" git write-tree)
 if [ "$tree" = "$(git rev-parse 'HEAD^{tree}')" ]; then
-  commit=$(git rev-parse HEAD)            # nothing unfinished: the snapshot is main itself
-else
-  commit=$(git commit-tree "$tree" -p HEAD -m "Snapshot of unfinished work, $(date '+%Y-%m-%d %H:%M')${1:+: $1}
+  echo "nothing unfinished: main is the state"
+  exit 0
+fi
+last=$(git rev-parse -q --verify refs/remotes/origin/wip/snapshot || true)
+if [ -n "$last" ] && [ "$tree" = "$(git rev-parse "$last^{tree}")" ]; then
+  echo "no change since snapshot $(git rev-parse --short "$last")"
+  exit 0
+fi
+# The earlier snapshot is kept as a second parent, so no snapshot is ever overwritten.
+if true; then
+  commit=$(git commit-tree "$tree" -p HEAD ${last:+-p "$last"} -m "Snapshot of unfinished work, $(date '+%Y-%m-%d %H:%M')${1:+: $1}
 
 Not reviewed and not verified; see build-state/STATE.md for what each file belongs to.
 
 Co-Authored-By: Claude <noreply@anthropic.com>")
 fi
-git push -q -f origin "$commit:refs/heads/wip/snapshot"
+git push -q origin "$commit:refs/heads/wip/snapshot"
 echo "snapshot $(git rev-parse --short "$commit") pushed to wip/snapshot"

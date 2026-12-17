@@ -75,7 +75,13 @@ reference only.
 - Plain, short answers. The owner writes informally and in English; the app's copy is Turkish.
 - **Commit and push every finished piece of work** (standing instruction, 17 December 2026) to
   the private repository `github.com/hafeez84/dilim-ai`, branch `main`. The local folder stays
-  the working copy. Nothing goes to any other cloud service.
+  the working copy. Nothing goes to any other cloud service, with one exception the owner
+  ordered: between 50% and 70% of the weekly usage limit, code is written through `opencode`
+  with its free models, whose providers then receive the code and documents they work on.
+- **Usage rule** (17 December 2026): under 50% of the weekly limit Opus builders write the code;
+  from 50% to 70% opencode's free models write it and Claude (Fable or Opus) only reviews and
+  verifies; over 70% everything stops. `python3 scripts/usage.py` says which band applies;
+  `HARNESS.md` has the procedure.
 - `hafeez84` is the owner's personal GitHub account. This machine's default `gh` account is a
   work account and must not be used for this project. Pushing works over SSH (the default key
   is the personal one); for `gh` commands prefix `GH_TOKEN=$(gh auth token --user hafeez84)`.

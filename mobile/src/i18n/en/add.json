@@ -1,0 +1,10 @@
+{
+  "title": "What would you like to add?",
+  "close": "Close",
+  "snap": "Snap the plate",
+  "snapHint": "We'll tell you how much of it to eat",
+  "barcode": "Scan barcode",
+  "search": "Search food",
+  "exercise": "Add exercise",
+  "water": "Add water"
+}

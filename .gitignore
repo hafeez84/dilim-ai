@@ -15,3 +15,4 @@ mobile/.expo/
 .claude/settings.local.json
 build-state/usage.json
 build-state/usage.tmp
+build-state/*.log

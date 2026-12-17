@@ -1,0 +1,58 @@
+{
+  "hello": "Hallo {{name}}",
+  "helloNoName": "Hallo",
+  "welcome": "Willkommen, {{name}}",
+  "welcomeNoName": "Willkommen",
+  "streak": {
+    "one": "{{count}} Tag",
+    "other": "{{count}} Tage",
+    "label": "Serie von {{count}} Tagen, Abzeichen ansehen",
+    "none": "Serie noch nicht begonnen, Abzeichen ansehen"
+  },
+  "profile": "Profil",
+  "dayCard": "Details des Tages öffnen",
+  "eaten": "kcal gegessen",
+  "left": "kcal übrig",
+  "target": "Ziel",
+  "ring": "{{percent}} Prozent der Tageskalorien gegessen",
+  "ringNone": "Noch keine Kalorien gegessen",
+  "macros": {
+    "protein": "Eiweiß",
+    "carbs": "Kohlenhydrate",
+    "fat": "Fett",
+    "unit": "g"
+  },
+  "next": {
+    "breakfast": "Zeit fürs Frühstück",
+    "lunch": "Zeit fürs Mittagessen",
+    "snack": "Zeit für einen Snack",
+    "dinner": "Zeit fürs Abendessen",
+    "body": "Fotografiere deinen Teller, bevor du isst. Dein Budget für diese Mahlzeit: {{budget}} kcal."
+  },
+  "first": {
+    "title": "Lass uns deine erste Mahlzeit erfassen",
+    "body": "Fotografiere deinen Teller, bevor du isst, und ich sage dir, wie viel davon du essen kannst. Deine erste Empfehlung ist kostenlos."
+  },
+  "snap": "Teller fotografieren",
+  "meals": "Heutige Mahlzeiten",
+  "empty": "Noch keine Mahlzeiten. Sie erscheinen hier, sobald du deinen Teller fotografierst.",
+  "mealSubtitle": "{{slot}} · {{time}}",
+  "kcal": "{{value}} kcal",
+  "slots": {
+    "breakfast": "Frühstück",
+    "lunch": "Mittag",
+    "snack": "Snack",
+    "dinner": "Abend",
+    "evening_snack": "Nacht",
+    "iftar": "Iftar",
+    "sahur": "Sahur"
+  },
+  "tabs": {
+    "today": "Heute",
+    "menu": "Menü",
+    "progress": "Fortschritt",
+    "dietitian": "Berater",
+    "add": "Hinzufügen",
+    "bar": "Hauptmenü"
+  }
+}
