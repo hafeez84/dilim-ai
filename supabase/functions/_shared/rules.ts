@@ -329,10 +329,15 @@ function maxDeficit(profile: Pick<Profile, "sex" | "healthConditions">, need: nu
   return largest < PARAMS.minDeficitKcal ? 0 : largest;
 }
 
-function paceOf(rate: number): Pace {
+/** The pace of a daily deficit, with the boundaries paceOptions and weighInOptions use: 0 keeps
+ * the weight; under the balanced rate is slow, the balanced rate itself balanced, above it fast.
+ * A surplus (a negative deficit: gaining) is measured against the gain rates. */
+export function paceForDeficit(deficitKcal: number): Pace {
+  const rate = Math.abs(deficitKcal);
+  const balanced = deficitKcal < 0 ? PARAMS.gainPaceKcal.balanced : PARAMS.paceKcal.balanced;
   if (rate === 0) return "keep";
-  if (rate < PARAMS.paceKcal.balanced) return "slow";
-  return rate === PARAMS.paceKcal.balanced ? "balanced" : "fast";
+  if (rate < balanced) return "slow";
+  return rate === balanced ? "balanced" : "fast";
 }
 
 function option(
@@ -356,7 +361,7 @@ function option(
   }
   const days = Math.ceil(kg10ToGo * PARAMS.kcalPerKg / 10 / rate);
   return {
-    pace: paceOf(rate),
+    pace: paceForDeficit(deficitKcal),
     deficitKcal,
     kcal: need - deficitKcal,
     days,

@@ -19,6 +19,7 @@ import {
   macros,
   mealBudget,
   minimumTargetKg10,
+  paceForDeficit,
   paceOptions,
   PARAMS,
   planLine,
@@ -37,6 +38,7 @@ import type {
   HealthCondition,
   IsoDate,
   MealSlot,
+  Pace,
   Plan,
   PlanOption,
   PlateItem,
@@ -748,5 +750,36 @@ Deno.test("safety: plate advice and meal budgets over generated plates", () => {
     const planned = dayPlan(target, false)[slot] ?? NaN;
     if (PARAMS.mainMeals.includes(slot)) assert(b >= PARAMS.minMainMealKcal, `${slot} ${b}`);
     assert(b >= 0 && b <= Math.max(PARAMS.minMainMealKcal, 1.5 * planned), `${slot} ${b}`);
+  }
+});
+
+Deno.test("paceForDeficit: the pace of a daily deficit, with the boundaries of the options", () => {
+  const cases: [number, Pace][] = [
+    [0, "keep"],
+    [275, "slow"],
+    [549, "slow"],
+    [550, "balanced"],
+    [551, "fast"],
+    [750, "fast"],
+    [1000, "fast"],
+    [-275, "slow"], // a surplus, as the gain options name it
+    [-549, "slow"],
+    [-550, "balanced"],
+  ];
+  assertEquals(cases.map(([d]) => [d, paceForDeficit(d)]), cases);
+  // The options of sign-up and of a weigh-in carry the same names.
+  const profile = {
+    sex: "male",
+    birthDate: "1996-03-14",
+    heightCm: 178,
+    workouts: "0-2",
+    goal: "lose",
+    healthConditions: [],
+  } as const;
+  for (const o of paceOptions(profile, 920, 800, "2026-12-17")) {
+    assertEquals(paceForDeficit(o.deficitKcal), o.pace, `${o.deficitKcal}`);
+  }
+  for (const o of paceOptions({ ...profile, goal: "gain" }, 700, 760, "2026-12-17")) {
+    assertEquals(paceForDeficit(o.deficitKcal), o.pace, `gain ${o.deficitKcal}`);
   }
 });

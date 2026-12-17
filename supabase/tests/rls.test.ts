@@ -6,8 +6,9 @@
 // they are not set. Two users sign in with an e-mail code; each gets a row in every table of
 // TABLES; user A must not see, change or delete user B's rows, and may do to its own rows only
 // what `user` lists. A new table is one more entry in TABLES (and its rules in REJECTS). The
-// view day_totals, the function day_target, the shared foods and the bucket plates have their
-// own steps after the rules.
+// view day_totals, the function day_target, the shared foods, the bucket plates, meal_times as a
+// setting (D40), deleting a dietitian note and the templated chat messages have their own steps
+// after the rules.
 
 import { assert, assertEquals } from "jsr:@std/assert@1.0.19";
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.120.0";
@@ -229,11 +230,42 @@ const TABLES: Table[] = [
     }),
     change: { result: {} },
   },
+  {
+    // The user deletes a note by setting deleted_at only; its own step covers that.
+    name: "dietitian_notes",
+    owner: "user_id",
+    user: ["select"],
+    row: (user_id) => ({
+      user_id,
+      kind: "pattern",
+      key: "dinner_over_budget",
+      text: "Akşam yemeklerinde porsiyonu aşmaya yatkınsın. Son 12 günde 4 kez oldu.",
+      evidence: { count: 4, period_days: 12 },
+    }),
+    change: { text: "Değişti" },
+  },
+  {
+    name: "chat_messages",
+    owner: "user_id",
+    user: ["select"],
+    row: (user_id) => ({
+      user_id,
+      role: "assistant",
+      content:
+        "Akşam yemeğine 15 dakika var. Bugün 770 kcal hakkın kaldı, akşam için 650 kcal ayırdım.",
+      template: "pre_meal",
+      local_date: "2026-12-28",
+      slot: "dinner",
+      action: "open_scan",
+    }),
+    change: { content: "Değişti" },
+  },
 ];
 
 const CHECK = "23514"; // check_violation
 const UNIQUE = "23505"; // unique_violation
 const FOREIGN = "23503"; // foreign_key_violation
+const NOT_NULL = "23502"; // not_null_violation
 const BAD_ENUM = "22P02"; // invalid_text_representation
 const DENIED = "42501"; // insufficient_privilege, also "violates row-level security policy"
 
@@ -374,6 +406,7 @@ Deno.test("row-level security and checks of the core tables", async (t) => {
     await adminInsert("foods", SHARED);
     const insertShared = (change: Row) => admin.from("foods").insert({ ...SHARED, ...change });
     const text = (length: number) => "a".repeat(length);
+    const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
     const itemNutrients = [
       "kcal",
       "protein_g",
@@ -607,12 +640,231 @@ Deno.test("row-level security and checks of the core tables", async (t) => {
         () => insertB("scan_cache", { photo_hash: "abc" }),
       ],
       ["scan_cache.photo_hash unique per user", UNIQUE, () => insertB("scan_cache")],
+      [
+        "profiles.meal_times four keys, also from the user's session (D40)",
+        CHECK,
+        () => updateOwnProfile({ meal_times: meals }),
+      ],
+      [
+        "profiles.meal_times HH:MM, also from the user's session (D40)",
+        CHECK,
+        () => updateOwnProfile({ meal_times: { ...meals, dinner: "25:00" } }),
+      ],
+      [
+        "dietitian_notes.kind pattern, preference or action",
+        BAD_ENUM,
+        () => insertB("dietitian_notes", { key: "lunch_over_budget", kind: "fact" }),
+      ],
+      [
+        "dietitian_notes.key unique among the user's active notes",
+        UNIQUE,
+        () => insertB("dietitian_notes"),
+      ],
+      [
+        "dietitian_notes.key required for a pattern or an action",
+        CHECK,
+        () => insertB("dietitian_notes", { kind: "action", key: null, evidence: null }),
+      ],
+      [
+        "dietitian_notes.key a lower-case identifier",
+        CHECK,
+        () => insertB("dietitian_notes", { key: "Dinner over budget" }),
+      ],
+      [
+        "dietitian_notes.key not written again within 30 days of the user's delete",
+        CHECK,
+        async () => {
+          await adminInsert("dietitian_notes", {
+            ...named("dietitian_notes").row(b.id),
+            key: "breakfast_skipped",
+            deleted_at: daysAgo(29),
+          });
+          return insertB("dietitian_notes", { key: "breakfast_skipped" });
+        },
+      ],
+      [
+        "dietitian_notes.text at most 160 characters",
+        CHECK,
+        () => insertB("dietitian_notes", { key: "lunch_over_budget", text: text(161) }),
+      ],
+      [
+        "dietitian_notes.text not empty while the note is active",
+        CHECK,
+        () => insertB("dietitian_notes", { key: "lunch_over_budget", text: "" }),
+      ],
+      [
+        "dietitian_notes.evidence required for a pattern",
+        CHECK,
+        () => insertB("dietitian_notes", { key: "lunch_over_budget", evidence: null }),
+      ],
+      [
+        "dietitian_notes.evidence a count and a period in days",
+        CHECK,
+        () =>
+          insertB("dietitian_notes", {
+            key: "lunch_over_budget",
+            evidence: { count: "4", period_days: 12 },
+          }),
+      ],
+      [
+        "dietitian_notes.evidence count 1 or more",
+        CHECK,
+        () =>
+          insertB("dietitian_notes", {
+            key: "lunch_over_budget",
+            evidence: { count: 0, period_days: 12 },
+          }),
+      ],
+      [
+        "dietitian_notes.effect null or an object",
+        CHECK,
+        () => insertB("dietitian_notes", { key: "lunch_over_budget", effect: ["chicken"] }),
+      ],
+      [
+        "chat_messages.role user or assistant",
+        CHECK,
+        () =>
+          insertB("chat_messages", { role: "system", template: null, slot: null, action: null }),
+      ],
+      ["chat_messages.content 1 or more characters", CHECK, () =>
+        updateB("chat_messages", {
+          content: "",
+        })],
+      [
+        "chat_messages.content at most 2,000 characters",
+        CHECK,
+        () => updateB("chat_messages", { content: text(2001) }),
+      ],
+      [
+        "chat_messages.template one of the five templated messages",
+        CHECK,
+        () => insertB("chat_messages", { template: "lunch_tip", slot: null }),
+      ],
+      [
+        "chat_messages.template only on the dietitian's messages",
+        CHECK,
+        () =>
+          insertB("chat_messages", {
+            role: "user",
+            template: "morning",
+            slot: null,
+            action: null,
+          }),
+      ],
+      [
+        "chat_messages.slot set for pre_meal and missed_meal",
+        CHECK,
+        () => insertB("chat_messages", { template: "missed_meal", slot: null }),
+      ],
+      [
+        "chat_messages.slot null for the other templates",
+        CHECK,
+        () => insertB("chat_messages", { template: "morning" }),
+      ],
+      [
+        "chat_messages.slot null on a message that is not templated",
+        CHECK,
+        () => insertB("chat_messages", { template: null }),
+      ],
+      [
+        "chat_messages.action open_scan, open_menu or open_weigh_in",
+        CHECK,
+        () => updateB("chat_messages", { action: "open_shop" }),
+      ],
+      [
+        "chat_messages.action only on the dietitian's messages",
+        CHECK,
+        () =>
+          insertB("chat_messages", {
+            role: "user",
+            template: null,
+            slot: null,
+          }),
+      ],
+      [
+        "chat_messages.local_date required",
+        NOT_NULL,
+        () => insertB("chat_messages", { local_date: null }),
+      ],
+      [
+        "chat_messages a templated message once per day and slot",
+        UNIQUE,
+        () => insertB("chat_messages"),
+      ],
+      [
+        "chat_messages a templated message without a slot once per day",
+        UNIQUE,
+        async () => {
+          const evening = { template: "evening", slot: null, action: null };
+          await insertB("chat_messages", evening);
+          return insertB("chat_messages", evening);
+        },
+      ],
     ];
     for (const [rule, code, attempt] of REJECTS) {
       await t.step(`rejects: ${rule}`, async () => {
         assertEquals((await attempt()).error?.code, code);
       });
     }
+
+    await t.step("profiles.meal_times: a setting the user changes, own only (D40)", async () => {
+      const times = { ...meals, dinner: "20:00" };
+      assertEquals((await updateOwnProfile({ meal_times: times })).error, null);
+      await a.db.from("profiles").update({ meal_times: times }).eq("id", b.id);
+      const { data } = await admin.from("profiles").select("id, meal_times").in("id", [a.id, b.id]);
+      const timesOf = new Map(data!.map((row) => [row.id, row.meal_times]));
+      assertEquals(timesOf.get(a.id), times, "A's own");
+      assertEquals(timesOf.get(b.id), { ...meals, dinner: "19:30" }, "B's after A's update");
+    });
+
+    await t.step(
+      "dietitian_notes: deleted by the user, kept emptied, key free after 30 days",
+      async () => {
+        const note = named("dietitian_notes").row;
+        const notes = (userId: string) =>
+          admin.from("dietitian_notes").select("key, text, deleted_at")
+            .eq("user_id", userId).eq("key", "dinner_over_budget");
+        const deleteOwn = (deleted_at: string | null) =>
+          a.db.from("dietitian_notes").update({ deleted_at }).eq("key", "dinner_over_budget");
+
+        await a.db.from("dietitian_notes").update({ deleted_at: daysAgo(0) }).eq("user_id", b.id);
+        assertEquals((await notes(b.id)).data?.[0]?.deleted_at, null, "B's note after A's delete");
+
+        assertEquals((await deleteOwn("2000-01-01T00:00:00Z")).error, null, "A deletes own");
+        const own = (await notes(a.id)).data!;
+        assertEquals(own.length, 1, "the row stays");
+        assertEquals(own[0]!.text, "", "its text is emptied");
+        const lag = Math.abs(Date.parse(own[0]!.deleted_at) - Date.now());
+        assert(lag < 60_000, "deleted_at is the server's time, not the one sent");
+        await deleteOwn(null);
+        assertEquals((await notes(a.id)).data, own, "after A tries to undo the delete");
+        const again = await admin.from("dietitian_notes").insert(note(a.id));
+        assertEquals(again.error?.code, CHECK, "the server writes the key again at once");
+
+        await adminInsert("dietitian_notes", {
+          ...note(b.id),
+          key: "late_evening_snacks",
+          deleted_at: daysAgo(31),
+        });
+        const later = await insertB("dietitian_notes", { key: "late_evening_snacks" });
+        assertEquals(later.error, null, "the key 31 days after its delete");
+      },
+    );
+
+    await t.step(
+      "chat_messages: other slots, other days and plain messages are not limited",
+      async () => {
+        const preMeal = named("chat_messages").row(b.id);
+        const plain = { template: null, slot: null, action: null };
+        await adminInsert("chat_messages", [
+          { ...preMeal, slot: "lunch" },
+          { ...preMeal, local_date: "2026-12-29" },
+          { ...preMeal, ...plain, role: "user", content: "Akşam dışarıdayım." },
+          { ...preMeal, ...plain, role: "user", content: "Kebapçıya gidiyoruz." },
+          { ...preMeal, ...plain, content: "Sorun değil.", action: "open_scan" },
+        ]);
+      },
+    );
 
     // Row-level security would stop the inserts too; the grant must stop the call itself.
     await t.step("onboarding_complete: callable by the service role only", async () => {

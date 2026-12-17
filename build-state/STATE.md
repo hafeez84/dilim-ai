@@ -19,23 +19,21 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 | Evaluation runner and plate set format | T060 | 9 tests; dry run; never run against a real model |
 | Boards 116 and 117 (edit and delete a logged meal) | design | rendered; not reviewed by the owner |
 | Story 2, app: Today, tab bar, add sheet, meal detail with edit and delete; camera, analysing, question, advice, correction, over-target, daily limit, offline | T048, T050 to T059, T061 | `scripts/check.sh --db` passes; every board of the story compared side by side (21 to 24, 27, 39 to 44, 75, 83, 90, 100, 116, 117); the whole flow walked on the simulator against the stub |
+| Story 3, server: `dietitian_notes` and `chat_messages`, the statistics sheet, the chat with seven tools and the dietitian's own messages, the weekly notes checked against the statistics, the nudge, the cron job | T062 to T065, T069 to T073, T075, T077 | 89 shared tests, 14 database and function tests (163 steps), 9 evaluation-runner tests; chat, review and push-jobs called over HTTP through the edge runtime with the stub. No real model call and no real push |
 
 ## In progress
 
-Story 3 (the dietitian), five packages started on 17 December 2026 late evening. Each builder
-keeps its own notes in the file named here; files are uncommitted until the architect has
-reviewed them.
+Story 3 (the dietitian). Its server side is committed (see the table above). Two screen
+packages are still open; each builder keeps its notes in the file named here, and their files
+are uncommitted (on `wip/snapshot`).
 
-| Package | Tasks | Notes file | Files |
-|---|---|---|---|
-| Dietitian database and statistics: **finished; architect re-ran its tests (105 isolation steps, 12 statistics tests); committed with the rest of the story's server side** | T065, T062, T069, fixture history (D39) | `build-state/s3-database.md` | `supabase/migrations/0003_dietitian.sql`, `supabase/functions/_shared/stats.ts` (+test), `supabase/tests/rls.test.ts`, fixtures |
-| Chat on the server | T063, T070 to T073, chat stub (D37) | `build-state/s3-chat-server.md` | `supabase/functions/chat/**`, `_shared/chatTools.ts`, `prompts/chat.ts`, `templates.ts`, `context.ts`, `prompts/system.ts`, `stub.ts` |
-| Weekly notes and the nudge | T064, T075, T077 | `build-state/s3-review-push.md` | `supabase/functions/review/**`, `push-jobs/**`, `_shared/prompts/review.ts`, `_shared/push.ts` |
-| Reminders and the questions asked later | T066, T067, T068, native module for notifications | `build-state/s3-reminders.md` | `mobile/src/lib/notifications.ts`, `mobile/app/profile/reminders.tsx`, `mobile/app/setup/**`, `mobile/app.config.ts`, `mobile/package.json` |
-| Chat and notes screens | T074, T076 | `build-state/s3-chat-screens.md` | `mobile/app/(tabs)/dietitian.tsx`, `mobile/app/dietitian-notes.tsx`, `mobile/src/lib/chat.ts` |
+| Package | Tasks | Notes file | Files | State |
+|---|---|---|---|---|
+| Reminders and the questions asked later | T066, T067, T068, native module for notifications | `build-state/s3-reminders.md` | `mobile/src/lib/notifications.ts`, `reminderPlan.ts`, `mobile/app/profile/reminders.tsx`, `mobile/app/setup/**`, `mobile/app/_layout.tsx`, `mobile/app.config.ts`, `mobile/package.json`, `mobile/src/i18n/*/{reminders,setup}.json` | Running. The app was rebuilt once with `expo-notifications` and reinstalled on both simulators (no signing team). Still to come: its report, the architect's look at boards 11, 13, 15, 58, 73, 77 |
+| Chat and notes screens | T074, T076 | `build-state/s3-chat-screens.md` | `mobile/app/(tabs)/dietitian.tsx`, `mobile/app/dietitian-notes.tsx`, `mobile/src/lib/chat.ts`, `chatStream.ts`, `mobile/src/i18n/*/dietitian.json`, `mobile/src/lib/api.ts` | Built and walked against the stub; the architect compared boards 25 and 26: match. Three follow-ups in progress: a pattern's action note is deleted with it (D44), the profile's time zone follows the phone (D45), the screen imports `paceForDeficit` |
 
-Not started: T078 (evaluation sets for advice, safety and chat), T079 (board comparison and
-quickstart scenario of story 3).
+Then: `scripts/check.sh --db`, commit the two packages, tick T066 to T068, T074, T076, T079.
+Not started: T078 (evaluation sets for advice, safety and chat).
 
 ## Next
 

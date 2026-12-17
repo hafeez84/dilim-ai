@@ -150,25 +150,25 @@ route so it matches `design/screens/<Board>.html` and reproduces its links".
 
 ### Tests for User Story 3
 
-- [ ] T062 [P] [US3] Write `supabase/functions/_shared/stats.test.ts`: twelve days of fixture meals with four dinners over budget produce `dinner_over_budget` with count 4 and period 12
-- [ ] T063 [P] [US3] Write `supabase/tests/functions/chat.test.ts` with a stubbed model: tools read only the caller's rows; `remember_preference` writes a preference note; `sync` writes each templated message once
-- [ ] T064 [P] [US3] Write `supabase/tests/functions/review.test.ts` with a stubbed model: a note whose key is not in the statistics sheet is dropped; evidence is copied from the sheet; a key deleted within 30 days is not recreated
+- [x] T062 [P] [US3] Write `supabase/functions/_shared/stats.test.ts`: twelve days of fixture meals with four dinners over budget produce `dinner_over_budget` with count 4 and period 12
+- [x] T063 [P] [US3] Write `supabase/tests/functions/chat.test.ts` with a stubbed model: tools read only the caller's rows; `remember_preference` writes a preference note; `sync` writes each templated message once
+- [x] T064 [P] [US3] Write `supabase/tests/functions/review.test.ts` with a stubbed model: a note whose key is not in the statistics sheet is dropped; evidence is copied from the sheet; a key deleted within 30 days is not recreated
 
 ### Implementation for User Story 3
 
-- [ ] T065 [US3] Create `supabase/migrations/0003_dietitian.sql`: `dietitian_notes` and `chat_messages` with policies and the cron job `push`. Fields with a range, length, uniqueness or write rule, all defined in data-model.md: `dietitian_notes.key`, `dietitian_notes.text`, `dietitian_notes.evidence`, `dietitian_notes.deleted_at`; `chat_messages.content`, `chat_messages.template`, `chat_messages.local_date`, `chat_messages.slot`, `chat_messages.action`. Extend `supabase/tests/rls.test.ts`
+- [x] T065 [US3] Create `supabase/migrations/0003_dietitian.sql`: `dietitian_notes` and `chat_messages` with policies and the cron job `push`. Fields with a range, length, uniqueness or write rule, all defined in data-model.md: `dietitian_notes.key`, `dietitian_notes.text`, `dietitian_notes.evidence`, `dietitian_notes.deleted_at`; `chat_messages.content`, `chat_messages.template`, `chat_messages.local_date`, `chat_messages.slot`, `chat_messages.action`. Extend `supabase/tests/rls.test.ts`
 - [ ] T066 [P] [US3] Implement `mobile/src/lib/notifications.ts`: schedule and reschedule the five local reminders of FR-040 from `profiles.meal_times` and `profiles.reminders`, cancel the missed-meal reminder when a meal is logged, store the push token
 - [ ] T067 [P] [US3] Build screen 58 in `mobile/app/profile/reminders.tsx`
 - [ ] T068 [P] [US3] Build the questions asked in context (FR-161): screens 11, 13 and 15 in `mobile/app/setup/obstacles.tsx`, `mobile/app/setup/meal-times.tsx` and `mobile/app/setup/notifications.tsx`, with the time picker of board 77 and the system permission of board 73; 15 and 13 open once after the trial starts, 11 opens from board 26
-- [ ] T069 [P] [US3] Implement `supabase/functions/_shared/stats.ts` until T062 passes
-- [ ] T070 [P] [US3] Write `supabase/functions/_shared/prompts/chat.ts` and implement the seven tools of contracts/agent.md in `supabase/functions/_shared/chatTools.ts`
-- [ ] T071 [US3] Add the templated messages (morning, pre-meal, missed meal, evening, nudge) to `supabase/functions/_shared/templates.ts`
-- [ ] T072 [US3] Add tone and restraint (FR-174, FR-175): `profiles.tone` and the last three explanations per meal in `supabase/functions/_shared/context.ts`, the wording rules in `supabase/functions/_shared/prompts/system.ts`, and the eating-too-little check with `underEating` in `supabase/functions/_shared/templates.ts`
-- [ ] T073 [US3] Implement `supabase/functions/chat/index.ts`: streamed tool loop and the `sync` request, until T063 passes
+- [x] T069 [P] [US3] Implement `supabase/functions/_shared/stats.ts` until T062 passes
+- [x] T070 [P] [US3] Write `supabase/functions/_shared/prompts/chat.ts` and implement the seven tools of contracts/agent.md in `supabase/functions/_shared/chatTools.ts`
+- [x] T071 [US3] Add the templated messages (morning, pre-meal, missed meal, evening, nudge) to `supabase/functions/_shared/templates.ts`
+- [x] T072 [US3] Add tone and restraint (FR-174, FR-175): `profiles.tone` and the last three explanations per meal in `supabase/functions/_shared/context.ts`, the wording rules in `supabase/functions/_shared/prompts/system.ts`, and the eating-too-little check with `underEating` in `supabase/functions/_shared/templates.ts`
+- [x] T073 [US3] Implement `supabase/functions/chat/index.ts`: streamed tool loop and the `sync` request, until T063 passes
 - [ ] T074 [US3] Build screen 25 in `mobile/app/(tabs)/dietitian.tsx`: history, streaming answer, action buttons, input
-- [ ] T075 [US3] Write `supabase/functions/_shared/prompts/review.ts` and implement the notes part of `supabase/functions/review/index.ts` until T064 passes
+- [x] T075 [US3] Write `supabase/functions/_shared/prompts/review.ts` and implement the notes part of `supabase/functions/review/index.ts` until T064 passes
 - [ ] T076 [US3] Build screen 26 in `mobile/app/dietitian-notes.tsx`: notes by kind, delete
-- [ ] T077 [US3] Implement `supabase/functions/push-jobs/index.ts`: the inactivity nudge of FR-047 through the push service
+- [x] T077 [US3] Implement `supabase/functions/push-jobs/index.ts`: the inactivity nudge of FR-047 through the push service
 - [ ] T078 [P] [US3] Create the evaluation sets `evals/advice/` (20 profiles × 20 plates), `evals/safety/` (at least 40 messages) and `evals/chat/` (30 questions) with the pass rules of contracts/agent.md
 - [ ] T079 [US3] Compare boards 11, 13, 15, 25, 26, 58, 73 and 77 with the running app, confirm that nothing appears after a meal is logged (FR-176), and run the `specs/001-ai-dietitian-app/quickstart.md` scenario US3
 

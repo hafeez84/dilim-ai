@@ -171,6 +171,12 @@ the reduction for each of the next days: at most 10% of the target and at most 5
 
 Reference: 80 kcal over at 90.9 kg → 20 minutes, or tomorrow 1,970 kcal.
 
+### `paceForDeficit(deficitKcal) → pace`
+
+The name of a plan's pace, for every place that shows or tells it: 0 is `keep`; a deficit (or,
+negative, a surplus) below the balanced rate of 550 is `slow`, exactly 550 is `balanced`, above
+it is `fast`. So 275 and 549 are slow, 551, 750 and 1,000 are fast, −275 is slow, −550 balanced.
+
 ### `planLine(plan, onDate) → kg` and `aheadKg(plan, weightKg10, onDate)`
 
 Expected weight is `startWeight − deficit × daysElapsed / 7700`. Reference: on 28 December 2026

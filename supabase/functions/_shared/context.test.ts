@@ -109,6 +109,72 @@ Deno.test("user context of the reference user on the story day, without identity
       { date: "2026-12-28", kg: 90.9 },
     ]);
     assertEquals(context.my_foods, []);
+    assertEquals(context.notes, []);
+    assertEquals(context.last_7_days.under_eating, false);
+
+    // Active notes are in the context with their kind and key (FR-046), a deleted one is not.
+    const { admin } = await import("../../tests/fixtures/reference.ts");
+    const notes = [
+      {
+        kind: "pattern",
+        key: "dinner_over_budget",
+        text: "Akşam yemeklerinde porsiyonu aşmaya yatkın (12 günde 4 kez).",
+        evidence: { count: 4, period_days: 12 },
+      },
+      {
+        kind: "action",
+        key: "action_dinner_over_budget", // reviewNotes.ts storedKey
+        text: "Akşam yemeğinden 15 dakika önce hatırlatıyorum.",
+      },
+      { kind: "preference", key: null, text: "Tavuğu kırmızı ete tercih ediyor." },
+      { kind: "preference", key: "chat_b", text: "Silinen not.", deleted_at: new Date() },
+    ];
+    for (const note of notes) { // one by one, so that created_at gives their order
+      const inserted = await admin.from("dietitian_notes").insert({ user_id: id, ...note });
+      if (inserted.error) throw inserted.error;
+    }
+    const noted = await buildUserContext(id, "2026-12-28T19:34:00+03:00");
+    assertEquals(
+      noted.notes,
+      notes.slice(0, 3).map(({ kind, key, text }) => ({ kind, key, text })),
+    );
+    const withNotes = JSON.stringify(noted);
+    for (const identity of [REFERENCE.profile.display_name, email, id, "@"]) {
+      assert(!withNotes.includes(identity), `the context contains ${identity}`);
+    }
+
+    // Two fully logged days under 70% of the target before today: under_eating (FR-175).
+    for (const date of ["2026-12-26", "2026-12-27"]) {
+      for (const slot of ["breakfast", "lunch", "snack", "dinner"]) {
+        const meal = await admin.from("meals").insert({
+          user_id: id,
+          local_date: date,
+          eaten_at: `${date}T12:00:00+03:00`,
+          slot,
+          source: "manual",
+          title: "Az",
+        }).select("id").single();
+        if (meal.error) throw meal.error;
+        const item = await admin.from("meal_items").insert({
+          user_id: id,
+          meal_id: meal.data.id,
+          name: "Az",
+          grams: 100,
+          category: "mixed",
+          kcal: 300, // 1,200 a day, under 70% of 2,050
+          protein_g: 10,
+          carbs_g: 30,
+          fat_g: 10,
+          fiber_g: 1,
+          sugar_g: 1,
+          sodium_mg: 100,
+        });
+        if (item.error) throw item.error;
+      }
+    }
+    const thin = await buildUserContext(id, "2026-12-28T19:34:00+03:00");
+    assertEquals(thin.last_7_days.under_eating, true);
+    assertEquals(thin.last_7_days.logged_days, 2);
 
     // A slot named by the request replaces the chosen one.
     const snack = await buildUserContext(id, "2026-12-28T19:34:00+03:00", "evening_snack");

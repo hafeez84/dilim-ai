@@ -320,6 +320,47 @@ Deno.test("guard", async (t) => {
       assertEquals((await either(post({}))).status, 401);
       assertEquals(callers, [null, null, null, a.id]);
     });
+
+    await t.step(
+      "a missing or empty secret: no request is cron or the webhook, users still pass",
+      async () => {
+        const callers: unknown[] = [];
+        const record = (ctx: { userId: string | null }) => {
+          callers.push(ctx.userId);
+          return Promise.resolve(json(undefined, 204));
+        };
+        const cron = handle({ auth: "cron", body: z.null() }, record);
+        const webhook = handle({ auth: "webhook", body: z.null() }, record);
+        const either = handle({ auth: "user_or_cron", body: z.null() }, record);
+        const errorOf = async (res: Response) => ({
+          status: res.status,
+          code: (await res.json()).error.code,
+        });
+        const unauthorized = { status: 401, code: "unauthorized" };
+        try {
+          for (const value of [undefined, ""]) {
+            for (const name of ["CRON_SECRET", "STORE_WEBHOOK_SECRET"]) {
+              if (value === undefined) Deno.env.delete(name);
+              else Deno.env.set(name, value);
+            }
+            for (const token of ["", "cron-secret-for-tests", "anything"]) {
+              assert(!(await hasSecret(post(bearer(token)), "CRON_SECRET")), `${value} ${token}`);
+              assert(!(await hasSecret(post(bearer(token)), "STORE_WEBHOOK_SECRET")));
+              assertEquals(await errorOf(await cron(post(bearer(token)))), unauthorized);
+              assertEquals(await errorOf(await webhook(post(bearer(token)))), unauthorized);
+              assertEquals(await errorOf(await either(post(bearer(token)))), unauthorized);
+            }
+            assertEquals(await errorOf(await cron(post({}))), unauthorized);
+            assertEquals(await errorOf(await either(post({}))), unauthorized);
+            assertEquals((await either(post(bearer(a.token)))).status, 204, "the user's session");
+          }
+          assertEquals(callers, [a.id, a.id]);
+        } finally {
+          Deno.env.set("CRON_SECRET", "cron-secret-for-tests");
+          Deno.env.set("STORE_WEBHOOK_SECRET", "webhook-secret-for-tests");
+        }
+      },
+    );
   } finally {
     for (const id of users) await db.auth.admin.deleteUser(id);
   }
