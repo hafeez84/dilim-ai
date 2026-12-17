@@ -169,6 +169,11 @@ Request `{ "action": "change" }` or `{ "action": "dislike", "menu_meal_id": "…
 "week_start": "2027-01-04" }` and `{ "action": "rebuild", "user_id": "…" }` from cron and other
 functions (secret).
 
+The app may also send `{ "action": "generate", "exclusions": ["seafood"] }` (or without
+`exclusions`) for a signed-in user who has no menu for the current week: the first menu, asked for
+when the exclusions question is answered or skipped. The function writes the exclusions to the
+profile first. With a menu already there it returns `invalid`.
+
 `dislike` replaces that one meal at the same calories, writes a preference note that keeps the
 dish out of later menus, and does not count as a change.
 
