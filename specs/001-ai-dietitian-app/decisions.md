@@ -35,6 +35,7 @@ and the code keeps it in one place so that the change is small.
 | D25 | 2026-12-17 | The boards' top padding starts below the phone's status bar, and the bottom padding is the larger of the board's value and the home-indicator inset | The boards are drawn without a status bar; content cannot sit under the clock or the camera cut-out. Screens therefore have about 47 points less height than their boards and must scroll when they do not fit | Final |
 | D26 | 2026-12-17 | The Apple and Google buttons are shown only when their provider is switched on in the configuration; both are off for now. Apple sign-in is written with Expo's module; Google's native module is added when the client IDs exist (this narrows D6) | A button that cannot work must not be shown, and Google's module cannot be configured or tested without the IDs | Until the accounts exist |
 | D27 | 2026-12-17 | Sign-up answers are kept in the phone's secure store, not in plain app storage | They are health data (weight, conditions) and small enough for it; nothing new to install | Final |
+| D28 | 2026-12-17 | The Sign in with Apple entitlement follows the Apple provider flag, so it is off for now, and no signing team is named in the project | With the entitlement on, the build tool picks a signing certificate from the Mac by itself even for the simulator. This Mac holds two, one of them another person's, and no certificate should be chosen silently. The owner's team is set when the developer account exists | Until the accounts exist |
 
 ## Notes for later packages
 
