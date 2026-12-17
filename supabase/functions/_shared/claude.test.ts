@@ -214,6 +214,15 @@ async function rowsOf(userId: string) {
   return data;
 }
 
+/** The four token counts of a row, in usage order: input, output, cache read, cache write. */
+const tokens = (row: Record<string, unknown>) => [
+  row.input_tokens,
+  row.output_tokens,
+  row.cache_read_tokens,
+  row.cache_write_tokens,
+];
+const USAGE_TOKENS = [1200, 300, 5000, 2000];
+
 async function unavailable(promise: Promise<unknown>) {
   const err = await assertRejects(() => promise, HttpError);
   assertEquals(err.code, "ai_unavailable");
@@ -268,15 +277,17 @@ Deno.test("claude", async (t) => {
           input_tokens: row.input_tokens,
           output_tokens: row.output_tokens,
           cache_read_tokens: row.cache_read_tokens,
+          cache_write_tokens: row.cache_write_tokens,
           ok: row.ok,
           local_date: row.local_date,
         },
         {
           route: "plate",
           model: "claude-haiku-5-5",
-          input_tokens: 1200 + 2000, // uncached input and cache writes
+          input_tokens: 1200, // uncached input only
           output_tokens: 300,
           cache_read_tokens: 5000,
+          cache_write_tokens: 2000,
           ok: true,
           local_date: "2026-12-28",
         },
@@ -317,7 +328,7 @@ Deno.test("claude", async (t) => {
       assertEquals([body.stream, body.model, body.max_tokens], [true, "claude-sonnet-5-5", 32_000]);
       assertEquals([body.output_config.effort, body.fallbacks], ["medium", "default"]);
       const row = await lastRow();
-      assertEquals([row.route, row.input_tokens, row.cache_read_tokens], ["menu", 3200, 5000]);
+      assertEquals([row.route, ...tokens(row)], ["menu", ...USAGE_TOKENS]);
     });
 
     await t.step("refusal, max_tokens and a reply outside the schema: ai_unavailable", async () => {
@@ -348,15 +359,15 @@ Deno.test("claude", async (t) => {
           structured({ ...who, route: "plate", system, messages, schema: PlateAnalysis }, client),
         );
         const row = await lastRow();
-        assertEquals([row.ok, row.input_tokens, row.output_tokens], [false, 3200, 300], name);
+        assertEquals([row.ok, ...tokens(row)], [false, ...USAGE_TOKENS], name);
       }
       for (const [route, schema] of [["plate", PlateAnalysis], ["menu", WeekMenu]] as const) {
         const { client } = stub(() => 500);
         await unavailable(structured({ ...who, route, system, messages, schema }, client));
         const row = await lastRow();
         assertEquals(
-          [row.ok, row.model, row.input_tokens, row.output_tokens],
-          [false, ROUTES[route].model, 0, 0],
+          [row.ok, row.model, ...tokens(row)],
+          [false, ROUTES[route].model, 0, 0, 0, 0],
           `${route}: request failed`,
         );
       }
@@ -432,6 +443,7 @@ Deno.test("claude", async (t) => {
       });
       const row = await lastRow(2);
       assertEquals([row.route, row.model, row.ok], ["chat", "claude-haiku-5-5", true]);
+      assertEquals(tokens(row), USAGE_TOKENS);
     });
 
     await t.step("chat: after the last tool round the model must answer", async () => {
@@ -461,7 +473,8 @@ Deno.test("claude", async (t) => {
     await t.step("chat: a refusal is ai_unavailable and still a row", async () => {
       const { client } = stub(() => ({ content: [text("Üzgünüm")], stop_reason: "refusal" }));
       await unavailable(chat({ ...who, system, messages, tools: [], onText: () => {} }, client));
-      assertEquals((await lastRow()).ok, false);
+      const row = await lastRow();
+      assertEquals([row.ok, ...tokens(row)], [false, ...USAGE_TOKENS]);
     });
 
     await t.step("the routes are those of ai_calls.route in 0001_core.sql", async () => {

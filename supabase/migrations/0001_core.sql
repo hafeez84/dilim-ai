@@ -246,6 +246,7 @@ create table public.ai_calls (
   input_tokens integer not null default 0,
   output_tokens integer not null default 0,
   cache_read_tokens integer not null default 0,
+  cache_write_tokens integer not null default 0,
   latency_ms integer not null,
   ok boolean not null,
   local_date date not null -- for the daily cap

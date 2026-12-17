@@ -56,7 +56,8 @@ function request(route: Route, system: SystemBlocks, messages: Anthropic.Beta.Be
 
 /** Sends one request, writes its ai_calls row and returns the message, or throws
  * `ai_unavailable` when the request failed, stopped on `refusal` or `max_tokens`, or `valid`
- * rejects it. Cache writes are counted in input_tokens (ai_calls has no column of their own). */
+ * rejects it. The token counts are those of `usage`: uncached input, output, cache reads and
+ * cache writes, each in its own column. */
 async function send<M extends Anthropic.Beta.BetaMessage>(
   route: Route,
   who: CallFor,
@@ -82,9 +83,10 @@ async function send<M extends Anthropic.Beta.BetaMessage>(
     user_id: who.userId,
     route,
     model: message?.model ?? ROUTES[route].model,
-    input_tokens: (usage?.input_tokens ?? 0) + (usage?.cache_creation_input_tokens ?? 0),
+    input_tokens: usage?.input_tokens ?? 0,
     output_tokens: usage?.output_tokens ?? 0,
     cache_read_tokens: usage?.cache_read_input_tokens ?? 0,
+    cache_write_tokens: usage?.cache_creation_input_tokens ?? 0,
     latency_ms: Math.round(performance.now() - started),
     ok: failure === null,
     local_date: who.localDate,
