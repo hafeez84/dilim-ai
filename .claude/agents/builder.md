@@ -37,6 +37,12 @@ Rules:
   is wrong or unclear, follow the more specific source (the runnable check, then the board, then
   the contract) and report the conflict.
 
+Keep your progress on disk, so that your work can be taken up by someone else at any moment: in
+`build-state/<package>.md` (the architect names the file; you own it) write, and update after
+every finished step, what is done, what you are doing now, what is left, what you decided, and
+the exact commands that show the state (tests, routes to open, test users). Short lines, no
+prose. Write it before any long step. You may be stopped without warning.
+
 Finish with a report: what you built (files), the commands you ran and their real output
 (pass counts, failures), what you could not verify, every assumption you made where the
 documents were silent, and anything you needed outside your files.

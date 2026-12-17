@@ -57,10 +57,29 @@ reach the app. One Metro serves everyone; only the architect starts or stops it.
 screens compares every screen with its board this way before reporting; the architect looks at
 the same side-by-side pictures before anything is committed.
 
+## Saving progress and stopping
+
+Work must be resumable at any moment, also after an abrupt stop:
+
+- `build-state/STATE.md` is the live board: what is committed, which packages are in progress
+  with their files and what is left, what is running on the machine, and how to take the build
+  up in a new session. The architect updates it at every hand-back and before stopping.
+- Each running builder keeps `build-state/<package>.md` current after every step (its standing
+  brief says how). When a package is committed, its notes are folded into `STATE.md` and the
+  file is removed.
+- `scripts/snapshot.sh` pushes the whole working tree, committed or not, to the branch
+  `wip/snapshot` without touching `main`. It runs every ten minutes while builders work, and
+  once more before stopping.
+
+The owner's limit (17 December 2026): the build runs until the account's **weekly usage reaches
+50%**, then stops. Stopping means: no new package is started; running builders finish the step
+they are in and update their notes; the snapshot is pushed; `STATE.md` is brought up to date;
+the architect reports. How the usage figure is read is described in `build-state/STATE.md`.
+
 ## Starting or resuming
 
-Read `CLAUDE.md`, then this file, then `decisions.md`. Continue at the first unticked task in
-`tasks.md`. In Claude Code: "continue the build with the harness".
+Read `CLAUDE.md`, then this file, then `build-state/STATE.md` and `decisions.md`. Take up the
+packages `STATE.md` lists as in progress, then continue at the first unticked task in `tasks.md`. In Claude Code: "continue the build with the harness".
 
 ```sh
 supabase start            # the checks need the local stack: some server tests use real rows

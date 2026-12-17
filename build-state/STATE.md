@@ -1,0 +1,55 @@
+# Build state
+
+The live board of the build. The architect updates it whenever a package is handed back,
+committed or interrupted, and before stopping. Everything a new session needs to continue is
+here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the ticked tasks of
+`specs/001-ai-dietitian-app/tasks.md`. Unfinished files are on the branch `wip/snapshot`
+(`scripts/snapshot.sh`); each running builder keeps its own notes in `build-state/<package>.md`.
+
+**Updated**: 17 December 2026, during story 2.
+
+## Done and committed (main)
+
+| What | Tasks | Verified how |
+|---|---|---|
+| Setup and foundation: rules module, core tables, server helpers, app shell, shared components | T001 to T022 | `scripts/check.sh --db`; components compared with boards on the simulator |
+| Story 1: sign-up from the first question to a saved plan, sign-in | T023 to T037 | all tests; every screen compared with its board; sign-up, relaunch, sign-out, sign-in walked on the simulator |
+| Story 2, database: meal tables, food seed, story day fixture | T040, T041, half of T038 | 74 isolation steps; seed and fixture tests |
+| Story 2, server: `meal-advice` with free first advice, questions, photo cache, stub | T038, T039, T042 to T047, T049, server part of T048 | 18 test steps; three runs over HTTP with the stub |
+| Evaluation runner and plate set format | T060 | 9 tests; dry run; never run against a real model |
+| Boards 116 and 117 (edit and delete a logged meal) | design | rendered; not reviewed by the owner |
+
+## In progress (files uncommitted, in the working tree and on `wip/snapshot`)
+
+| Package | Tasks | Files | State | What is left |
+|---|---|---|---|---|
+| Today, add sheet, meal detail | T050, T051, T052, T058 | `mobile/app/(tabs)/**`, `mobile/app/add.tsx`, `mobile/app/meal/**`, `mobile/src/lib/day.ts`, `meals.ts`, `mobile/src/i18n/*/{today,add,meal}.json`, icon `flame` in `Icon.tsx` | Built; the builder walked edit, delete, favourite and the stored copy; the architect compared boards 21, 27 and 44: match | The builder is aligning the edit view and the delete dialog with boards 116 and 117. Then: architect looks at `side-116-117.png`, commits, ticks the four tasks |
+| Camera flow | T053 to T057, T059, screen of T048 | `mobile/app/scan/**`, `mobile/app/_layout.tsx`, `mobile/src/lib/api.ts`, `scan.ts`, `offlineQueue.ts`, `mobile/src/components/OfflineScreen.tsx`, `mobile/assets/dev/**`, `mobile/src/i18n/*/{scan,offline}.json` | Screens written; the end-to-end walk with the stub was interrupted once by a usage limit and resumed (it had reached: reference photo → advice, about to log the meal) | Finish the walk (log as advised, log all → over target, dark photo, question, correction, same photo twice, offline), compare boards 22, 23, 24, 40, 41, 42, 43, 83, 90, 100, run the checks, report. Then: architect reviews the pictures, runs `scripts/check.sh --db`, commits, ticks the tasks and T061 |
+
+## After story 2
+
+Story 3 (the dietitian: reminders, chat, notes; tasks from T062), then 4 (weekly menu), 5
+(weigh-in and review), 6 (other logging), 7 (subscription and the guarantee), 8 (profile and
+privacy), then 9 to 13. Open points for later packages are listed at the end of `decisions.md`.
+
+## What is running on this machine
+
+| Service | How it was started | Needed for |
+|---|---|---|
+| Local Supabase (Docker) | `supabase start`; `supabase db reset` loads the migrations and the 305 foods | everything on the server |
+| Metro | `cd mobile && source ~/.nvm/nvm.sh && nvm use && npx expo start --port 8081` (never with `CI=1`) | the app on the simulators |
+| Functions with the model stub | `printf 'AI_STUB=1\n' > /tmp/dilim-stub.env && supabase functions serve --env-file /tmp/dilim-stub.env` | walking the plate flow without a key |
+| Simulator "iPhone 17e" | app installed by `cd mobile && npx expo run:ios --device "iPhone 17e" --no-bundler` | first screen builder; test user `deniz-a@example.com` |
+| Simulator "iPhone 17e B" | created and installed as `HARNESS.md` describes | second screen builder; test user `deniz-b@example.com` |
+
+Test users are made with the fixture, for example:
+`deno eval --config supabase/functions/deno.json "import { createReference, signInCode } from './supabase/tests/fixtures/reference.ts'; await createReference('deniz-a@example.com'); console.log(await signInCode('deniz-a@example.com'));"`
+then `python3 scripts/shot.py --signin deniz-a@example.com <code>`.
+
+## Taking the build up in a new session
+
+1. `git pull` on `main`; if `wip/snapshot` is ahead of it, `git restore --source origin/wip/snapshot --worktree -- .` brings the unfinished files back.
+2. Read `CLAUDE.md`, `HARNESS.md`, this file, then the notes of each package in `build-state/`.
+3. Start the services of the table above that the next package needs.
+4. For each package "in progress": give a builder its tasks, its files, the column "What is left" and its notes file, and say that the files already exist.
+5. Otherwise continue at the first unticked task of `tasks.md`.
