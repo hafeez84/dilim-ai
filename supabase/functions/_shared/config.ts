@@ -1,0 +1,47 @@
+// Server configuration: the only place these values live on the server (the app has its own copy
+// in mobile/src/lib/config.ts). Values that are rules (grace hours, guarantee period) are read
+// from rules.ts so that they exist once.
+
+import type { Route } from "./models.ts";
+import { PARAMS } from "./rules.ts";
+
+export const config = {
+  productName: "Dilim AI",
+  /** Provisional (decisions.md D5): "Beslenme koçu" is the other value. */
+  personaTitle: "Diyetisyen" as "Diyetisyen" | "Beslenme koçu",
+  /** Provisional (decisions.md D4). */
+  trialDays: 7,
+  guaranteeDays: PARAMS.guarantee.days,
+  /** Version of each consent text, stored with every consents row. */
+  consentTextVersions: {
+    terms: "2026-12-17",
+    health_data: "2026-12-17",
+    marketing: "2026-12-17",
+  },
+  /** Model calls per user and local day (agent.md, Limits per user per day), counted in
+   * ai_calls. `review` is started by cron or once a week by the user and has no cap. */
+  dailyCaps: { plate: 30, text: 30, label: 20, chat: 100, menu: 5 } as Partial<
+    Record<Route, number>
+  >,
+  menuChangesPerWeek: 3,
+  /** Access continues this long after the store last confirmed a subscription (FR-166). */
+  subscriptionGraceHours: PARAMS.unverifiedAccessHours,
+} as const;
+
+/** The variables of supabase/functions/.env.example, and those the platform sets itself. */
+export type EnvName =
+  | "ANTHROPIC_API_KEY"
+  | "EXPO_ACCESS_TOKEN"
+  | "CRON_SECRET"
+  | "STORE_WEBHOOK_SECRET"
+  | "EMAIL_API_KEY"
+  | "WEATHER_API_KEY"
+  | "SUPABASE_URL"
+  | "SUPABASE_SERVICE_ROLE_KEY";
+
+/** Reads a variable when it is needed, so that importing a module never requires a key. */
+export function env(name: EnvName): string {
+  const value = Deno.env.get(name);
+  if (!value) throw new Error(`environment variable ${name} is not set`);
+  return value;
+}

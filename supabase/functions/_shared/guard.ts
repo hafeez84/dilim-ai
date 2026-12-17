@@ -1,0 +1,241 @@
+// What every server function shares (contracts/api.md, Common rules): who is calling, the checks
+// before an AI call, the error codes and the response helpers. A function file is one call:
+//
+//   Deno.serve(handle({ auth: "user", body: Body, ai: "plate" }, async (ctx) => json(...)));
+
+import { timingSafeEqual } from "node:crypto";
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { corsHeaders } from "@supabase/supabase-js/cors";
+import { z } from "zod";
+import { config, env } from "./config.ts";
+import type { Route } from "./models.ts";
+
+// Errors -------------------------------------------------------------------------------------
+
+/** The codes of api.md, plus `unauthorized` (no valid session or secret), `not_found`
+ * (barcode) and `internal` (anything unexpected; the message never carries details). */
+const STATUS = {
+  not_food: 422,
+  unreadable: 422,
+  ai_unavailable: 503,
+  daily_limit: 429,
+  subscription_required: 402,
+  consent_required: 403,
+  no_changes_left: 409,
+  invalid: 400,
+  unauthorized: 401,
+  not_found: 404,
+  internal: 500,
+} as const;
+
+export type ErrorCode = keyof typeof STATUS;
+
+/** Thrown anywhere in a function; `handle` turns it into the error response. `extra` is added to
+ * the error object, for example `{ renews_on }` with `no_changes_left`. */
+export class HttpError extends Error {
+  constructor(
+    readonly code: ErrorCode,
+    message: string,
+    readonly extra: Record<string, unknown> = {},
+  ) {
+    super(message);
+  }
+}
+
+/** A JSON response with the CORS headers the Expo app (and Expo web) needs. No body for 204. */
+export function json(body: unknown, status = 200): Response {
+  return new Response(body === undefined ? null : JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+}
+
+/** `{ "error": { "code", "message" } }` with the status of the code. */
+export function errorResponse(
+  code: ErrorCode,
+  message: string,
+  extra: Record<string, unknown> = {},
+): Response {
+  return json({ error: { code, message, ...extra } }, STATUS[code]);
+}
+
+// Callers ------------------------------------------------------------------------------------
+
+let adminClient: SupabaseClient | undefined;
+
+/** The service-role client: bypasses row-level security, so only for server checks and writes. */
+export function admin(): SupabaseClient {
+  return adminClient ??= createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
+
+function bearer(req: Request): string {
+  return req.headers.get("Authorization")?.replace(/^Bearer\s+/i, "") ?? "";
+}
+
+/** The user id of the session token in `Authorization: Bearer <token>`. */
+export async function userFromRequest(req: Request): Promise<string> {
+  const token = bearer(req);
+  if (!token) throw new HttpError("unauthorized", "no session token");
+  const { data, error } = await admin().auth.getClaims(token);
+  const sub = data?.claims.sub;
+  if (error || !sub || data.claims.role !== "authenticated") {
+    throw new HttpError("unauthorized", "invalid session token");
+  }
+  return sub;
+}
+
+async function sha256(text: string): Promise<Uint8Array> {
+  return new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)));
+}
+
+/** True when the request carries `Authorization: Bearer <secret>`. The digests are compared in
+ * constant time, so neither the content nor the length of the secret leaks through timing. */
+export async function hasSecret(
+  req: Request,
+  name: "CRON_SECRET" | "STORE_WEBHOOK_SECRET",
+): Promise<boolean> {
+  const [given, expected] = await Promise.all([sha256(bearer(req)), sha256(env(name))]);
+  return timingSafeEqual(given, expected);
+}
+
+/** Today's date ("YYYY-MM-DD") in the user's time zone, from the server's clock and
+ * profiles.timezone, so that a client cannot move its daily cap to another day. */
+export async function localDateOf(userId: string, now = new Date()): Promise<string> {
+  const { data, error } = await admin().from("profiles").select("timezone").eq("id", userId)
+    .maybeSingle();
+  if (error) throw error;
+  const date = (timeZone: string) => {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).formatToParts(now);
+    const part = (type: string) => parts.find((p) => p.type === type)?.value;
+    return `${part("year")}-${part("month")}-${part("day")}`;
+  };
+  try {
+    return date(data?.timezone ?? "Europe/Istanbul");
+  } catch { // a time zone the engine does not know
+    return date("Europe/Istanbul");
+  }
+}
+
+// Checks before an AI call, in the order of api.md ------------------------------------------
+
+/** 403 `consent_required` unless the newest health_data consent is granted. */
+export async function checkConsent(userId: string): Promise<void> {
+  const { data, error } = await admin().from("consents").select("granted")
+    .eq("user_id", userId).eq("kind", "health_data")
+    .order("created_at", { ascending: false }).limit(1).maybeSingle();
+  if (error) throw error;
+  if (data?.granted !== true) {
+    throw new HttpError("consent_required", "health-data consent not granted");
+  }
+}
+
+/** 402 `subscription_required` unless a trial or subscription is active: until `expires_at`, also
+ * when cancelled, or for the grace hours after `verified_at` while the store has not confirmed
+ * a renewal or the end (the webhook then sets `expired`). */
+export async function checkSubscription(userId: string, now = new Date()): Promise<void> {
+  const { data, error } = await admin().from("subscriptions")
+    .select("status, expires_at, verified_at").eq("user_id", userId).maybeSingle();
+  if (error) throw error;
+  const time = (value: string | null) => value === null ? -Infinity : Date.parse(value);
+  const graceMs = config.subscriptionGraceHours * 3_600_000;
+  const active = (data?.status === "trial" || data?.status === "active") &&
+    (now.getTime() < time(data.expires_at) || now.getTime() < time(data.verified_at) + graceMs);
+  if (!active) throw new HttpError("subscription_required", "no active trial or subscription");
+}
+
+/** 429 `daily_limit` once the route's calls of the user's day in ai_calls reach its cap. */
+export async function checkDailyCap(userId: string, route: Route, localDate: string) {
+  const cap = config.dailyCaps[route];
+  if (cap === undefined) return;
+  const { count, error } = await admin().from("ai_calls").select("id", {
+    count: "exact",
+    head: true,
+  })
+    .eq("user_id", userId).eq("route", route).eq("local_date", localDate);
+  if (error) throw error;
+  if ((count ?? 0) >= cap) throw new HttpError("daily_limit", `${route}: ${cap} calls a day`);
+}
+
+export async function checkBeforeAi(userId: string, route: Route, localDate: string) {
+  await checkConsent(userId);
+  await checkSubscription(userId);
+  await checkDailyCap(userId, route, localDate);
+}
+
+// The wrapper --------------------------------------------------------------------------------
+
+/** Who may call: a signed-in user, cron (CRON_SECRET), the store webhook (STORE_WEBHOOK_SECRET),
+ * or a user or cron. Every mode but `user` needs `verify_jwt = false` for its function. */
+export type Auth = "user" | "cron" | "webhook" | "user_or_cron";
+
+/** What a handler knows about the caller, by auth mode. */
+interface Callers {
+  user: { userId: string; localDate: string };
+  user_or_cron: { userId: string | null; localDate: string | null };
+  cron: { userId: null; localDate: null };
+  webhook: { userId: null; localDate: null };
+}
+
+export type Context<S extends z.ZodType, A extends Auth> = {
+  req: Request;
+  body: z.output<S>;
+} & Callers[A];
+
+async function authenticate(req: Request, auth: Auth): Promise<Callers["user_or_cron"]> {
+  const none = { userId: null, localDate: null };
+  if (auth === "webhook") {
+    if (await hasSecret(req, "STORE_WEBHOOK_SECRET")) return none;
+    throw new HttpError("unauthorized", "wrong or missing secret");
+  }
+  if (auth !== "user" && await hasSecret(req, "CRON_SECRET")) return none;
+  if (auth === "cron") throw new HttpError("unauthorized", "wrong or missing secret");
+  const userId = await userFromRequest(req);
+  return { userId, localDate: await localDateOf(userId) };
+}
+
+/**
+ * Wraps a function's handler: answers the CORS preflight, authenticates the caller, parses the
+ * JSON body with `body` (an empty body is `null`; a mismatch is 400 `invalid`), runs the checks
+ * before an AI call when `ai` names a route and a user is calling (for cron, the function checks
+ * the user it works for), and turns a thrown HttpError into its response and anything else into
+ * a 500 without details.
+ */
+export function handle<S extends z.ZodType, A extends Auth>(
+  options: { auth: A; body: S; ai?: Route },
+  handler: (ctx: Context<S, A>) => Promise<Response>,
+): (req: Request) => Promise<Response> {
+  return async (req) => {
+    if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+    try {
+      const caller = await authenticate(req, options.auth);
+      const text = await req.text();
+      let raw: unknown = null;
+      if (text) {
+        try {
+          raw = JSON.parse(text);
+        } catch {
+          throw new HttpError("invalid", "body is not JSON");
+        }
+      }
+      const body = options.body.safeParse(raw);
+      if (!body.success) throw new HttpError("invalid", z.prettifyError(body.error));
+      if (options.ai && caller.userId && caller.localDate) {
+        await checkBeforeAi(caller.userId, options.ai, caller.localDate);
+      }
+      // authenticate returns the caller A allows; TypeScript cannot relate that to Callers[A].
+      const ctx = { req, body: body.data, ...caller } as unknown as Context<S, A>;
+      return await handler(ctx);
+    } catch (err) {
+      if (err instanceof HttpError) return errorResponse(err.code, err.message, err.extra);
+      console.error(err);
+      return errorResponse("internal", "internal error");
+    }
+  };
+}

@@ -1,0 +1,201 @@
+// The two ways the server calls Claude (contracts/agent.md, Routes): a reply in a fixed shape
+// (structured output, routes plate, text, label, menu and review) and the chat stream with tools.
+// Both build the request the same way: the route's parameters from models.ts, the two cached
+// system blocks of "Prompt layout and caching", then the messages. Both check `stop_reason`
+// before reading the reply and write exactly one ai_calls row per model call, also when the call
+// fails. The Anthropic client is a parameter so that tests pass a stub (decisions.md D7).
+
+import Anthropic from "@anthropic-ai/sdk";
+import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
+import type { z } from "zod";
+import { env } from "./config.ts";
+import { admin, HttpError } from "./guard.ts";
+import { type Route, ROUTES } from "./models.ts";
+
+type Beta = typeof Anthropic.Beta.prototype;
+
+/** The part of the SDK client used here; the real client is the default. */
+export interface Client {
+  beta: { messages: Pick<Beta["messages"], "parse" | "stream"> };
+}
+
+let realClient: Anthropic | undefined;
+function anthropic(): Client {
+  return realClient ??= new Anthropic({ apiKey: env("ANTHROPIC_API_KEY") });
+}
+
+/** System block 1 (the dietitian, shared by all routes) and block 2 (the route's task and food
+ * list). Both are cached, so neither may contain anything that changes per request. */
+export interface SystemBlocks {
+  shared: string;
+  route: string;
+}
+
+/** Who the call is for: the ai_calls row and the daily cap use them. */
+export interface CallFor {
+  userId: string;
+  /** The user's local date (guard.ts `localDateOf`). */
+  localDate: string;
+}
+
+function request(route: Route, system: SystemBlocks, messages: Anthropic.Beta.BetaMessageParam[]) {
+  const { model, effort, max_tokens, fallbacks, betas } = ROUTES[route];
+  return {
+    model,
+    max_tokens,
+    ...(fallbacks ? { fallbacks } : {}),
+    ...(betas ? { betas: [...betas] } : {}),
+    output_config: { effort },
+    system: [
+      { type: "text" as const, text: system.shared, cache_control: { type: "ephemeral" as const } },
+      { type: "text" as const, text: system.route, cache_control: { type: "ephemeral" as const } },
+    ],
+    messages,
+  };
+}
+
+/** Sends one request, writes its ai_calls row and returns the message, or throws
+ * `ai_unavailable` when the request failed, stopped on `refusal` or `max_tokens`, or `valid`
+ * rejects it. Cache writes are counted in input_tokens (ai_calls has no column of their own). */
+async function send<M extends Anthropic.Beta.BetaMessage>(
+  route: Route,
+  who: CallFor,
+  run: () => Promise<M>,
+  valid: (message: M) => boolean = () => true,
+): Promise<M> {
+  const started = performance.now();
+  let message: M | undefined;
+  let failure: string | null = null;
+  try {
+    message = await run();
+    if (message.stop_reason === "refusal" || message.stop_reason === "max_tokens") {
+      failure = `stop_reason ${message.stop_reason}`;
+    } else if (!valid(message)) {
+      failure = "reply does not match the schema";
+    }
+  } catch (err) {
+    console.error(err);
+    failure = `request failed: ${err instanceof Error ? err.name : "unknown"}`;
+  }
+  const usage = message?.usage;
+  const { error } = await admin().from("ai_calls").insert({
+    user_id: who.userId,
+    route,
+    model: message?.model ?? ROUTES[route].model,
+    input_tokens: (usage?.input_tokens ?? 0) + (usage?.cache_creation_input_tokens ?? 0),
+    output_tokens: usage?.output_tokens ?? 0,
+    cache_read_tokens: usage?.cache_read_input_tokens ?? 0,
+    latency_ms: Math.round(performance.now() - started),
+    ok: failure === null,
+    local_date: who.localDate,
+  });
+  if (error) throw error;
+  if (failure !== null || message === undefined) {
+    throw new HttpError("ai_unavailable", `${route}: ${failure}`);
+  }
+  return message;
+}
+
+/**
+ * A reply in the shape of `schema` (schemas.ts). The SDK validates the reply against the whole
+ * schema, limits the API cannot express included; a reply that fails, or has no text, leaves
+ * `parsed_output` null, which is `ai_unavailable` like a refusal.
+ */
+export async function structured<S extends z.ZodType>(
+  call: CallFor & {
+    route: Exclude<Route, "chat">;
+    system: SystemBlocks;
+    messages: Anthropic.Beta.BetaMessageParam[];
+    schema: S;
+  },
+  client: Client = anthropic(),
+): Promise<z.output<S>> {
+  const format = betaZodOutputFormat(call.schema);
+  // The SDK throws when a reply does not parse; null instead keeps the usage for the row.
+  const lenient = {
+    ...format,
+    parse: (text: string): z.output<S> | null => {
+      try {
+        return format.parse(text);
+      } catch {
+        return null;
+      }
+    },
+  };
+  const base = request(call.route, call.system, call.messages);
+  const params = { ...base, output_config: { ...base.output_config, format: lenient } };
+  const message = await send(
+    call.route,
+    call,
+    () =>
+      ROUTES[call.route].stream
+        ? client.beta.messages.stream(params).finalMessage()
+        : client.beta.messages.parse(params),
+    (m) => m.parsed_output !== null,
+  );
+  return message.parsed_output as z.output<S>; // send has rejected a null
+}
+
+/** A chat tool: its definition (sent with `strict: true`) and what runs when the model calls it.
+ * `run` validates its own input and returns the tool result as text. */
+export interface ChatTool {
+  definition: Anthropic.Beta.BetaTool;
+  run(input: unknown): Promise<string>;
+}
+
+/** Tool rounds per user message (agent.md, chat); the call after the last round may not use a
+ * tool, so the model answers with what it has. */
+export const MAX_TOOL_ROUNDS = 5;
+
+/**
+ * The chat route: streams the answer through `onText` while running the model's tool calls,
+ * all results of one turn in one user message. Returns the whole text the user saw.
+ */
+export async function chat(
+  call: CallFor & {
+    system: SystemBlocks;
+    messages: Anthropic.Beta.BetaMessageParam[];
+    tools: ChatTool[];
+    onText: (delta: string) => void;
+  },
+  client: Client = anthropic(),
+): Promise<string> {
+  const messages = [...call.messages];
+  const tools = call.tools.map((tool) => ({ ...tool.definition, strict: true }));
+  let text = "";
+  for (let round = 0;; round++) {
+    const params = {
+      ...request("chat", call.system, messages),
+      tools,
+      tool_choice: { type: round < MAX_TOOL_ROUNDS ? "auto" as const : "none" as const },
+    };
+    const message = await send("chat", call, () => {
+      const stream = client.beta.messages.stream(params);
+      stream.on("text", (delta) => {
+        text += delta;
+        call.onText(delta);
+      });
+      return stream.finalMessage();
+    });
+    if (message.stop_reason !== "tool_use") return text;
+
+    messages.push({ role: "assistant", content: message.content });
+    const results = await Promise.all(
+      message.content.filter((block) => block.type === "tool_use").map(async (block) => {
+        const tool = call.tools.find((t) => t.definition.name === block.name);
+        try {
+          if (!tool) throw new Error(`no tool named ${block.name}`);
+          return {
+            type: "tool_result" as const,
+            tool_use_id: block.id,
+            content: await tool.run(block.input),
+          };
+        } catch (err) {
+          const content = err instanceof Error ? err.message : "tool failed";
+          return { type: "tool_result" as const, tool_use_id: block.id, content, is_error: true };
+        }
+      }),
+    );
+    messages.push({ role: "user", content: results });
+  }
+}

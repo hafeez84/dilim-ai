@@ -39,6 +39,7 @@ Read `CLAUDE.md`, then this file, then `decisions.md`. Continue at the first unt
 `tasks.md`. In Claude Code: "continue the build with the harness".
 
 ```sh
+supabase start            # the checks need the local stack: some server tests use real rows
 scripts/check.sh          # design, rules, food list, type check, lint, unit tests
 scripts/check.sh --db     # also resets the local database and runs the database tests
 ```

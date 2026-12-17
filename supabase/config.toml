@@ -252,11 +252,12 @@ otp_expiry = 3600
 # content_path = "./supabase/templates/invite.html"
 
 # Dilim AI signs in with signInWithOtp and the six-digit code only. With enable_confirmations = false
-# every sign-in mail (new or existing user) uses the magic_link template. The subject is rendered
-# with the same data as the body, so the code is readable in the local mail catcher (Mailpit) and
-# by tests. A code-only body (content_path) is still to be written before production.
+# every sign-in mail (new or existing user) uses the magic_link template. One mail for everyone in
+# Turkish, English and German, the code in the subject and the body and no link (decisions.md D18).
+# The body states the lifetime of otp_expiry above (1 hour): change both together.
 [auth.email.template.magic_link]
-subject = "Dilim AI giriş kodun: {{ .Token }}"
+subject = "Dilim AI: {{ .Token }}"
+content_path = "./supabase/templates/magic_link.html"
 
 # Uncomment to customize notification email template
 # [auth.email.notification.password_changed]

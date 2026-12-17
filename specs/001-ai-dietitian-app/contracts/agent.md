@@ -141,6 +141,23 @@ Processing in `meal-advice`:
    fractions come from `fitPlate` and the explanation from the template for that pattern.
 5. Totals, macros, verdict and `left_after_kcal` are computed in code.
 
+### `LabelReading`
+
+The values as printed on the label; code scales them to the portion and turns salt into sodium
+(1 g of salt is 400 mg of sodium).
+
+```ts
+{
+  quality: "ok" | "dark" | "blurry" | "no_label",
+  name: string,
+  category: FoodCategory,
+  per_g: number,                // the amount the printed values refer to, usually 100
+  package_g: number | null,
+  kcal: number, protein_g: number, carbs_g: number, sugar_g: number, fat_g: number,
+  fiber_g: number | null, salt_g: number
+}
+```
+
 ### `WeekMenu`
 
 ```ts
@@ -236,6 +253,10 @@ when `models.ts` is written; where a model does not take a parameter, `models.ts
 - `stop_reason` is checked before reading content. `refusal` and `max_tokens` are error paths
   (`ai_unavailable`). Requests opt into server-side fallback (`fallbacks: "default"` with the
   beta header `server-side-fallback-2026-07-01`).
+- Server-side fallback exists for Sonnet, not for Haiku: a request Haiku declines stays declined
+  and becomes `ai_unavailable`.
+- A reply that breaks a limit the schema cannot express (lengths, ranges, an index that points
+  nowhere) is `ai_unavailable`; it is not trimmed or repaired.
 - Whether a cheaper model is good enough for a route is decided by the evaluation sets below and
   by the owner; see `research.md` for the cost per user of each option.
 

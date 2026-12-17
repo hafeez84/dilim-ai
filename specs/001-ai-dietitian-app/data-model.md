@@ -312,7 +312,7 @@ Policy: insert and select own rows.
 |---|---|---|
 | route | text | plate, text, label, menu, chat or review |
 | model | text | |
-| input_tokens, output_tokens, cache_read_tokens | integer | |
+| input_tokens, output_tokens, cache_read_tokens, cache_write_tokens | integer | default 0; the four are priced differently, so they are kept apart |
 | latency_ms | integer | |
 | ok | boolean | |
 | local_date | date | for the daily cap |

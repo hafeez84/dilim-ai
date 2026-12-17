@@ -28,6 +28,7 @@ and the code keeps it in one place so that the change is small.
 | D18 | 2026-12-17 | The sign-in e-mail carries the six-digit code in its subject and body, in one mail written in Turkish, English and German | The hosted auth service sends one template for everyone, and the user's language is not known before sign-in | Provisional: wording to be reviewed with the legal texts |
 | D19 | 2026-12-17 | The app is built with Node 24, named in `mobile/.nvmrc`; `scripts/check.sh` switches to it through nvm. The machine's default Node is left alone | Expo SDK 58 needs Node 22.13 or newer and this machine defaults to 20; changing the default would touch the owner's other projects | Final |
 | D20 | 2026-12-17 | Screens are compared with the boards on the "iPhone 17e" simulator | Its screen is 390×844 points, exactly the size of the boards, so a screenshot and a board can be laid side by side without scaling | Final |
+| D21 | 2026-12-17 | `ai_calls` records cache writes in their own column; the first migration is edited in place while nothing is deployed | Cache writes cost more than plain input; adding them to the input count would make the measured cost per user wrong | Final |
 
 ## Notes for later packages
 
@@ -35,3 +36,4 @@ and the code keeps it in one place so that the change is small.
 - `cities_tr.json` (US9) must spell the 81 provinces exactly as the `province` type in `0001_core.sql` does.
 - `rules.ts` has no water-goal function yet (`PARAMS` holds 2,000 ml, +500 ml from 30 °C); add `waterGoal` with US6.
 - `healthScore` needs the count of vegetable and fruit items, which the `day_totals` view of data-model.md does not list; settle it with US6 (board 54).
+- The first Edge Function (US1) must settle how functions find the shared import map when deployed (`[functions.<name>]` in `supabase/config.toml`, or a `deno.json` per function), and functions called by cron or a webhook need `verify_jwt = false`.

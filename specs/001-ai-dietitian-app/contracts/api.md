@@ -15,6 +15,9 @@ tables through the Supabase client and row-level security; they have no function
   72 hours after `verified_at` when the store cannot be reached.
 - The first plate advice of an account skips the subscription check: `meal-advice` accepts a
   `plate` request while `profiles.free_advice_used` is false and then sets it to true.
+- The user's local date is worked out on the server from its own clock and `profiles.timezone`
+  (Europe/Istanbul when unknown), so a client cannot move its daily cap to another day.
+- The daily cap counts every model call of the route, also a failed one.
 - Errors are `{ "error": { "code": string, "message": string } }`. Messages are for logs; the app
   maps codes to the designed screens.
 - Numbers in responses come from `rules.ts` or are recomputed by it. See
@@ -29,6 +32,9 @@ tables through the Supabase client and row-level security; they have no function
 | `consent_required` | 403 | 64 Privacy and data |
 | `no_changes_left` | 409 | 32 Weekly menu, change button unavailable |
 | `invalid` | 400 | inline message on the screen that sent the request |
+| `unauthorized` | 401 | 70 Sign in (the session is missing or no longer valid) |
+| `not_found` | 404 | the screen's own empty state (a barcode that is not known) |
+| `internal` | 500 | the general retry message; the response carries no detail |
 
 ## `POST onboarding-complete`
 
@@ -42,7 +48,7 @@ Writes the profile, consents, first weigh-in and plan, and starts the first menu
   "health_conditions": [], "obstacles": ["portions"], "exclusions": ["seafood"],
   "meal_times": {"breakfast": "08:00", "lunch": "13:00", "snack": "16:30", "dinner": "19:30"},
   "pace": "balanced",
-  "consents": {"terms": "2026-12", "health_data": "2026-12", "marketing": false},
+  "consents": {"terms": "2026-12-17", "health_data": "2026-12-17", "marketing": false},
   "local_date": "2026-12-17", "timezone": "Europe/Istanbul", "language": "tr"
 }
 ```
