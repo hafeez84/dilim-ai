@@ -1,0 +1,48 @@
+{
+  "subtitle": "Seni tanır, sana göre önerir.",
+  "notesLink": "Hakkımda bildiklerin",
+  "today": {
+    "one": "Bugün {{count}} öğün kaydedildi · {{kcal}} kcal",
+    "other": "Bugün {{count}} öğün kaydedildi · {{kcal}} kcal"
+  },
+  "input": "Diyetisyene yaz",
+  "send": "Gönder",
+  "writing": "Yazıyor",
+  "actions": {
+    "open_scan": "Tabağı çek",
+    "open_menu": "Haftalık menü",
+    "open_weigh_in": "Tartıl"
+  },
+  "errors": {
+    "limit": "Bugünlük soru hakkın doldu. Yarın yeniden yazabilirsin. Öğün kaydetmek ve tabak fotoğrafı bundan etkilenmez.",
+    "unavailable": "Şu an cevap veremedim. Mesajın duruyor, tekrar gönderebilirsin.",
+    "offline": "İnternet bağlantısı yok. Mesajın duruyor, bağlanınca tekrar gönderebilirsin.",
+    "retry": "Tekrar dene"
+  },
+  "notes": {
+    "title": "Hakkında bildiklerim",
+    "intro": "Önerilerimi bunlara göre veriyorum. Yanlış olanı sil, hemen düzeltirim.",
+    "plan": "Hedefin ve planın",
+    "target": "Hedef",
+    "targetValue": "{{target}} kg · {{left}} kg kaldı",
+    "targetKeep": "Kilonu korumak",
+    "pace": "Hız",
+    "paceValue": "{{pace}} · {{kcal}} kcal",
+    "paceKeep": "Kilo koruma",
+    "health": "Sağlık durumu",
+    "none": "Belirtilmedi",
+    "obstacles": "Seni zorlayan",
+    "obstacle": {
+      "consistency": "Düzen",
+      "portions": "Porsiyon",
+      "eating_out": "Dışarıda yemek",
+      "sweets": "Tatlı",
+      "cooking": "Yemek yapmak"
+    },
+    "noticed": "Fark ettiklerim",
+    "evidence": "Son {{days}} günde {{count}} kez oldu.",
+    "delete": "Bu notu sil",
+    "done": "Buna göre yaptıklarım",
+    "private": "Bu notları yalnızca sen görürsün."
+  }
+}

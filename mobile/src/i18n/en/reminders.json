@@ -1,0 +1,28 @@
+{
+  "title": "Reminders",
+  "items": {
+    "pre_meal": { "label": "Before meals", "detail": "{{minutes}} minutes before every meal" },
+    "missed_meal": { "label": "Missed meal", "detail": "Ask {{minutes}} minutes later if nothing is logged" },
+    "weigh_in": { "label": "Weekly weigh-in", "detail": "Monday {{time}}" },
+    "evening": { "label": "Evening summary", "detail": "Every day at {{time}}" },
+    "water": { "label": "Remind me to drink water", "detail": "Every {{hours}} hours during the day" }
+  },
+  "mealTimes": "Change meal times",
+  "notification": {
+    "pre_meal": {
+      "breakfast": "Breakfast is in {{minutes}} minutes. Remember to take a photo of your plate before you eat.",
+      "lunch": "Lunch is in {{minutes}} minutes. Remember to take a photo of your plate before you eat.",
+      "snack": "Your snack is in {{minutes}} minutes. Remember to take a photo of your plate before you eat.",
+      "dinner": "Dinner is in {{minutes}} minutes. Remember to take a photo of your plate before you eat."
+    },
+    "missed_meal": {
+      "breakfast": "Did you have breakfast? If so, let's add it now so your day adds up.",
+      "lunch": "Did you have lunch? If so, let's add it now so your day adds up.",
+      "snack": "Did you have your snack? If so, let's add it now so your day adds up.",
+      "dinner": "Did you have dinner? If so, let's add it now so your day adds up."
+    },
+    "weigh_in": "It's weekly weigh-in day. Weigh yourself before breakfast and we'll update your plan.",
+    "evening": "Your day's summary is ready. Let's look at how today went.",
+    "water": "Time for a glass of water."
+  }
+}

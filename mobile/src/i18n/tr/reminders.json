@@ -1,0 +1,28 @@
+{
+  "title": "Hatırlatmalar",
+  "items": {
+    "pre_meal": { "label": "Öğün öncesi", "detail": "Her öğünden {{minutes}} dakika önce" },
+    "missed_meal": { "label": "Kaçırılan öğün", "detail": "Kayıt yoksa {{minutes}} dakika sonra sor" },
+    "weigh_in": { "label": "Haftalık tartı", "detail": "Pazartesi {{time}}" },
+    "evening": { "label": "Akşam özeti", "detail": "Her gün {{time}}" },
+    "water": { "label": "Su içmeyi hatırlat", "detail": "Gün içinde {{hours}} saatte bir" }
+  },
+  "mealTimes": "Öğün saatlerini değiştir",
+  "notification": {
+    "pre_meal": {
+      "breakfast": "Kahvaltıya {{minutes}} dakika var. Yemeden önce tabağını çekmeyi unutma.",
+      "lunch": "Öğle yemeğine {{minutes}} dakika var. Yemeden önce tabağını çekmeyi unutma.",
+      "snack": "Ara öğüne {{minutes}} dakika var. Yemeden önce tabağını çekmeyi unutma.",
+      "dinner": "Akşam yemeğine {{minutes}} dakika var. Yemeden önce tabağını çekmeyi unutma."
+    },
+    "missed_meal": {
+      "breakfast": "Kahvaltını yaptın mı? Yaptıysan şimdi ekleyelim, günün hesabı doğru kalsın.",
+      "lunch": "Öğle yemeğini yedin mi? Yediysen şimdi ekleyelim, günün hesabı doğru kalsın.",
+      "snack": "Ara öğününü yaptın mı? Yaptıysan şimdi ekleyelim, günün hesabı doğru kalsın.",
+      "dinner": "Akşam yemeğini yedin mi? Yediysen şimdi ekleyelim, günün hesabı doğru kalsın."
+    },
+    "weigh_in": "Haftalık tartı günü. Aç karnına tartıl, planını güncelleyelim.",
+    "evening": "Günün özeti hazır. Bugün nasıl geçti, birlikte bakalım.",
+    "water": "Bir bardak su içme vakti."
+  }
+}
