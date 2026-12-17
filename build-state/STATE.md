@@ -28,7 +28,7 @@ reviewed them.
 
 | Package | Tasks | Notes file | Files |
 |---|---|---|---|
-| Dietitian database and statistics | T065, T062, T069, fixture history (D39) | `build-state/s3-database.md` | `supabase/migrations/0003_dietitian.sql`, `supabase/functions/_shared/stats.ts` (+test), `supabase/tests/rls.test.ts`, fixtures |
+| Dietitian database and statistics: **finished; architect re-ran its tests (105 isolation steps, 12 statistics tests); committed with the rest of the story's server side** | T065, T062, T069, fixture history (D39) | `build-state/s3-database.md` | `supabase/migrations/0003_dietitian.sql`, `supabase/functions/_shared/stats.ts` (+test), `supabase/tests/rls.test.ts`, fixtures |
 | Chat on the server | T063, T070 to T073, chat stub (D37) | `build-state/s3-chat-server.md` | `supabase/functions/chat/**`, `_shared/chatTools.ts`, `prompts/chat.ts`, `templates.ts`, `context.ts`, `prompts/system.ts`, `stub.ts` |
 | Weekly notes and the nudge | T064, T075, T077 | `build-state/s3-review-push.md` | `supabase/functions/review/**`, `push-jobs/**`, `_shared/prompts/review.ts`, `_shared/push.ts` |
 | Reminders and the questions asked later | T066, T067, T068, native module for notifications | `build-state/s3-reminders.md` | `mobile/src/lib/notifications.ts`, `mobile/app/profile/reminders.tsx`, `mobile/app/setup/**`, `mobile/app.config.ts`, `mobile/package.json` |

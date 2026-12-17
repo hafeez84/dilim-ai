@@ -231,8 +231,11 @@ Policy: select only.
 | effect | jsonb | null, or what the menu and reminders do with it, for example `{"menu_prefer":["chicken"]}` |
 | deleted_at | timestamptz | null while active |
 
-Unique partial index on `(user_id, key)` where `deleted_at is null`. Policy: select; update only
-of `deleted_at` (the user deletes); insert only for kind preference.
+Unique partial index on `(user_id, key)` where `deleted_at is null`. Policy: select (deleted rows
+included, so screens filter them); update only of `deleted_at`, from null to a value (the user
+deletes; the database sets the time and empties the text). Every insert is a server function's,
+also for kind preference (the chat tool `remember_preference`): no screen adds a note. A key the
+user deleted cannot be inserted again for 30 days; a note the server retires is removed as a row.
 
 ### chat_messages
 
