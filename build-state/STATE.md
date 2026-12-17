@@ -57,9 +57,13 @@ The figure comes from the Claude Code status line: `scripts/usage-statusline.py`
 account settings (`~/.claude-work/settings.json`, key `statusLine`) on 17 December 2026 at the
 owner's word. A new account or machine needs the same entry (the script's header shows it).
 
-First reading, 17 December 2026, 23:10: week 4% (resets Thursday 24 December, 21:00), five-hour
-session 24%. opencode 2.5.1 is installed; a free model (`opencode/big-pickle`) fixed a test bug
-in a scratch folder in 15 seconds, so the path works; no project package has run on it yet.
+First readings, 17 December 2026, late evening: the status line reports two different figures
+for the same windows within seconds (week 4% and 2%, five-hour session 26% and 10%; both
+windows reset at the same times: the week on Thursday 24 December at 21:00). Which one the
+owner's `/usage` screen shows is not known, so the script keeps the highest figure of the
+running window and the rule is applied to that. opencode 2.5.1 is installed; a free model
+(`opencode/big-pickle`) fixed a test bug in a scratch folder in 15 seconds, so the path works;
+no project package has run on it yet.
 
 ## Taking the build up in a new session
 

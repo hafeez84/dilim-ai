@@ -18,8 +18,22 @@ if __name__ == "__main__":
     d = json.load(sys.stdin)
     limits = d.get("rate_limits") or {}  # absent on API-key sessions and before the first response
     if limits:  # keep the last good file when the field is missing
+        try:
+            old = json.loads(OUT.read_text())
+        except (OSError, ValueError):
+            old = {}
+
+        def highest(window):
+            # Different responses report different figures for the same window (seen: 26% and 10%
+            # within seconds, same reset time). The rule must not be passed unnoticed, so the
+            # highest figure of the running window is kept; a new reset time starts again.
+            new, was = limits.get(window), old.get(window)
+            if new and was and was.get("resets_at") == new.get("resets_at"):
+                return {**new, "used_percentage": max(new.get("used_percentage") or 0, was.get("used_percentage") or 0)}
+            return new or was
+
         tmp = OUT.with_suffix(".tmp")
-        tmp.write_text(json.dumps({"updated_at": int(time.time()), "five_hour": limits.get("five_hour"), "seven_day": limits.get("seven_day")}, indent=1) + "\n")
+        tmp.write_text(json.dumps({"updated_at": int(time.time()), "five_hour": highest("five_hour"), "seven_day": highest("seven_day"), "last_reading": limits}, indent=1) + "\n")
         os.replace(tmp, OUT)  # a reader never sees a half-written file
 
     def pct(window):
