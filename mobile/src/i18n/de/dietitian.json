@@ -1,0 +1,48 @@
+{
+  "subtitle": "Kennt dich und berät dich passend zu dir.",
+  "notesLink": "Was du über mich weißt",
+  "today": {
+    "one": "Heute {{count}} Mahlzeit erfasst · {{kcal}} kcal",
+    "other": "Heute {{count}} Mahlzeiten erfasst · {{kcal}} kcal"
+  },
+  "input": "Schreib deinem Ernährungsberater",
+  "send": "Senden",
+  "writing": "Schreibt",
+  "actions": {
+    "open_scan": "Teller fotografieren",
+    "open_menu": "Wochenmenü",
+    "open_weigh_in": "Wiegen"
+  },
+  "errors": {
+    "limit": "Deine Fragen für heute sind aufgebraucht. Morgen kannst du wieder schreiben. Mahlzeiten erfassen und Tellerfotos sind davon nicht betroffen.",
+    "unavailable": "Ich konnte gerade nicht antworten. Deine Nachricht ist noch da, du kannst sie noch einmal senden.",
+    "offline": "Keine Internetverbindung. Deine Nachricht ist noch da, du kannst sie senden, sobald du verbunden bist.",
+    "retry": "Erneut versuchen"
+  },
+  "notes": {
+    "title": "Was ich über dich weiß",
+    "intro": "Danach richte ich meine Tipps. Lösch, was nicht stimmt, dann korrigiere ich es sofort.",
+    "plan": "Dein Ziel und dein Plan",
+    "target": "Ziel",
+    "targetValue": "{{target}} kg · noch {{left}} kg",
+    "targetKeep": "Gewicht halten",
+    "pace": "Tempo",
+    "paceValue": "{{pace}} · {{kcal}} kcal",
+    "paceKeep": "Erhaltung",
+    "health": "Gesundheitszustand",
+    "none": "Nicht angegeben",
+    "obstacles": "Was dir schwerfällt",
+    "obstacle": {
+      "consistency": "Regelmäßigkeit",
+      "portions": "Portionen",
+      "eating_out": "Auswärts essen",
+      "sweets": "Süßes",
+      "cooking": "Kochen"
+    },
+    "noticed": "Was mir aufgefallen ist",
+    "evidence": "Das kam in den letzten {{days}} Tagen {{count}}-mal vor.",
+    "delete": "Diese Notiz löschen",
+    "done": "Was ich deshalb geändert habe",
+    "private": "Nur du siehst diese Notizen."
+  }
+}

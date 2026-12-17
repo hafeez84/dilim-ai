@@ -1,6 +1,7 @@
 // A logged meal (board 44): read it with its items, change what was eaten of each item, delete it,
 // save it to the user's meals. Straight to the tables through row-level security (api.md).
 import { localToday, wallClock } from './day';
+import { mealDeleted } from './notifications';
 import type { FoodCategory, MealSlot } from './rules';
 import { supabase } from './supabase';
 
@@ -88,6 +89,7 @@ export async function saveFractions(meal: Meal, fractions: readonly number[]): P
 export async function deleteMeal(meal: Meal): Promise<void> {
   const { error } = await supabase.from('meals').delete().eq('id', meal.id);
   if (error) throw error;
+  mealDeleted();
   // A kept plate photo goes too; if that fails the meal is gone already and the photo is removed
   // with the account (Constitution III).
   if (meal.photo_path) await supabase.storage.from('plates').remove([meal.photo_path]);

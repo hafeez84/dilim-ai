@@ -1,7 +1,9 @@
 // Texts the server writes without a model call (contracts/agent.md, Templated messages), in
 // Turkish, English and German with the numbers passed in: the meal titles, the verdict headlines
-// of board 24 and the explanation used when the model's proposed fractions fail validateAdvice
-// and fitPlate decides instead. The other templated messages arrive with story 3.
+// of board 24, the explanation used when the model's proposed fractions fail validateAdvice and
+// fitPlate decides instead, and the dietitian's own messages of the day (morning greeting,
+// pre-meal message, missed-meal question, evening summary, the nudge; boards 25 and 26). Every
+// number comes from the caller, which takes it from rules.ts or stored rows.
 
 import type { DaySlot } from "./schemas.ts";
 
@@ -143,17 +145,185 @@ function capital(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+/** The planned meals that have a time of their own (profiles.meal_times). */
+export type TimedSlot = Exclude<DaySlot, "evening_snack">;
+
+/** The messages of the day; numbers arrive formatted, `left` is null when nothing is left. */
+interface DayTexts {
+  morning(name: string | null, target: string, breakfast: string | null): string;
+  /** `minutes` until the meal; 0 or less: it is time. */
+  preMeal(slot: TimedSlot, minutes: number, left: string | null, budget: string): string;
+  missed(slot: TimedSlot): string;
+  evening(meals: number, eaten: string, target: string): string;
+  noMeals: string;
+  /** FR-175: added to the evening summary; checks in, never praises. */
+  underEating: string;
+  nudge(name: string | null): string;
+}
+
+const TR_SLOTS: Record<TimedSlot, { title: string; to: string; for: string }> = {
+  breakfast: { title: "Kahvaltı", to: "Kahvaltıya", for: "kahvaltı" },
+  lunch: { title: "Öğle yemeği", to: "Öğle yemeğine", for: "öğle yemeği" },
+  snack: { title: "Ara öğün", to: "Ara öğüne", for: "ara öğün" },
+  dinner: { title: "Akşam yemeği", to: "Akşam yemeğine", for: "akşam" }, // board 25
+};
+const EN_SLOTS: Record<TimedSlot, { noun: string; is: string; for: string }> = {
+  breakfast: { noun: "breakfast", is: "Breakfast is", for: "breakfast" },
+  lunch: { noun: "lunch", is: "Lunch is", for: "lunch" },
+  snack: { noun: "snack", is: "Your snack is", for: "your snack" },
+  dinner: { noun: "dinner", is: "Dinner is", for: "dinner" },
+};
+const DE_SLOTS: Record<TimedSlot, { for: string; none: string }> = {
+  breakfast: { for: "fürs Frühstück", none: "kein Frühstück" },
+  lunch: { for: "fürs Mittagessen", none: "kein Mittagessen" },
+  snack: { for: "für die Zwischenmahlzeit", none: "keine Zwischenmahlzeit" },
+  dinner: { for: "fürs Abendessen", none: "kein Abendessen" },
+};
+
+const DAY: Record<Language, DayTexts> = {
+  tr: {
+    morning: (name, target, breakfast) =>
+      `Günaydın${name ? ` ${name}` : ""}. Bugünkü hedefin ${target} kcal.` +
+      (breakfast
+        ? ` Kahvaltıda ${breakfast.charAt(0).toLocaleLowerCase("tr")}${breakfast.slice(1)} var.`
+        : ""),
+    preMeal: (slot, minutes, left, budget) => {
+      const s = TR_SLOTS[slot];
+      return (minutes > 0 ? `${s.to} ${minutes} dakika var. ` : `${s.title} vakti. `) +
+        (left === null
+          ? `Bugünün kalorisi doldu, ${s.for} için yine de ${budget} kcal ayırdım.`
+          : `Bugün ${left} kcal hakkın kaldı, ${s.for} için ${budget} kcal ayırdım.`);
+    },
+    missed: (slot) =>
+      `${TR_SLOTS[slot].title} kaydı görünmüyor. Yedin mi? Yediysen birlikte ekleyelim.`,
+    evening: (meals, eaten, target) =>
+      `Bugün ${meals} öğün kaydettin: toplam ${eaten} kcal, hedefin ${target} kcal.`,
+    noMeals: "Bugün kayıtlı öğün görünmüyor. Yediklerini eklemek istersen buradayım.",
+    underEating: "Son iki gündür hedefinin epey altında kalıyorsun. Bu kadar az yemek seni " +
+      "yorabilir; yarın öğünlerini hedefine yaklaştırmayı dene. Zorlandığın bir şey varsa yaz, " +
+      "birlikte bakalım.",
+    nudge: (name) =>
+      `${name ? `${name}, iki` : "İki"} gündür öğün kaydı görmedim. Nasıl gidiyor? Bugün tek bir ` +
+      "öğünü kaydetmen yeter, buradayım.",
+  },
+  en: {
+    morning: (name, target, breakfast) =>
+      `Good morning${name ? `, ${name}` : ""}. Your target today is ${target} kcal.` +
+      (breakfast ? ` Breakfast on your menu: ${breakfast}.` : ""),
+    preMeal: (slot, minutes, left, budget) => {
+      const s = EN_SLOTS[slot];
+      return (minutes > 0
+        ? `${s.is} in ${minutes} ${minutes === 1 ? "minute" : "minutes"}. `
+        : `It's time for ${s.for}. `) +
+        (left === null
+          ? `Today's calories are used up; I still set aside ${budget} kcal for ${s.for}.`
+          : `You have ${left} kcal left today; I set aside ${budget} kcal for ${s.for}.`);
+    },
+    missed: (slot) =>
+      `I don't see your ${EN_SLOTS[slot].noun} yet. Did you eat? If you did, let's add it.`,
+    evening: (meals, eaten, target) =>
+      `You logged ${meals} ${meals === 1 ? "meal" : "meals"} today: ${eaten} kcal in total, ` +
+      `your target is ${target} kcal.`,
+    noMeals: "I don't see any meals today. If you want to add what you ate, I'm here.",
+    underEating: "For the last two days you have been well below your target. Eating this " +
+      "little can wear you out; tomorrow, try to bring your meals closer to your target. If " +
+      "something makes it hard, write to me and we'll look at it together.",
+    nudge: (name) =>
+      `${
+        name ? `${name}, I` : "I"
+      } haven't seen a meal in two days. How is it going? Logging one ` +
+      "meal today is enough; I'm here.",
+  },
+  de: {
+    morning: (name, target, breakfast) =>
+      `Guten Morgen${name ? `, ${name}` : ""}. Dein Ziel heute: ${target} kcal.` +
+      (breakfast ? ` Zum Frühstück gibt es ${breakfast}.` : ""),
+    preMeal: (slot, minutes, left, budget) => {
+      const s = DE_SLOTS[slot];
+      return (minutes > 0
+        ? `In ${minutes} ${minutes === 1 ? "Minute" : "Minuten"} ist Zeit ${s.for}. `
+        : `Jetzt ist Zeit ${s.for}. `) +
+        (left === null
+          ? `Die Kalorien für heute sind aufgebraucht, ${s.for} habe ich trotzdem ${budget} kcal ` +
+            "eingeplant."
+          : `Heute hast du noch ${left} kcal, ${s.for} habe ich ${budget} kcal eingeplant.`);
+    },
+    missed: (slot) =>
+      `Ich sehe noch ${DE_SLOTS[slot].none}. Hast du schon gegessen? Wenn ja, tragen wir die ` +
+      "Mahlzeit zusammen ein.",
+    evening: (meals, eaten, target) =>
+      `Heute hast du ${meals} ${meals === 1 ? "Mahlzeit" : "Mahlzeiten"} eingetragen: insgesamt ` +
+      `${eaten} kcal, dein Ziel sind ${target} kcal.`,
+    noMeals: "Heute sehe ich keine Mahlzeiten. Wenn du nachtragen möchtest, was du gegessen " +
+      "hast, bin ich da.",
+    underEating: "Seit zwei Tagen liegst du deutlich unter deinem Ziel. So wenig zu essen kann " +
+      "dich auslaugen; versuch morgen, mit deinen Mahlzeiten näher an dein Ziel zu kommen. Wenn " +
+      "dir etwas schwerfällt, schreib mir, dann schauen wir gemeinsam.",
+    nudge: (name) =>
+      `${name ? `${name}, seit` : "Seit"} zwei Tagen sehe ich keine Mahlzeit. Wie geht es dir? ` +
+      "Eine Mahlzeit heute einzutragen reicht, ich bin da.",
+  },
+};
+
+/** Morning greeting (board 25): the day's target and, once story 4 makes menus, the breakfast
+ * of the menu. `name` is display_name; templates never reach the model, so it may appear. */
+export function morningMessage(
+  lang: Language,
+  n: { name: string | null; targetKcal: number; breakfast: string | null },
+): string {
+  return DAY[lang].morning(n.name, format(n.targetKcal, lang), n.breakfast);
+}
+
+/** Pre-meal message (board 25): minutes to the meal, what is left of the day, the meal's budget. */
+export function preMealMessage(
+  lang: Language,
+  n: { slot: TimedSlot; minutes: number; leftKcal: number; budgetKcal: number },
+): string {
+  const left = n.leftKcal > 0 ? format(n.leftKcal, lang) : null;
+  return DAY[lang].preMeal(n.slot, n.minutes, left, format(n.budgetKcal, lang));
+}
+
+/** Missed-meal question: the meal's time passed 30 minutes ago and nothing was logged. */
+export function missedMealMessage(lang: Language, slot: TimedSlot): string {
+  return DAY[lang].missed(slot);
+}
+
+/** Evening summary: the meals and calories of the day against its target; with `underEating`
+ * (rules.ts underEating) a gentle check-in about eating too little (FR-175). */
+export function eveningMessage(
+  lang: Language,
+  n: { meals: number; eatenKcal: number; targetKcal: number; underEating: boolean },
+): string {
+  const t = DAY[lang];
+  const day = n.meals > 0
+    ? t.evening(n.meals, format(n.eatenKcal, lang), format(n.targetKcal, lang))
+    : t.noMeals;
+  return n.underEating ? `${day} ${t.underEating}` : day;
+}
+
+/** The nudge after two days without a logged meal (FR-047), sent by push-jobs. */
+export function nudgeMessage(lang: Language, name: string | null): string {
+  return DAY[lang].nudge(name);
+}
+
 /** The grading words agent.md forbids, in the three languages. */
 const GRADING =
   /kötü|kaçamak|ceza|hak ettin|\bbad\b|\bcheat|\bpunish|\bdeserv|\bguilt|schlecht|sünde|\bstraf|verdien/i;
 
+/** The sentences of a text, lower case with single spaces, for comparing. */
+function sentencesOf(text: string): string[] {
+  return text.toLowerCase().split(/[.!?]+/).map((s) => s.replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+}
+
 /**
  * Whether the model's explanation may be shown (agent.md, Hard limits, enforced in code): not
  * empty, no number at all (every number on the screen comes from the rules, so a number in the
- * text could only contradict them), no grading word, and not a repeat of a recent explanation.
- * Otherwise the template is used.
+ * text could only contradict them), no grading word, and no sentence of a recent explanation of
+ * the same meal (FR-174). Otherwise the template is used.
  */
 export function usableExplanation(text: string, recent: readonly string[]): boolean {
+  const said = new Set(recent.flatMap(sentencesOf));
   return text.trim() !== "" && !/\d/.test(text) && !GRADING.test(text) &&
-    !recent.includes(text.trim());
+    !sentencesOf(text).some((s) => said.has(s));
 }

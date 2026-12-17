@@ -539,8 +539,16 @@ export const NEUTRAL_CONTEXT: UserContext = {
       ),
     },
   },
-  last_7_days: { avg_kcal: null, logged_days: 0, on_plan: 0, planned: 0, over_budget_by_slot: {} },
+  last_7_days: {
+    avg_kcal: null,
+    logged_days: 0,
+    on_plan: 0,
+    planned: 0,
+    over_budget_by_slot: {},
+    under_eating: false,
+  },
   weigh_ins: [],
+  notes: [],
   my_foods: [],
   recent_explanations: {},
 };

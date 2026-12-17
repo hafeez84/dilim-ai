@@ -1,0 +1,28 @@
+{
+  "title": "Erinnerungen",
+  "items": {
+    "pre_meal": { "label": "Vor dem Essen", "detail": "{{minutes}} Minuten vor jeder Mahlzeit" },
+    "missed_meal": { "label": "Verpasste Mahlzeit", "detail": "Nach {{minutes}} Minuten fragen, wenn nichts eingetragen ist" },
+    "weigh_in": { "label": "Wöchentliches Wiegen", "detail": "Montag {{time}}" },
+    "evening": { "label": "Tagesrückblick am Abend", "detail": "Jeden Tag um {{time}}" },
+    "water": { "label": "Ans Trinken erinnern", "detail": "Tagsüber alle {{hours}} Stunden" }
+  },
+  "mealTimes": "Essenszeiten ändern",
+  "notification": {
+    "pre_meal": {
+      "breakfast": "In {{minutes}} Minuten gibt es Frühstück. Denk daran, deinen Teller vor dem Essen zu fotografieren.",
+      "lunch": "In {{minutes}} Minuten gibt es Mittagessen. Denk daran, deinen Teller vor dem Essen zu fotografieren.",
+      "snack": "In {{minutes}} Minuten ist Zeit für deinen Snack. Denk daran, deinen Teller vor dem Essen zu fotografieren.",
+      "dinner": "In {{minutes}} Minuten gibt es Abendessen. Denk daran, deinen Teller vor dem Essen zu fotografieren."
+    },
+    "missed_meal": {
+      "breakfast": "Hast du schon gefrühstückt? Dann trag es jetzt ein, damit dein Tag stimmt.",
+      "lunch": "Hast du schon zu Mittag gegessen? Dann trag es jetzt ein, damit dein Tag stimmt.",
+      "snack": "Hattest du schon deinen Snack? Dann trag ihn jetzt ein, damit dein Tag stimmt.",
+      "dinner": "Hast du schon zu Abend gegessen? Dann trag es jetzt ein, damit dein Tag stimmt."
+    },
+    "weigh_in": "Heute ist Wiegetag. Wieg dich vor dem Frühstück, dann passen wir deinen Plan an.",
+    "evening": "Dein Tagesrückblick ist fertig. Schauen wir gemeinsam, wie dein Tag war.",
+    "water": "Zeit für ein Glas Wasser."
+  }
+}

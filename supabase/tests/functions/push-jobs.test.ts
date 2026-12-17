@@ -1,0 +1,205 @@
+// push-jobs (contracts/api.md, Scheduled jobs; FR-047) against the local stack: the handler is
+// called directly (D24) with a recording push sender (D38: no real push) and a fixed clock, and is
+// restricted to the users made here, so it never touches the other rows of the shared database.
+// The users are deleted at the end, and their rows with them.
+//
+//   supabase db reset && deno test -A --config supabase/functions/deno.json supabase/tests/
+
+import { assert, assertEquals } from "jsr:@std/assert@1.0.19";
+import { recordingSender } from "../../functions/_shared/push.ts";
+import { nudgeMessage } from "../../functions/_shared/templates.ts";
+import { createHandler, nudgeDue } from "../../functions/push-jobs/handler.ts";
+import { admin, createReference, removeUser } from "../fixtures/reference.ts";
+
+const SECRET = "cron-secret-for-tests";
+Deno.env.set("CRON_SECRET", SECRET);
+
+/** The morning run: 07:00 UTC is 10:00 in Istanbul, on 10 January 2027. */
+const NOW = new Date("2027-01-10T07:00:00Z");
+const TODAY = "2027-01-10";
+
+const call = (fn: (req: Request) => Promise<Response>, auth?: string) =>
+  fn(
+    new Request("http://localhost/functions/v1/push-jobs", {
+      method: "POST",
+      headers: auth ? { Authorization: `Bearer ${auth}` } : {},
+    }),
+  );
+
+function throwIf(error: unknown) {
+  if (error) throw error;
+}
+
+async function meal(userId: string, date: string) {
+  throwIf(
+    (await admin.from("meals").insert({
+      user_id: userId,
+      local_date: date,
+      eaten_at: `${date}T13:00:00+03:00`,
+      slot: "lunch",
+      source: "manual",
+      title: "Mercimek çorbası",
+    })).error,
+  );
+}
+
+async function nudged(userId: string, ...dates: string[]) {
+  throwIf(
+    (await admin.from("chat_messages").insert(dates.map((local_date) => ({
+      user_id: userId,
+      role: "assistant",
+      content: "Önceki hatırlatma",
+      template: "nudge",
+      local_date,
+    })))).error,
+  );
+}
+
+async function nudgesOf(userId: string) {
+  const { data, error } = await admin.from("chat_messages").select("content, local_date, action")
+    .eq("user_id", userId).eq("template", "nudge").order("local_date");
+  throwIf(error);
+  return data!;
+}
+
+async function tokenOf(userId: string): Promise<string | null> {
+  const { data, error } = await admin.from("profiles").select("expo_push_token").eq("id", userId)
+    .single();
+  throwIf(error);
+  return data!.expo_push_token;
+}
+
+Deno.test("nudgeDue: two silent days, then every two days, weekly after three unanswered", () => {
+  assertEquals(nudgeDue(TODAY, "2027-01-08", []), false); // 9th silent, today not over
+  assertEquals(nudgeDue(TODAY, "2027-01-07", []), true); // 8th and 9th silent
+  assertEquals(nudgeDue(TODAY, "2027-01-05", ["2027-01-09"]), false); // nudged yesterday
+  assertEquals(nudgeDue(TODAY, "2027-01-05", ["2027-01-08"]), true); // two days ago
+  assertEquals(nudgeDue(TODAY, "2027-01-01", ["2027-01-04", "2027-01-06", "2027-01-08"]), false);
+  assertEquals(nudgeDue(TODAY, "2026-12-30", ["2027-01-01", "2027-01-03"]), true);
+  assertEquals(nudgeDue(TODAY, "2026-12-28", ["2026-12-31", "2027-01-02", "2027-01-03"]), true);
+  assertEquals(nudgeDue(TODAY, "2027-01-12", []), false); // a meal on a later date
+});
+
+Deno.test("push-jobs", async (t) => {
+  const emails: string[] = [];
+  const user = async (
+    name: string,
+    profile: Record<string, unknown> = {},
+  ): Promise<string> => {
+    const email = `push-jobs-${name}-${crypto.randomUUID()}@example.com`;
+    emails.push(email);
+    const id = await createReference(email, { storyDay: false });
+    throwIf(
+      (await admin.from("profiles").update({
+        expo_push_token: `ExponentPushToken[${name}]`,
+        ...profile,
+      }).eq("id", id)).error,
+    );
+    return id;
+  };
+
+  try {
+    const silent = await user("silent");
+    await meal(silent, "2027-01-07");
+    const yesterday = await user("yesterday");
+    await meal(yesterday, "2027-01-09");
+    const off = await user("off", {
+      reminders: {
+        pre_meal: true,
+        missed_meal: false,
+        weigh_in: true,
+        evening: true,
+        water: false,
+      },
+    });
+    await meal(off, "2027-01-01");
+    const noToken = await user("notoken", { expo_push_token: null });
+    await meal(noToken, "2027-01-07");
+    const already = await user("already");
+    await meal(already, "2027-01-05");
+    await nudged(already, "2027-01-09");
+    const weekly = await user("weekly");
+    await meal(weekly, "2027-01-01");
+    await nudged(weekly, "2027-01-04", "2027-01-06", "2027-01-08");
+    const english = await user("english", { language: "en" });
+    await meal(english, "2027-01-06");
+    const german = await user("german", { language: "de", display_name: null });
+    await meal(german, "2027-01-06");
+    const invalid = await user("invalid");
+    await meal(invalid, "2027-01-07");
+
+    const only = [silent, yesterday, off, noToken, already, weekly, english, german, invalid];
+    const push = recordingSender(["ExponentPushToken[invalid]"]);
+    const fn = createHandler({ send: push.send, now: () => NOW, only });
+
+    await t.step("without the secret, or with a wrong one, nothing runs", async () => {
+      for (const auth of [undefined, "not-the-secret"]) {
+        const res = await call(fn, auth);
+        assertEquals(res.status, 401);
+        assertEquals((await res.json()).error.code, "unauthorized");
+      }
+      assertEquals(push.sent, []);
+      assertEquals(await nudgesOf(silent), []);
+    });
+
+    await t.step("one nudge each for the silent users, in their language", async () => {
+      const res = await call(fn, SECRET);
+      assertEquals(res.status, 200);
+      assertEquals(await res.json(), { nudges: { nudged: 5, pushed: 3, cleared: 1 } });
+
+      assertEquals(
+        push.sent.map((m) => [m.to, m.body]).sort(),
+        [
+          ["ExponentPushToken[english]", nudgeMessage("en", "Deniz")],
+          ["ExponentPushToken[german]", nudgeMessage("de", null)],
+          ["ExponentPushToken[invalid]", nudgeMessage("tr", "Deniz")],
+          ["ExponentPushToken[silent]", nudgeMessage("tr", "Deniz")],
+        ].sort(),
+      );
+      assertEquals(await nudgesOf(silent), [
+        { content: nudgeMessage("tr", "Deniz"), local_date: TODAY, action: "open_scan" },
+      ]);
+    });
+
+    await t.step("no push token: the nudge is in the chat only (FR-041)", async () => {
+      assertEquals(await nudgesOf(noToken), [
+        { content: nudgeMessage("tr", "Deniz"), local_date: TODAY, action: "open_scan" },
+      ]);
+      assert(!push.sent.some((m) => m.to.includes("notoken")));
+    });
+
+    await t.step("logged yesterday, reminder off, nudged yesterday, weekly: nothing", async () => {
+      assertEquals(await nudgesOf(yesterday), []);
+      assertEquals(await nudgesOf(off), []);
+      assertEquals((await nudgesOf(already)).map((n) => n.local_date), ["2027-01-09"]);
+      assertEquals((await nudgesOf(weekly)).length, 3);
+    });
+
+    await t.step("a token the service reports invalid is cleared; the others stay", async () => {
+      assertEquals(await tokenOf(invalid), null);
+      assertEquals(await tokenOf(silent), "ExponentPushToken[silent]");
+      assertEquals((await nudgesOf(invalid)).length, 1);
+    });
+
+    await t.step("a second run the same day sends nothing more", async () => {
+      const before = push.sent.length;
+      const res = await call(fn, SECRET);
+      assertEquals(await res.json(), { nudges: { nudged: 0, pushed: 0, cleared: 0 } });
+      assertEquals(push.sent.length, before);
+      assertEquals((await nudgesOf(silent)).length, 1);
+    });
+
+    await t.step("two days later the silent user gets the second nudge", async () => {
+      const later = createHandler({
+        send: push.send,
+        now: () => new Date("2027-01-12T07:00:00Z"),
+        only: [silent],
+      });
+      const res = await call(later, SECRET);
+      assertEquals(await res.json(), { nudges: { nudged: 1, pushed: 1, cleared: 0 } });
+      assertEquals((await nudgesOf(silent)).map((n) => n.local_date), [TODAY, "2027-01-12"]);
+    });
+  } finally {
+    for (const email of emails) await removeUser(email);
+  }
+});

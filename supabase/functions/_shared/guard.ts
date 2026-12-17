@@ -91,12 +91,15 @@ async function sha256(text: string): Promise<Uint8Array> {
 }
 
 /** True when the request carries `Authorization: Bearer <secret>`. The digests are compared in
- * constant time, so neither the content nor the length of the secret leaks through timing. */
+ * constant time, so neither the content nor the length of the secret leaks through timing. With
+ * the secret missing or empty no request has it: a missing secret never opens the door. */
 export async function hasSecret(
   req: Request,
   name: "CRON_SECRET" | "STORE_WEBHOOK_SECRET",
 ): Promise<boolean> {
-  const [given, expected] = await Promise.all([sha256(bearer(req)), sha256(env(name))]);
+  const secret = Deno.env.get(name);
+  if (!secret) return false;
+  const [given, expected] = await Promise.all([sha256(bearer(req)), sha256(secret)]);
   return timingSafeEqual(given, expected);
 }
 

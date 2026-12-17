@@ -61,11 +61,19 @@ export async function callFunction<T>(name: string, body: object, headers?: Reco
   // The gateway answers a missing or expired session itself, with its own body shape.
   if (response.status === 401) return fail('unauthorized', error.message, 401);
 
-  const json: unknown = await response.json().catch(() => null);
-  const { code, message, ...rest } = isRecord(json) && isRecord(json.error) ? json.error : {};
-  if (!isServerCode(code)) return fail('unknown', error.message, response.status);
-  return fail(code, typeof message === 'string' ? message : '', response.status, rest);
+  return { ok: false, error: errorOf(response.status, await response.json().catch(() => null), error.message) };
 }
+
+/** The error of a response that is not ok, from its JSON body (`{ "error": { code, message, … } }`);
+ * `unknown` when the body carries no known code. Also used by the chat's stream (chat.ts). */
+export function errorOf(status: number, json: unknown, fallback: string): ApiError {
+  const { code, message, ...data } = isRecord(json) && isRecord(json.error) ? json.error : {};
+  if (!isServerCode(code)) return { code: 'unknown', message: fallback, status, data: {} };
+  return { code, message: typeof message === 'string' ? message : '', status, data };
+}
+
+/** A code that arrived some other way (an error event in the chat's stream) as an ApiErrorCode. */
+export const apiCode = (code: string): ApiErrorCode => (isServerCode(code) || code === 'offline' ? code : 'unknown');
 
 // ------------------------------------------------------------------------ onboarding-complete
 

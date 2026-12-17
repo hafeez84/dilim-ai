@@ -151,7 +151,7 @@ export const MAX_TOOL_ROUNDS = 5;
 
 /**
  * The chat route: streams the answer through `onText` while running the model's tool calls,
- * all results of one turn in one user message. Returns the whole text the user saw.
+ * all results of one turn in one user message. Returns the whole text passed to `onText`.
  */
 export async function chat(
   call: CallFor & {
@@ -171,9 +171,13 @@ export async function chat(
       tools,
       tool_choice: { type: round < MAX_TOOL_ROUNDS ? "auto" as const : "none" as const },
     };
+    // A round's text continues the previous round's: a space between them unless one is there.
+    let join = text !== "" && !/\s$/.test(text);
     const message = await send("chat", call, () => {
       const stream = client.beta.messages.stream(params);
-      stream.on("text", (delta) => {
+      stream.on("text", (part) => {
+        const delta = join && !/^\s/.test(part) ? ` ${part}` : part;
+        join = false;
         text += delta;
         call.onText(delta);
       });

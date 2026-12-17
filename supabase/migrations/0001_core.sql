@@ -139,9 +139,9 @@ create policy "profiles: update own" on public.profiles
   using (id = (select auth.uid())) with check (id = (select auth.uid()));
 revoke update on public.profiles from anon, authenticated;
 grant update (
-  display_name, obstacles, reminders, language, units, timezone, city, theme, weather_motion,
-  keep_photos, add_burned, show_health_score, tone, rating_prompted_at, hide_weight_in_groups,
-  expo_push_token
+  display_name, obstacles, meal_times, reminders, language, units, timezone, city, theme,
+  weather_motion, keep_photos, add_burned, show_health_score, tone, rating_prompted_at,
+  hide_weight_in_groups, expo_push_token
 ) on public.profiles to authenticated;
 
 -- consents -------------------------------------------------------------------------------------
