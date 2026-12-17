@@ -1,0 +1,5 @@
+{
+  "ios": {
+    "NSCameraUsageDescription": "We need the camera so that we can recognise the food on your plate and suggest portions."
+  }
+}

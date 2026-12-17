@@ -1,6 +1,7 @@
 import 'tsx/cjs';
 import type { ExpoConfig } from 'expo/config';
 
+import tr from './locales/tr.json';
 import { config } from './src/lib/config';
 import { colors } from './src/theme/tokens';
 
@@ -19,6 +20,18 @@ export default (): ExpoConfig => ({
   ios: {
     bundleIdentifier: config.bundleId,
     supportsTablet: false,
+    // Capability only; the button stays hidden until the provider is switched on (D26).
+    usesAppleSignIn: true,
+    infoPlist: {
+      // Turkish is the fallback; locales/ holds the text per phone language (board 75).
+      NSCameraUsageDescription: tr.ios.NSCameraUsageDescription,
+      CFBundleAllowMixedLocalizations: true,
+    },
+  },
+  locales: {
+    tr: './locales/tr.json',
+    en: './locales/en.json',
+    de: './locales/de.json',
   },
   android: {
     package: config.bundleId,
@@ -33,6 +46,10 @@ export default (): ExpoConfig => ({
     // Keeps the session out of Android backups; no Face ID text, the app does not use Face ID.
     ['expo-secure-store', { faceIDPermission: false }],
     ['expo-splash-screen', { backgroundColor: canvas }],
+    'expo-apple-authentication',
+    // Stills only: no microphone on either platform. The camera text comes from ios.infoPlist
+    // and locales/.
+    ['expo-camera', { microphonePermission: false, recordAudioAndroid: false }],
   ],
   experiments: { typedRoutes: true },
 });
