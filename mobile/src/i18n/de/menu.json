@@ -1,0 +1,87 @@
+{
+  "title": "Wochenmenü",
+  "subtitle": "{{range}} · {{kcal}} kcal am Tag",
+  "range": "{{from}} - {{to}}",
+  "days": { "mon": "Mo", "tue": "Di", "wed": "Mi", "thu": "Do", "fri": "Fr", "sat": "Sa", "sun": "So" },
+  "slots": {
+    "breakfast": "Frühstück",
+    "lunch": "Mittagessen",
+    "snack": "Zwischenmahlzeit",
+    "dinner": "Abendessen",
+    "evening_snack": "Spätsnack",
+    "iftar": "Iftar",
+    "sahur": "Sahur"
+  },
+  "kcal": "{{value}} kcal",
+  "logged": "Gegessen",
+  "change": {
+    "title": "Keine Lust mehr auf das Menü?",
+    "left": "Diese Woche noch {{count}} Wechsel",
+    "leftOne": "Diese Woche noch {{count}} Wechsel",
+    "button": "Ändern",
+    "usedUp": "Keine Wechsel mehr diese Woche",
+    "dots": {
+      "0": "0 von {{total}} Wechseln genutzt",
+      "1": "1 von {{total}} Wechseln genutzt",
+      "2": "2 von {{total}} Wechseln genutzt",
+      "3": "3 von {{total}} Wechseln genutzt"
+    },
+    "renews": {
+      "1": "Neue Wechsel am {{day}}. Januar",
+      "2": "Neue Wechsel am {{day}}. Februar",
+      "3": "Neue Wechsel am {{day}}. März",
+      "4": "Neue Wechsel am {{day}}. April",
+      "5": "Neue Wechsel am {{day}}. Mai",
+      "6": "Neue Wechsel am {{day}}. Juni",
+      "7": "Neue Wechsel am {{day}}. Juli",
+      "8": "Neue Wechsel am {{day}}. August",
+      "9": "Neue Wechsel am {{day}}. September",
+      "10": "Neue Wechsel am {{day}}. Oktober",
+      "11": "Neue Wechsel am {{day}}. November",
+      "12": "Neue Wechsel am {{day}}. Dezember"
+    }
+  },
+  "sheet": {
+    "title": "Menü dieser Woche wechseln?",
+    "message": "Wir stellen für die restlichen Tage ein neues Menü mit denselben Kalorien zusammen. Was du heute gegessen hast, bleibt.",
+    "left": "Du hast diese Woche {{count}} Wechsel. Danach hast du noch {{after}}.",
+    "leftLast": "Du hast diese Woche {{count}} Wechsel. Danach hast du keinen mehr.",
+    "confirm": "Menü wechseln",
+    "cancel": "Abbrechen"
+  },
+  "preparing": {
+    "title": "Dein neues Menü wird erstellt",
+    "text": "Wir wählen für die restlichen Tage neue Gerichte mit denselben Kalorien aus. Das dauert etwa eine halbe Minute.",
+    "pill": "Was du heute gegessen hast, bleibt",
+    "label": "Wird erstellt"
+  },
+  "failed": {
+    "title": "Dein Menü konnte nicht erstellt werden",
+    "text": "Etwas ist schiefgelaufen. Versuch es gleich noch einmal.",
+    "retry": "Erneut versuchen"
+  },
+  "meal": {
+    "back": "Zurück",
+    "when": "{{day}} · {{slot}}",
+    "item": "{{name}}, {{portion}}",
+    "kcal": "kcal",
+    "note": "Notiz deines Ernährungsberaters",
+    "snap": "Fotografiere deinen Teller beim Essen",
+    "ate": "Wie im Menü gegessen",
+    "dislike": "Hat mir nicht geschmeckt, nicht mehr vorschlagen",
+    "logged": "Du hast diese Mahlzeit eingetragen"
+  },
+  "exclusions": {
+    "title": "Was soll nicht in dein Menü?",
+    "subtitle": "Danach stellen wir dein Wochenmenü zusammen. Du kannst mehrere auswählen.",
+    "options": {
+      "meat_poultry": "Fleisch und Geflügel",
+      "seafood": "Fisch und Meeresfrüchte",
+      "gluten": "Gluten",
+      "lactose": "Laktose",
+      "nuts": "Nüsse"
+    },
+    "everything": "Ich esse alles",
+    "save": "Mein Menü erstellen"
+  }
+}

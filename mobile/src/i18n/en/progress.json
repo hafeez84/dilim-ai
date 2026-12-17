@@ -1,0 +1,146 @@
+{
+  "kg": "{{kg}} kg",
+  "unit": "kg",
+  "back": "Back",
+  "close": "Close",
+  "tab": {
+    "title": "Progress",
+    "current": "Your weight now",
+    "weighIn": "Weigh in",
+    "lost": "{{kg}} kg lost",
+    "gained": "{{kg}} kg gained",
+    "target": "Target {{target}} kg · {{left}} kg to go",
+    "progressBar": "{{percent}} percent of the way to your target",
+    "chart": {
+      "title": "Weight trend",
+      "you": "You",
+      "plan": "Plan",
+      "down": "In {{days}} days your weight went down from {{from}} to {{to}}. The plan line shows {{plan}} for the same day.",
+      "up": "In {{days}} days your weight went up from {{from}} to {{to}}. The plan line shows {{plan}} for the same day."
+    },
+    "ahead": "You are <hl>{{kg}} kg ahead</hl> of plan.",
+    "behind": "You are <hl>{{kg}} kg behind</hl> plan.",
+    "onPlan": "You are <hl>right on plan</hl>.",
+    "streak": "Streak and badges",
+    "days": {
+      "one": "{{count}} day",
+      "other": "{{count}} days"
+    },
+    "arrival": "Estimated arrival"
+  },
+  "weighIn": {
+    "title": "Weekly weigh-in",
+    "subtitle": "Weigh yourself every Monday morning, before breakfast.",
+    "label": "Weight",
+    "decrease": "0.1 kg less",
+    "increase": "0.1 kg more",
+    "less": "{{kg}} kg less than last week",
+    "more": "{{kg}} kg more than last week",
+    "same": "Same as last week",
+    "ahead": "You have been ahead of plan for two weeks. How shall we go on?",
+    "ask": "How shall we go on?",
+    "rapid": "For two weeks you have lost more than 1% of your weight each week. For your health, let's slow down a little.",
+    "options": {
+      "same": "Keep the same pace",
+      "faster": "Speed up",
+      "slower": "Slow down"
+    },
+    "option": "{{kcal}} kcal · arrival {{date}}",
+    "save": "Save",
+    "confirm": {
+      "title": "Is {{kg}} kg right?",
+      "lessWeek": "That is {{kg}} kg less than last week's weigh-in. If it was a typo, fix it.",
+      "moreWeek": "That is {{kg}} kg more than last week's weigh-in. If it was a typo, fix it.",
+      "lessLast": "That is {{kg}} kg less than your last weigh-in. If it was a typo, fix it.",
+      "moreLast": "That is {{kg}} kg more than your last weigh-in. If it was a typo, fix it.",
+      "fix": "Fix",
+      "save": "Yes, save"
+    },
+    "error": {
+      "offline": "No connection. Check your internet and try again.",
+      "unknown": "Something went wrong. Try again."
+    }
+  },
+  "target": {
+    "badge": "Target reached",
+    "lost": "{{kg}} kg! You lost <hl>{{change}} kg</hl>",
+    "gained": "{{kg}} kg! You gained <hl>{{change}} kg</hl>",
+    "started": "You started at {{kg}} kg on {{date}} and reached your target in {{days}} days.",
+    "newTarget": "Your new daily target",
+    "kcal": "kcal",
+    "grams": "{{value}} g",
+    "protein": "Protein",
+    "carbs": "Carbs",
+    "fat": "Fat",
+    "keepNote": "To keep your weight. No more calorie deficit.",
+    "next": {
+      "title": "From now on",
+      "advice": "Your plate advice before meals continues",
+      "menu": "Your weekly menu follows your new target",
+      "weigh": "Keep weighing in every Monday"
+    },
+    "keep": "Switch to the maintenance plan",
+    "newGoal": "Set a new target"
+  },
+  "review": {
+    "title": "How did last week go?",
+    "week": "{{range}} · your dietitian's review",
+    "weight": "Weight",
+    "avg": "Average kcal",
+    "adherence": "Portion adherence",
+    "percent": "{{value}}%",
+    "wentWell": "What went well",
+    "struggled": "What was hard",
+    "goal": "This week's one goal",
+    "preparing": "Your review is being prepared",
+    "menu": "See the new week's menu",
+    "progress": "Back to progress"
+  },
+  "badges": {
+    "title": "Streak and badges",
+    "inARow": "days in a row",
+    "hint": "Log at least one meal every day to keep your streak going.",
+    "week": "Logged this week: {{days}}",
+    "weekNone": "No day logged this week yet",
+    "count": "Badges · {{count}} / {{total}}",
+    "earned": "{{name}}, earned",
+    "notEarned": "{{name}}, not earned yet",
+    "short": {
+      "mon": "Mon",
+      "tue": "Tue",
+      "wed": "Wed",
+      "thu": "Thu",
+      "fri": "Fri",
+      "sat": "Sat",
+      "sun": "Sun"
+    },
+    "long": {
+      "mon": "Monday",
+      "tue": "Tuesday",
+      "wed": "Wednesday",
+      "thu": "Thursday",
+      "fri": "Friday",
+      "sat": "Saturday",
+      "sun": "Sunday"
+    },
+    "names": {
+      "first_plate": "First plate",
+      "streak_7": "7-day streak",
+      "first_kg": "First 1 kg",
+      "streak_30": "30-day streak",
+      "lost_5kg": "5 kg lost",
+      "portion_master": "Portion master"
+    },
+    "marks": {
+      "streak_7": "7",
+      "first_kg": "1 kg",
+      "streak_30": "30",
+      "lost_5kg": "5 kg"
+    }
+  },
+  "history": {
+    "title": "Weight history",
+    "start": "Start",
+    "add": "Add a weigh-in"
+  }
+}

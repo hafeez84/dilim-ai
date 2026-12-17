@@ -54,6 +54,8 @@ const paths = {
   phone: 'M9 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM11 18h2',
   sun: 'M8 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4',
   target: 'M4 12a8 8 0 1 0 16 0a8 8 0 1 0-16 0M8 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0',
+  /** "Değiştir" on the weekly menu (boards 32, 91). */
+  refresh: 'M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5',
 } as const;
 
 export type IconName = keyof typeof paths;
