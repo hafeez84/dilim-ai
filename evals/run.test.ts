@@ -1,0 +1,349 @@
+// evals/run.ts: the scoring on hand-made examples, and the command itself over the two-photo
+// sample set (evals/plates/sample: placeholder pictures, made-up grams) with the canned replies
+// of stub.ts. Nothing here calls a model or needs the database (decisions.md D7).
+//
+//   deno test -A --config supabase/functions/deno.json evals/
+
+import { assert, assertAlmostEquals, assertEquals, assertStringIncludes } from "@std/assert";
+import { fileURLToPath } from "node:url";
+import { indexFoods } from "../supabase/functions/_shared/foods.ts";
+import {
+  type Estimate,
+  estimates,
+  jpegInfo,
+  loadFoods,
+  normalise,
+  percentile,
+  type PhotoResult,
+  PRICES,
+  scorePhoto,
+  shortOf,
+  summarise,
+  type Tokens,
+  type Truth,
+} from "./run.ts";
+
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
+
+Deno.test("names are compared in Turkish lower case without accents or punctuation", () => {
+  assertEquals(normalise("BULGUR PİLAVI"), "bulgur pilavi");
+  assertEquals(normalise("Közlenmiş domates, biber"), "kozlenmis domates biber");
+  assertEquals(normalise("Sumakli  sogan"), normalise("Sumaklı soğan"));
+});
+
+Deno.test("scorePhoto pairs by slug, then by name; the rest is missed or invented", () => {
+  const truth: Truth[] = [
+    { name: "Adana kebap", slug: "adana_kebap", names: ["adana kebap"], grams: 150, kcal: 383 },
+    {
+      name: "Bulgur pilavı",
+      slug: "bulgur_pilavi",
+      names: ["bulgur pilavi"],
+      grams: 150,
+      kcal: 185,
+    },
+    { name: "Sumaklı soğan", slug: null, names: ["sumakli sogan"], grams: 30, kcal: 15 },
+    { name: "Ayran", slug: "ayran", names: ["ayran"], grams: 200, kcal: 73 },
+  ];
+  const model: Estimate[] = [
+    { name: "Çoban salata", slug: "coban_salata", grams: 150, kcal: 80 },
+    { name: "Sumakli sogan", slug: null, grams: 40, kcal: 20 },
+    { name: "BULGUR PİLAVI", slug: null, grams: 100, kcal: 160 },
+    { name: "Adana kebap", slug: "adana_kebap", grams: 170, kcal: 434 },
+  ];
+  const score = scorePhoto(truth, model);
+  assertEquals(score.recognised, [
+    {
+      truth: "Adana kebap",
+      model: "Adana kebap",
+      by: "slug",
+      truth_g: 150,
+      grams_error: 20,
+      truth_kcal: 383,
+      kcal_error: 51,
+    },
+    {
+      truth: "Bulgur pilavı",
+      model: "BULGUR PİLAVI",
+      by: "name",
+      truth_g: 150,
+      grams_error: -50,
+      truth_kcal: 185,
+      kcal_error: -25,
+    },
+    {
+      truth: "Sumaklı soğan",
+      model: "Sumakli sogan",
+      by: "name",
+      truth_g: 30,
+      grams_error: 10,
+      truth_kcal: 15,
+      kcal_error: 5,
+    },
+  ]);
+  assertEquals(score.missed, ["Ayran"]);
+  assertEquals(score.invented, ["Çoban salata"]);
+  // 656 kcal weighed, 694 shown (the invented salad counts: the user would see it)
+  assertEquals(score.plate, {
+    truth_g: 530,
+    model_g: 460,
+    grams_error: -70,
+    truth_kcal: 656,
+    model_kcal: 694,
+    kcal_error: 38,
+    kcal_error_pct: 5.8,
+  });
+});
+
+Deno.test("estimates take a listed food's values and drop items outside the range checks", async () => {
+  const index = indexFoods(await loadFoods());
+  const item = {
+    portion_label: "",
+    category: "protein" as const,
+    protein_g: 0,
+    carbs_g: 0,
+    fat_g: 0,
+    fiber_g: 0,
+    sugar_g: 0,
+    sodium_mg: 0,
+    confidence: 1,
+  };
+  const { kept, dropped } = estimates([
+    { ...item, name: "Adana", food_id: "adana_kebap", grams: 180, kcal: 999 },
+    { ...item, name: "Ev köftesi", food_id: "no_such_food", grams: 100, kcal: 250.4 },
+    { ...item, name: "Kazan", food_id: null, grams: 2500, kcal: 3000 },
+  ], index);
+  assertEquals(kept, [
+    { name: "Adana kebap", slug: "adana_kebap", grams: 180, kcal: 460 }, // 383 × 180 / 150
+    { name: "Ev köftesi", slug: null, grams: 100, kcal: 250 },
+  ]);
+  assertEquals(dropped, ["Kazan"]);
+});
+
+Deno.test("percentile interpolates between the closest ranks", () => {
+  assertEquals(percentile([4, 1, 3, 2], 50), 2.5);
+  assertAlmostEquals(percentile([4, 1, 3, 2], 90)!, 3.7);
+  assertEquals(percentile([7], 90), 7);
+  assertEquals(percentile([], 50), null);
+});
+
+const NONE: Tokens = { input: 0, output: 0, cache_read: 0, cache_write: 0 };
+
+/** One photo of one weighed item; `shown` null is a refusal. */
+function photo(plate: string, weighed: number, shown: number | null, tokens = NONE): PhotoResult {
+  const item = { name: "Adana kebap", slug: "adana_kebap", grams: 150 };
+  return {
+    photo: `${plate}-${shown}.jpg`,
+    plate,
+    situation: "good",
+    outcome: shown === null ? "refused" : "answered",
+    asked: false,
+    error: shown === null ? "plate: stop_reason refusal" : null,
+    dropped: [],
+    score: scorePhoto(
+      [{ ...item, names: ["adana kebap"], kcal: weighed }],
+      shown === null ? [] : [{ ...item, kcal: shown }],
+    ),
+    tokens,
+  };
+}
+
+Deno.test("summarise counts every photo; a photo without an answer is 100% under", () => {
+  const results = [
+    photo("p1", 500, 520, { input: 1000, output: 500, cache_read: 0, cache_write: 6000 }), // +4%
+    photo("p1", 500, 600, { input: 1000, output: 500, cache_read: 6000, cache_write: 0 }), // +20%
+    photo("p2", 400, 420), // +5%
+    photo("p2", 400, 430), // +7.5%
+    photo("p3", 300, null), // refused: -100%
+  ];
+  const s = summarise(results, PRICES["claude-haiku-5-5"]);
+  assertEquals(s.photos, 5);
+  assertEquals(s.plates, 3);
+  assertEquals([s.answered, s.unreadable, s.refused, s.failed, s.asked], [4, 0, 1, 0, 0]);
+  assertEquals(s.items, { weighed: 5, recognised: 4, recognised_pct: 80, invented: 0 });
+  // |errors| 4, 5, 7.5, 20, 100 % and 20, 20, 30, 100, 300 kcal
+  assertEquals(s.error_pct, { median: 7.5, p90: 68 });
+  assertEquals(s.error_kcal, { median: 30, p90: 220 });
+  assertEquals(s.within_pct, { 10: 60, 20: 80, 25: 80 });
+  // p1: 520 and 600 differ by 14% of their mean; p2: 420 and 430 by 2%
+  assertEquals(s.repeats, { plates: 2, consistent: 1, consistent_pct: 50 });
+  assertEquals(s.tokens, { input: 2000, output: 1000, cache_read: 6000, cache_write: 6000 });
+  // 2,000 × 0.10 + 1,000 × 0.50 + 6,000 × 0.01 + 6,000 × 0.125 dollars per million
+  assertAlmostEquals(s.cost_usd!, 0.00151);
+  assertEquals(shortOf(s), [
+    "the set has 5 of the 150 photos it needs",
+    "2 of the 30 plates photographed twice",
+    "items named 80%, below 85%",
+    "same plate within 10% 50%, below 90%",
+  ]);
+});
+
+Deno.test("jpegInfo reads the frame size and notices an EXIF block", async () => {
+  const exif = [0xff, 0xe1, 0x00, 0x08, 0x45, 0x78, 0x69, 0x66, 0x00, 0x00];
+  // SOF0: length 17, precision 8, height 1500, width 2000, three components
+  const frame = [0xff, 0xc0, 0x00, 0x11, 0x08, 0x05, 0xdc, 0x07, 0xd0, 0x03];
+  const components = [0x01, 0x22, 0x00, 0x02, 0x11, 0x01, 0x03, 0x11, 0x01];
+  const jpeg = (...parts: number[][]) => new Uint8Array([0xff, 0xd8, ...parts.flat()]);
+  assertEquals(jpegInfo(jpeg(exif, frame, components)), { width: 2000, height: 1500, exif: true });
+  assertEquals(jpegInfo(jpeg(frame, components)), { width: 2000, height: 1500, exif: false });
+  assertEquals(jpegInfo(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0, 0, 0, 0, 0, 0, 0, 0])), null);
+  const sample = await Deno.readFile(`${ROOT}evals/plates/sample/photos/a.jpg`);
+  assertEquals(jpegInfo(sample), { width: 16, height: 12, exif: false });
+});
+
+/** The command as a person runs it, in its own process; never with a usable key, and with the
+ * SDK pointed at a closed local port in case a guard ever failed. */
+async function command(args: string[], env: Record<string, string> = {}) {
+  const out = await new Deno.Command(Deno.execPath(), {
+    args: ["run", "-A", "--config", "supabase/functions/deno.json", "evals/run.ts", ...args],
+    cwd: ROOT,
+    env: { ANTHROPIC_API_KEY: "", ANTHROPIC_BASE_URL: "http://127.0.0.1:9", ...env },
+    stdout: "piped",
+    stderr: "piped",
+  }).output();
+  const text = (bytes: Uint8Array) => new TextDecoder().decode(bytes);
+  return { code: out.code, stdout: text(out.stdout), stderr: text(out.stderr) };
+}
+
+Deno.test("a dry run over the sample set writes the expected report", async () => {
+  const dir = await Deno.makeTempDir();
+  try {
+    const results = `${dir}/RESULTS.md`;
+    const run = await command([
+      "plates",
+      "--dry-run",
+      "--dir",
+      "evals/plates/sample",
+      "--results",
+      results,
+    ]);
+    assertEquals(run.code, 0, run.stderr);
+    const report = await Deno.readTextFile(results);
+    assertStringIncludes(report, "# Evaluation results");
+    assertStringIncludes(report, "dry run (canned replies, not a measurement)");
+    assertStringIncludes(report, "- Items named correctly: 4 of 8 (50%), 6 invented");
+    assertStringIncludes(report, "median 89.5% (295 kcal), 90th percentile 156.5% (490 kcal)");
+
+    const [details] = [...Deno.readDirSync(dir)].filter((f) => f.name.endsWith(".json"));
+    assert(details, "no details file");
+    const json = JSON.parse(await Deno.readTextFile(`${dir}/${details.name}`));
+    assertEquals(json.dry_run, true);
+    assertEquals(json.model, "claude-haiku-5-5");
+    // a.jpg, the kebab plate: weighed 460 + 148 + 170 + 73 + 35 + 15 = 901 kcal against the
+    // canned 850; the canned "Közlenmiş domates, biber" does not match the list's name.
+    // b.jpg, soup and bread: 179 + 132 = 311 kcal weighed, nothing of it recognised.
+    const [a, b] = json.photos;
+    assertEquals(a.outcome, "answered");
+    assertEquals(a.score.recognised.map((r: { truth: string }) => r.truth), [
+      "Adana kebap",
+      "Bulgur pilavı",
+      "Lavaş",
+      "Ayran",
+    ]);
+    assertEquals(a.score.missed, ["Közlenmiş domates ve biber", "Sumaklı soğan"]);
+    assertEquals(a.score.invented, ["Közlenmiş domates, biber"]);
+    assertEquals(a.score.plate, {
+      truth_g: 730,
+      model_g: 700,
+      grams_error: -30,
+      truth_kcal: 901,
+      model_kcal: 850,
+      kcal_error: -51,
+      kcal_error_pct: -5.7,
+    });
+    assertEquals(b.score.missed, ["Mercimek çorbası", "Beyaz ekmek"]);
+    assertEquals(b.score.invented.length, 5);
+    assertEquals([b.score.plate.truth_kcal, b.score.plate.kcal_error_pct], [311, 173.3]);
+    assertEquals(json.summary.items, {
+      weighed: 8,
+      recognised: 4,
+      recognised_pct: 50,
+      invented: 6,
+    });
+    assertEquals(json.summary.error_pct, { median: 89.5, p90: 156.5 });
+    assertEquals(json.summary.error_kcal, { median: 295, p90: 490 });
+    assertEquals(json.summary.within_pct, { 10: 50, 20: 50, 25: 50 });
+    assertEquals(json.summary.answered, 2);
+    assertEquals(json.summary.cost_usd, 0);
+  } finally {
+    await Deno.remove(dir, { recursive: true });
+  }
+});
+
+Deno.test("a paid run prints its estimate and stops without a key or without --yes-spend", async () => {
+  const dir = await Deno.makeTempDir();
+  try {
+    const args = [
+      "plates",
+      "--model",
+      "claude-haiku-5-5",
+      "--dir",
+      "evals/plates/sample",
+      "--results",
+      `${dir}/RESULTS.md`,
+    ];
+    const noKey = await command(args);
+    assertEquals(noKey.code, 1);
+    assertStringIncludes(noKey.stdout, "plates: 2 photos from evals/plates/sample");
+    assertStringIncludes(noKey.stdout, "Estimated cost: $");
+    assertStringIncludes(noKey.stdout, "ANTHROPIC_API_KEY is not set: nothing was sent");
+
+    const notApproved = await command(args, { ANTHROPIC_API_KEY: "not-a-key" });
+    assertEquals(notApproved.code, 1);
+    assertStringIncludes(notApproved.stdout, "Nothing was sent. This run costs money");
+
+    assertEquals([...Deno.readDirSync(dir)], []);
+  } finally {
+    await Deno.remove(dir, { recursive: true });
+  }
+});
+
+Deno.test("the set is checked before anything is sent", async () => {
+  const dir = await Deno.makeTempDir();
+  try {
+    await Deno.mkdir(`${dir}/photos`);
+    const big = new Uint8Array([
+      0xff,
+      0xd8,
+      ...[0xff, 0xc0, 0x00, 0x11, 0x08, 0x0b, 0xb8, 0x0f, 0xa0, 0x03], // 4000 × 3000
+      ...[0x01, 0x22, 0x00, 0x02, 0x11, 0x01, 0x03, 0x11, 0x01],
+    ]);
+    await Deno.writeFile(`${dir}/photos/big.jpg`, big);
+    const line = (entry: object) => JSON.stringify(entry);
+    await Deno.writeTextFile(
+      `${dir}/manifest.jsonl`,
+      [
+        line({
+          photo: "big.jpg",
+          plate: "1",
+          situation: "good",
+          items: [{ name: "Ayran", slug: "ayran", grams: 200 }],
+        }),
+        line({
+          photo: "gone.jpg",
+          plate: "2",
+          situation: "noon",
+          items: [{ name: "Ev yemeği", slug: null, grams: 200 }],
+        }),
+        line({
+          photo: "gone.jpg",
+          plate: "3",
+          situation: "dim",
+          items: [{ name: "Pilav", slug: "no_such_food", grams: 150 }],
+        }),
+      ].join("\n"),
+    );
+    const run = await command(["plates", "--dry-run", "--dir", dir]);
+    assertEquals(run.code, 1);
+    for (
+      const problem of [
+        "line 1: big.jpg is 4000×3000 pixels",
+        "line 2: situation:",
+        "line 2: items.0: an item without a slug needs kcal",
+        "line 3: no food with the slug no_such_food",
+        "line 3: photos/gone.jpg not found",
+      ]
+    ) assertStringIncludes(run.stderr, problem);
+  } finally {
+    await Deno.remove(dir, { recursive: true });
+  }
+});

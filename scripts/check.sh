@@ -8,6 +8,9 @@ python3 data/foods/build_foods.py | cut -c1-9
 if [ -f supabase/functions/deno.json ]; then
   (cd supabase/functions && deno check . && deno lint && deno test -A --quiet _shared/)
 fi
+if [ -f evals/run.ts ]; then
+  (deno check --config supabase/functions/deno.json evals/ && deno lint evals/ && deno test -A --quiet --config supabase/functions/deno.json evals/)
+fi
 if [ -f mobile/package.json ]; then
   # the Expo SDK needs a newer Node than this machine's default: take the one in mobile/.nvmrc
   if [ -s "$HOME/.nvm/nvm.sh" ]; then . "$HOME/.nvm/nvm.sh" && export PATH="$(dirname "$(nvm which "$(cat mobile/.nvmrc)")"):$PATH"; fi

@@ -135,7 +135,7 @@ route so it matches `design/screens/<Board>.html` and reproduces its links".
 - [ ] T057 [US2] Build screen 43 in `mobile/app/scan/over-target.tsx` with `recovery`, writing `day_adjustments`
 - [ ] T058 [P] [US2] Build screen 44 in `mobile/app/meal/[id].tsx`: view, edit, delete, save to `saved_meals`
 - [ ] T059 [US2] Implement `mobile/src/lib/offlineQueue.ts` and screen 83 in `mobile/src/components/OfflineScreen.tsx`, wired into `mobile/app/_layout.tsx`
-- [ ] T060 [US2] Build the evaluation runner `evals/run.ts` and the set format `evals/plates/README.md` (photo and weighing protocol, manifest, recognition rate and calorie error)
+- [x] T060 [US2] Build the evaluation runner `evals/run.ts` and the set format `evals/plates/README.md` (photo and weighing protocol, manifest, recognition rate and calorie error)
 - [ ] T061 [US2] Compare boards 21 to 24, 27, 39 to 44, 75, 83, 90 and 100 with the running app and run the `specs/001-ai-dietitian-app/quickstart.md` scenario US2
 
 **Checkpoint**: stories 1 and 2 together are the first release candidate
