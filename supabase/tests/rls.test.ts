@@ -5,24 +5,89 @@
 // Reads SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY, or `supabase status` when
 // they are not set. Two users sign in with an e-mail code; each gets a row in every table of
 // TABLES; user A must not see, change or delete user B's rows, and may do to its own rows only
-// what `user` lists. A new table is one more entry in TABLES (and its rules in REJECTS).
+// what `user` lists. A new table is one more entry in TABLES (and its rules in REJECTS). The
+// view day_totals, the function day_target, the shared foods and the bucket plates have their
+// own steps after the rules.
 
-import { assertEquals } from "jsr:@std/assert@1.0.19";
-import {
-  createClient,
-  type SupabaseClient,
-} from "npm:@supabase/supabase-js@2.120.0";
+import { assert, assertEquals } from "jsr:@std/assert@1.0.19";
+import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.120.0";
 
 type Row = Record<string, unknown>;
 type Op = "select" | "insert" | "update" | "delete";
 
 interface Table {
   name: string;
-  owner: "id" | "user_id"; // the column that holds the user's id
+  owner: "id" | "user_id" | "owner_id"; // the column that holds the user's id
   user: Op[]; // what a signed-in user may do with their own rows
   row: (userId: string) => Row; // a valid row for that user
   change: Row; // an update the user tries on rows
+  before?: (userId: string) => Promise<void>; // creates what `row` refers to
 }
+
+const ALL: Op[] = ["select", "insert", "update", "delete"];
+
+/** A meal of the story day (the reference plate before it is eaten). */
+const meal = (user_id: string): Row => ({
+  user_id,
+  local_date: "2026-12-28",
+  eaten_at: "2026-12-28T19:40:00+03:00",
+  slot: "dinner",
+  source: "photo",
+  title: "Akşam yemeği",
+  budget_kcal: 650,
+  advised_kcal: 585,
+  verdict: "eat_part",
+});
+
+/** An item of a meal: Adana kebap of the reference plate unless `change` says otherwise. */
+const item = (user_id: string, meal_id: string, change: Row = {}): Row => ({
+  user_id,
+  meal_id,
+  name: "Adana kebap",
+  portion_label: "1 şiş, yaklaşık 150 g",
+  grams: 150,
+  category: "protein",
+  kcal: 380,
+  protein_g: 30,
+  carbs_g: 2,
+  fat_g: 28,
+  fiber_g: 0,
+  sugar_g: 0,
+  sodium_mg: 620,
+  advised_fraction: 1,
+  eaten_fraction: 1,
+  estimated: true,
+  ...change,
+});
+
+/** One meal per user that meal_items and day_adjustments refer to. */
+const parents = new Map<string, string>();
+async function parentMeal(userId: string) {
+  if (parents.has(userId)) return;
+  const { data, error } = await admin.from("meals").insert(meal(userId)).select("id").single();
+  if (error) throw error;
+  parents.set(userId, data.id);
+}
+
+/** A user's own food, as a corrected dish is saved (FR-170). */
+const food = (owner_id: string | null): Row => ({
+  owner_id,
+  name_tr: "Annemin kuru fasulyesi",
+  category: "mixed",
+  portion_label_tr: "1 kase",
+  portion_g: 250,
+  kcal: 310,
+  protein_g: 15,
+  carbs_g: 40,
+  fat_g: 10,
+  fiber_g: 12,
+  sugar_g: 3,
+  sodium_mg: 600,
+  recognised_as: owner_id ? "kuru fasulye" : null,
+});
+
+/** A shared food written by the service role, as the seed and the barcode lookup do. */
+const SHARED = { ...food(null), slug: "rls_test_food", barcode: "8690000000000" };
 
 const TABLES: Table[] = [
   {
@@ -106,10 +171,69 @@ const TABLES: Table[] = [
     }),
     change: { ok: false },
   },
+  {
+    name: "foods",
+    owner: "owner_id",
+    user: ALL,
+    row: food,
+    change: { kcal: 300 },
+  },
+  {
+    name: "meals",
+    owner: "user_id",
+    user: ALL,
+    row: meal,
+    change: { title: "Akşam yemeği, kebapçı" },
+  },
+  {
+    name: "meal_items",
+    owner: "user_id",
+    user: ALL,
+    before: parentMeal,
+    row: (user_id) => item(user_id, parents.get(user_id)!),
+    change: { eaten_fraction: 0.5 },
+  },
+  {
+    name: "saved_meals",
+    owner: "user_id",
+    user: ALL,
+    row: (user_id) => ({
+      user_id,
+      name: "Menemenli kahvaltı",
+      items: [{ name: "Menemen", portion_label: "1 porsiyon", kcal: 280 }],
+      kcal: 280,
+    }),
+    change: { name: "Pazar kahvaltısı" },
+  },
+  {
+    name: "day_adjustments",
+    owner: "user_id",
+    user: ALL,
+    before: parentMeal,
+    row: (user_id) => ({
+      user_id,
+      local_date: "2026-12-29",
+      delta_kcal: -80,
+      source_meal_id: parents.get(user_id)!,
+    }),
+    change: { delta_kcal: -40 },
+  },
+  {
+    name: "scan_cache",
+    owner: "user_id",
+    user: [],
+    row: (user_id) => ({
+      user_id,
+      photo_hash: "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      result: { items: [] },
+    }),
+    change: { result: {} },
+  },
 ];
 
 const CHECK = "23514"; // check_violation
 const UNIQUE = "23505"; // unique_violation
+const FOREIGN = "23503"; // foreign_key_violation
 const BAD_ENUM = "22P02"; // invalid_text_representation
 const DENIED = "42501"; // insufficient_privilege, also "violates row-level security policy"
 
@@ -172,8 +296,8 @@ async function rowsOf(table: Table, userId: string): Promise<Row[]> {
   return data;
 }
 
-async function adminInsert(table: string, row: Row) {
-  const { error } = await admin.from(table).insert(row);
+async function adminInsert(table: string, rows: Row | Row[]) {
+  const { error } = await admin.from(table).insert(rows);
   if (error) throw error;
 }
 
@@ -187,6 +311,7 @@ Deno.test("row-level security and checks of the core tables", async (t) => {
       await t.step(
         `${table.name}: a user reaches only their own rows`,
         async () => {
+          for (const user of [a, b]) await table.before?.(user.id);
           // A writes its own row where allowed; otherwise the service role does.
           const own = await a.db.from(table.name).insert(table.row(a.id));
           assertEquals(
@@ -200,7 +325,8 @@ Deno.test("row-level security and checks of the core tables", async (t) => {
 
           const read = await a.db.from(table.name).select();
           assertEquals(read.error, null);
-          const seen = read.data!.map((r) => r[table.owner]);
+          // Shared foods have no owner and are everyone's; their own step covers them.
+          const seen = read.data!.map((r) => r[table.owner]).filter((id) => id !== null);
           assertEquals(seen, may("select") ? [a.id] : [], "rows A can read");
 
           await a.db.from(table.name).update(table.change).eq(
@@ -237,22 +363,33 @@ Deno.test("row-level security and checks of the core tables", async (t) => {
 
     // One case per rule of T010, each on rows that are valid but for that rule. B's rows from
     // the steps above are still there.
-    const named = (name: string) =>
-      TABLES.find((table) => table.name === name)!;
+    const named = (name: string) => TABLES.find((table) => table.name === name)!;
     const updateB = (name: string, change: Row) =>
       admin.from(name).update(change).eq(named(name).owner, b.id);
     const insertB = (name: string, change: Row = {}) =>
       admin.from(name).insert({ ...named(name).row(b.id), ...change });
-    const updateOwnProfile = (change: Row) =>
-      a.db.from("profiles").update(change).eq("id", a.id);
+    const updateOwnProfile = (change: Row) => a.db.from("profiles").update(change).eq("id", a.id);
     const meals = { breakfast: "08:00", lunch: "13:00", snack: "16:30" };
     const reminders = { missed_meal: true, weigh_in: true, evening: true };
+    await adminInsert("foods", SHARED);
+    const insertShared = (change: Row) => admin.from("foods").insert({ ...SHARED, ...change });
+    const text = (length: number) => "a".repeat(length);
+    const itemNutrients = [
+      "kcal",
+      "protein_g",
+      "carbs_g",
+      "fat_g",
+      "fiber_g",
+      "sugar_g",
+      "sodium_mg",
+    ];
 
-    const REJECTS: [
+    type Reject = [
       rule: string,
       code: string,
       attempt: () => PromiseLike<{ error: { code: string } | null }>,
-    ][] = [
+    ];
+    const REJECTS: Reject[] = [
       [
         "profiles.display_name 1 to 40 characters",
         CHECK,
@@ -363,14 +500,12 @@ Deno.test("row-level security and checks of the core tables", async (t) => {
       [
         "weigh_ins.weight_kg 30.0 to 300.0",
         CHECK,
-        () =>
-          insertB("weigh_ins", { local_date: "2026-12-18", weight_kg: 300.1 }),
+        () => insertB("weigh_ins", { local_date: "2026-12-18", weight_kg: 300.1 }),
       ],
       [
         "weigh_ins.source manual or health",
         CHECK,
-        () =>
-          insertB("weigh_ins", { local_date: "2026-12-18", source: "scale" }),
+        () => insertB("weigh_ins", { local_date: "2026-12-18", source: "scale" }),
       ],
       ["weigh_ins.local_date one per day", UNIQUE, () => insertB("weigh_ins")],
       [
@@ -388,6 +523,90 @@ Deno.test("row-level security and checks of the core tables", async (t) => {
         CHECK,
         () => insertB("ai_calls", { route: "vision" }),
       ],
+      ["foods.portion_g greater than 0", CHECK, () => insertB("foods", { portion_g: 0 })],
+      ["foods nutrients 0 or more", CHECK, () => insertB("foods", { sugar_g: -0.1 })],
+      ["foods.in_season months 1 to 12", CHECK, () => insertB("foods", { in_season: [12, 13] })],
+      ["foods.in_season null for all year", CHECK, () => insertB("foods", { in_season: [] })],
+      [
+        "foods.recognised_as only on a user's own food",
+        CHECK,
+        () => insertShared({ slug: "other", barcode: null, recognised_as: "kuru fasulye" }),
+      ],
+      [
+        "foods.slug only on shared foods",
+        CHECK,
+        () => insertB("foods", { slug: "annemin_kuru_fasulyesi" }),
+      ],
+      [
+        "foods.slug unique among shared foods",
+        UNIQUE,
+        () => insertShared({ barcode: null }),
+      ],
+      [
+        "foods.barcode unique among shared foods",
+        UNIQUE,
+        () => insertShared({ slug: "other" }),
+      ],
+      ["meals.title 1 to 80 characters", CHECK, () => updateB("meals", { title: "" })],
+      ["meals.title at most 80 characters", CHECK, () => updateB("meals", { title: text(81) })],
+      [
+        "meals.advice_text at most 300 characters",
+        CHECK,
+        () => updateB("meals", { advice_text: text(301) }),
+      ],
+      [
+        "meals.photo_path null unless profiles.keep_photos",
+        CHECK,
+        () => updateB("meals", { photo_path: `${b.id}/plate.jpg` }),
+      ],
+      ["meal_items.grams greater than 0", CHECK, () => insertB("meal_items", { grams: 0 })],
+      ...itemNutrients.map((field): Reject => [
+        `meal_items.${field} 0 or more`,
+        CHECK,
+        () => insertB("meal_items", { [field]: -1 }),
+      ]),
+      [
+        "meal_items.advised_fraction null, 0, 0.5 or 1",
+        CHECK,
+        () => insertB("meal_items", { advised_fraction: 0.3 }),
+      ],
+      [
+        "meal_items.eaten_fraction 0 to 3",
+        CHECK,
+        () => insertB("meal_items", { eaten_fraction: 3.5 }),
+      ],
+      [
+        "meal_items.meal_id a meal of the same user",
+        FOREIGN,
+        () => insertB("meal_items", { meal_id: parents.get(a.id) }),
+      ],
+      [
+        "saved_meals.name 1 to 60 characters",
+        CHECK,
+        () => updateB("saved_meals", { name: text(61) }),
+      ],
+      ["saved_meals.items an array", CHECK, () => updateB("saved_meals", { items: {} })],
+      [
+        "day_adjustments.delta_kcal -500 or more",
+        CHECK,
+        () => insertB("day_adjustments", { delta_kcal: -501 }),
+      ],
+      [
+        "day_adjustments.delta_kcal 0 or less",
+        CHECK,
+        () => insertB("day_adjustments", { delta_kcal: 1 }),
+      ],
+      [
+        "day_adjustments.source_meal_id a meal of the same user",
+        FOREIGN,
+        () => insertB("day_adjustments", { source_meal_id: parents.get(a.id) }),
+      ],
+      [
+        "scan_cache.photo_hash a SHA-256 in hex",
+        CHECK,
+        () => insertB("scan_cache", { photo_hash: "abc" }),
+      ],
+      ["scan_cache.photo_hash unique per user", UNIQUE, () => insertB("scan_cache")],
     ];
     for (const [rule, code, attempt] of REJECTS) {
       await t.step(`rejects: ${rule}`, async () => {
@@ -409,6 +628,157 @@ Deno.test("row-level security and checks of the core tables", async (t) => {
       );
     });
 
+    await t.step("foods: shared foods are readable and not writable", async () => {
+      const shared = await a.db.from("foods").select().eq("slug", SHARED.slug);
+      assertEquals(shared.data?.length, 1, "A reads the shared food");
+      await a.db.from("foods").update({ kcal: 1 }).eq("slug", SHARED.slug);
+      await a.db.from("foods").delete().eq("slug", SHARED.slug);
+      const { data } = await admin.from("foods").select("kcal").eq("slug", SHARED.slug);
+      assertEquals(data, [{ kcal: 310 }], "after A's update and delete");
+      const add = await a.db.from("foods").insert({ ...SHARED, slug: "by_a", barcode: null });
+      assertEquals(add.error?.code, DENIED, "A adds a shared food");
+    });
+
+    await t.step("meals.photo_path accepted once keep_photos is on", async () => {
+      await admin.from("profiles").update({ keep_photos: true }).eq("id", b.id);
+      const { error } = await updateB("meals", { photo_path: `${b.id}/plate.jpg` });
+      assertEquals(error, null);
+    });
+
+    await t.step("day_totals: eaten totals of the user's own days only", async () => {
+      // A meal for each user on 30 December: one item eaten whole, one half, one left.
+      for (const user of [a, b]) {
+        const { data, error } = await admin.from("meals")
+          .insert({ ...meal(user.id), local_date: "2026-12-30" }).select("id").single();
+        if (error) throw error;
+        await adminInsert("meal_items", [
+          item(user.id, data.id),
+          item(user.id, data.id, {
+            name: "Közlenmiş sebze",
+            category: "vegetable",
+            kcal: 35,
+            protein_g: 1,
+            carbs_g: 5,
+            fat_g: 1.5,
+            fiber_g: 2,
+            sugar_g: 3,
+            sodium_mg: 120,
+            eaten_fraction: 0.5,
+          }),
+          item(user.id, data.id, {
+            name: "Lavaş",
+            category: "bread",
+            kcal: 170,
+            protein_g: 5,
+            carbs_g: 34,
+            fat_g: 1,
+            fiber_g: 1.5,
+            sugar_g: 1,
+            sodium_mg: 330,
+            eaten_fraction: 0,
+          }),
+        ]);
+      }
+      const day = await a.db.from("day_totals").select().eq("local_date", "2026-12-30");
+      assertEquals(day.error, null);
+      assertEquals(day.data, [{
+        user_id: a.id,
+        local_date: "2026-12-30",
+        meals: 1,
+        kcal: 398, // 380 + 17.5, rounded
+        protein_g: 30.5,
+        carbs_g: 4.5,
+        fat_g: 28.8, // 28 + 0.75, to one decimal
+        fiber_g: 1,
+        sugar_g: 1.5,
+        sodium_mg: 680,
+        veg_fruit_items: 1,
+      }]);
+      const all = await a.db.from("day_totals").select("user_id");
+      assert(all.data!.length > 0);
+      assert(all.data!.every((row) => row.user_id === a.id), "A sees only own days");
+    });
+
+    await t.step("day_target: the plan in force on the date plus its adjustments", async () => {
+      // A's plan of 17 December is followed by one of 31 December.
+      await admin.from("plans").update({ active: false }).eq("user_id", a.id);
+      await adminInsert("plans", {
+        ...named("plans").row(a.id),
+        start_date: "2026-12-31",
+        energy_need_kcal: 2450,
+        target_kcal: 1900,
+        carbs_g: 180,
+        fat_g: 63,
+      });
+      await adminInsert("day_adjustments", [
+        {
+          user_id: a.id,
+          local_date: "2026-12-30",
+          delta_kcal: -80,
+          source_meal_id: parents.get(a.id),
+        },
+        {
+          user_id: a.id,
+          local_date: "2026-12-30",
+          delta_kcal: -20,
+          source_meal_id: parents.get(a.id),
+        },
+        {
+          user_id: b.id,
+          local_date: "2026-12-30",
+          delta_kcal: -300,
+          source_meal_id: parents.get(b.id),
+        },
+      ]);
+      const target = (db: SupabaseClient, date: string, userId?: string) =>
+        db.rpc("day_target", userId ? { p_date: date, p_user_id: userId } : { p_date: date });
+      const plan = { protein_g: 140, carbs_g: 220, fat_g: 68 };
+      assertEquals((await target(a.db, "2026-12-30")).data, [
+        { target_kcal: 1950, plan_kcal: 2050, adjustment_kcal: -100, ...plan },
+      ]);
+      assertEquals((await target(a.db, "2026-12-31")).data, [
+        {
+          target_kcal: 1900,
+          plan_kcal: 1900,
+          adjustment_kcal: 0,
+          ...plan,
+          carbs_g: 180,
+          fat_g: 63,
+        },
+      ]);
+      assertEquals((await target(a.db, "2026-12-16")).data, [], "before the first plan");
+      assertEquals((await target(a.db, "2026-12-30", b.id)).data, [], "A asks for B");
+      assertEquals((await target(admin, "2026-12-30", b.id)).data, [
+        { target_kcal: 1750, plan_kcal: 2050, adjustment_kcal: -300, ...plan },
+      ], "the service role asks for B");
+    });
+
+    await t.step("plates: private, each user reaches only their own folder", async () => {
+      const bucket = await admin.storage.getBucket("plates");
+      assertEquals(bucket.data?.public, false);
+      // A photo of `size` bytes: B's has 4, so a replacement by A would show in its size.
+      const photo = (size = 4) => new Blob([new Uint8Array(size)], { type: "image/jpeg" });
+      const plates = (db: SupabaseClient) => db.storage.from("plates");
+      const own = `${a.id}/plate.jpg`;
+      const theirs = `${b.id}/plate.jpg`;
+
+      assertEquals((await plates(a.db).upload(own, photo())).error, null, "A uploads to own");
+      assert((await plates(a.db).upload(theirs, photo())).error, "A uploads into B's folder");
+      assert((await plates(a.db).upload("plate.jpg", photo())).error, "A uploads outside a folder");
+      assertEquals((await plates(admin).upload(theirs, photo())).error, null);
+
+      assert((await plates(a.db).download(theirs)).error, "A downloads B's photo");
+      assertEquals((await plates(a.db).list(b.id)).data, [], "A lists B's folder");
+      await plates(a.db).update(theirs, photo(8));
+      await plates(a.db).remove([theirs]);
+      const left = await plates(admin).download(theirs);
+      assertEquals(left.data?.size, 4, "B's photo after A's update and remove");
+
+      assertEquals((await plates(a.db).download(own)).error, null, "A downloads own");
+      assertEquals((await plates(a.db).remove([own])).data?.length, 1, "A removes own");
+      await plates(admin).remove([theirs]);
+    });
+
     await t.step("deleting a user deletes all of their rows", async () => {
       for (const user of [a, b]) {
         const { error } = await admin.auth.admin.deleteUser(user.id);
@@ -422,5 +792,7 @@ Deno.test("row-level security and checks of the core tables", async (t) => {
     // Already gone when the last step ran; this covers a failure before it.
     await admin.auth.admin.deleteUser(a.id);
     await admin.auth.admin.deleteUser(b.id);
+    await admin.from("foods").delete().eq("slug", SHARED.slug);
+    await admin.storage.from("plates").remove([`${a.id}/plate.jpg`, `${b.id}/plate.jpg`]);
   }
 });

@@ -1,19 +1,28 @@
 // The reference user of spec.md ("Reference profile"): Deniz, male, born 14 March 1996, 178 cm,
-// 92.0 kg to 80.0 kg, 0-2 workouts, the balanced plan started on 17 December 2026, and the six
-// weigh-ins of board 38 up to the story day (90.9 kg on 28 December 2026). Written into the local
-// stack with the service role; every plan number comes from rules.ts.
+// 92.0 kg to 80.0 kg, 0-2 workouts, the balanced plan started on 17 December 2026, the six
+// weigh-ins of board 38 up to the story day (90.9 kg on 28 December 2026), terms and health-data
+// consent, a running trial (D31) and, unless asked not to, the story day before dinner: the three
+// meals of board 21. Written into the local stack with the service role; every plan number and meal
+// budget comes from rules.ts.
 //
 //   deno run -A supabase/tests/fixtures/reference.ts     # prints an e-mail address and a code
 //
-// Tests import createReference and removeUser. Later stories add the meals of the story day to
-// createReference.
+// Tests import createReference and removeUser.
 //
 // Reads SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY, or `supabase status` when
 // they are not set, and sets them in the environment so the server code under test finds them.
 
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { config } from "../../functions/_shared/config.ts";
-import { energyNeed, macros, paceOptions, type Profile } from "../../functions/_shared/rules.ts";
+import {
+  energyNeed,
+  type FoodCategory,
+  macros,
+  mealBudget,
+  type MealSlot,
+  paceOptions,
+  type Profile,
+} from "../../functions/_shared/rules.ts";
 
 const NEEDED = ["SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY"];
 if (NEEDED.some((name) => !Deno.env.get(name))) {
@@ -60,6 +69,78 @@ export const REFERENCE = {
     { local_date: "2026-12-28", weight_kg: 90.9 },
   ],
 } as const;
+
+/** An item as the plate analysis estimates it; nutrients are the full portion. */
+const item = (
+  name: string,
+  portion_label: string | null,
+  grams: number,
+  category: FoodCategory,
+  kcal: number,
+  protein_g: number,
+  carbs_g: number,
+  fat_g: number,
+  fiber_g: number,
+  sugar_g: number,
+  sodium_mg: number,
+) => ({
+  name,
+  portion_label,
+  grams,
+  category,
+  kcal,
+  protein_g,
+  carbs_g,
+  fat_g,
+  fiber_g,
+  sugar_g,
+  sodium_mg,
+});
+
+/** The story day before dinner. Titles, times and meal calories are board 21's, the breakfast
+ * items board 44's, the lunch items those of the menu (board 32). The items carry the boards'
+ * values as the model's estimates, without a match in the food list (D32); the boards give no
+ * per-item macros, so these are chosen to add up to board 21 (protein 78, carbohydrate 150,
+ * fat 41 g) and board 54 (fibre 18 g, sugar 32 g, sodium 1,450 mg). Each meal was eaten as advised
+ * and its budget is `mealBudget` at the time. */
+export const STORY_DAY = {
+  date: "2026-12-28",
+  meals: [
+    {
+      slot: "breakfast",
+      eaten_at: "2026-12-28T08:20:00+03:00",
+      title: "Menemen, peynir, ekmek",
+      items: [
+        item("Menemen", "1 porsiyon", 220, "protein", 280, 16, 18, 16, 2, 7, 300),
+        item("Beyaz peynir", "30 g", 30, "dairy", 90, 5, 1, 7, 0, 0.5, 250),
+        item("Tam buğday ekmeği", "1 dilim", 30, "bread", 70, 3, 13, 1, 2, 1.5, 120),
+        item("Domates, salatalık", null, 150, "vegetable", 40, 2, 8, 0, 1.5, 5, 10),
+      ],
+    },
+    {
+      slot: "lunch",
+      eaten_at: "2026-12-28T13:20:00+03:00",
+      title: "Mercimek çorbası, ızgara tavuk",
+      items: [
+        item("Mercimek çorbası", "1 kase", 250, "mixed", 150, 8, 26, 1.5, 4, 3, 330),
+        item("Izgara tavuk", "1 porsiyon", 120, "protein", 190, 33, 2, 5, 0, 0, 240),
+        item("Bulgur pilavı", "1 porsiyon", 200, "grain", 280, 4, 67, 1.5, 7.5, 2.5, 150),
+      ],
+    },
+    {
+      slot: "snack",
+      eaten_at: "2026-12-28T16:40:00+03:00",
+      title: "Yoğurt, ceviz",
+      items: [
+        item("Yoğurt", "1 kase", 150, "dairy", 125, 6, 13, 4.5, 0, 12, 50),
+        item("Ceviz", "2 tam", 8, "fat", 55, 1, 2, 4.5, 1, 0.5, 0),
+      ],
+    },
+  ],
+} as const;
+
+/** The slots of the day plan in order; a meal's budget is shared over its slot and the later ones. */
+const DAY_SLOTS: readonly MealSlot[] = ["breakfast", "lunch", "snack", "dinner", "evening_snack"];
 
 /** The reference plan as a `plans` row, computed by rules.ts. */
 export function referencePlan() {
@@ -108,8 +189,52 @@ export async function removeUser(email: string): Promise<void> {
   if (error) throw error;
 }
 
+/** Writes the meals of the story day, each eaten as advised within the budget rules.ts gives it. */
+async function insertStoryDay(userId: string, targetKcal: number) {
+  let eaten = 0;
+  for (const meal of STORY_DAY.meals) {
+    const kcal = meal.items.reduce((sum, i) => sum + i.kcal, 0);
+    const open = DAY_SLOTS.slice(DAY_SLOTS.indexOf(meal.slot));
+    const { data, error } = await admin.from("meals").insert({
+      user_id: userId,
+      local_date: STORY_DAY.date,
+      eaten_at: meal.eaten_at,
+      slot: meal.slot,
+      source: "photo",
+      title: meal.title,
+      budget_kcal: mealBudget(targetKcal, eaten, open, meal.slot),
+      advised_kcal: kcal,
+      verdict: "eat_all",
+      ate_as_advised: true,
+    }).select("id").single();
+    if (error) throw error;
+    await insert(
+      "meal_items",
+      meal.items.map((i) => ({
+        user_id: userId,
+        meal_id: data.id,
+        ...i,
+        advised_fraction: 1,
+        eaten_fraction: 1,
+        estimated: true,
+      })),
+    );
+    eaten += kcal;
+  }
+}
+
+export interface ReferenceOptions {
+  /** The three meals of the story day (default true); false for a user who has eaten nothing yet. */
+  storyDay?: boolean;
+  /** The weigh-in of the story day, 90.9 kg (default true); the weigh-in test enters it itself. */
+  storyDayWeighIn?: boolean;
+}
+
 /** Creates the reference user under `email`, replacing an earlier one, and returns its id. */
-export async function createReference(email: string = REFERENCE.email): Promise<string> {
+export async function createReference(
+  email: string = REFERENCE.email,
+  { storyDay = true, storyDayWeighIn = true }: ReferenceOptions = {},
+): Promise<string> {
   await removeUser(email);
   const created = await admin.auth.admin.createUser({ email, email_confirm: true });
   if (created.error) throw created.error;
@@ -124,11 +249,22 @@ export async function createReference(email: string = REFERENCE.email): Promise<
       text_version: config.consentTextVersions[kind],
     })),
   );
-  await insert("plans", { user_id: id, ...referencePlan() });
+  const plan = referencePlan();
+  await insert("plans", { user_id: id, ...plan });
   await insert(
     "weigh_ins",
-    REFERENCE.weighIns.map((w) => ({ user_id: id, source: "manual", ...w })),
+    REFERENCE.weighIns
+      .filter((w) => storyDayWeighIn || w.local_date !== STORY_DAY.date)
+      .map((w) => ({ user_id: id, source: "manual", ...w })),
   );
+  // D31: a trial that runs by the real clock, which the subscription check reads.
+  const expires = new Date(Date.now() + config.trialDays * 86_400_000);
+  await insert("subscriptions", {
+    user_id: id,
+    status: "trial",
+    expires_at: expires.toISOString(),
+  });
+  if (storyDay) await insertStoryDay(id, plan.target_kcal);
   return id;
 }
 

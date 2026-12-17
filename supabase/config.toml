@@ -69,7 +69,8 @@ schema_paths = []
 enabled = true
 # Specifies an ordered list of seed files to load during db reset.
 # Supports glob patterns relative to supabase directory: "./seeds/*.sql"
-sql_paths = ["./seed.sql"]
+# Dilim AI: the shared food list, generated from data/foods/ by `python3 data/foods/build_foods.py`.
+sql_paths = ["./seed/foods.sql"]
 
 [db.network_restrictions]
 # Enable management of network restrictions.
@@ -415,6 +416,10 @@ deno_version = 2
 # map named here, and without it `deploy` would look only in the function's own folder. Functions
 # called by cron or a webhook set `verify_jwt = false` and check their secret (guard.ts, Auth).
 [functions.onboarding-complete]
+verify_jwt = true
+import_map = "./functions/deno.json"
+
+[functions.meal-advice]
 verify_jwt = true
 import_map = "./functions/deno.json"
 
