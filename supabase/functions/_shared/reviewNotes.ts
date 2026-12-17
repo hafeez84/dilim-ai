@@ -4,7 +4,8 @@
 // that is not in the sheet with a count of 3 or more, or that names an everyday food group, is
 // dropped, the evidence is copied from the sheet, a key the user deleted in the last 30 days is
 // not recreated, a note with the same key is updated instead of duplicated, and a note whose
-// pattern has left the sheet is retired. Pure: the review function reads the rows and writes what
+// pattern has left the sheet is retired. The review's own texts (went_well, struggled, goal;
+// FR-063) are checked by `usableReview`. Pure: the review function reads the rows and writes what
 // `planNotes` returns.
 
 import type { WeekReview } from "./schemas.ts";
@@ -142,4 +143,65 @@ export function planNotes(
     } else plan.retire.push(note.id);
   }
   return plan;
+}
+
+// The review's own texts --------------------------------------------------------------------
+
+/** The longest line of went_well or struggled: one short sentence, like a note. */
+export const MAX_REVIEW_LINE = 160;
+
+/** The figures of the week reviewed (Monday to Sunday), computed in code: the model's <week> and
+ * the numbers of the weekly_reviews row. */
+export interface WeekFigures {
+  start: string;
+  end: string;
+  /** Null without two weigh-ins. */
+  weight_change_kg: number | null;
+  /** Null without a logged day. */
+  avg_kcal: number | null;
+  meals_on_plan: number;
+  meals_planned: number;
+  logged_days: number;
+  over_budget_by_slot: Readonly<Record<string, number | undefined>>;
+}
+
+/** A number reduced to its digits, as a text in any of the app's languages may write it: 2010 and
+ * "2.010" or "2,010" → "2010"; 0.6 and "0,6" → "06". */
+const digits = (text: string) => text.replace(/\D/g, "");
+
+/** The numbers a review text may contain: the week's figures and the counts of the statistics the
+ * model saw. A weight change may also be written with its decimal ("1,0 kg"). */
+export function allowedNumbers(week: WeekFigures, sheet: StatsSheet): Set<string> {
+  const counts = [
+    week.avg_kcal,
+    week.meals_on_plan,
+    week.meals_planned,
+    week.logged_days,
+    ...Object.values(week.over_budget_by_slot),
+    ...Object.values(sheet).flatMap((line) => [line.count, line.period_days]),
+  ].flatMap((n) => n === null || n === undefined ? [] : [String(n)]);
+  const change = week.weight_change_kg === null ? null : Math.abs(week.weight_change_kg);
+  const kg = change === null ? [] : [String(change), change.toFixed(1)];
+  return new Set([...counts, ...kg].map(digits));
+}
+
+/** Exactly one sentence: no sentence end before the last (as weekly_reviews checks it); a dot
+ * inside a number ("2.010") is none. */
+const oneSentence = (text: string) =>
+  text.trim().split(/[.!?…]+(?:\s+|$)/).filter(Boolean).length === 1;
+
+/** Whether the review's texts may be shown (agent.md, Hard limits; data-model.md,
+ * weekly_reviews): every line not empty and at most MAX_REVIEW_LINE characters, without a grading
+ * word and without a number that is not in `allowed`, and the goal one sentence. The numbers of
+ * the screen come from code; a number in the text could only contradict them. */
+export function usableReview(
+  review: Pick<WeekReview, "went_well" | "struggled" | "goal">,
+  allowed: ReadonlySet<string>,
+): boolean {
+  const usable = (text: string) =>
+    text.length <= MAX_REVIEW_LINE &&
+    (text.match(/\d+(?:[.,]\d+)*/g) ?? []).every((n) => allowed.has(digits(n))) &&
+    usableExplanation(text.replace(/\d/g, ""), []);
+  return [...review.went_well, ...review.struggled, review.goal].every(usable) &&
+    oneSentence(review.goal);
 }
