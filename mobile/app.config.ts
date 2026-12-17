@@ -1,5 +1,6 @@
 import 'tsx/cjs';
 import type { ExpoConfig } from 'expo/config';
+import { type ConfigPlugin, withEntitlementsPlist } from 'expo/config-plugins';
 
 import tr from './locales/tr.json';
 import { config } from './src/lib/config';
@@ -7,7 +8,18 @@ import { colors } from './src/theme/tokens';
 
 const canvas = colors.canvas;
 
-export default (): ExpoConfig => ({
+// Prebuild applies expo-apple-authentication's plugin whenever the package is installed, listed
+// or not, and that plugin always adds the Sign in with Apple entitlement. While the provider is
+// off the entitlement is taken out again, so no signing certificate gets picked (D28).
+const withAppleSignInFlag: ConfigPlugin = (expo) =>
+  config.authProviders.apple
+    ? expo
+    : withEntitlementsPlist(expo, (mod) => {
+        delete mod.modResults['com.apple.developer.applesignin'];
+        return mod;
+      });
+
+export default (): ExpoConfig => withAppleSignInFlag({
   name: config.productName,
   slug: config.slug,
   scheme: config.scheme,
@@ -47,7 +59,7 @@ export default (): ExpoConfig => ({
     // Keeps the session out of Android backups; no Face ID text, the app does not use Face ID.
     ['expo-secure-store', { faceIDPermission: false }],
     ['expo-splash-screen', { backgroundColor: canvas }],
-    'expo-apple-authentication',
+    ...(config.authProviders.apple ? ['expo-apple-authentication'] : []),
     // Stills only: no microphone on either platform. The camera text comes from ios.infoPlist
     // and locales/.
     ['expo-camera', { microphonePermission: false, recordAudioAndroid: false }],
