@@ -160,3 +160,20 @@ export function onboardingRequest(
  */
 export const mealAdvice = (request: MealAdviceRequest, stubCase?: string) =>
   callFunction<MealAdviceResponse>('meal-advice', request, __DEV__ && stubCase ? { 'x-stub-case': stubCase } : undefined);
+
+// ------------------------------------------------------------------------------------ weigh-in
+
+export type WeighInChoice = 'same' | 'faster' | 'slower';
+
+export interface WeighInResponse {
+  /** The plan now in force, recomputed by the server with rules.ts; `days` are left from the weigh-in. */
+  plan: OnboardingResponse['plan'];
+  /** "preparing" when this weigh-in started the review of last week. */
+  review_status: 'preparing' | 'none';
+  /** At or past the target: the stored plan now keeps the weight (board 93). */
+  target_reached: boolean;
+}
+
+/** Board 35's choice; the server recomputes the options and refuses one it does not offer (`invalid`). */
+export const weighIn = (request: { weight_kg: number; local_date: IsoDate; choice: WeighInChoice }) =>
+  callFunction<WeighInResponse>('weigh-in', request);

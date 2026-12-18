@@ -129,7 +129,8 @@ export interface UserContext {
   recent_explanations: Partial<Record<MealSlot, string[]>>;
 }
 
-interface ProfileRow {
+/** The profile columns the context reads. */
+export interface ProfileRow {
   sex: string;
   birth_date: string;
   height_cm: number;
@@ -145,7 +146,9 @@ interface ProfileRow {
   tone: string;
 }
 
-interface PlanRow {
+/** The plan columns the context reads. */
+export interface PlanRow {
+  active: boolean;
   start_date: string;
   start_weight_kg: number;
   deficit_kcal: number;
@@ -245,7 +248,8 @@ export function dayLogs(
   }));
 }
 
-interface TotalsRow {
+/** day_totals as the context reads it. */
+export interface TotalsRow {
   local_date: string;
   kcal: number;
   protein_g: number;
@@ -253,7 +257,8 @@ interface TotalsRow {
   fat_g: number;
 }
 
-interface OwnFoodRow {
+/** A user's own food with the number of meal items that use it. */
+export interface OwnFoodRow {
   name_tr: string;
   portion_label_tr: string;
   kcal: number;
@@ -261,13 +266,33 @@ interface OwnFoodRow {
   meal_items: { count: number }[];
 }
 
-function ageOn(birthDate: string, date: string): number {
+/** Age in whole years on `date`. */
+export function ageOn(birthDate: string, date: string): number {
   const years = Number(date.slice(0, 4)) - Number(birthDate.slice(0, 4));
   return date.slice(5) < birthDate.slice(5) ? years - 1 : years;
 }
 
 function throwIf(error: unknown) {
   if (error) throw error;
+}
+
+/** The rows buildUserContext reads for a moment; contextFrom makes the context of them. */
+export interface ContextRows {
+  profile: ProfileRow;
+  /** Every plan of the user, by start date (D51). */
+  plans: PlanRow[];
+  /** The latest weigh-ins up to the date (at most four), newest first. */
+  weighIns: { local_date: string; weight_kg: number }[];
+  /** The meals from a week before the date to the date, in the order they were eaten. */
+  meals: MealRow[];
+  /** day_totals of the same days. */
+  totals: TotalsRow[];
+  /** day_target of the date: the plan's target with the day's adjustment. */
+  dayTarget: number;
+  ownFoods: OwnFoodRow[];
+  /** The advice texts of earlier meals, newest first. */
+  explained: { slot: MealSlot; advice_text: string }[];
+  notes: UserContext["notes"];
 }
 
 /**
@@ -281,20 +306,20 @@ export async function buildUserContext(
   slot: DaySlot | null = null,
 ): Promise<UserContext> {
   const date = localTime.slice(0, 10);
-  const now = minutesOf(localTime.slice(11, 16));
   const weekAgo = addDays(date, -7);
   const db = admin();
 
-  const [profileQ, planQ, weighInsQ, mealsQ, totalsQ, targetQ, foodsQ, explainedQ, notesQ] =
+  const [profileQ, plansQ, weighInsQ, mealsQ, totalsQ, targetQ, foodsQ, explainedQ, notesQ] =
     await Promise.all([
       db.from("profiles").select(
         "sex, birth_date, height_cm, workouts, goal, target_weight_kg, health_conditions, " +
           "obstacles, exclusions, meal_times, language, ramadan_mode, tone",
       ).eq("id", userId).single<ProfileRow>(),
+      // Every plan of the user: the active one, and the first one's start (D51).
       db.from("plans").select(
-        "start_date, start_weight_kg, deficit_kcal, target_kcal, protein_g, carbs_g, fat_g, " +
-          "target_date",
-      ).eq("user_id", userId).eq("active", true).single<PlanRow>(),
+        "active, start_date, start_weight_kg, deficit_kcal, target_kcal, protein_g, carbs_g, " +
+          "fat_g, target_date",
+      ).eq("user_id", userId).order("start_date").overrideTypes<PlanRow[], { merge: false }>(),
       db.from("weigh_ins").select("local_date, weight_kg").eq("user_id", userId)
         .lte("local_date", date).order("local_date", { ascending: false }).limit(4)
         .overrideTypes<{ local_date: string; weight_kg: number }[], { merge: false }>(),
@@ -314,15 +339,46 @@ export async function buildUserContext(
         .overrideTypes<UserContext["notes"], { merge: false }>(),
     ]);
   for (
-    const q of [profileQ, planQ, weighInsQ, mealsQ, totalsQ, targetQ, foodsQ, explainedQ, notesQ]
+    const q of [profileQ, plansQ, weighInsQ, mealsQ, totalsQ, targetQ, foodsQ, explainedQ, notesQ]
   ) {
     throwIf(q.error);
   }
-  const profile = profileQ.data!;
-  const plan = planQ.data!;
-  const meals = mealsQ.data!;
-  const totals = new Map(totalsQ.data!.map((t) => [t.local_date, t]));
-  const dayTarget = targetQ.data!.target_kcal;
+  return contextFrom(
+    {
+      profile: profileQ.data!,
+      plans: plansQ.data!,
+      weighIns: weighInsQ.data!,
+      meals: mealsQ.data!,
+      totals: totalsQ.data!,
+      dayTarget: targetQ.data!.target_kcal,
+      ownFoods: foodsQ.data!,
+      explained: explainedQ.data!,
+      notes: notesQ.data!,
+    },
+    localTime,
+    slot,
+  );
+}
+
+/** The context of buildUserContext, made of its rows; pure, so it can be built without the
+ * database (the evaluation sets do). */
+export function contextFrom(
+  rows: ContextRows,
+  localTime: string,
+  slot: DaySlot | null = null,
+): UserContext {
+  const date = localTime.slice(0, 10);
+  const now = minutesOf(localTime.slice(11, 16));
+  const weekAgo = addDays(date, -7);
+  const profile = rows.profile;
+  const plan = rows.plans.find((p) => p.active);
+  if (!plan) throw new Error("no active plan");
+  // A plan changed at a weigh-in starts that day; the day number and the last seven days count
+  // from the user's first plan (D51), the plan line from the active one.
+  const firstStart = rows.plans[0]!.start_date;
+  const meals = rows.meals;
+  const totals = new Map(rows.totals.map((t) => [t.local_date, t]));
+  const dayTarget = rows.dayTarget;
 
   // Today
   const todays = meals.filter((m) => m.local_date === date);
@@ -332,13 +388,16 @@ export async function buildUserContext(
   const today = totals.get(date);
   const eaten = today?.kcal ?? 0;
 
-  // The last seven days before today, from the plan's start
+  // The last seven days before today, from the first plan's start
   const kcalByDate = new Map([...totals].map(([d, t]) => [d, t.kcal]));
   const before = meals.filter((m) => m.local_date < date);
-  const week = summarize(before, kcalByDate, weekAgo, addDays(date, -1), plan);
+  const week = summarize(before, kcalByDate, weekAgo, addDays(date, -1), {
+    start_date: firstStart,
+    target_kcal: plan.target_kcal,
+  });
 
   // Weight and progress
-  const latest = weighInsQ.data![0];
+  const latest = rows.weighIns[0];
   const weightKg = latest ? Number(latest.weight_kg) : Number(plan.start_weight_kg);
   const line = {
     startDate: plan.start_date,
@@ -347,7 +406,7 @@ export async function buildUserContext(
   };
 
   // The user's own foods, most used first (story 2, T056)
-  const myFoods = foodsQ.data!
+  const myFoods = rows.ownFoods
     .map((food) => ({ food, uses: food.meal_items[0]?.count ?? 0 }))
     .sort((a, b) => b.uses - a.uses).slice(0, 30)
     .map(({ food }) => ({
@@ -359,7 +418,7 @@ export async function buildUserContext(
 
   // The last three advice texts of each meal, so that none is repeated
   const explanations: Partial<Record<MealSlot, string[]>> = {};
-  for (const m of explainedQ.data!) {
+  for (const m of rows.explained) {
     const list = explanations[m.slot] ??= [];
     if (list.length < 3) list.push(m.advice_text);
   }
@@ -393,7 +452,7 @@ export async function buildUserContext(
       fat_g: plan.fat_g,
       pace: paceForDeficit(plan.deficit_kcal),
       target_date: plan.target_date,
-      day: daysBetween(plan.start_date, date) + 1,
+      day: daysBetween(firstStart, date) + 1,
       ahead_kg: aheadKg(line, Math.round(weightKg * 10), date),
     },
     today: {
@@ -418,9 +477,9 @@ export async function buildUserContext(
       ...week,
       under_eating: underEating(dayLogs(before, kcalByDate), plan.target_kcal),
     },
-    weigh_ins: weighInsQ.data!.map((w) => ({ date: w.local_date, kg: Number(w.weight_kg) }))
+    weigh_ins: rows.weighIns.map((w) => ({ date: w.local_date, kg: Number(w.weight_kg) }))
       .reverse(),
-    notes: notesQ.data!,
+    notes: rows.notes,
     my_foods: myFoods,
     recent_explanations: explanations,
   };

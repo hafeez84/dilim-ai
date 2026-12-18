@@ -15,7 +15,14 @@ import { SYSTEM } from "../../functions/_shared/prompts/system.ts";
 import { CHAT_PLAIN, fakeClient, type Reply, type Sent } from "../../functions/_shared/stub.ts";
 import { eveningMessage } from "../../functions/_shared/templates.ts";
 import { createHandler, handler } from "../../functions/chat/handler.ts";
-import { admin, createReference, removeUser, signIn } from "../fixtures/reference.ts";
+import { macros } from "../../functions/_shared/rules.ts";
+import {
+  admin,
+  createReference,
+  referencePlan,
+  removeUser,
+  signIn,
+} from "../fixtures/reference.ts";
 
 const STORY_EVENING = "2026-12-28T19:34:00+03:00";
 const QUESTION = "Akşam dışarıdayım, kebapçıya gidiyoruz.";
@@ -142,7 +149,7 @@ const PRAISE = /aferin|harika|tebrik|süper|bravo|mükemmel|başardın/i;
 
 Deno.test("chat", async (t) => {
   const emails: string[] = [];
-  const reference = async (options: { storyDay?: boolean } = {}) => {
+  const reference = async (options: { storyDay?: boolean; history?: boolean } = {}) => {
     const email = `chat-${crypto.randomUUID()}@example.com`;
     emails.push(email);
     const id = await createReference(email, options);
@@ -346,11 +353,7 @@ Deno.test("chat", async (t) => {
           budget_kcal: 650,
           left_today_kcal: 770,
         });
-        assertEquals(
-          JSON.parse(results.get("t_menu")!.content).menu,
-          null,
-          "no menu before story 4",
-        );
+        assertEquals(JSON.parse(results.get("t_menu")!.content).menu, null, "Deniz has no menu");
 
         const all = JSON.stringify([...results.values()]);
         for (const secret of ["Gizli", other.id]) {
@@ -553,6 +556,174 @@ Deno.test("chat", async (t) => {
       );
       assertEquals((await aiCalls(evening.id)).length, 0, "no model call");
     });
+
+    await t.step(
+      "the menu: get_menu reads the day's menu meals, the morning greeting names its breakfast",
+      async () => {
+        const user = await reference({ storyDay: false });
+        const menu = await admin.from("weekly_menus").insert({
+          user_id: user.id,
+          week_start: "2026-12-28",
+          target_kcal: 2050,
+          status: "ready",
+        }).select("id").single();
+        if (menu.error) throw menu.error;
+        const item = (
+          name: string,
+          portion_label: string,
+          kcal: number,
+          protein_g: number,
+        ) => ({
+          food_id: null,
+          name,
+          portion_label,
+          grams: 100,
+          kcal,
+          protein_g,
+          carbs_g: 10,
+          fat_g: 10,
+        });
+        const meals = await admin.from("menu_meals").insert([
+          {
+            user_id: user.id,
+            menu_id: menu.data.id,
+            day: "2026-12-28",
+            slot: "lunch",
+            title: "Mercimek çorbası, ızgara tavuk, bulgur",
+            items: [
+              item("Mercimek çorbası", "1 kase (250 g)", 149, 7.8),
+              item("Izgara tavuk göğsü", "130 g", 224, 33.8),
+            ],
+            kcal: 373,
+            note: null,
+          },
+          {
+            user_id: user.id,
+            menu_id: menu.data.id,
+            day: "2026-12-28",
+            slot: "breakfast",
+            title: "Menemen, beyaz peynir, ekmek",
+            items: [
+              item("Beyaz peynir", "1 dilim (30 g)", 80, 4.3),
+              item("Menemen", "1 porsiyon (220 g)", 283, 14),
+            ],
+            kcal: 363,
+            note: "Menemeni az yağla pişir.",
+          },
+        ]);
+        if (meals.error) throw meals.error;
+
+        // Board 25: the breakfast's main dish (its item with the most protein) in the greeting.
+        assertEquals(
+          (await sync(handler, user.token, at("07:50"))).status,
+          204,
+        );
+        const [morning] = await messagesOf(user.id);
+        assertEquals(
+          morning!.content,
+          "Günaydın Deniz. Bugünkü hedefin 2.050 kcal. Kahvaltıda menemen var.",
+        );
+
+        const model = withModel((_sent, n) =>
+          n === 0
+            ? {
+              content: [
+                call("t_today", "get_menu", { date: "2026-12-28" }),
+                call("t_next", "get_menu", { date: "2027-01-04" }),
+              ],
+              stop_reason: "tool_use",
+            }
+            : "Tamam."
+        );
+        await ask(model.fn, user.token, "Bugün menüde ne var?");
+        const results = toolResults(model.sent[1]!);
+        assertEquals(JSON.parse(results.get("t_today")!.content), {
+          date: "2026-12-28",
+          menu: {
+            status: "ready",
+            meals: [
+              {
+                slot: "breakfast",
+                title: "Menemen, beyaz peynir, ekmek",
+                kcal: 363,
+                dishes: [
+                  { name: "Beyaz peynir", portion: "1 dilim (30 g)", kcal: 80 },
+                  { name: "Menemen", portion: "1 porsiyon (220 g)", kcal: 283 },
+                ],
+                note: "Menemeni az yağla pişir.",
+              },
+              {
+                slot: "lunch",
+                title: "Mercimek çorbası, ızgara tavuk, bulgur",
+                kcal: 373,
+                dishes: [
+                  {
+                    name: "Mercimek çorbası",
+                    portion: "1 kase (250 g)",
+                    kcal: 149,
+                  },
+                  { name: "Izgara tavuk göğsü", portion: "130 g", kcal: 224 },
+                ],
+                note: null,
+              },
+            ],
+          },
+        });
+        assertEquals(
+          JSON.parse(results.get("t_next")!.content).menu,
+          null,
+          "no menu that week",
+        );
+      },
+    );
+
+    await t.step(
+      "get_summary still covers the days before a plan changed at a weigh-in (D51)",
+      async () => {
+        const user = await reference({ history: true });
+        const plan = referencePlan();
+        const faster = macros(1850, 80);
+        const changed = await admin.rpc("weigh_in", {
+          p_user_id: user.id,
+          p_local_date: "2026-12-28",
+          p_weight_kg: 90.9,
+          p_plan: {
+            ...plan,
+            start_date: "2026-12-28",
+            start_weight_kg: 90.9,
+            deficit_kcal: 750,
+            target_kcal: 1850,
+            protein_g: faster.protein,
+            carbs_g: faster.carbs,
+            fat_g: faster.fat,
+            target_date: "2027-04-19",
+          },
+        });
+        if (changed.error) throw changed.error;
+        const model = withModel((_sent, n) =>
+          n === 0
+            ? {
+              content: [
+                call("t_week", "get_summary", {
+                  from: "2026-12-21",
+                  to: "2026-12-27",
+                }),
+              ],
+              stop_reason: "tool_use",
+            }
+            : "Tamam."
+        );
+        await ask(model.fn, user.token, "Geçen hafta nasıldı?");
+        const week = JSON.parse(
+          toolResults(model.sent[1]!).get("t_week")!.content,
+        );
+        assertObjectMatch(week, {
+          target_kcal: 1850,
+          logged_days: 7,
+          planned: 28,
+        });
+      },
+    );
 
     await t.step(
       "the evening summary after two logged days under 70% checks in and does not praise",

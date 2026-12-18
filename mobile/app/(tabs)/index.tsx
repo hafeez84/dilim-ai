@@ -58,17 +58,17 @@ function TodayView({ today }: { today: Today }) {
           </Text>
         </View>
         <View style={styles.headerEnd}>
-          {/* T099 opens the streak and badges (board 37, app/badges.tsx) from here. */}
-          <View
-            style={styles.streak}
-            accessible
+          <Pressable
+            onPress={() => router.push('/badges')}
+            accessibilityRole="button"
             accessibilityLabel={today.streak > 0 ? t('streak.label', { count: today.streak }) : t('streak.none')}
+            style={({ pressed }) => [styles.streak, pressed && styles.pressed]}
           >
             <Icon name="flame" color={today.streak > 0 ? colors.accent : colors.textMuted} size={14} />
             <Text style={[styles.streakText, today.streak === 0 && styles.muted]}>
               {t(today.streak === 1 ? 'streak.one' : 'streak.other', { count: today.streak })}
             </Text>
-          </View>
+          </Pressable>
           {/* T132 opens the profile (board 55, app/profile/index.tsx) from here. */}
           <View style={styles.avatar} accessible accessibilityLabel={t('profile')}>
             <Text style={styles.avatarText}>{initial}</Text>

@@ -19,6 +19,7 @@ import {
   macros,
   mealBudget,
   minimumTargetKg10,
+  mondayOf,
   paceForDeficit,
   paceOptions,
   PARAMS,
@@ -334,6 +335,15 @@ Deno.test("macros: protein is capped at 35% of calories", () => {
   assertEquals(macros(1600, 120), { protein: 140, carbs: 140, fat: 53 });
 });
 
+Deno.test("macros: 0.8 g of protein per kg with heart or kidney disease (D54)", () => {
+  // 0.8 × 80 = 64 → 65 g; carbohydrate takes the difference: (2,050 − 260 − 612) / 4 = 294.5 → 295
+  assertEquals(macros(2050, 80, ["heart_kidney"]), { protein: 65, carbs: 295, fat: 68 });
+  assertEquals(macros(2050, 80, ["heart_kidney", "diabetes"]).protein, 65);
+  // other conditions keep 1.75 g per kg, and no conditions is the reference
+  assertEquals(macros(2050, 80, ["diabetes", "hypertension"]), macros(2050, 80));
+  assertEquals(macros(2050, 80, []), { protein: 140, carbs: 220, fat: 68 });
+});
+
 Deno.test("weighInOptions: rapid loss, restricted mode, a deficit no longer allowed", () => {
   const plan: Plan = { ...DENIZ_PLAN, startDate: "2026-12-07", startWeightKg10: 1000 };
   const history: WeighIn[] = [
@@ -379,7 +389,9 @@ Deno.test("weighInOptions: rapid loss, restricted mode, a deficit no longer allo
 
 Deno.test("mealBudget: smallest main meal, largest budget, Ramadan", () => {
   assertEquals(mealBudget(2050, 2000, ["dinner", "evening_snack"], "dinner"), 300);
-  assertEquals(mealBudget(2050, 0, ["dinner"], "dinner"), 975); // 1.5 × 650
+  assertEquals(mealBudget(2050, 0, ["dinner"], "dinner"), 980); // 1.5 × 650 = 975, rounded to 10
+  // a 3,000 kcal day: the evening snack's share is 170, so its limit is 255 → 260 (D53)
+  assertEquals(mealBudget(3000, 2600, ["evening_snack"], "evening_snack"), 260);
   assertEquals(mealBudget(2050, 2200, ["evening_snack"], "evening_snack"), 0);
   assertEquals(mealBudget(2050, 0, ["breakfast", "lunch", "snack", "dinner"], "breakfast"), 510);
   assertEquals(mealBudget(2050, 0, ["evening_snack", "sahur"], "iftar", true), 900);
@@ -403,6 +415,12 @@ Deno.test("validateAdvice: accepts the rules' own advice, names what is wrong ot
   assertEquals(validateAdvice(PLATE, [1, 1, 1, 1, 1], 650), "over_budget");
   assertEquals(validateAdvice(PLATE, [0, 1, 0, 1, 1], 650), "below_lowest_step");
   assertEquals(validateAdvice(PLATE, [1, 0, 1, 1, 1], 700), "out_of_order");
+  // D53: never less than the rule advises; fitPlate keeps 585 of this plate at 650
+  assertEquals(validateAdvice(PLATE, [1, 0, 0, 1, 1], 650), "below_fit"); // 490
+  assertEquals(validateAdvice(PLATE, [1, 0.5, 0, 1, 1], 900), "below_fit"); // the plate fits
+  assertEquals(validateAdvice(PLATE, [1, 1, 0, 1, 1], 900), "below_fit"); // 680 of 850
+  assertEquals(validateAdvice(PLATE, [1, 1, 1, 1, 1], 900), "ok");
+  assertEquals(validateAdvice(PLATE, [1, 1, 0, 0.5, 1], 650), "ok"); // 642.5: more than 585
   const big: PlateItem[] = [{ kcal: 800, category: "protein" }, {
     kcal: 100,
     category: "vegetable",
@@ -526,6 +544,20 @@ Deno.test("streak: consecutive days ending today, or yesterday when today has no
   assertEquals(streak(["2026-12-20", "2026-12-22", "2026-12-23", "2026-12-23"], "2026-12-23"), 2);
   assertEquals(streak(["2026-12-20"], STORY), 0);
   assertEquals(streak([], STORY), 0);
+});
+
+Deno.test("mondayOf: the Monday of a date's week, the date itself on a Monday", () => {
+  assertEquals(mondayOf("2026-12-28"), "2026-12-28"); // a Monday: the story day
+  assertEquals(mondayOf("2026-12-27"), "2026-12-21"); // a Sunday: six days before
+  assertEquals(mondayOf("2027-01-03"), "2026-12-28"); // across the year's end
+  assertEquals(mondayOf("2027-01-01"), "2026-12-28");
+  assertEquals(mondayOf("1969-12-31"), "1969-12-29"); // before day 0 of the date arithmetic
+  for (let n = 0; n < 400; n++) { // every weekday over a year: a Monday, at most six days before
+    const date = addDays("2026-12-01", n);
+    const monday = mondayOf(date);
+    assertEquals(new Date(`${monday}T00:00:00Z`).getUTCDay(), 1, date);
+    assert(daysBetween(monday, date) >= 0 && daysBetween(monday, date) <= 6, date);
+  }
 });
 
 Deno.test("season and themeFor (boards 21, 28 to 31)", () => {
@@ -749,7 +781,9 @@ Deno.test("safety: plate advice and meal budgets over generated plates", () => {
     const b = mealBudget(target, int(0, target + 500), later, slot);
     const planned = dayPlan(target, false)[slot] ?? NaN;
     if (PARAMS.mainMeals.includes(slot)) assert(b >= PARAMS.minMainMealKcal, `${slot} ${b}`);
-    assert(b >= 0 && b <= Math.max(PARAMS.minMainMealKcal, 1.5 * planned), `${slot} ${b}`);
+    const largest = roundTo(1.5 * planned, PARAMS.mealStepKcal);
+    assert(b >= 0 && b <= Math.max(PARAMS.minMainMealKcal, largest), `${slot} ${b}`);
+    assertEquals(b % PARAMS.mealStepKcal, 0, `${slot} ${b}: a budget is a multiple of 10`);
   }
 });
 

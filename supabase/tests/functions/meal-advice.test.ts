@@ -260,6 +260,26 @@ Deno.test("meal-advice", async (t) => {
     );
 
     await t.step(
+      "D53: fractions that advise less than fitPlate are replaced by fitPlate as well",
+      async () => {
+        // kebap and vegetables at half, everything else left: 207.5 kcal, valid in every other
+        // way, but the rule keeps 585 of this plate at 650
+        const less = [0.5, 0, 0, 0, 0.5].map((fraction, index) => ({ index, fraction }));
+        const { fn } = withModel(() => ({ ...REFERENCE_PLATE, proposed: less }));
+        const reply = await post(fn, deniz.token, plate());
+        assertEquals(reply.status, 200);
+        const items = REFERENCE_PLATE.items.map((i, n) => ({
+          name: i.name,
+          fraction: FRACTIONS[n]!,
+        }));
+        assertEquals(reply.body, {
+          ...REFERENCE_ADVICE,
+          explanation: adviceText("tr", items, { budget: 650, plate: 850, advised: 585 }),
+        });
+      },
+    );
+
+    await t.step(
       "valid fractions with an explanation that states a number: the template",
       async () => {
         const { fn } = withModel(() => ({

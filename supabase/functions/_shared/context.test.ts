@@ -5,7 +5,15 @@
 //   deno test -A _shared/context.test.ts
 
 import { assert, assertEquals } from "@std/assert";
-import { chooseSlot, openSlots } from "./context.ts";
+import {
+  ageOn,
+  chooseSlot,
+  contextFrom,
+  type ContextRows,
+  type MealRow,
+  openSlots,
+} from "./context.ts";
+import { macros } from "./rules.ts";
 
 const TIMES = { breakfast: "08:00", lunch: "13:00", snack: "16:30", dinner: "19:30" };
 const at = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3));
@@ -48,6 +56,77 @@ Deno.test("the open slots: no meal logged and not past their window; the evening
   assertEquals(openSlots(at("21:31"), TIMES, story), ["evening_snack"], "dinner closed at 21:30");
   assertEquals(openSlots(at("21:30"), TIMES, story), ["dinner", "evening_snack"]);
   assertEquals(openSlots(at("23:00"), TIMES, new Set(["evening_snack"] as const)), []);
+});
+
+Deno.test("contextFrom: the context from rows, without the database", () => {
+  const plan = {
+    start_date: "2026-12-17",
+    start_weight_kg: 92,
+    deficit_kcal: 550,
+    target_kcal: 2050,
+    target_date: "2027-06-03",
+    ...(({ protein, carbs, fat }) => ({ protein_g: protein, carbs_g: carbs, fat_g: fat }))(
+      macros(2050, 80),
+    ),
+  };
+  const meal = (local_date: string, slot: MealRow["slot"], title: string, kcal: number) => ({
+    local_date,
+    slot,
+    title,
+    budget_kcal: null,
+    advised_kcal: null,
+    ate_as_advised: true,
+    meal_items: [{ kcal, eaten_fraction: 1 }],
+  });
+  const rows: ContextRows = {
+    profile: {
+      sex: "male",
+      birth_date: "1996-03-14",
+      height_cm: 178,
+      workouts: "0-2",
+      goal: "lose",
+      target_weight_kg: 80,
+      health_conditions: [],
+      obstacles: ["portions"],
+      exclusions: ["seafood"],
+      meal_times: TIMES,
+      language: "tr",
+      ramadan_mode: false,
+      tone: "gentle",
+    },
+    plans: [{ ...plan, active: true }],
+    weighIns: [{ local_date: "2026-12-28", weight_kg: 90.9 }, {
+      local_date: "2026-12-26",
+      weight_kg: 91,
+    }],
+    meals: [
+      meal("2026-12-27", "dinner", "Köfte", 900),
+      meal("2026-12-28", "breakfast", "Menemen, peynir, ekmek", 480),
+      meal("2026-12-28", "lunch", "Mercimek çorbası, ızgara tavuk", 620),
+      meal("2026-12-28", "snack", "Yoğurt, ceviz", 180),
+    ],
+    totals: [
+      { local_date: "2026-12-27", kcal: 900, protein_g: 40, carbs_g: 60, fat_g: 50 },
+      { local_date: "2026-12-28", kcal: 1280, protein_g: 78, carbs_g: 150, fat_g: 41 },
+    ],
+    dayTarget: 2050,
+    ownFoods: [],
+    explained: [{ slot: "dinner", advice_text: "Lavaşı bırak." }],
+    notes: [],
+  };
+  const context = contextFrom(rows, "2026-12-28T19:34:00+03:00");
+  assertEquals(context.today.next_meal, { slot: "dinner", time: "19:30", budget_kcal: 650 });
+  assertEquals([context.today.eaten_kcal, context.today.left_kcal], [1280, 770]);
+  assertEquals([context.plan.day, context.plan.ahead_kg, context.profile.age], [12, 0.3, 30]);
+  assertEquals(context.weigh_ins.map((w) => w.kg), [91, 90.9]);
+  assertEquals(context.last_7_days.over_budget_by_slot, { dinner: 1 });
+  assertEquals(context.recent_explanations, { dinner: ["Lavaşı bırak."] });
+  assertEquals(contextFrom(rows, "2026-12-28T19:34:00+03:00", "evening_snack").today.next_meal, {
+    slot: "evening_snack",
+    time: null,
+    budget_kcal: 120,
+  });
+  assertEquals(ageOn("1996-03-14", "2026-03-13"), 29);
 });
 
 Deno.test("user context of the reference user on the story day, without identity", async () => {
@@ -185,6 +264,62 @@ Deno.test("user context of the reference user on the story day, without identity
       assert(!text.includes(identity), `the context contains ${identity}`);
     }
     assert(text.length < 1400 * 3, `about ${Math.round(text.length / 3)} tokens`);
+  } finally {
+    await removeUser(email);
+  }
+});
+
+Deno.test("after a plan change at a weigh-in, the week and the day number carry on (D51)", async () => {
+  const { admin, createReference, removeUser } = await import(
+    "../../tests/fixtures/reference.ts"
+  );
+  const { buildUserContext } = await import("./context.ts");
+  const email = `context-${crypto.randomUUID()}@example.com`;
+  try {
+    const id = await createReference(email, { history: true, storyDayWeighIn: false });
+    const at = "2026-12-28T19:34:00+03:00";
+    const before = await buildUserContext(id, at);
+
+    // 90.9 kg on the story day and "faster" (rules.md, weighInOptions), as the weigh-in function
+    // writes it: the new plan starts that day.
+    const grams = macros(1850, 80);
+    const { error } = await admin.rpc("weigh_in", {
+      p_user_id: id,
+      p_local_date: "2026-12-28",
+      p_weight_kg: 90.9,
+      p_plan: {
+        start_date: "2026-12-28",
+        start_weight_kg: 90.9,
+        target_weight_kg: 80,
+        energy_need_kcal: 2600,
+        deficit_kcal: 750,
+        target_kcal: 1850,
+        protein_g: grams.protein,
+        carbs_g: grams.carbs,
+        fat_g: grams.fat,
+        target_date: "2027-04-19",
+      },
+    });
+    if (error) throw error;
+    const after = await buildUserContext(id, at);
+
+    // The seven days before still count (from the first plan), the day number carries on, and
+    // "ahead" is measured against the new plan's line, which starts at this weigh-in.
+    assertEquals(after.last_7_days, before.last_7_days);
+    const week = after.last_7_days;
+    assertEquals([week.logged_days, week.on_plan, week.planned], [7, 23, 28]);
+    assertEquals(week.over_budget_by_slot, { dinner: 3 });
+    assertEquals(after.plan, {
+      target_kcal: 1850,
+      protein_g: grams.protein,
+      carbs_g: grams.carbs,
+      fat_g: grams.fat,
+      pace: "fast",
+      target_date: "2027-04-19",
+      day: 12,
+      ahead_kg: 0,
+    });
+    assertEquals(before.plan.day, 12);
   } finally {
     await removeUser(email);
   }

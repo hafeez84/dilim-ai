@@ -3,7 +3,8 @@
 // strict schemas hold no user or row ids, and each input is parsed again in code with extra keys
 // refused, because a strict schema guarantees the shape, not that a date is in range. Results are
 // compact JSON in the user's language; every number in them comes from stored rows or rules.ts.
-// Also here: the number check of the chat's answers (FR-048, enforced in code by the handler).
+// Also here: the number check of the chat's answers (FR-048, enforced in code by the handler) and
+// the menu's breakfast for the morning greeting.
 
 import type Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
@@ -17,7 +18,7 @@ import {
   type UserContext,
 } from "./context.ts";
 import { admin } from "./guard.ts";
-import { daysBetween } from "./rules.ts";
+import { daysBetween, mondayOf } from "./rules.ts";
 import { DaySlot } from "./schemas.ts";
 import type { Language } from "./templates.ts";
 
@@ -66,9 +67,56 @@ async function sha256(text: string): Promise<string> {
   return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-/** The menu meals of a day. Story 4 (weekly_menus, menu_meals) replaces this one function. */
-function menuOf(_userId: string, _date: string): Promise<object> {
-  return Promise.resolve({ menu: null, note: "The user has no menu yet." });
+const SLOT_ORDER: readonly string[] = DaySlot.options;
+
+interface MenuMealRow {
+  slot: string;
+  title: string;
+  kcal: number;
+  note: string | null;
+  items: { name: string; portion_label: string; kcal: number; protein_g: number }[];
+}
+
+/** The menu meals of `date` from the user's menu of that week, in the order of the day; none when
+ * there is no menu or it has no meal that day. */
+async function menuMealsOf(userId: string, date: string) {
+  const menu = await admin().from("weekly_menus").select("id, status").eq("user_id", userId)
+    .eq("week_start", mondayOf(date)).maybeSingle<{ id: string; status: string }>();
+  if (menu.error) throw menu.error;
+  if (!menu.data) return null;
+  const meals = await admin().from("menu_meals").select("slot, title, kcal, note, items")
+    .eq("user_id", userId).eq("menu_id", menu.data.id).eq("day", date)
+    .overrideTypes<MenuMealRow[], { merge: false }>();
+  if (meals.error) throw meals.error;
+  const rows = meals.data.sort((a, b) => SLOT_ORDER.indexOf(a.slot) - SLOT_ORDER.indexOf(b.slot));
+  return rows.length ? { status: menu.data.status, meals: rows } : null;
+}
+
+/** get_menu: the day's menu meals with their dishes, portions and calories (stored rows). */
+async function menuOf(userId: string, date: string): Promise<object> {
+  const menu = await menuMealsOf(userId, date);
+  if (!menu) return { date, menu: null, note: "The user has no menu for this day." };
+  return {
+    date,
+    menu: {
+      status: menu.status, // "preparing": a change is being made
+      meals: menu.meals.map((m) => ({
+        slot: m.slot,
+        title: m.title,
+        kcal: m.kcal,
+        dishes: m.items.map((i) => ({ name: i.name, portion: i.portion_label, kcal: i.kcal })),
+        note: m.note,
+      })),
+    },
+  };
+}
+
+/** The main dish of the day's menu breakfast (its item with the most protein, as menuCheck.ts
+ * mainDish), for the morning greeting (FR-043, board 25: "Kahvaltıda menemen var."), or null. */
+export async function menuBreakfast(userId: string, date: string): Promise<string | null> {
+  const breakfast = (await menuMealsOf(userId, date))?.meals.find((m) => m.slot === "breakfast");
+  if (!breakfast?.items.length) return null;
+  return breakfast.items.reduce((best, i) => (i.protein_g > best.protein_g ? i : best)).name;
 }
 
 /**
@@ -156,19 +204,27 @@ export function chatTools(userId: string, localTime: string, context: UserContex
           admin().from("day_totals").select("local_date, kcal").eq("user_id", userId)
             .gte("local_date", from).lte("local_date", to)
             .overrideTypes<{ local_date: string; kcal: number }[], { merge: false }>(),
-          admin().from("plans").select("start_date, target_kcal").eq("user_id", userId)
-            .eq("active", true).single<{ start_date: string; target_kcal: number }>(),
+          admin().from("plans").select("active, start_date, target_kcal").eq("user_id", userId)
+            .order("start_date")
+            .overrideTypes<
+              { active: boolean; start_date: string; target_kcal: number }[],
+              { merge: false }
+            >(),
           admin().from("weigh_ins").select("local_date, weight_kg").eq("user_id", userId)
             .gte("local_date", from).lte("local_date", to).order("local_date")
             .overrideTypes<{ local_date: string; weight_kg: number }[], { merge: false }>(),
         ]);
         for (const q of [mealsQ, totalsQ, planQ, weighInsQ]) if (q.error) throw q.error;
         const kcal = new Map(totalsQ.data!.map((t) => [t.local_date, t.kcal]));
+        // A plan changed at a weigh-in starts that day; the days count from the first plan (D51).
+        const plan = planQ.data!.find((p) => p.active);
+        if (!plan) throw new Error("no active plan");
+        const first = { start_date: planQ.data![0]!.start_date, target_kcal: plan.target_kcal };
         return JSON.stringify({
           from,
           to,
-          target_kcal: planQ.data!.target_kcal,
-          ...summarize(mealsQ.data!, kcal, from, to, planQ.data!),
+          target_kcal: plan.target_kcal,
+          ...summarize(mealsQ.data!, kcal, from, to, first),
           weigh_ins: weighInsQ.data!.map((w) => ({ date: w.local_date, kg: Number(w.weight_kg) })),
         });
       },

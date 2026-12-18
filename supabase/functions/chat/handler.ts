@@ -12,7 +12,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 import { corsHeaders } from "@supabase/supabase-js/cors";
 import { z } from "zod";
 import { chat, type ChatTool, type Client } from "../_shared/claude.ts";
-import { chatTools, knownKcal, numbersIn } from "../_shared/chatTools.ts";
+import { chatTools, knownKcal, menuBreakfast, numbersIn } from "../_shared/chatTools.ts";
 import {
   buildUserContext,
   dayLogs,
@@ -107,11 +107,10 @@ async function syncMessages(userId: string, localTime: string): Promise<void> {
       template: "morning",
       slot: null,
       action: null,
-      // The menu's breakfast arrives with story 4 (T088).
       content: morningMessage(lang, {
         name: profileQ.data.display_name,
         targetKcal: target,
-        breakfast: null,
+        breakfast: await menuBreakfast(userId, date),
       }),
     });
   }

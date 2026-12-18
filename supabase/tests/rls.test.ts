@@ -6,8 +6,9 @@
 // they are not set. Two users sign in with an e-mail code; each gets a row in every table of
 // TABLES; user A must not see, change or delete user B's rows, and may do to its own rows only
 // what `user` lists. A new table is one more entry in TABLES (and its rules in REJECTS). The
-// view day_totals, the function day_target, the shared foods, the bucket plates, meal_times as a
-// setting (D40), deleting a dietitian note and the templated chat messages have their own steps
+// views day_totals and badges, the functions day_target, streak, menus_due and weigh_in, the
+// shared foods, the bucket plates, meal_times as a setting (D40), deleting a dietitian note, the
+// templated chat messages and a logged meal whose menu meal is replaced have their own steps
 // after the rules.
 
 import { assert, assertEquals } from "jsr:@std/assert@1.0.19";
@@ -69,6 +70,39 @@ async function parentMeal(userId: string) {
   if (error) throw error;
   parents.set(userId, data.id);
 }
+
+/** One menu per user, of the week after the story day's, that menu_meals refer to. */
+const MENU_WEEK = "2027-01-04";
+const menus = new Map<string, string>();
+async function parentMenu(userId: string) {
+  if (menus.has(userId)) return;
+  const { data, error } = await admin.from("weekly_menus")
+    .insert({ user_id: userId, week_start: MENU_WEEK, target_kcal: 2050, status: "ready" })
+    .select("id").single();
+  if (error) throw error;
+  menus.set(userId, data.id);
+}
+
+/** The Monday dinner of board 33, in that menu's week. */
+const menuMeal = (user_id: string): Row => ({
+  user_id,
+  menu_id: menus.get(user_id)!,
+  day: MENU_WEEK,
+  slot: "dinner",
+  title: "Izgara köfte, taze fasulye, cacık",
+  items: [{
+    food_id: null,
+    name: "Izgara köfte",
+    portion_label: "4 adet (120 g)",
+    grams: 120,
+    kcal: 318,
+    protein_g: 20.4,
+    carbs_g: 5.9,
+    fat_g: 22.9,
+  }],
+  kcal: 318,
+  note: "Köfteyi yağsız tavada ya da ızgarada pişir.",
+});
 
 /** A user's own food, as a corrected dish is saved (FR-170). */
 const food = (owner_id: string | null): Row => ({
@@ -259,6 +293,44 @@ const TABLES: Table[] = [
       action: "open_scan",
     }),
     change: { content: "Değişti" },
+  },
+  {
+    name: "weekly_menus",
+    owner: "user_id",
+    user: ["select"],
+    row: (user_id) => ({
+      user_id,
+      week_start: "2026-12-28",
+      target_kcal: 2050,
+      changes_used: 1,
+      status: "ready",
+    }),
+    change: { changes_used: 2 },
+  },
+  {
+    name: "menu_meals",
+    owner: "user_id",
+    user: ["select"],
+    before: parentMenu,
+    row: menuMeal,
+    change: { title: "Değişti" },
+  },
+  {
+    name: "weekly_reviews",
+    owner: "user_id",
+    user: ["select"],
+    row: (user_id) => ({
+      user_id,
+      week_start: "2026-12-21",
+      weight_change_kg: -0.6,
+      avg_kcal: 2010,
+      meals_on_plan: 23,
+      meals_planned: 28,
+      went_well: ["Kahvaltıyı hiç atlamadın.", "28 öğünün 23'ünde önerilen kadar yedin."],
+      struggled: ["Akşam yemeklerinde 3 kez bütçeyi aştın."],
+      goal: "Akşam tabağını çekmeden yemeğe başlama.",
+    }),
+    change: { goal: "Değişti." },
   },
 ];
 
@@ -800,6 +872,99 @@ Deno.test("row-level security and checks of the core tables", async (t) => {
           return insertB("chat_messages", evening);
         },
       ],
+      [
+        "weekly_menus.week_start a Monday",
+        CHECK,
+        () => insertB("weekly_menus", { week_start: "2026-12-29" }),
+      ],
+      ["weekly_menus.week_start once per user", UNIQUE, () => insertB("weekly_menus")],
+      [
+        "weekly_menus.changes_used 0 to 3",
+        CHECK,
+        () => updateB("weekly_menus", { changes_used: 4 }),
+      ],
+      [
+        "weekly_menus.changes_used 0 or more",
+        CHECK,
+        () => updateB("weekly_menus", { changes_used: -1 }),
+      ],
+      [
+        "weekly_menus.status preparing, ready or failed",
+        CHECK,
+        () => updateB("weekly_menus", { status: "done" }),
+      ],
+      [
+        "menu_meals.day inside the menu's week",
+        CHECK,
+        () => insertB("menu_meals", { day: "2027-01-11" }),
+      ],
+      [
+        "menu_meals.day not before the menu's week",
+        CHECK,
+        () => insertB("menu_meals", { day: "2027-01-03" }),
+      ],
+      ["menu_meals.slot once per menu and day", UNIQUE, () => insertB("menu_meals")],
+      [
+        "menu_meals.note at most 200 characters",
+        CHECK,
+        () => insertB("menu_meals", { slot: "lunch", note: text(201) }),
+      ],
+      [
+        "menu_meals.title 1 to 80 characters, as meals.title",
+        CHECK,
+        () => insertB("menu_meals", { slot: "lunch", title: text(81) }),
+      ],
+      [
+        "menu_meals.items an array",
+        CHECK,
+        () => insertB("menu_meals", { slot: "lunch", items: {} }),
+      ],
+      [
+        "menu_meals.menu_id a menu of the same user",
+        FOREIGN,
+        () => insertB("menu_meals", { slot: "lunch", menu_id: menus.get(a.id) }),
+      ],
+      ["meals.menu_meal_id a menu meal of the same user", FOREIGN, async () => {
+        const { data } = await admin.from("menu_meals").select("id").eq("user_id", a.id).single();
+        return insertB("meals", { menu_meal_id: data!.id });
+      }],
+      [
+        "weekly_reviews.week_start a Monday",
+        CHECK,
+        () => insertB("weekly_reviews", { week_start: "2026-12-27" }),
+      ],
+      ["weekly_reviews.week_start once per user", UNIQUE, () => insertB("weekly_reviews")],
+      [
+        "weekly_reviews.went_well at most 2",
+        CHECK,
+        () => updateB("weekly_reviews", { went_well: ["Bir.", "İki.", "Üç."] }),
+      ],
+      [
+        "weekly_reviews.struggled at most 2",
+        CHECK,
+        () => updateB("weekly_reviews", { struggled: ["Bir.", "İki.", "Üç."] }),
+      ],
+      [
+        "weekly_reviews.goal at most 120 characters",
+        CHECK,
+        () => updateB("weekly_reviews", { goal: text(121) }),
+      ],
+      ["weekly_reviews.goal not empty", CHECK, () => updateB("weekly_reviews", { goal: "" })],
+      [
+        "weekly_reviews.goal exactly one sentence",
+        CHECK,
+        () => updateB("weekly_reviews", { goal: "Su iç. Akşam yürüyüşe çık." }),
+      ],
+      [
+        "weekly_reviews.avg_kcal null or 0 or more (D50)",
+        CHECK,
+        () => updateB("weekly_reviews", { avg_kcal: -1 }),
+      ],
+      [
+        "weekly_reviews.meals_on_plan not more than meals_planned",
+        CHECK,
+        () => updateB("weekly_reviews", { meals_on_plan: 29 }),
+      ],
     ];
     for (const [rule, code, attempt] of REJECTS) {
       await t.step(`rejects: ${rule}`, async () => {
@@ -878,6 +1043,44 @@ Deno.test("row-level security and checks of the core tables", async (t) => {
         error?.message,
         "permission denied for function onboarding_complete",
       );
+    });
+
+    await t.step("weigh_in and menus_due: callable by the service role only", async () => {
+      const anon = createClient(env.url, env.anonKey, options);
+      for (const db of [a.db, anon]) {
+        const weighIn = await db.rpc("weigh_in", {
+          p_user_id: b.id,
+          p_local_date: "2026-12-28",
+          p_weight_kg: 90.9,
+          p_plan: null,
+        });
+        assertEquals(weighIn.error?.message, "permission denied for function weigh_in");
+        const due = await db.rpc("menus_due");
+        assertEquals(due.error?.message, "permission denied for function menus_due");
+      }
+    });
+
+    await t.step("menus_due: who gets next week's menu from the job menus", async () => {
+      // Sunday 10 January 2027 at 21:00 UTC: next week starts on 11 January. Both users have
+      // earlier menus (28 December, 4 January) and health-data consent; only B's trial runs.
+      const p_now = "2027-01-10T21:00:00Z";
+      const due = async () => {
+        const { data, error } = await admin.rpc("menus_due", { p_now });
+        if (error) throw error;
+        return (data as { user_id: string; week_start: string }[])
+          .filter((row) => row.user_id === a.id || row.user_id === b.id);
+      };
+      await updateB("subscriptions", { expires_at: "2027-01-31T00:00:00Z" });
+      assertEquals(await due(), [{ user_id: b.id, week_start: "2027-01-11" }]);
+
+      await adminInsert("consents", { ...named("consents").row(b.id), granted: false });
+      assertEquals(await due(), [], "after B withdrew consent");
+      await adminInsert("consents", named("consents").row(b.id));
+      await adminInsert("weekly_menus", {
+        ...named("weekly_menus").row(b.id),
+        week_start: "2027-01-11",
+      });
+      assertEquals(await due(), [], "once B has the menu of that week");
     });
 
     await t.step("foods: shared foods are readable and not writable", async () => {
@@ -1003,6 +1206,52 @@ Deno.test("row-level security and checks of the core tables", async (t) => {
       assertEquals((await target(admin, "2026-12-30", b.id)).data, [
         { target_kcal: 1750, plan_kcal: 2050, adjustment_kcal: -300, ...plan },
       ], "the service role asks for B");
+    });
+
+    await t.step("streak: the user's own logged days only", async () => {
+      // Both have meals on 28 and 30 December (above); B also on 29 December.
+      const { data, error } = await admin.from("meals")
+        .insert({ ...meal(b.id), local_date: "2026-12-29" }).select("id").single();
+      if (error) throw error;
+      const streak = (db: SupabaseClient, today: string, userId?: string) =>
+        db.rpc("streak", userId ? { p_today: today, p_user_id: userId } : { p_today: today });
+      assertEquals((await streak(a.db, "2026-12-30")).data, 1);
+      assertEquals((await streak(a.db, "2026-12-31")).data, 1, "today without a meal yet");
+      assertEquals((await streak(a.db, "2027-01-01")).data, 0, "yesterday without a meal");
+      assertEquals((await streak(a.db, "2026-12-30", b.id)).data, 0, "A asks for B");
+      assertEquals((await streak(admin, "2026-12-30", b.id)).data, 3, "the service role for B");
+      const today = await a.db.rpc("streak");
+      assertEquals(today.error, null, "today in the user's time zone");
+      assertEquals(typeof today.data, "number");
+      await admin.from("meals").delete().eq("id", data.id);
+    });
+
+    await t.step("badges: one row, the user's own", async () => {
+      const own = await a.db.from("badges").select();
+      assertEquals(own.error, null);
+      assertEquals(own.data, [{
+        user_id: a.id,
+        first_plate: true, // the photographed meals above
+        streak_7: false,
+        first_kg: false,
+        streak_30: false,
+        lost_5kg: false,
+        portion_master: false,
+      }]);
+      const all = await admin.from("badges").select("user_id").in("user_id", [a.id, b.id]);
+      assertEquals(all.data?.length, 2, "the service role sees both");
+    });
+
+    await t.step("meals.menu_meal_id: a logged meal stays when its menu meal goes", async () => {
+      const { data: dinner } = await admin.from("menu_meals").select("id").eq("user_id", a.id)
+        .single();
+      const logged = await a.db.from("meals")
+        .insert({ ...meal(a.id), source: "menu", menu_meal_id: dinner!.id }).select("id").single();
+      assertEquals(logged.error, null, "A logs its own menu meal");
+      // A change replaces the meal; deleting the whole menu does the same through the cascade.
+      await admin.from("menu_meals").delete().eq("id", dinner!.id);
+      const after = await admin.from("meals").select("menu_meal_id").eq("id", logged.data!.id);
+      assertEquals(after.data, [{ menu_meal_id: null }]);
     });
 
     await t.step("plates: private, each user reaches only their own folder", async () => {
