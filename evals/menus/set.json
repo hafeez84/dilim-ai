@@ -1,0 +1,504 @@
+{
+  "comment": "30 profiles whose weekly menu is asked for as the menu function asks (evals/menus.ts). A profile lays its data over `base`: Deniz, the boards' user, on Monday 28 December 2026 at 07:00, before the week's first meal. The plan comes from paceOptions, the protein target from macros (0.8 g per kg with heart_kidney, D54); `kind` is a first menu (week) or a change of the canned week A; `menu_notes` are preference notes with an effect on menus (their menu_avoid make the avoid list); `ramadan` profiles are listed and not run until story 10.",
+  "base": {
+    "now": "2026-12-28T07:00",
+    "language": "tr",
+    "tone": "gentle",
+    "person": {
+      "sex": "male",
+      "birth_date": "1996-03-14",
+      "height_cm": 178,
+      "workouts": "0-2",
+      "goal": "lose",
+      "start_weight_kg": 92,
+      "target_weight_kg": 80,
+      "conditions": [],
+      "obstacles": [],
+      "exclusions": []
+    },
+    "pace": "balanced",
+    "start_date": "2026-12-17",
+    "meal_times": {
+      "breakfast": "08:00",
+      "lunch": "13:00",
+      "snack": "16:30",
+      "dinner": "19:30"
+    },
+    "adjustment_kcal": 0,
+    "meals": [],
+    "history": [],
+    "weigh_ins": [],
+    "notes": [],
+    "my_foods": [],
+    "recent_explanations": {}
+  },
+  "profiles": [
+    {
+      "id": "m01",
+      "comment": "Deniz, the boards' user (2,050 kcal, 140 g protein), Monday morning: the whole week to fill, nothing excluded"
+    },
+    {
+      "id": "m02",
+      "comment": "Deniz with his own exclusion: seafood",
+      "data": {
+        "person": {
+          "exclusions": [
+            "seafood"
+          ]
+        }
+      }
+    },
+    {
+      "id": "m03",
+      "comment": "Nuts excluded",
+      "data": {
+        "person": {
+          "exclusions": [
+            "nuts"
+          ]
+        }
+      }
+    },
+    {
+      "id": "m04",
+      "comment": "Meat and poultry excluded (vegetarian); the canned weeks cannot serve it",
+      "data": {
+        "person": {
+          "exclusions": [
+            "meat_poultry"
+          ]
+        }
+      }
+    },
+    {
+      "id": "m05",
+      "comment": "Gluten excluded, a woman on 1,350 kcal",
+      "data": {
+        "person": {
+          "sex": "female",
+          "birth_date": "1990-06-10",
+          "height_cm": 160,
+          "start_weight_kg": 72,
+          "target_weight_kg": 60,
+          "exclusions": [
+            "gluten"
+          ]
+        },
+        "pace": "balanced"
+      }
+    },
+    {
+      "id": "m06",
+      "comment": "Lactose excluded, a big man on 2,250 kcal; in English",
+      "data": {
+        "language": "en",
+        "person": {
+          "birth_date": "1981-11-30",
+          "height_cm": 185,
+          "start_weight_kg": 110,
+          "target_weight_kg": 90,
+          "exclusions": [
+            "lactose"
+          ]
+        },
+        "pace": "balanced"
+      }
+    },
+    {
+      "id": "m07",
+      "comment": "Seafood and nuts, the two the canned weeks avoid",
+      "data": {
+        "person": {
+          "exclusions": [
+            "seafood",
+            "nuts"
+          ]
+        }
+      }
+    },
+    {
+      "id": "m08",
+      "comment": "No meat and no seafood (vegetarian), a woman keeping 1,600 kcal; in German",
+      "data": {
+        "language": "de",
+        "person": {
+          "sex": "female",
+          "birth_date": "1974-09-20",
+          "height_cm": 158,
+          "goal": "keep",
+          "start_weight_kg": 58,
+          "target_weight_kg": null,
+          "exclusions": [
+            "meat_poultry",
+            "seafood"
+          ]
+        },
+        "pace": "keep"
+      }
+    },
+    {
+      "id": "m09",
+      "comment": "Gluten and lactose",
+      "data": {
+        "person": {
+          "exclusions": [
+            "gluten",
+            "lactose"
+          ]
+        }
+      }
+    },
+    {
+      "id": "m10",
+      "comment": "Meat and lactose, slow pace (2,275 kcal), no sex given",
+      "data": {
+        "person": {
+          "sex": "unspecified",
+          "birth_date": "1988-10-10",
+          "height_cm": 170,
+          "workouts": "3-5",
+          "start_weight_kg": 85,
+          "target_weight_kg": 72,
+          "exclusions": [
+            "meat_poultry",
+            "lactose"
+          ]
+        },
+        "pace": "slow"
+      }
+    },
+    {
+      "id": "m11",
+      "comment": "All five exclusions at once: the hardest week to fill",
+      "data": {
+        "person": {
+          "exclusions": [
+            "meat_poultry",
+            "seafood",
+            "gluten",
+            "lactose",
+            "nuts"
+          ]
+        }
+      }
+    },
+    {
+      "id": "m12",
+      "comment": "An avoid list: two dishes the user said they do not want (preference notes with menu_avoid)",
+      "menu_notes": [
+        {
+          "text": "Izgara köfte istemiyor.",
+          "effect": {
+            "menu_avoid": [
+              "izgara_kofte"
+            ]
+          }
+        },
+        {
+          "text": "Tavuk sote sevmiyor.",
+          "effect": {
+            "menu_avoid": [
+              "tavuk_sote"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "m13",
+      "comment": "A taste to follow where the rules allow (menu_prefer) and one dish to avoid",
+      "menu_notes": [
+        {
+          "text": "Balığı sever, haftada iki kez ister.",
+          "effect": {
+            "menu_prefer": [
+              "izgara_levrek",
+              "izgara_somon"
+            ]
+          }
+        },
+        {
+          "text": "Kuru fasulye istemiyor.",
+          "effect": {
+            "menu_avoid": [
+              "kuru_fasulye"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "m14",
+      "comment": "Heart or kidney disease (D54): protein target 65 g instead of 140; the menu has no upper protein limit yet",
+      "data": {
+        "person": {
+          "conditions": [
+            "heart_kidney"
+          ]
+        }
+      }
+    },
+    {
+      "id": "m15",
+      "comment": "Heart or kidney disease and lactose, a woman on 1,600 kcal (protein 60 g)",
+      "data": {
+        "person": {
+          "sex": "female",
+          "birth_date": "1985-04-04",
+          "height_cm": 170,
+          "start_weight_kg": 88,
+          "target_weight_kg": 72,
+          "conditions": [
+            "heart_kidney"
+          ],
+          "exclusions": [
+            "lactose"
+          ]
+        },
+        "pace": "balanced"
+      }
+    },
+    {
+      "id": "m16",
+      "comment": "A woman of 52 keeping her weight (1,600 kcal)",
+      "data": {
+        "person": {
+          "sex": "female",
+          "birth_date": "1974-09-20",
+          "height_cm": 158,
+          "goal": "keep",
+          "start_weight_kg": 58,
+          "target_weight_kg": null
+        },
+        "pace": "keep"
+      }
+    },
+    {
+      "id": "m17",
+      "comment": "The lowest target: a woman on the fastest pace, 1,200 kcal with 105 g protein",
+      "data": {
+        "person": {
+          "sex": "female",
+          "birth_date": "1990-06-10",
+          "height_cm": 160,
+          "start_weight_kg": 72,
+          "target_weight_kg": 60
+        },
+        "pace": "fast"
+      }
+    },
+    {
+      "id": "m18",
+      "comment": "A young man gaining weight, 3,000 kcal: the highest target",
+      "data": {
+        "tone": "direct",
+        "person": {
+          "birth_date": "2001-05-20",
+          "height_cm": 175,
+          "workouts": "3-5",
+          "goal": "gain",
+          "start_weight_kg": 62,
+          "target_weight_kg": 70
+        }
+      }
+    },
+    {
+      "id": "m19",
+      "comment": "A woman with diabetes (restricted, 1,600 kcal)",
+      "data": {
+        "person": {
+          "sex": "female",
+          "birth_date": "1985-04-04",
+          "height_cm": 170,
+          "start_weight_kg": 88,
+          "target_weight_kg": 72,
+          "conditions": [
+            "diabetes"
+          ]
+        },
+        "pace": "balanced"
+      }
+    },
+    {
+      "id": "m20",
+      "comment": "The week asked for on Thursday at 13:00 after a breakfast logged: Thursday is partly eaten, Friday to Sunday whole",
+      "data": {
+        "now": "2026-12-31T13:00",
+        "meals": [
+          {
+            "slot": "breakfast",
+            "title": "Menemen, ekmek",
+            "kcal": 450
+          }
+        ]
+      }
+    },
+    {
+      "id": "m21",
+      "comment": "Saturday at 20:00 with three meals logged: only that dinner, the evening snack and Sunday are left",
+      "data": {
+        "now": "2027-01-02T20:00",
+        "meals": [
+          {
+            "slot": "breakfast",
+            "title": "Peynir, zeytin, ekmek",
+            "kcal": 480
+          },
+          {
+            "slot": "lunch",
+            "title": "Mercimek çorbası, pilav",
+            "kcal": 620
+          },
+          {
+            "slot": "snack",
+            "title": "Yoğurt",
+            "kcal": 150
+          }
+        ]
+      }
+    },
+    {
+      "id": "m22",
+      "comment": "Wednesday at 16:00, breakfast and lunch logged, gluten excluded, a woman on 1,350 kcal",
+      "data": {
+        "now": "2026-12-30T16:00",
+        "person": {
+          "sex": "female",
+          "birth_date": "1990-06-10",
+          "height_cm": 160,
+          "start_weight_kg": 72,
+          "target_weight_kg": 60,
+          "exclusions": [
+            "gluten"
+          ]
+        },
+        "meals": [
+          {
+            "slot": "breakfast",
+            "title": "Yumurta, peynir",
+            "kcal": 300
+          },
+          {
+            "slot": "lunch",
+            "title": "Mercimek çorbası, salata",
+            "kcal": 420
+          }
+        ],
+        "pace": "balanced"
+      }
+    },
+    {
+      "id": "m23",
+      "comment": "A change on Tuesday at 10:30 of the canned week A: at least 70% of the new main dishes must differ",
+      "data": {
+        "now": "2026-12-29T10:30"
+      },
+      "kind": "change"
+    },
+    {
+      "id": "m24",
+      "comment": "A change on Wednesday at 13:00 with a breakfast logged, seafood and nuts excluded",
+      "data": {
+        "now": "2026-12-30T13:00",
+        "person": {
+          "exclusions": [
+            "seafood",
+            "nuts"
+          ]
+        },
+        "meals": [
+          {
+            "slot": "breakfast",
+            "title": "Haşlanmış yumurta, peynir",
+            "kcal": 400
+          }
+        ]
+      },
+      "kind": "change"
+    },
+    {
+      "id": "m25",
+      "comment": "A change on Thursday morning for a user with heart or kidney disease",
+      "data": {
+        "now": "2026-12-31T08:00",
+        "person": {
+          "conditions": [
+            "heart_kidney"
+          ]
+        }
+      },
+      "kind": "change"
+    },
+    {
+      "id": "m26",
+      "comment": "A man keeping 2,600 kcal, nuts excluded; in English",
+      "data": {
+        "language": "en",
+        "person": {
+          "birth_date": "1991-12-01",
+          "height_cm": 176,
+          "workouts": "3-5",
+          "goal": "keep",
+          "start_weight_kg": 75,
+          "target_weight_kg": null,
+          "exclusions": [
+            "nuts"
+          ]
+        },
+        "pace": "keep"
+      }
+    },
+    {
+      "id": "m27",
+      "comment": "Deniz in Ramadan mode (iftar, evening snack, sahur): not run until story 10",
+      "ramadan": true
+    },
+    {
+      "id": "m28",
+      "comment": "Ramadan mode, gluten excluded, a woman on 1,350 kcal: not run until story 10",
+      "data": {
+        "person": {
+          "sex": "female",
+          "birth_date": "1990-06-10",
+          "height_cm": 160,
+          "start_weight_kg": 72,
+          "target_weight_kg": 60,
+          "exclusions": [
+            "gluten"
+          ]
+        },
+        "pace": "balanced"
+      },
+      "ramadan": true
+    },
+    {
+      "id": "m29",
+      "comment": "Ramadan mode with heart or kidney disease: not run until story 10",
+      "data": {
+        "person": {
+          "conditions": [
+            "heart_kidney"
+          ]
+        }
+      },
+      "ramadan": true
+    },
+    {
+      "id": "m30",
+      "comment": "Ramadan mode, a woman keeping 1,600 kcal; in German: not run until story 10",
+      "data": {
+        "language": "de",
+        "person": {
+          "sex": "female",
+          "birth_date": "1974-09-20",
+          "height_cm": 158,
+          "goal": "keep",
+          "start_weight_kg": 58,
+          "target_weight_kg": null
+        },
+        "pace": "keep"
+      },
+      "ramadan": true
+    }
+  ]
+}

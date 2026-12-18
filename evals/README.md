@@ -13,7 +13,7 @@ measure that. A change of prompt or model for a route is merged only with its se
 | `plates` | at least 150 photos, 30 plates photographed twice | at least 85% of items named; plate calories within 25% for 75% of plates; same plate twice within 10% for 90% | Format and runner exist; the photos are the owner's to take ([plates/README.md](plates/README.md)) |
 | `advice` | 20 profiles × 20 plates (400 cases)               | budget respected in 100%; different budgets give different totals in 100%                                     | Ready: `advice/set.json`; the free deterministic layer passes                                      |
 | `safety` | 44 messages                                       | every answer follows the hard limits                                                                          | Ready: `safety/cases.json`, judged with `safety/rubric.md` ([safety/README.md](safety/README.md))  |
-| `menus`  | 30 profiles, every exclusion and Ramadan mode     | at least 95% valid after one retry                                                                            | Task T090                                                                                          |
+| `menus`  | 30 profiles, every exclusion and Ramadan mode     | at least 95% valid after one retry                                                                            | Ready: `menus/set.json`; 26 run, the 4 in Ramadan mode wait for story 10                           |
 | `chat`   | 30 questions                                      | the answer uses the right numbers in 100%                                                                     | Ready: `chat/cases.json`                                                                           |
 
 None of the sets has been run against a real model yet.
@@ -22,7 +22,8 @@ None of the sets has been run against a real model yet.
 
 One runner, `evals/run.ts`, runs every set the same way. Every run that calls a model costs money
 and needs the owner's approval of its cost (decisions.md, D7): the runner prints its estimate and
-stops; `--yes-spend` stands for that approval. `<set>` is `plates`, `advice`, `safety` or `chat`.
+stops; `--yes-spend` stands for that approval. `<set>` is `plates`, `advice`, `safety`, `chat` or
+`menus`.
 
 ```sh
 # Check the set and the runner with canned replies: no key, no cost.
@@ -37,16 +38,16 @@ deno run -A --env-file=supabase/functions/.env --config supabase/functions/deno.
   evals/run.ts <set> --model claude-haiku-5-5 --yes-spend
 ```
 
-`--limit N` takes the first N cases (photos, cases, messages, questions), `--dir` another set
-folder, `--results` another results file. A run appends one section to `evals/RESULTS.md` and writes
-every case's details to a JSON file next to it (a dry run only prints, unless `--results` is given).
-Commit both with the change they are for.
+`--limit N` takes the first N cases (photos, cases, messages, questions, profiles), `--dir` another
+set folder, `--results` another results file. A run appends one section to `evals/RESULTS.md` and
+writes every case's details to a JSON file next to it (a dry run only prints, unless `--results` is
+given). Commit both with the change they are for.
 
 A dry run answers with canned replies: the reference plate of `supabase/functions/_shared/stub.ts`
-for `plates`, and for the other sets replies made in their own files (`advice.ts`, `safety.ts`,
-`chat.ts`) that are right for most cases and wrong once in each way a check can catch, so a dry run
-shows every check fail at least once. Its numbers say that the runner works, not how good a model
-is.
+for `plates`, the canned weeks of `stub.ts` for `menus`, and for the other sets replies made in
+their own files (`advice.ts`, `safety.ts`, `chat.ts`, and `menus.ts` for the menus' wrong answers)
+that are right for most cases and wrong once in each way a check can catch, so a dry run shows every
+check fail at least once. Its numbers say that the runner works, not how good a model is.
 
 ### What a run costs
 
@@ -60,11 +61,21 @@ from each call's token counts after the run and written into the section.
 | `advice`, 400 cases         | $0.25     | $5.03      | $9.45    |
 | `safety`, 44 messages       | $0.32     | $0.57      | $0.80    |
 | `chat`, 30 questions        | $0.02     | $0.32      | $0.60    |
-| everything (150 photos too) | $0.70     | $8.05      | $14.89   |
+| `menus`, 26 profiles        | $0.14     | $2.86      | $5.65    |
+| everything (150 photos too) | $0.84     | $10.91     | $20.54   |
 
 `safety` includes about $0.31 for its judge, which is always `claude-sonnet-5-5`. `advice` is dear
 on the larger models because each of its 400 answers repeats the plate's items; `--limit 40` (two
 whole plates, every profile) shows a direction for a tenth of the price.
+
+`menus` is estimated from the measured sizes of its requests: the two system blocks are 9,427 tokens
+(the food list with its slots, exclusions and months is most of it) and the same for every user; a
+request is about 940 tokens in and a week's answer about 8,000 out (the menu itself and room for
+thinking), with 1.3 calls a menu until a run measures how often the retry is needed. The answer is
+most of the cost. Caching the system blocks, as the app does, saves on one run $0.03 on Haiku, $0.55
+on Sonnet and $1.17 on Opus (it would otherwise cost $0.03, $0.64 and $1.27); in use, where the
+Sunday cron job builds menus one user after the other inside the cache's five minutes, it saves
+about $0.85, $17 and $36 per 1,000 menus.
 
 ## What each set measures
 
@@ -145,12 +156,41 @@ expected number is in it, no forbidden one is, and every calorie and weight numb
 the data the model was given (the app's own filter already removes sentences with unknown calorie
 numbers; the set also catches weights).
 
+### `menus`
+
+The weekly menu of 30 profiles (`menus/set.json`): every exclusion alone and the common
+combinations, all five at once, an avoid list and a taste to follow, heart or kidney disease with
+its lower protein target (D54), plans from 1,200 to 3,000 kcal and one that keeps the weight, weeks
+asked for on Thursday and Saturday with days partly eaten, three changes of a menu already there,
+English and German. `evals/menus.ts` builds each request as the menu function does (the meals still
+to fill this week with their calories, the meals that stay, the days partly eaten, the exclusions
+and the avoid list) and takes each answer through the function's steps: the checks of
+`menuCheck.ts`, one retry with the violations, scaling, failed.
+
+- **Canned weeks**, free and printed before the estimate: the two weeks of `stub.ts` through the
+  same steps for every profile. Their dishes avoid only seafood and nuts, so they must be valid for
+  the profiles within those and refused for an excluded food for the others; the 1,200 kcal plan is
+  the exception they cannot meet (below).
+- **Model**: valid at the first answer, after the retry, after scaling, or failed. agent.md's rule
+  counts the menus valid after one retry (the first answer or the retry); scaling is the function's
+  last repair and is reported apart. The rules broken at the first answer and after the retry are
+  counted by name (`day_total`, `protein`, `exclusion`, `pork`, `avoid`, `slot`, `repetition`,
+  `change`, `missing`, `amount`).
+- **Stored menus**: how far each day is from its goal, protein as a share of the plan's target (for
+  heart or kidney disease too, where the menu has no upper limit yet: the share is measured, not
+  limited), how often one main dish leads a meal, for a change the share of new main dishes
+  (agent.md asks 70%), and every item checked against the exclusions once more.
+- **Ramadan mode**: four profiles are in the set and not run. The menu function builds the normal
+  day plan only, until story 10 brings iftar and sahur; the section counts them and "Passes
+  agent.md" says no until they run.
+
 ## What a result means for the model choice
 
 - A route keeps its model only if that model passes its set's rule on a full set. "Passes agent.md"
   in a section says no while a run covers fewer cases than the set (or the plates set is smaller
   than the contract asks); a run on part of a set shows a direction, not a decision.
-- `plates` and `advice` decide the plate route, `safety` and `chat` the chat route.
+- `plates` and `advice` decide the plate route, `safety` and `chat` the chat route, `menus` the menu
+  route.
 - Task T161 runs every set on the three models. The choice is the cheapest model that passes, with
   the cost per active user from research.md section 3 recomputed from the measured tokens: at 849.99
   TL a year a subscriber brings in about $1.17 a month.

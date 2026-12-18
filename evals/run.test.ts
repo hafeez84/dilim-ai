@@ -446,3 +446,21 @@ Deno.test("a paid safety run prints the estimate of both models and stops", asyn
   assertStringIncludes(run.stdout, "Estimated tokens of claude-sonnet-5-5");
   assertStringIncludes(run.stdout, "ANTHROPIC_API_KEY is not set: nothing was sent");
 });
+
+Deno.test("a dry run of menus: every step of the menu function is walked once", async () => {
+  const { stdout, report, json } = await dryRun("menus");
+  assertStringIncludes(stdout, "menus, free part:"); // the canned weeks, before anything is sent
+  assertStringIncludes(report, "## menus · claude-sonnet-5-5 · dry run");
+  assertStringIncludes(report, "4 in Ramadan mode wait for story 10");
+  const s = json.summary;
+  assertEquals([s.profiles, s.runnable], [26, 26]);
+  for (const step of ["first", "retry", "scaled", "failed"] as const) {
+    assert(s[step] > 0, `no menu became ${step}`);
+  }
+  assertEquals(s.refused, 1);
+  assert(s.rules_first.pork === 1 && s.rules_first.day_total >= 2 && s.rules_first.exclusion > 0);
+  assertEquals(s.excluded_in_stored, []);
+  assert(s.heart_kidney_protein_max_pct > 100, "protein over the lower target is measured");
+  assertEquals(s.change_fresh_min_pct, 100);
+  assertStringIncludes(report, "  - 4 Ramadan profiles wait for story 10");
+});

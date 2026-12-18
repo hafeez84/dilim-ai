@@ -197,7 +197,7 @@ route so it matches `design/screens/<Board>.html` and reproduces its links".
 - [x] T087 [US4] Build screen 12 in `mobile/app/setup/exclusions.tsx`, shown once when the menu tab is first opened; saving or skipping it calls `menu` (generate) for the first menu (FR-161)
 - [x] T088 [US4] Build screen 32 in `mobile/app/(tabs)/menu.tsx`: day strip, meals, changes left, the dialog of board 78, the preparing state of board 92 while the menu status is polled, and the used-up state of board 91
 - [x] T089 [P] [US4] Build screen 33 in `mobile/app/menu/[mealId].tsx`: "Menüdeki gibi yedim" writes the meal from the menu items; "Yerken tabağı çek" opens the camera
-- [ ] T090 [P] [US4] Create the evaluation set `evals/menus/` (30 profiles covering every exclusion and Ramadan mode)
+- [x] T090 [P] [US4] Create the evaluation set `evals/menus/` (30 profiles covering every exclusion and Ramadan mode)
 - [x] T091 [US4] Compare boards 12, 32, 33, 78, 91 and 92 with the running app and run the `specs/001-ai-dietitian-app/quickstart.md` scenario US4
 
 **Checkpoint**: the user has a menu every week and can change it three times

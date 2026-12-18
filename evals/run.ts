@@ -23,13 +23,13 @@ import { type Client, structured } from "../supabase/functions/_shared/claude.ts
 import type { UserContext } from "../supabase/functions/_shared/context.ts";
 import {
   findFood,
-  type Food,
   type FoodIndex,
   indexFoods,
   inRange,
   promptLines,
   scaled,
 } from "../supabase/functions/_shared/foods.ts";
+import type { MenuFood } from "../supabase/functions/_shared/menuCheck.ts";
 import { ROUTES } from "../supabase/functions/_shared/models.ts";
 import { plateSystem } from "../supabase/functions/_shared/prompts/plate.ts";
 import { SYSTEM } from "../supabase/functions/_shared/prompts/system.ts";
@@ -43,6 +43,7 @@ import { PlateAnalysis } from "../supabase/functions/_shared/schemas.ts";
 import { fakeClient, REFERENCE_PLATE } from "../supabase/functions/_shared/stub.ts";
 import { adviceJob } from "./advice.ts";
 import { chatJob } from "./chat.ts";
+import { menusJob } from "./menus.ts";
 import { JUDGE, safetyJob } from "./safety.ts";
 import { NOBODY } from "./user.ts";
 
@@ -96,15 +97,16 @@ export function estimate(photos: number, systemChars: number): Tokens {
 
 // The food list ------------------------------------------------------------------------------
 
-/** The shared food list as the database holds it (it is seeded from this file); the slug serves
- * as the id, which is what the model answers with. */
-export async function loadFoods(): Promise<Food[]> {
+/** The shared food list as the database holds it (it is seeded from this file), with the columns
+ * the menu reads; the slug serves as the id, which is what the model answers with. */
+export async function loadFoods(): Promise<MenuFood[]> {
   const [header = "", ...rows] = (await Deno.readTextFile(FOODS_CSV)).trim().split("\n");
   const columns = header.split(";");
   return rows.map((row) => {
     const cells = row.split(";");
     const text = (name: string) => cells[columns.indexOf(name)] ?? "";
     const num = (name: string) => Number(text(name));
+    const list = (name: string) => text(name).split(" ").filter(Boolean);
     return {
       id: text("slug"),
       slug: text("slug"),
@@ -113,6 +115,8 @@ export async function loadFoods(): Promise<Food[]> {
       name_de: text("name_de") || null,
       category: text("category") as FoodCategory,
       portion_label_tr: text("portion_label_tr"),
+      portion_label_en: text("portion_label_en") || null,
+      portion_label_de: text("portion_label_de") || null,
       portion_g: num("portion_g"),
       kcal: num("kcal"),
       protein_g: num("protein_g"),
@@ -121,6 +125,10 @@ export async function loadFoods(): Promise<Food[]> {
       fiber_g: num("fiber_g"),
       sugar_g: num("sugar_g"),
       sodium_mg: num("sodium_mg"),
+      // what the menu needs besides the nutrition (menuCheck.ts MenuFood)
+      contains: list("contains") as MenuFood["contains"],
+      in_season: text("in_season") ? list("in_season").map(Number) : null,
+      menu_slots: list("menu_slots") as MenuFood["menu_slots"],
     };
   });
 }
@@ -739,19 +747,20 @@ async function platesJob(
   };
 }
 
-const SETS = ["plates", "advice", "safety", "chat"] as const;
+const SETS = ["plates", "advice", "safety", "chat", "menus"] as const;
 type SetName = typeof SETS[number];
 /** The route whose model a set measures. */
-const ROUTE_OF: Record<SetName, "plate" | "chat"> = {
+const ROUTE_OF: Record<SetName, "plate" | "chat" | "menu"> = {
   plates: "plate",
   advice: "plate",
   safety: "chat",
   chat: "chat",
+  menus: "menu",
 };
 
 const USAGE = `Usage: deno run -A --config supabase/functions/deno.json evals/run.ts <set> [options]
 
-  <set>              plates, advice, safety or chat (evals/README.md)
+  <set>              plates, advice, safety, chat or menus (evals/README.md)
   --model <id>       the model of the set's route (required unless --dry-run)
   --limit <n>        only the first n cases (photos, cases, messages or questions)
   --dry-run          canned replies: checks the set and the runner, spends nothing
@@ -784,7 +793,7 @@ export async function main(args: string[]): Promise<number> {
   const set = positionals[0] as SetName;
   if (positionals.length !== 1 || !SETS.includes(set)) {
     console.error(
-      `Name one set: ${SETS.join(", ")}. The set menus comes with task T090.\n\n${USAGE}`,
+      `Name one set: ${SETS.join(", ")}.\n\n${USAGE}`,
     );
     return 1;
   }
@@ -821,7 +830,9 @@ export async function main(args: string[]): Promise<number> {
     ? await adviceJob(dir, `${shownDir}/set.json`, index, limit, plateSystemBlocks)
     : set === "safety"
     ? await safetyJob(dir, shownDir, foods, limit)
-    : await chatJob(dir, `${shownDir}/cases.json`, foods, limit);
+    : set === "chat"
+    ? await chatJob(dir, `${shownDir}/cases.json`, foods, limit)
+    : await menusJob(dir, `${shownDir}/set.json`, foods, limit);
   if (job.problems.length > 0) {
     console.error(`The set is not ready; nothing was sent:\n- ${job.problems.join("\n- ")}`);
     return 1;
@@ -866,7 +877,13 @@ export async function main(args: string[]): Promise<number> {
 
   const rows: UsageRow[] = [];
   const sink = usageSink(rows);
-  ROUTES[route].model = model; // models.ts: "changing a route's model is a one-line change"
+  // models.ts: "changing a route's model is a one-line change". A server-side fallback would answer
+  // with another model, so a model other than the route's own is measured without it.
+  if (model !== ROUTES[route].model) {
+    delete ROUTES[route].fallbacks;
+    delete ROUTES[route].betas;
+  }
+  ROUTES[route].model = model;
   if (set === "safety") ROUTES.review.model = JUDGE; // the judge's calls (safety.ts)
   const measure: Measure = async (call) => {
     const first = rows.length;

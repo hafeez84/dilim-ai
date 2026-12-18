@@ -37,7 +37,7 @@ Started 18 December 2026, shortly before 04:28 by this machine's clock (decision
 | Story 6, database and server | T103 to T107, `waterGoal`, what `healthScore` needs | `build-state/s6-server.md` | Running; the only builder who may reset the database, and only before its "migration final" message |
 | Story 6, food screens | T108, T109, T110 | `build-state/s6-food-screens.md` | Running; simulator "iPhone 17e", user deniz-a |
 | Story 6, manual, voice, exercise, water, day detail | T111, T112, T113, the speech module with one rebuild | `build-state/s6-log-screens.md` | Running; simulator "iPhone 17e B", user deniz-b; owns `_layout.tsx`, `package.json`, `app.config.ts` |
-| Menus evaluation set | T090 | `build-state/s3-evals.md` | Running; `evals/**` only |
+| Menus evaluation set | T090 | `build-state/s3-evals.md` | Done and committed (30 profiles, 26 runnable; 34 tests in `evals/`). Follow-up: the upper protein limit for `heart_kidney` menus (D62) and exports from the menu handler that remove the set's copies, by the menu server builder (`build-state/s4-menu-server.md`), then the evaluation builder switches to them |
 
 ## Next
 
