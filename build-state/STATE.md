@@ -59,7 +59,7 @@ the builders: not the files, not the database, not the simulator.
 |---|---|
 | Files | `~/apps/dilim-ai-demo`, a git worktree at a commit of `main` (`git -C ~/apps/dilim-ai-demo log -1`); its `supabase/config.toml` has project id `dilim-ai-demo` and ports 5532x (not committed) |
 | Backend | its own local Supabase stack: API `http://127.0.0.1:55321`, sign-in mail at `http://127.0.0.1:55324`; functions served with the model stub (`supabase functions serve --env-file /tmp/dilim-demo.env` from that folder) |
-| App | simulator "Dilim AI demo" (Turkish), a debug build whose Metro runs on port 8082 (`RCT_METRO_PORT=8082 npx expo run:ios --device "Dilim AI demo" --port 8082` in `~/apps/dilim-ai-demo/mobile`) |
+| App | simulators "Dilim AI demo" and "iPhone 17" (the one DeviceHub booted; the app's own language set to Turkish there), a debug build whose Metro runs on port 8082 (`RCT_METRO_PORT=8082 npx expo run:ios --device "Dilim AI demo" --port 8082` in `~/apps/dilim-ai-demo/mobile`) |
 | To see it | Xcode's DeviceHub (`open -a /Applications/Xcode.app/Contents/Applications/DeviceHub.app`); this Xcode has no separate Simulator app |
 | To bring it up to date | `git -C ~/apps/dilim-ai-demo checkout --detach main`, `supabase db reset` in that folder, `npm ci` in `mobile/` if packages changed, and a rebuild if a native module was added |
 | To remove it | stop Metro on 8082 and the serve process, `supabase stop` in that folder, `git worktree remove ~/apps/dilim-ai-demo`, `xcrun simctl delete "Dilim AI demo"` |
@@ -95,21 +95,10 @@ no project package has run on it yet.
 4. For each package "in progress": give a builder its tasks, its files, the column "What is left" and its notes file, and say that the files already exist.
 5. Otherwise continue at the first unticked task of `tasks.md`.
 
-## Paused: session limit reached (18 December 2026, about 00:50)
+## Resumed after the session limit (18 December 2026, 03:31)
 
-The five-hour session limit was reached while six builders were running (evaluation sets, stories
-4 and 5 database, menu server, weigh-in server, menu screens, progress screens). Nothing of this
-wave is committed to `main` yet; the unfinished work is on branch `wip/snapshot` and each
-builder's notes are in `build-state/<package>.md`. State when paused:
+All six builders of this wave were cut off by the five-hour session limit at about 00:50 and
+resumed at 03:31 from their notes. What the database gives the other packages is written down in
+`build-state/s45-shapes.md`. Since then: the app was rebuilt with `expo-store-review` and
+installed on both build simulators; `weigh-in` answers on the shared serve process.
 
-- Migrations `0004_menu.sql` and `0005_progress.sql` are final and applied (the database builder
-  reported 134 RLS steps passing); the fixture options `menu` and `review` were still being written.
-- The table shapes were sent to the two server builders and the two screen builders.
-- The `menu` and `weigh-in` functions were not yet reported ready; the screen builders had not
-  walked their flows against them.
-- Open for the owner: the demo simulator "Dilim AI demo" runs the app, but the owner did not see
-  it in DeviceHub yet; which simulator DeviceHub's window shows was not confirmed.
-
-To continue after the reset (03:30): resume each builder with SendMessage (or start a new one
-from its notes file), then review, run `bash scripts/check.sh --db` when no builder uses the
-database, compare screens with boards, commit and push.
