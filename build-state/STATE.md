@@ -48,6 +48,8 @@ builders; pause when the five-hour session reaches 60%, full stop when the week 
 
 ## Next
 
+Started and not finished: `store/listing.md` is a first draft of the store texts in three languages with the privacy answers, age rating and review notes (T165 stays open: screenshots and the open points). An evaluation package waits for an Opus builder: Ramadan in the evaluation user (`evals/user.ts`), the four Ramadan menu profiles made runnable, and the two safety cases in `build-state/s10-server.md`.
+
 Story 11 (health data: T148 to T150, a native module and a rebuild), story 12 (groups: T151 to T155; the migration and its access rules are hard code, for an Opus builder), story 13 (widget and invitations: T156 to T158), then the polish phase (T159 accessibility, T160 placeholders, T164 translations, T165 store listings). Waiting for the owner: T144 (the official prayer times), T127 (the store accounts), T161 and T163 (the Anthropic key), T166 (real phones). Open points for later packages are listed at
 the end of `decisions.md`; the gates before the stores are in `specs/001-ai-dietitian-app/checklists/launch.md`.
 
@@ -73,7 +75,7 @@ the builders: not the files, not the database, not the simulator.
 | Backend | its own local Supabase stack: API `http://127.0.0.1:55321`, sign-in mail at `http://127.0.0.1:55324`; functions served with the model stub (`supabase functions serve --env-file /tmp/dilim-demo.env` from that folder) |
 | App | simulators "Dilim AI demo" and "iPhone 17" (the one DeviceHub booted; the app's own language set to Turkish there), a debug build whose Metro runs on port 8082 (`RCT_METRO_PORT=8082 npx expo run:ios --device "Dilim AI demo" --port 8082` in `~/apps/dilim-ai-demo/mobile`) |
 | To see it | Xcode's DeviceHub (`open -a /Applications/Xcode.app/Contents/Applications/DeviceHub.app`); this Xcode has no separate Simulator app |
-| State | being brought up to stories 1 to 9 (commit `5fe698b`) on 18 December 2026 by the script `scratchpad/demo-update.sh` of the session (it checks out `main`, applies new migrations with `supabase migration up`, rebuilds with the location module, restarts the demo's Metro on 8082 and its functions, refreshes the stub weather and installs the app on both demo simulators; it writes `demo-done.log` when finished). Its functions run with `AI_STUB=1`, `DEV_PURCHASES=1` and `WEATHER_STUB=1` (`/tmp/dilim-demo.env`) |
+| State | at stories 1 to 10 (commit `f2fdd13`, 18 December 2026; no rebuild was needed for story 10). Only the simulator "iPhone 17" is booted for it, shown by Xcode's DeviceHub. Its functions run with `AI_STUB=1`, `DEV_PURCHASES=1` and `WEATHER_STUB=1` (`/tmp/dilim-demo.env`). To update it after a commit that adds a native module, run the session's `scratchpad/demo-update.sh` (checkout, migrations, rebuild, servers, install) |
 | To bring it up to date | `git -C ~/apps/dilim-ai-demo checkout --detach main`, `supabase db reset` in that folder, `npm ci` in `mobile/` if packages changed, and a rebuild if a native module was added |
 | To remove it | stop Metro on 8082 and the serve process, `supabase stop` in that folder, `git worktree remove ~/apps/dilim-ai-demo`, `xcrun simctl delete "Dilim AI demo"` |
 
