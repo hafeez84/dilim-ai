@@ -700,7 +700,8 @@ a second account.
   the streak and the weight history.
 - **FR-065**: The streak MUST count consecutive days with at least one logged meal. Six badges
   MUST be awarded by fixed rules: first plate, 7-day streak, first kilogram, 30-day streak,
-  5 kilograms lost and "Porsiyon ustası" (ate as advised at 20 photographed meals).
+  5 kilograms lost and "Porsiyon ustası" (ate as advised at 20 photographed meals whose advice
+  reduced a portion).
 - **FR-066**: Reaching the target weight MUST switch the plan to keeping the weight.
 - **FR-067**: A loss of more than 1% of body weight per week for two consecutive weeks MUST
   preselect the slower pace with an explanation.
