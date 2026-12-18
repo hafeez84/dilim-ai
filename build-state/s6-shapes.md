@@ -29,3 +29,23 @@ up`, no reset: every user and row was kept). Later changes are applied without a
 - The health score needs nothing new: `day_totals` already has `veg_fruit_items` next to `kcal`,
   `protein_g`, `fiber_g`, `sugar_g`, `sodium_mg`; `day_target(p_date)` gives `target_kcal` and
   `protein_g`.
+
+## The functions (from the server builder, served with the stub on port 54321)
+
+- `GET /functions/v1/barcode?code=<8 to 14 digits>` with the user's session → 200 `{ food }` (a
+  `foods` row including `brand`), 404 `not_found`, 400 `invalid`. Stub codes: `8690000000012`
+  (Ayran, brand placeholder, 300 ml bottle, 112 kcal, protein 5, carbohydrate 8, fat 7) and
+  `8690000000029` (unknown → 404).
+- `POST meal-advice` `{ kind: "text", text (1 to 500 characters), slot: null | slot, local_time }`
+  → the photo answer's shape with every `advised_fraction` 1, verdict `eat_all`, empty `headline`
+  and `explanation`; `slot` is the request's, else the meal the words name, else the clock's, with
+  that slot's `budget_kcal`; items matched to the food list (`estimated` false) or the model's
+  estimate (`estimated` true). 422 `unreadable` when the text names no food. It never asks a
+  question. Stub cases (header `x-stub-case`): `voice` (default: mercimek çorbası 149 and yarım
+  ekmek 332, 481 kcal, lunch), `kumru` (an estimate of 580 kcal), `not_food`.
+- `POST meal-advice` `{ kind: "label", image: { media_type: "image/jpeg", data }, slot,
+  local_time }` → `{ slot, items: [one item, no advised_fraction, food_id null, estimated true] }`;
+  422 `unreadable` (dark, blurry, values that fail the checks) or `not_food` (no label). Stub
+  cases: `label` (default: Fındıklı gofret 50 g, 270 kcal), `no_label`.
+- Both kinds need consent and a trial or subscription (402 otherwise; the free first advice is a
+  plate's) and have daily caps: text 30, label 20.
