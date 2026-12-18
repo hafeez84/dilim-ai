@@ -36,7 +36,14 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 
 ## In progress
 
-Nothing. The gate (`bash scripts/check.sh --db`) passed on 18 December 2026 after a clean reset, with stories 7 and 8 in.
+Story 9 (decisions D72, D73), started 18 December 2026 at 10:06 with the week's usage at 46%.
+**From 50% of the week no new Opus builder is started: packages go through
+`scripts/free-builder.sh` (opencode's free models) and Claude only reviews and verifies.**
+
+| Package | Tasks | Notes file | State |
+|---|---|---|---|
+| Story 9, reference data and weather on the server | T138, T139 | `build-state/s9-server.md` | Running; the only builder who may reset the database, and only before its "migration final" message |
+| Story 9, season themes, Today's weather line, theme screen | T140 to T142 | `build-state/s9-screens.md` | Running; simulator "iPhone 17e", user deniz-a; one rebuild for `expo-location` |
 
 ## Next
 
