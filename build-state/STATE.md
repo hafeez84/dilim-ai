@@ -41,8 +41,9 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 ## In progress
 
 Nothing is running. The gate (`bash scripts/check.sh --db`) passed on 18 December 2026 after a
-clean reset, with story 12's database in. **Work is paused by the owner's rule (D76): the
-five-hour session reached its 60% line.** The week stood at about 61%; everything stops at 80%
+clean reset, with story 12's database in. **No new package is started in this session (D76):
+it stood at 53% of the five-hour limit after this commit, and no package of the list below fits
+before the 60% line.** The week stood at 60%; everything stops at 80%
 (`python3 scripts/usage.py`). The build's servers, database and simulators are still up; the
 demo copy (stories 1 to 10) runs beside them.
 
@@ -53,7 +54,7 @@ specified code to `scripts/free-builder.sh`, hard code to Opus builders, few at 
 1. Story 12's follow-up in the database (Opus): a report keeps a copy of the reported text and its
    author and outlives the content; say whether `blocked_between` can stop telling a blocked
    person about the block. Then the group screens T152 to T155 (Opus, simulator; the shapes are in
-   `build-state/s12-shapes.md`; board 68's photo inside a post is not built: correct the board).
+   `build-state/s12-shapes.md`; board 68 no longer draws a photo inside a post, D81).
 2. The evaluation package for Ramadan (Opus): Ramadan in `evals/user.ts`, the four Ramadan menu
    profiles made runnable, the two safety cases in `build-state/s10-server.md`.
 3. Story 11 (health data, T148 to T150: a native module and a rebuild) and story 13 (widget and
