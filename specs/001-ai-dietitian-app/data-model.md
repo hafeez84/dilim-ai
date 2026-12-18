@@ -354,6 +354,7 @@ and weight lost when `hide_weight_in_groups` is false.
 | `streak()` | the number described by `streak` in the rules contract |
 | `badges` (view) | six booleans from meals, weigh-ins and the streak |
 | `frequent_foods()` | the user's ten most logged foods in the last 30 days |
+| `frequent_meals(slot)` | up to three meals of that slot the user ate twice or more under the same title in the last 30 days, each with its items, for the add sheet (board 39, FR-173) |
 | `ai_calls_today(route)` | count used by the daily cap |
 
 ## State changes
