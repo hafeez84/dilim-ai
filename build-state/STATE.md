@@ -40,8 +40,19 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 
 ## In progress
 
-Nothing is running. The gate (`bash scripts/check.sh --db`) passed on 18 December 2026 after a
-clean reset, with story 12's database in. **The rule changed on 18 December 2026, evening (D82): Fable is
+Two free-builder packages are running since 15:44 on 18 December 2026 (D82), on disjoint files:
+
+| Package | Model | Brief, notes, log (all in `build-state/`) | State |
+|---|---|---|---|
+| Reports outlive their content (D81): the `reports` section of `0010_community.sql`, `export_user`, steps in the groups test | opencode `big-pickle` | `f4-reports.brief.md`, `f4-reports.md`, `f4-reports.log` | Running; it resets the database. Review every SQL line when it stops |
+| The data layer of the group screens: `mobile/src/lib/groups.ts`, `groupsView.ts` and its test | opencode `deepseek-v4.1-flash-free` | `f5-groups-lib.brief.md`, `f5-groups-lib.md`, `f5-groups-lib.log` | Running; three new files only |
+
+Then the group screens, one package per screen (67 list, 69 new group, 68 feed with the options
+sheet and the block popup, 82 comments, 96 report, 98 blocked), each compared with its board by
+the architect on the simulator.
+
+The gate (`bash scripts/check.sh --db`) passed on 18 December 2026 after a clean reset, with
+story 12's database in. **The rule changed on 18 December 2026, evening (D82): Fable is
 the harness master, all code is written through opencode's free models
 (`scripts/free-builder.sh <package> [model]` with a brief in `build-state/<package>.brief.md`), no
 Opus builder is started; pause when the five-hour session reaches 80%, full stop when the week
