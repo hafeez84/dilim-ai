@@ -10,11 +10,14 @@ import {
   eveningMessage,
   headline,
   LANGUAGES,
+  longDate,
   missedMealMessage,
+  money,
   morningMessage,
   nudgeMessage,
   preMealMessage,
   slotTitle,
+  trialEndingMessage,
   usableExplanation,
 } from "./templates.ts";
 
@@ -272,4 +275,29 @@ Deno.test("a model explanation that repeats one sentence of a recent one is not 
   assert(!usableExplanation("Ayranı iç. Kebap protein hedefin için kalsın.", recent));
   assert(!usableExplanation("Ayranı iç.  kebap protein hedefin için kalsın!", recent), "case");
   assert(usableExplanation("Ayranı iç, salatayı bitir. Kebabın tamamı senin.", recent));
+});
+
+Deno.test("trial-ending reminder (FR-083): the date and the amount in each language", () => {
+  assertEquals(longDate("2027-01-03", "tr"), "3 Ocak 2027");
+  assertEquals(longDate("2026-12-24", "en"), "24 December 2026");
+  assertEquals(longDate("2027-03-01", "de"), "1. März 2027");
+  assertEquals(money(849.99, "TRY", "tr"), "849,99 TL");
+  assertEquals(money(1849.5, "TRY", "en"), "1,849.50 TL");
+  assertEquals(money(1849.5, "EUR", "de"), "1.849,50 EUR");
+  const n = { endsOn: "2026-12-24", amount: 849.99, currency: "TRY" };
+  assertEquals(
+    trialEndingMessage("tr", n),
+    "Denemen 24 Aralık 2026 tarihinde biter ve o gün 849,99 TL çekilir. Öncesinde iptal " +
+      "edersen ücret alınmaz.", // board 62's sentence with the numbers
+  );
+  assertEquals(
+    trialEndingMessage("en", n),
+    "Your trial ends on 24 December 2026 and 849.99 TL is charged that day. If you cancel " +
+      "before then, you are not charged.",
+  );
+  assertEquals(
+    trialEndingMessage("de", n),
+    "Deine Testphase endet am 24. Dezember 2026, und an diesem Tag werden 849,99 TL abgebucht. " +
+      "Wenn du vorher kündigst, wird nichts berechnet.",
+  );
 });

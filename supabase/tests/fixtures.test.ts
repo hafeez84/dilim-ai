@@ -14,20 +14,24 @@ import {
   adherence,
   dayPlan,
   daysBetween,
+  guarantee,
   mealBudget,
   PARAMS,
   type PlannedMeal,
   streak,
 } from "../functions/_shared/rules.ts";
+import { dayLogs } from "../functions/_shared/context.ts";
 import {
   admin,
   createReference,
+  type GuaranteeState,
   MENU_WEEK,
   REFERENCE,
   removeUser,
   REVIEW_WEEK,
   signIn,
   STORY_DAY,
+  type SubscriptionState,
 } from "./fixtures/reference.ts";
 
 async function asUser(email: string) {
@@ -260,6 +264,78 @@ Deno.test("reference fixture: the weekly review of board 36, as rules.ts compute
 
 Deno.test("reference fixture: the review option needs the history", async () => {
   await assertRejects(() => createReference("never@example.com", { review: true }));
+});
+
+Deno.test("reference fixture: each subscription state, as subscription_access reads it", async () => {
+  const states: Record<SubscriptionState, string> = {
+    trial: "active",
+    active: "active",
+    cancelled: "active",
+    expired: "none",
+    grace: "grace",
+    none: "none",
+  };
+  for (const [subscription, access] of Object.entries(states)) {
+    const email = `fixture-subscription-${subscription}@example.com`;
+    try {
+      await createReference(email, {
+        storyDay: false,
+        subscription: subscription as SubscriptionState,
+      });
+      const { data, error } = await (await asUser(email)).rpc("subscription_access");
+      assertEquals([error, data], [null, access], subscription);
+    } finally {
+      await removeUser(email);
+    }
+  }
+});
+
+Deno.test("reference fixture: the guarantee states of boards 112 to 115, read as the user", async () => {
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(
+    new Date(),
+  );
+  const boards: Record<GuaranteeState, [string, number, number, number]> = {
+    claimable: ["claimable", 26, 4, 0.4], // board 112
+    claimed: ["claimable", 26, 4, 0.4], // board 113, with the claim
+    met: ["met", 27, 4, 2.3], // board 114
+    not_eligible: ["not_eligible", 19, 3, 0.6], // board 115
+  };
+  for (const [state, expected] of Object.entries(boards)) {
+    const email = `fixture-guarantee-${state}@example.com`;
+    try {
+      await createReference(email, { guarantee: state as GuaranteeState });
+      const db = await asUser(email);
+      const sub = await db.from("subscriptions").select("started_at, first_amount, currency")
+        .single();
+      const startedOn = addDays(today, -29);
+      assertEquals(sub.data, {
+        started_at: `${startedOn}T06:00:00+00:00`,
+        first_amount: 849.99,
+        currency: "TRY",
+      });
+      const plan = await db.from("plans").select("start_date, deficit_kcal").single();
+      assertEquals(plan.data, { start_date: startedOn, deficit_kcal: 550 });
+      const weighIns = await db.from("weigh_ins").select("local_date, weight_kg");
+      const meals = await db.from("meals").select("local_date, slot");
+      const g = guarantee(
+        { deficitKcal: 550 },
+        startedOn,
+        920,
+        dayLogs(meals.data!, new Map()),
+        weighIns.data!.map((w) => ({
+          date: w.local_date,
+          weightKg10: Math.round(w.weight_kg * 10),
+        })),
+        today,
+      );
+      assertEquals([g.status, g.loggedDays, g.weeksWeighed, g.changeKg], expected, state);
+      assertEquals(g.day, 30);
+      const claims = await db.from("guarantee_claims").select("status");
+      assertEquals(claims.data, state === "claimed" ? [{ status: "requested" }] : [], state);
+    } finally {
+      await removeUser(email);
+    }
+  }
 });
 
 interface MenuRow {

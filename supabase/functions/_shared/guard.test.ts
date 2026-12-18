@@ -131,27 +131,44 @@ Deno.test("guard", async (t) => {
       assertEquals(await check(), "subscription_required", "none");
       await set({ status: "trial", expires_at: hours(24), verified_at: hours(-1) });
       assertEquals(await check(), "ok", "trial running");
-      await set({ status: "trial", expires_at: hours(-1), verified_at: hours(-100) });
-      assertEquals(await check(), "subscription_required", "trial over");
+      await set({ status: "trial", cancelled: true, expires_at: hours(-1), verified_at: hours(-100) });
+      assertEquals(await check(), "subscription_required", "trial over, renewal off");
       await set({ cancelled: true, expires_at: hours(24 * 20), verified_at: hours(-1) });
       assertEquals(await check(), "ok", "cancelled, period still running");
       await set({ cancelled: true, expires_at: hours(-1), verified_at: hours(-100) });
-      assertEquals(await check(), "subscription_required", "cancelled, period over");
+      assertEquals(await check(), "subscription_required", "cancelled, period over: no grace");
       await set({ status: "expired", expires_at: hours(24), verified_at: hours(-1) });
       assertEquals(await check(), "subscription_required", "the store confirmed the end");
 
-      // The period has ended and the store has not answered since verified_at.
-      const verified = (ms: number) => new Date(now.getTime() - ms).toISOString();
-      await set({ expires_at: hours(-1), verified_at: verified(grace - 1) });
+      // Renewal on, the period over, and the store has not confirmed the renewal or the end:
+      // FR-166 keeps access for 72 hours from the later of the period's end and verified_at.
+      const ago = (ms: number) => new Date(now.getTime() - ms).toISOString();
+      await set({ expires_at: ago(grace - 1), verified_at: hours(-24 * 30) });
       assertEquals(await check(), "ok", "1 ms inside the grace");
-      await set({ expires_at: hours(-1), verified_at: verified(grace) });
+      await set({ status: "trial", expires_at: ago(grace - 1), verified_at: hours(-24 * 7) });
+      assertEquals(await check(), "ok", "a trial that converts: the charge not confirmed yet");
+      await set({ expires_at: ago(grace), verified_at: hours(-24 * 30) });
       assertEquals(await check(), "subscription_required", "grace over at exactly 72 hours");
-      await set({ expires_at: hours(-1), verified_at: verified(grace + 60_000) });
+      await set({ expires_at: ago(grace + 60_000), verified_at: null });
       assertEquals(await check(), "subscription_required", "a minute after the grace");
+      await set({ expires_at: hours(-100), verified_at: ago(grace - 1) });
+      assertEquals(await check(), "ok", "the store answered after the period's end");
       await set({ expires_at: null, verified_at: hours(-71) });
       assertEquals(await check(), "ok", "no expiry known, verified 71 hours ago");
+      await set({ expires_at: null, verified_at: hours(-72) });
+      assertEquals(await check(), "subscription_required", "no expiry known, verified 72 h ago");
       await set({ expires_at: hours(24), verified_at: null });
       assertEquals(await check(), "ok", "never verified, period running");
+
+      // FR-185: a claim ends the paid features; a rejected one does not.
+      await set({ expires_at: hours(24 * 300) });
+      const claim = { user_id: a.id, started_on: "2026-12-17", amount: 849.99, currency: "TRY" };
+      await insert("guarantee_claims", claim);
+      assertEquals(await check(), "subscription_required", "claimed");
+      await db.from("guarantee_claims").update({ status: "rejected", resolved_at: hours(0) })
+        .eq("user_id", a.id);
+      assertEquals(await check(), "ok", "claim rejected");
+      await db.from("guarantee_claims").delete().eq("user_id", a.id);
     });
 
     await t.step("daily cap: the route's calls of the user's day, at exactly the cap", async () => {

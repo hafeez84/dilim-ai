@@ -1,0 +1,85 @@
+{
+  "changed": {
+    "lose": "Du hast in {{days}} Tagen {{change}} kg abgenommen",
+    "gain": "Du hast in {{days}} Tagen {{change}} kg zugenommen",
+    "keep": "Dein Gewicht hat sich in {{days}} Tagen um {{change}} kg verändert"
+  },
+  "terms": {
+    "badge": "Ergebnisgarantie",
+    "title": "{{days}} Tage dranbleiben.",
+    "titleAccent": "Keine Wirkung, Geld zurück.",
+    "yourPart": "Dein Teil",
+    "logMeals": "Trag an mindestens {{logged}} der {{days}} Tage deine Mahlzeiten ein",
+    "weighIn": "Wieg dich mindestens einmal pro Woche",
+    "ourPromise": "Unser Versprechen",
+    "promise": {
+      "lose": "Dein Plan sagt {{predicted}} kg in {{days}} Tagen voraus. Nimmst du nicht die Hälfte davon ab, also {{threshold}} kg, bekommst du deine erste Zahlung vollständig zurück.",
+      "gain": "Dein Plan sagt voraus, dass du in {{days}} Tagen {{predicted}} kg zunimmst. Nimmst du nicht die Hälfte davon zu, also {{threshold}} kg, bekommst du deine erste Zahlung vollständig zurück.",
+      "keep": "Dein Plan hält dein Gewicht. Ändert es sich in {{days}} Tagen um mehr als {{threshold}} kg, bekommst du deine erste Zahlung vollständig zurück."
+    },
+    "when": "Die Erstattung forderst du zwischen Tag {{from}} und Tag {{until}} auf dem Abo-Bildschirm an. Wir fragen zuerst den Store; lehnt er ab, zahlen wir dir das Geld innerhalb von 14 Tagen selbst auf dein Bankkonto.",
+    "ok": "Verstanden"
+  },
+  "status": {
+    "title": "Ergebnisgarantie",
+    "day": "Tag {{day}}",
+    "ofDays": "von {{days}} Tagen",
+    "progress": "Tag {{day}} von {{days}}",
+    "logged": "Mahlzeiten eingetragen",
+    "loggedValue": "{{count}} / {{need}} Tage",
+    "weighed": "Wöchentliches Wiegen",
+    "weighedValue": "{{count}} / {{need}} Wochen",
+    "change": {
+      "lose": "Abgenommen",
+      "gain": "Zugenommen",
+      "keep": "Gewichtsänderung"
+    },
+    "changeValue": "{{change}} kg · Grenze {{threshold}} kg",
+    "running": {
+      "note": "Der Plan wirkt. Wenn es so weitergeht, brauchst du keine Erstattung.",
+      "behind": "Du liegst noch unter der Grenze. Bleib bei deinem Teil dran.",
+      "text": "Liegst du an Tag {{days}} unter der Grenze, forderst du die Erstattung hier an. Es reicht, dass du die Bedingungen erfüllst; weitere Fragen stellen wir nicht.",
+      "claimIn": "Erstattung anfordern · öffnet in {{count}} Tagen"
+    },
+    "claimable": {
+      "note": "Du bist unter der Grenze geblieben. Du hast deinen Teil erfüllt; du kannst deine erste Zahlung zurückfordern.",
+      "text": "Du kannst die Erstattung bis Tag {{until}} anfordern: noch {{count}} Tage. Weitere Fragen stellen wir nicht.",
+      "claim": "Erstattung anfordern"
+    },
+    "met": {
+      "note": "{{changed}}. Der Plan hat gewirkt.",
+      "text": "Du hast die Grenze überschritten, deshalb ist die Garantie abgeschlossen. Dein Abo läuft ganz normal weiter.",
+      "progress": "Deinen Fortschritt ansehen"
+    },
+    "notEligible": {
+      "note": "Die Bedingungen der Garantie wurden nicht erfüllt: {{missing}}.",
+      "loggedMissing": "{{count}} statt {{need}} Tage eingetragen",
+      "weighedMissing": "{{count}} statt {{need}} Wochen gewogen",
+      "and": ", ",
+      "text": "Die Garantiezeit ist vorbei. Dein Abo läuft weiter; Kündigung und andere Wege zur Erstattung findest du auf dem Abo-Bildschirm.",
+      "back": "Zurück zum Abo"
+    },
+    "terms": "Bedingungen ansehen"
+  },
+  "claim": {
+    "title": "Sollen wir deine Erstattung anfordern?",
+    "text": "{{changed}}; die Garantiegrenze liegt bei {{threshold}} kg. Deine erste Zahlung von {{price}} wird erstattet, und dein Abo endet.",
+    "textNoAmount": "{{changed}}; die Garantiegrenze liegt bei {{threshold}} kg. Deine erste Zahlung wird erstattet, und dein Abo endet.",
+    "store": "Wir fragen zuerst den Store. Lehnt er ab, zahlen wir dir das Geld innerhalb von 14 Tagen auf dein Bankkonto.",
+    "confirm": "Erstattung anfordern",
+    "keep": "Ich bleibe bei meinem Plan"
+  },
+  "requested": {
+    "title": "Erstattung angefordert",
+    "amount": "{{price}} · deine erste Zahlung",
+    "next": "Wie es weitergeht",
+    "steps": {
+      "one": "Wir haben den Store um die Erstattung gebeten. Das Ergebnis teilt dir der Store mit.",
+      "two": "Lehnt der Store ab, schreiben wir dir innerhalb von 14 Tagen eine E-Mail und zahlen dir das Geld auf dein Bankkonto.",
+      "three": "Schalte die Verlängerung im Store aus, damit nichts mehr abgebucht wird."
+    },
+    "locked": "Tellerrat, Menüs und Erinnerungen sind geschlossen. Du kannst weiter kostenlos von Hand eintragen, was du isst.",
+    "store": "Verlängerung im Store ausschalten",
+    "ok": "Okay"
+  }
+}

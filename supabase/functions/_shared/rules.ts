@@ -351,13 +351,30 @@ export function energyNeed(
   return roundTo(resting * PARAMS.activityFactor[profile.workouts], 50);
 }
 
-/** The largest deficit allowed, or 0 when the plan must keep the weight. */
-function maxDeficit(profile: Pick<Profile, "sex" | "healthConditions">, need: number): number {
+/** The largest daily deficit allowed at an energy need of `need`: 1,000 kcal, 550 in restricted
+ * mode, never below the minimum intake, and 0 (the plan keeps the weight) with a condition that
+ * allows no deficit or when less than 100 kcal would be left. */
+export function maxDeficit(
+  profile: Pick<Profile, "sex" | "healthConditions">,
+  need: number,
+): number {
   const conditions = profile.healthConditions;
   if (conditions.some((c) => PARAMS.noDeficitConditions.includes(c))) return 0;
   const cap = conditions.length > 0 ? PARAMS.restrictedMaxDeficitKcal : PARAMS.maxDeficitKcal;
   const largest = Math.min(cap, need - PARAMS.minIntakeKcal[profile.sex]);
   return largest < PARAMS.minDeficitKcal ? 0 : largest;
+}
+
+/** The lowest daily calories a user may set by hand (FR-091, board 57): the energy need minus the
+ * largest deficit. With a deficit it is never under the minimum intake; with none allowed it is the
+ * need itself, also when the need is under the minimum intake (which applies to deficits only). */
+export function overrideFloor(
+  profile: Omit<Profile, "goal">,
+  weightKg10: number,
+  onDate: IsoDate,
+): number {
+  const need = energyNeed(profile, weightKg10, onDate);
+  return need - maxDeficit(profile, need);
 }
 
 /** The pace of a daily deficit, with the boundaries paceOptions and weighInOptions use: 0 keeps

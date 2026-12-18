@@ -139,18 +139,24 @@ export async function checkConsent(userId: string): Promise<void> {
   }
 }
 
-/** 402 `subscription_required` unless a trial or subscription is active: until `expires_at`, also
- * when cancelled, or for the grace hours after `verified_at` while the store has not confirmed
- * a renewal or the end (the webhook then sets `expired`). */
+/** What a user's trial or subscription allows (the database's subscription_access, 0007): the
+ * paid features need `active` or `grace`. */
+export type Access = "active" | "grace" | "claimed" | "none";
+
+/** 402 `subscription_required` unless a trial or subscription gives access: until `expires_at`,
+ * also when cancelled; with renewal on, for the 72 grace hours (config.subscriptionGraceHours)
+ * after the later of `expires_at` and `verified_at` while the store has not confirmed the
+ * renewal or the end (FR-166); never after a guarantee claim (FR-185). One rule for the server,
+ * the cron job menus and the app: subscription_access in the database. */
 export async function checkSubscription(userId: string, now = new Date()): Promise<void> {
-  const { data, error } = await admin().from("subscriptions")
-    .select("status, expires_at, verified_at").eq("user_id", userId).maybeSingle();
+  const { data, error } = await admin().rpc("subscription_access", {
+    p_user_id: userId,
+    p_now: now.toISOString(),
+  });
   if (error) throw error;
-  const time = (value: string | null) => value === null ? -Infinity : Date.parse(value);
-  const graceMs = config.subscriptionGraceHours * 3_600_000;
-  const active = (data?.status === "trial" || data?.status === "active") &&
-    (now.getTime() < time(data.expires_at) || now.getTime() < time(data.verified_at) + graceMs);
-  if (!active) throw new HttpError("subscription_required", "no active trial or subscription");
+  if (data !== "active" && data !== "grace") {
+    throw new HttpError("subscription_required", `no active trial or subscription (${data})`);
+  }
 }
 
 /** 429 `daily_limit` once the route's calls of the user's day in ai_calls reach its cap; the
