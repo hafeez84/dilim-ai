@@ -18,7 +18,7 @@ import {
   scaleDays,
   violations,
 } from "./menuCheck.ts";
-import { dayPlan, macros, type MealSlot, PARAMS } from "./rules.ts";
+import { dayPlan, macros, type MealSlot, PARAMS, RAMADAN_DAY } from "./rules.ts";
 import type { WeekMenu } from "./schemas.ts";
 import { cannedMenu, STUB_WEEKS, stubFoods } from "./stub.ts";
 import { menuLines, type MenuPrompt } from "./prompts/menu.ts";
@@ -113,6 +113,7 @@ function prompt(req: MenuRequest): MenuPrompt {
     exclusions: req.exclusions,
     avoid: req.avoid,
     notes: [],
+    ...(req.ramadan ? { ramadan: true as const } : {}),
   };
 }
 
@@ -466,6 +467,56 @@ Deno.test("a listed food only in the slots the list allows", () => {
     problems.some((p) => p.includes("breakfast") && p.includes("not served")),
     problems.join("\n"),
   );
+});
+
+Deno.test("a fasting day (D78): iftar takes lunch and dinner foods, sahur breakfast and lunch", () => {
+  const date = WEEK[0]!;
+  const fasting = (slot: MealSlot, kcal: number, ...items: Item[]) => {
+    const req = request({ ramadan: true, fill: [{ date, slot, kcal }] });
+    return violations(normalize(reply(date, slot, ...items), req, FOODS, "tr"), req, FOODS)
+      .filter((p) => p.includes("not served"));
+  };
+  assertEquals(
+    fasting("iftar", 900, listed("mercimek_corbasi", 250), listed("tas_kebabi", 250)),
+    [],
+  );
+  assertEquals(fasting("sahur", 800, listed("menemen", 220), listed("kuru_fasulye", 250)), []);
+  assertEquals(fasting("evening_snack", 350, listed("cokelek", 110), listed("hurma", 30)), []);
+  assertEquals(fasting("iftar", 900, listed("menemen", 220)), [
+    `${date} iftar: Menemen is not served at iftar (food list, slots)`,
+  ]);
+  assertEquals(fasting("evening_snack", 350, listed("tas_kebabi", 250)).length, 1);
+  // a normal day keeps the list's own slots: no iftar there
+  const normal = request({ fill: [{ date, slot: "iftar", kcal: 900 }] });
+  const problems = violations(
+    normalize(reply(date, "iftar", listed("tas_kebabi", 250)), normal, FOODS, "tr"),
+    normal,
+    FOODS,
+  );
+  assert(problems.some((p) => p.includes("not served at iftar")), problems.join("\n"));
+});
+
+Deno.test("the stub's canned Ramadan week is valid for the reference user (D78)", () => {
+  const contains = stubFoods(menuLines([...new Set(FOODS.values())]));
+  const plan = dayPlan(TARGET, true);
+  const fill = WEEK.flatMap((date) =>
+    RAMADAN_DAY.map((slot) => ({ date, slot, kcal: plan[slot]! }))
+  );
+  for (let start = 0; start < 7; start++) {
+    const req = request({ ramadan: true, fill: fill.filter((t) => t.date >= WEEK[start]!) });
+    const meals = normalize(cannedMenu(prompt(req), contains), req, FOODS, "tr");
+    assertEquals(violations(meals, req, FOODS), [], WEEK[start]);
+    assertEquals(meals.length, (7 - start) * 3);
+  }
+  // sahur from the breakfasts, iftar from the lunches (soup first), the snack from the snacks
+  const req = request({ ramadan: true, fill });
+  const monday = normalize(cannedMenu(prompt(req), contains), req, FOODS, "tr")
+    .filter((m) => m.date === WEEK[0]);
+  assertEquals(monday.map((m) => [m.slot, m.title]), [
+    ["sahur", STUB_WEEKS.A[0]!.breakfast.title],
+    ["iftar", STUB_WEEKS.A[0]!.lunch.title],
+    ["evening_snack", STUB_WEEKS.A[0]!.snack.title],
+  ]);
 });
 
 Deno.test("an item outside the list with an impossible amount fails", () => {

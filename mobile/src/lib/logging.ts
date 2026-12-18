@@ -7,12 +7,15 @@ import { wallClock } from './day';
 import type { Lang } from './format';
 import { glasses, minutesByKind, sameNamed, type Checks, type ExerciseKind, type ManualItem } from './logView';
 import { mealLogged } from './notifications';
+import { fastTimes } from './ramadan';
 import {
+  chooseRamadanSlot,
   chooseSlot,
   exerciseKcal,
   healthChecks,
   healthScore,
   minutesOf,
+  openRamadanSlots,
   openSlots,
   waterGoal,
   type Intensity,
@@ -24,13 +27,14 @@ import { isAdvice, itemRecords, localTime, mealRecord, ownFoodRecord } from './s
 import { devNow } from './scanFlow';
 import { supabase } from './supabase';
 
-type Profile = { timezone: string; meal_times: MealTimes };
+type Profile = { timezone: string; meal_times: MealTimes; ramadan_mode: boolean; city: string | null };
+const PROFILE_COLUMNS = 'timezone, meal_times, ramadan_mode, city';
 
 async function context(): Promise<{ user: string; profile: Profile }> {
   const { data } = await supabase.auth.getSession();
   if (!data.session) throw new Error('no session');
   const user = data.session.user.id;
-  const profile = await supabase.from('profiles').select('timezone, meal_times').eq('id', user).single().overrideTypes<Profile, { merge: false }>();
+  const profile = await supabase.from('profiles').select(PROFILE_COLUMNS).eq('id', user).single().overrideTypes<Profile, { merge: false }>();
   if (profile.error) throw profile.error;
   return { user, profile: profile.data };
 }
@@ -55,13 +59,19 @@ async function loggedSlots(date: IsoDate): Promise<Set<MealSlot>> {
   return new Set(meals.data.map((m) => m.slot));
 }
 
+/** The city's imsak and iftar of the date, or null for the rules' stand-ins (D78). */
+const fastOn = async (profile: Profile, date: IsoDate) => (await fastTimes(profile.city, date)).get(date) ?? null;
+
 /** Board 50: logs the food in the meal the clock gives (FR-030) and, with "Yemeklerime kaydet",
  * keeps it as the user's own food (FR-072), which the item then refers to. An own food of the
  * same name is updated with the new values rather than kept twice. */
 export async function logManual(item: ManualItem, keep: boolean, lang: Lang): Promise<void> {
   const { user, profile } = await context();
   const { date, time, instant } = now(profile.timezone);
-  const slot = chooseSlot(minutesOf(time), profile.meal_times, await loggedSlots(date));
+  const logged = await loggedSlots(date);
+  const slot = profile.ramadan_mode
+    ? chooseRamadanSlot(minutesOf(time), await fastOn(profile, date), logged)
+    : chooseSlot(minutesOf(time), profile.meal_times, logged);
   const meal = await supabase
     .from('meals')
     .insert({ user_id: user, local_date: date, eaten_at: instant, slot, source: 'manual', title: item.name })
@@ -204,7 +214,7 @@ export async function loadDay(date: IsoDate): Promise<DayDetail> {
   const [profile, totals, target, water, exercise, activity] = await Promise.all([
     supabase
       .from('profiles')
-      .select('timezone, meal_times, health_conditions, show_health_score')
+      .select(`${PROFILE_COLUMNS}, health_conditions, show_health_score`)
       .eq('id', userId)
       .single()
       .overrideTypes<Profile & { health_conditions: string[]; show_health_score: boolean }, { merge: false }>(),
@@ -241,6 +251,9 @@ export async function loadDay(date: IsoDate): Promise<DayDetail> {
   const clock = now(profile.data.timezone);
   const isToday = date === clock.date;
   const logged = isToday ? await loggedSlots(date) : new Set<MealSlot>();
+  // In Ramadan mode iftar is the evening's meal.
+  const p = profile.data;
+  const evening = isToday && (p.ramadan_mode ? openRamadanSlots(minutesOf(clock.time), await fastOn(p, date), logged).includes('iftar') : openSlots(minutesOf(clock.time), p.meal_times, logged).includes('dinner'));
   const checks = sums && healthChecks(sums, plan);
   const { drunk, goal } = glasses(water.ml, water.goal);
   return {
@@ -250,6 +263,6 @@ export async function loadDay(date: IsoDate): Promise<DayDetail> {
     water: { ...water, glasses: drunk, goalGlasses: goal },
     steps: activity.data?.steps ?? null,
     exercise: minutesByKind(exercise.data),
-    eveningLeft: isToday && openSlots(minutesOf(clock.time), profile.data.meal_times, logged).includes('dinner'),
+    eveningLeft: evening,
   };
 }

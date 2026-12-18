@@ -10,7 +10,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { Client } from "./claude.ts";
 import { type MenuPrompt, promptOf } from "./prompts/menu.ts";
-import { dayPlan, daysBetween, mondayOf } from "./rules.ts";
+import { dayPlan, daysBetween, type MealSlot, mondayOf, PARAMS } from "./rules.ts";
 import type { LabelReading, PlateAnalysis, TextAnalysis, WeekMenu, WeekReview } from "./schemas.ts";
 
 /** The parts of a request body a fake model looks at. */
@@ -727,10 +727,22 @@ export const STUB_WEEKS: { A: readonly CannedDay[]; B: readonly CannedDay[] } = 
   ],
 };
 
-const MAIN_SLOTS: readonly string[] = ["breakfast", "lunch", "dinner"];
+const MAIN_SLOTS: readonly string[] = PARAMS.mainMeals;
 
 /** The calories each canned meal was made for: its share of the reference user's 2,050 kcal. */
 const CANNED_KCAL = dayPlan(2050, false);
+
+/** The canned meal that stands for each slot. A fasting day (D78) takes the day's breakfast for
+ * sahur, its lunch (soup first) for iftar and its afternoon snack for the evening snack, aimed at
+ * the larger Ramadan calories; their foods are served there by rules.ts servedIn. */
+const CANNED_SLOT = (slot: MealSlot, ramadan: boolean): keyof CannedDay =>
+  slot === "sahur"
+    ? "breakfast"
+    : slot === "iftar"
+    ? "lunch"
+    : ramadan && slot === "evening_snack"
+    ? "snack"
+    : slot as keyof CannedDay;
 
 /** What the stub knows of a food, from the food list lines of the request (prompts/menu.ts). */
 export interface StubFood {
@@ -805,14 +817,14 @@ export function cannedMenu(
   }
   const days = new Map<string, WeekMenu["days"][number]["meals"]>();
   for (const target of p.meals_to_fill) {
-    const slot = target.slot as keyof CannedDay;
+    const slot = CANNED_SLOT(target.slot, p.ramadan ?? false);
     const weekday = daysBetween(mondayOf(target.date), target.date);
     const candidates = [0, 1, 2, 3, 4, 5, 6].flatMap((i) => {
       const d = (weekday + i) % 7;
       return [STUB_WEEKS.A[d]![slot], STUB_WEEKS.B[d]![slot]];
     });
     const main = (meal: CannedMeal) => meal.items[0]![0];
-    const isMain = MAIN_SLOTS.includes(slot);
+    const isMain = MAIN_SLOTS.includes(target.slot);
     const meal = candidates.find((c) =>
       !skip.has(main(c)) && !excluded(c) && (!isMain || (used.get(main(c)) ?? 0) < 2)
     ) ?? candidates[0]!;

@@ -86,6 +86,18 @@ Deno.test("numbers use the language's thousands separator", () => {
   assert(adviceText("en", all, numbers).includes("1,020 kcal"));
 });
 
+Deno.test("slotTitle: the fasting day's meals (board 61: İftar, Ara öğün, Sahur)", () => {
+  assertEquals(
+    (["sahur", "iftar", "evening_snack"] as const).map((slot) => slotTitle(slot, "tr", true)),
+    ["Sahur", "İftar", "Ara öğün"],
+  );
+  assertEquals(slotTitle("evening_snack", "tr"), "Gece ara öğünü", "the normal day keeps its own");
+  assertEquals([slotTitle("sahur", "en", true), slotTitle("iftar", "de", true)], [
+    "Suhoor",
+    "Iftar",
+  ]);
+});
+
 Deno.test("every text exists in every language, fits advice_text and has at most two sentences", () => {
   const slots: DaySlot[] = ["breakfast", "lunch", "snack", "dinner", "evening_snack"];
   const cases = [

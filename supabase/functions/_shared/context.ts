@@ -2,14 +2,17 @@
 // dietitian knows about the user at one moment, in one compact JSON block for the user message.
 // It holds no name, e-mail address, user id or device identifier (Constitution III). Every number
 // in it comes from the rules module or from stored rows. Fields whose data arrives with a later
-// story are added by that story: the weather of the user's city came with story 9; Ramadan slots
-// arrive with story 10, so the day here is the normal four-meal day.
+// story are added by that story: the weather of the user's city came with story 9; Ramadan mode
+// with story 10 (D78): a fasting day is sahur, iftar and the evening snack, chosen and timed by
+// the city's imsak and iftar of the day (ramadan_times). agent.md lists no imsak or iftar field,
+// so the times reach the model only as next_meal.time, and never the stand-ins.
 
-import { admin } from "./guard.ts";
+import { admin, HttpError } from "./guard.ts";
 import {
   addDays,
   adherence,
   aheadKg,
+  chooseRamadanSlot,
   chooseSlot,
   dayLogs,
   dayPlan,
@@ -18,17 +21,22 @@ import {
   type MealSlot,
   type MealTimes,
   minutesOf,
+  openRamadanSlots,
   openSlots,
   type Pace,
   paceForDeficit,
   PARAMS,
   type PlannedMeal,
+  RAMADAN_DAY,
+  ramadanMealTimes,
+  type RamadanSlot,
+  type RamadanTimes,
   roundTo,
   season,
   underEating,
   type WeatherCondition,
 } from "./rules.ts";
-import type { DaySlot } from "./schemas.ts";
+import { DaySlot } from "./schemas.ts";
 import type { Language } from "./templates.ts";
 
 const WEEKDAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
@@ -67,7 +75,7 @@ export interface UserContext {
     carbs_g: number;
     fat_g: number;
     meals: { slot: MealSlot; title: string; kcal: number; as_advised: boolean | null }[];
-    next_meal: { slot: DaySlot; time: string | null; budget_kcal: number };
+    next_meal: { slot: MealSlot; time: string | null; budget_kcal: number };
     /** The day's water_logs, summed. */
     water_ml: number;
   };
@@ -147,18 +155,19 @@ export function mealKcal(m: Pick<MealRow, "meal_items">): number {
  * meal without advice is held against its stored budget or the plan's share) and the meals over
  * their budget by slot. `open` names the slots of one date (today) that are still to come (not
  * logged and inside their window, openSlots): they are not planned meals yet, so not missed.
+ * A day is a fasting day (three planned meals, rules.md adherence) when it has an iftar or a sahur,
+ * or when it has none of the normal day's planned meals and `plan.ramadan` (the mode now) is on.
  */
 export function summarize(
   meals: readonly MealRow[],
   kcalByDate: ReadonlyMap<string, number>,
   from: string,
   to: string,
-  plan: { start_date: string; target_kcal: number },
+  plan: { start_date: string; target_kcal: number; ramadan?: boolean },
   open: { date: string; slots: readonly MealSlot[] } | null = null,
 ) {
   const planned: PlannedMeal[] = [];
   const overBySlot: Partial<Record<MealSlot, number>> = {};
-  const shares = dayPlan(plan.target_kcal, false);
   let loggedDays = 0;
   let kcalOfLoggedDays = 0;
   for (let d = from; d <= to; d = addDays(d, 1)) {
@@ -168,7 +177,10 @@ export function summarize(
       loggedDays += 1;
       kcalOfLoggedDays += kcalByDate.get(d) ?? 0;
     }
-    for (const s of PARAMS.plannedMeals.normal) {
+    const fasting = ofDay.some((m) => m.slot === "iftar" || m.slot === "sahur") ||
+      (plan.ramadan === true && !ofDay.some((m) => PARAMS.plannedMeals.normal.includes(m.slot)));
+    const shares = dayPlan(plan.target_kcal, fasting);
+    for (const s of PARAMS.plannedMeals[fasting ? "ramadan" : "normal"]) {
       const ofSlot = ofDay.filter((m) => m.slot === s);
       if (d === open?.date && open.slots.includes(s) && ofSlot.length === 0) continue;
       const budget = (m: MealRow) => m.budget_kcal ?? shares[s] ?? 0;
@@ -245,6 +257,9 @@ export interface ContextRows {
   waterMl?: number;
   /** The city's weather_cache row (null when the rows carry none). */
   weather?: WeatherRow | null;
+  /** The city's ramadan_times row of the date in Ramadan mode; null (or absent) without a city or
+   * outside the table, when the stand-ins choose the slot and nothing tells a time (D78). */
+  ramadanTimes?: RamadanTimes | null;
 }
 
 /** weather_cache as the context reads it. */
@@ -262,7 +277,7 @@ export interface WeatherRow {
 export async function buildUserContext(
   userId: string,
   localTime: string,
-  slot: DaySlot | null = null,
+  slot: MealSlot | null = null,
 ): Promise<UserContext> {
   const date = localTime.slice(0, 10);
   const weekAgo = addDays(date, -7);
@@ -317,6 +332,7 @@ export async function buildUserContext(
       notes: notesQ.data!,
       waterMl: water,
       weather: city ? await weatherOf(city) : null,
+      ramadanTimes: profile.ramadan_mode && city ? await ramadanTimesOf(city, date) : null,
     },
     localTime,
     slot,
@@ -327,6 +343,14 @@ export async function buildUserContext(
 async function weatherOf(city: string): Promise<WeatherRow | null> {
   const { data, error } = await admin().from("weather_cache")
     .select("temp_c, condition, fetched_at").eq("city", city).maybeSingle<WeatherRow>();
+  throwIf(error);
+  return data;
+}
+
+/** The city's imsak and iftar of `date` (ramadan_times), or null outside the table. */
+export async function ramadanTimesOf(city: string, date: string): Promise<RamadanTimes | null> {
+  const { data, error } = await admin().from("ramadan_times").select("imsak, iftar")
+    .eq("city", city).eq("day", date).maybeSingle<RamadanTimes>();
   throwIf(error);
   return data;
 }
@@ -344,7 +368,7 @@ export async function waterOf(userId: string, date: string): Promise<number> {
 export function contextFrom(
   rows: ContextRows,
   localTime: string,
-  slot: DaySlot | null = null,
+  slot: MealSlot | null = null,
 ): UserContext {
   const date = localTime.slice(0, 10);
   const now = minutesOf(localTime.slice(11, 16));
@@ -363,7 +387,27 @@ export function contextFrom(
   const todays = meals.filter((m) => m.local_date === date);
   const logged = new Set(todays.map((m) => m.slot));
   const times = profile.meal_times;
-  const chosen = slot ?? chooseSlot(now, times, logged);
+  const ramadan = profile.ramadan_mode;
+  const fast = rows.ramadanTimes ?? null;
+  const slots: readonly MealSlot[] = ramadan ? RAMADAN_DAY : DaySlot.options;
+  if (slot !== null && !slots.includes(slot)) {
+    throw new HttpError(
+      "invalid",
+      `${slot} is not a meal of the ${ramadan ? "Ramadan" : "normal"} day`,
+    );
+  }
+  const chosen = slot ??
+    (ramadan ? chooseRamadanSlot(now, fast, logged) : chooseSlot(now, times, logged));
+  const next = ramadan
+    ? {
+      // never the stand-ins as the city's times (D78)
+      time: fast ? ramadanMealTimes(fast)[chosen as RamadanSlot] : null,
+      open: openRamadanSlots(now, fast, logged),
+    }
+    : {
+      time: chosen === "evening_snack" ? null : times[chosen as Exclude<DaySlot, "evening_snack">],
+      open: openSlots(now, times, logged),
+    };
   const today = totals.get(date);
   const eaten = today?.kcal ?? 0;
 
@@ -373,6 +417,7 @@ export function contextFrom(
   const week = summarize(before, kcalByDate, weekAgo, addDays(date, -1), {
     start_date: firstStart,
     target_kcal: plan.target_kcal,
+    ramadan,
   });
 
   // Weight and progress
@@ -454,8 +499,8 @@ export function contextFrom(
       })),
       next_meal: {
         slot: chosen,
-        time: chosen === "evening_snack" ? null : times[chosen],
-        budget_kcal: mealBudget(dayTarget, eaten, openSlots(now, times, logged), chosen),
+        time: next.time,
+        budget_kcal: mealBudget(dayTarget, eaten, next.open, chosen, ramadan),
       },
       water_ml: rows.waterMl ?? 0,
     },

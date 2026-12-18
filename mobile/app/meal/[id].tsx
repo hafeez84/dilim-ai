@@ -18,6 +18,7 @@ import { amountText, takePicks, type Picked } from '@/lib/foods';
 import { formatNumber, type Lang } from '@/lib/format';
 import { addItems, deleteMeal, eaten, loadMeal, saveFavourite, saveFractions, type Meal, type MealItem } from '@/lib/meals';
 import { useLang } from '@/lib/onboardingStore';
+import { slotName } from '@/lib/ramadan';
 import { AMOUNT_STEP, MAX_AMOUNT, splitPortion } from '@/lib/scan';
 import { useSession } from '@/lib/session';
 import { colors, fontFamily, pills, radius, size, space, typography } from '@/theme/tokens';
@@ -119,7 +120,7 @@ function MealDetail({ meal, userId }: { meal: Meal; userId: string }) {
           <View style={styles.blocks}>
             <View style={styles.titleRow}>
               <View style={styles.titleText}>
-                <Text style={styles.when}>{t('today:mealSubtitle', { slot: t(`today:slots.${meal.slot}`), time: meal.time })}</Text>
+                <Text style={styles.when}>{t('today:mealSubtitle', { slot: slotName(t, `today:slots.${meal.slot}`, meal.slot), time: meal.time })}</Text>
                 <Text style={styles.title} accessibilityRole="header">
                   {meal.title}
                 </Text>

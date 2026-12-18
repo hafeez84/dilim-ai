@@ -187,6 +187,15 @@ export interface MealTimes {
 /** The slots of the normal day; iftar and sahur belong to Ramadan mode (story 10). */
 export type DaySlot = Exclude<MealSlot, "iftar" | "sahur">;
 
+/** The slots of a fasting day in Ramadan mode (D78). */
+export type RamadanSlot = "sahur" | "iftar" | "evening_snack";
+
+/** A city's imsak and iftar of one day (ramadan_times), "HH:MM" or "HH:MM:SS". */
+export interface RamadanTimes {
+  imsak: string;
+  iftar: string;
+}
+
 export interface ThemeChoice {
   season: Season;
   weather: WeatherCondition | null;
@@ -231,6 +240,22 @@ export const PARAMS = deepFreeze(
     ramadanShares: { iftar: 44, evening_snack: 17, sahur: 39 } as Shares,
     mealStepKcal: 10,
     ramadanMealStepKcal: 50,
+    // D78: the times of a fasting day from the city's imsak and iftar
+    ramadanSahurBeforeImsakMinutes: 45,
+    ramadanSnackAfterIftarMinutes: 120,
+    ramadanSahurOpenAfterImsakMinutes: 30, // a new entry is sahur until imsak + 30
+    // D78: without the city's times (no city, a day outside ramadan_times) for slots and budgets
+    // only; never shown or told as the city's times
+    ramadanStandIn: { imsak: "05:30", iftar: "18:30" } as RamadanTimes,
+    // D78: the food list knows the normal day's slots; on a fasting day a food is served at a
+    // slot when its list slots include one of these. Lunch dishes are allowed at sahur too: a
+    // Turkish sahur is as often a home dish (soup, legumes, pilaf) as a breakfast table, and the
+    // legume and meat dishes make the filling, protein-rich sahur board 61 asks for.
+    ramadanServing: {
+      sahur: ["breakfast", "lunch"],
+      iftar: ["lunch", "dinner"],
+      evening_snack: ["snack", "evening_snack"],
+    } as Readonly<Record<RamadanSlot, readonly DaySlot[]>>,
     plannedMeals: {
       normal: ["breakfast", "lunch", "snack", "dinner"] as readonly MealSlot[],
       ramadan: ["iftar", "evening_snack", "sahur"] as readonly MealSlot[],
@@ -571,6 +596,69 @@ export function chooseSlot(now: number, times: MealTimes, logged: ReadonlySet<Me
   }
   if (nearest) return nearest.slot;
   return !logged.has("snack") && now < minutesOf(times.dinner) ? "snack" : "evening_snack";
+}
+
+/** The fasting day in its order (D78): all three belong to the local date and share its target
+ * (dayPlan(target, true) keeps the shares' order, so the remainder still goes to sahur). */
+export const RAMADAN_DAY: readonly RamadanSlot[] = ["sahur", "iftar", "evening_snack"];
+
+const hhmm = (minutes: number) =>
+  `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+
+/** D78, the meal times of a fasting day: sahur 45 minutes before imsak, iftar at iftar, the
+ * evening snack 120 minutes after it, "HH:MM". `times` null (no city, or a day outside
+ * ramadan_times) uses the stand-ins, which are never to be shown as the city's times. */
+export function ramadanMealTimes(times: RamadanTimes | null): Record<RamadanSlot, string> {
+  const { imsak, iftar } = times ?? PARAMS.ramadanStandIn;
+  return {
+    sahur: hhmm(minutesOf(imsak) - PARAMS.ramadanSahurBeforeImsakMinutes),
+    iftar: iftar.slice(0, 5),
+    evening_snack: hhmm(minutesOf(iftar) + PARAMS.ramadanSnackAfterIftarMinutes),
+  };
+}
+
+/** The slots of a fasting day that share what is left of it (mealBudget with ramadan = true):
+ * no meal logged, sahur until imsak + 30 minutes, iftar until 120 minutes after it, the evening
+ * snack until it is logged. `now` is minutes after midnight; `times` null uses the stand-ins. */
+export function openRamadanSlots(
+  now: number,
+  times: RamadanTimes | null,
+  logged: ReadonlySet<MealSlot>,
+): RamadanSlot[] {
+  const { imsak, iftar } = times ?? PARAMS.ramadanStandIn;
+  const until: Record<RamadanSlot, number> = {
+    sahur: minutesOf(imsak) + PARAMS.ramadanSahurOpenAfterImsakMinutes,
+    iftar: minutesOf(iftar) + PARAMS.slotOpenMinutes,
+    evening_snack: Infinity,
+  };
+  return RAMADAN_DAY.filter((slot) => !logged.has(slot) && now <= until[slot]);
+}
+
+/** D78, the Ramadan counterpart of chooseSlot: until imsak + 30 minutes sahur, also when a sahur
+ * is logged (dates and tea after it are the same sitting); otherwise iftar while it has no meal
+ * and it is not more than 120 minutes past; otherwise the evening snack. Someone who does not fast
+ * that day and logs in daytime logs into iftar. */
+export function chooseRamadanSlot(
+  now: number,
+  times: RamadanTimes | null,
+  logged: ReadonlySet<MealSlot>,
+): RamadanSlot {
+  const { imsak, iftar } = times ?? PARAMS.ramadanStandIn;
+  if (now <= minutesOf(imsak) + PARAMS.ramadanSahurOpenAfterImsakMinutes) return "sahur";
+  if (!logged.has("iftar") && now <= minutesOf(iftar) + PARAMS.slotOpenMinutes) return "iftar";
+  return "evening_snack";
+}
+
+/** Whether a food whose list slots are `menuSlots` (foods.menu_slots) may be served at `slot`: on
+ * a normal day at its own slots, on a fasting day by PARAMS.ramadanServing (D78). */
+export function servedIn(
+  menuSlots: readonly MealSlot[],
+  slot: MealSlot,
+  ramadan: boolean,
+): boolean {
+  if (!ramadan) return menuSlots.includes(slot);
+  const allowed: readonly MealSlot[] = PARAMS.ramadanServing[slot as RamadanSlot] ?? [];
+  return menuSlots.some((s) => allowed.includes(s));
 }
 
 /** The day split by the meal shares; the last slot takes the remainder. */

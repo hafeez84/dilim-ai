@@ -10,6 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '@/components/Icon';
 import { RoundButton } from '@/components/RoundButton';
 import { useToday } from '@/lib/day';
+import { slotName } from '@/lib/ramadan';
 import { analyse, currentScan, devNow, go, presetScan } from '@/lib/scanFlow';
 import { colors, fontFamily, radius, size, space, typography } from '@/theme/tokens';
 
@@ -70,7 +71,7 @@ export default function AnalysingScreen() {
       <View style={styles.top}>
         <View style={styles.header}>
           <RoundButton icon="close" label={t('analysing.cancel')} onPress={() => router.back()} />
-          <Text style={styles.headerTitle}>{t(`slots.${today?.next?.slot ?? 'snack'}`)}</Text>
+          <Text style={styles.headerTitle}>{slotName(t, `slots.${today?.next?.slot ?? 'snack'}`, today?.next?.slot ?? 'snack')}</Text>
           <View style={styles.headerEnd} />
         </View>
 
