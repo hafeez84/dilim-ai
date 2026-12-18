@@ -7,7 +7,8 @@
 // (`review`) the weekly review of 21 to 27 December of board 36. On request (`menu`) the weekly
 // menu of 28 December to 3 January of boards 32 and 33. On request (`subscription`) another
 // subscription state than the trial, and (`guarantee`) a result guarantee period that reaches
-// day 30 today, in one of its states (boards 112 to 115). Written into the local stack with the
+// day 30 today, in one of its states (boards 112 to 115). On request (`weather`) the city
+// İstanbul with 2° and snow in weather_cache (board 21). Written into the local stack with the
 // service role; every plan number and meal budget comes from rules.ts, every menu item's
 // nutrition from the food list.
 //
@@ -896,6 +897,10 @@ async function insertDay(userId: string, date: string, meals: readonly Meal[], t
   }
 }
 
+/** İstanbul's weather on the story day: board 21's "2° karlı", with a high of 4 °C; the stub of
+ * weather-refresh gives the same (weather-refresh.test.ts checks it). */
+export const STORY_WEATHER = { temp_c: 2, high_c: 4, condition: "snow" } as const;
+
 export interface ReferenceOptions {
   /** The three meals, the water, the walk and the steps of the story day (default true); false for
    * a user who has logged nothing yet. */
@@ -921,6 +926,9 @@ export interface ReferenceOptions {
    * 112); claimed: the same with a requested claim (113); met: 27 days, 2.3 kg (114);
    * not_eligible: 19 days, three weeks, 0.6 kg (115). Not with history, review or menu. */
   guarantee?: GuaranteeState;
+  /** The city İstanbul with its weather on the story day, STORY_WEATHER (default false: no
+   * city). weather_cache is shared, so this writes İstanbul's row for every user of the stack. */
+  weather?: boolean;
 }
 
 export type SubscriptionState = "none" | "trial" | "active" | "cancelled" | "expired" | "grace";
@@ -1002,6 +1010,7 @@ export async function createReference(
     menu = false,
     guarantee,
     subscription = guarantee ? "active" : "trial",
+    weather = false,
   }: ReferenceOptions = {},
 ): Promise<string> {
   if (review && !history) throw new Error("the review option needs the history option");
@@ -1012,7 +1021,15 @@ export async function createReference(
   const created = await admin.auth.admin.createUser({ email, email_confirm: true });
   if (created.error) throw created.error;
   const id = created.data.user.id;
-  await insert("profiles", { id, ...REFERENCE.profile });
+  await insert("profiles", { id, ...REFERENCE.profile, ...(weather ? { city: "İstanbul" } : {}) });
+  if (weather) {
+    const { error } = await admin.from("weather_cache").upsert({
+      city: "İstanbul",
+      fetched_at: new Date().toISOString(),
+      ...STORY_WEATHER,
+    });
+    if (error) throw error;
+  }
   await insert(
     "consents",
     (["terms", "health_data"] as const).map((kind) => ({
@@ -1099,7 +1116,8 @@ export async function signIn(email: string): Promise<string> {
 
 // From the command line, with options as `--name=value` (or `--name` for true):
 //   deno run -A supabase/tests/fixtures/reference.ts --email=deniz-a@example.com \
-//     --subscription=grace --guarantee=claimable --history --review --menu --storyDay=false
+//     --subscription=grace --guarantee=claimable --history --review --menu --storyDay=false \
+//     --weather
 if (import.meta.main) {
   const args = Object.fromEntries(Deno.args.map((arg) => {
     const [name = "", value = "true"] = arg.replace(/^--/, "").split("=");

@@ -2,8 +2,8 @@
 // dietitian knows about the user at one moment, in one compact JSON block for the user message.
 // It holds no name, e-mail address, user id or device identifier (Constitution III). Every number
 // in it comes from the rules module or from stored rows. Fields whose data arrives with a later
-// story are added by that story: weather (story 9); Ramadan slots arrive with story 10, so the
-// day here is the normal four-meal day.
+// story are added by that story: the weather of the user's city came with story 9; Ramadan slots
+// arrive with story 10, so the day here is the normal four-meal day.
 
 import { admin } from "./guard.ts";
 import {
@@ -26,6 +26,7 @@ import {
   roundTo,
   season,
   underEating,
+  type WeatherCondition,
 } from "./rules.ts";
 import type { DaySlot } from "./schemas.ts";
 import type { Language } from "./templates.ts";
@@ -85,6 +86,9 @@ export interface UserContext {
   notes: { kind: "pattern" | "preference" | "action"; key: string | null; text: string }[];
   my_foods: { name: string; portion: string; kcal: number; recognised_as: string | null }[];
   recent_explanations: Partial<Record<MealSlot, string[]>>;
+  /** The weather now in the user's city (weather_cache, whole °C); null without a city or a row.
+   * contextFrom always sets it; optional only for contexts written by hand (evals/run.ts). */
+  weather?: { temp_c: number; condition: WeatherCondition } | null;
 }
 
 /** The profile columns the context reads. */
@@ -238,6 +242,8 @@ export interface ContextRows {
   notes: UserContext["notes"];
   /** The water_logs of the date, summed (0 when the rows carry none). */
   waterMl?: number;
+  /** The city's weather_cache row (null when the rows carry none). */
+  weather?: UserContext["weather"];
 }
 
 /**
@@ -258,8 +264,8 @@ export async function buildUserContext(
     await Promise.all([
       db.from("profiles").select(
         "sex, birth_date, height_cm, workouts, goal, target_weight_kg, health_conditions, " +
-          "obstacles, exclusions, meal_times, language, ramadan_mode, tone",
-      ).eq("id", userId).single<ProfileRow>(),
+          "obstacles, exclusions, meal_times, language, ramadan_mode, tone, city",
+      ).eq("id", userId).single<ProfileRow & { city: string | null }>(),
       // Every plan of the user: the active one, and the first one's start (D51).
       db.from("plans").select(
         "active, start_date, start_weight_kg, deficit_kcal, target_kcal, protein_g, carbs_g, " +
@@ -289,9 +295,10 @@ export async function buildUserContext(
   ) {
     throwIf(q.error);
   }
+  const { city, ...profile } = profileQ.data!;
   return contextFrom(
     {
-      profile: profileQ.data!,
+      profile,
       plans: plansQ.data!,
       weighIns: weighInsQ.data!,
       meals: mealsQ.data!,
@@ -301,10 +308,19 @@ export async function buildUserContext(
       explained: explainedQ.data!,
       notes: notesQ.data!,
       waterMl: water,
+      weather: city ? await weatherOf(city) : null,
     },
     localTime,
     slot,
   );
+}
+
+/** The city's weather now (weather_cache, written by weather-refresh), or null without a row. */
+async function weatherOf(city: string): Promise<UserContext["weather"]> {
+  const { data, error } = await admin().from("weather_cache").select("temp_c, condition")
+    .eq("city", city).maybeSingle<{ temp_c: number; condition: WeatherCondition }>();
+  throwIf(error);
+  return data;
 }
 
 /** The ml of water the user logged on `date` (water_logs, summed). */
@@ -438,5 +454,6 @@ export function contextFrom(
     notes: rows.notes,
     my_foods: myFoods,
     recent_explanations: explanations,
+    weather: rows.weather ?? null,
   };
 }
