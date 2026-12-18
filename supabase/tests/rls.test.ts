@@ -1861,6 +1861,9 @@ Deno.test("groups: members, posts, comments, likes, blocks, reports, public_prof
     const post = { o: "", m: "", x: "" }; // by author
     // o: O's on O's post, m: M's on O's post, om: O's on M's post
     const comment = { o: "", m: "", om: "" };
+    let reportedPost = ""; // O's posts, reported by M and then deleted by O
+    let otherReportedPost = "";
+    let reportedComment = "";
 
     await t.step(
       "groups: the public groups of board 67, read when signed in, written by no session",
@@ -2294,6 +2297,134 @@ Deno.test("groups: members, posts, comments, likes, blocks, reports, public_prof
     );
 
     await t.step(
+      "reports: the database copies the kind, author and text of what was reported",
+      async () => {
+        reportedPost = await insertId(o.db, "posts", {
+          group_id: group,
+          user_id: o.id,
+          body: "Bu gönderi silinecek.",
+        });
+        otherReportedPost = await insertId(o.db, "posts", {
+          group_id: group,
+          user_id: o.id,
+          body: "İkinci gönderi de silinecek.",
+        });
+        reportedComment = await insertId(o.db, "comments", {
+          post_id: reportedPost,
+          user_id: o.id,
+          body: "Bu yorum da silinecek.",
+        });
+        const report = (row: Row) => m.db.from("reports").insert({ reporter_id: m.id, ...row });
+        assertEquals((await report({ post_id: reportedPost, reason: "spam" })).error, null);
+        assertEquals(
+          (await report({ comment_id: reportedComment, reason: "harassment" })).error,
+          null,
+        );
+        assertEquals((await report({ post_id: otherReportedPost, reason: "other" })).error, null);
+        const stored = await admin.from("reports")
+          .select("reporter_id, post_id, comment_id, kind, author_id, body")
+          .eq("reporter_id", m.id).order("created_at");
+        assertEquals(stored.data, [
+          {
+            reporter_id: m.id,
+            post_id: reportedPost,
+            comment_id: null,
+            kind: "post",
+            author_id: o.id,
+            body: "Bu gönderi silinecek.",
+          },
+          {
+            reporter_id: m.id,
+            post_id: null,
+            comment_id: reportedComment,
+            kind: "comment",
+            author_id: o.id,
+            body: "Bu yorum da silinecek.",
+          },
+          {
+            reporter_id: m.id,
+            post_id: otherReportedPost,
+            comment_id: null,
+            kind: "post",
+            author_id: o.id,
+            body: "İkinci gönderi de silinecek.",
+          },
+        ]);
+      },
+    );
+
+    await t.step(
+      "reports: deleting the reported content keeps the report and its copy",
+      async () => {
+        await o.db.from("posts").delete().eq("id", reportedPost);
+        await o.db.from("posts").delete().eq("id", otherReportedPost);
+        assertEquals(await pick(admin, "posts", "id", reportedPost), [], "the reported post");
+        assertEquals(await pick(admin, "comments", "id", reportedComment), [], "its comment");
+        const stored = await admin.from("reports")
+          .select("post_id, comment_id, kind, author_id, body")
+          .eq("reporter_id", m.id).order("created_at");
+        assertEquals(stored.data, [
+          {
+            post_id: null,
+            comment_id: null,
+            kind: "post",
+            author_id: o.id,
+            body: "Bu gönderi silinecek.",
+          },
+          {
+            post_id: null,
+            comment_id: null,
+            kind: "comment",
+            author_id: o.id,
+            body: "Bu yorum da silinecek.",
+          },
+          {
+            post_id: null,
+            comment_id: null,
+            kind: "post",
+            author_id: o.id,
+            body: "İkinci gönderi de silinecek.",
+          },
+        ], "both reports survive their targets, without a unique collision");
+      },
+    );
+
+    await t.step("reports: a session cannot write the database's own columns", async () => {
+      await refuse([
+        [
+          "kind",
+          () =>
+            m.db.from("reports").insert({
+              reporter_id: m.id,
+              post_id: post.o,
+              kind: "post",
+              reason: "spam",
+            }),
+        ],
+        [
+          "author_id",
+          () =>
+            m.db.from("reports").insert({
+              reporter_id: m.id,
+              post_id: post.o,
+              author_id: o.id,
+              reason: "spam",
+            }),
+        ],
+        [
+          "body",
+          () =>
+            m.db.from("reports").insert({
+              reporter_id: m.id,
+              post_id: post.o,
+              body: "Sahte",
+              reason: "spam",
+            }),
+        ],
+      ]);
+    });
+
+    await t.step(
       "group_members: a member leaves by deleting their own row, never another's",
       async () => {
         const all = { posts: [post.o, post.m], onO: [comment.o, comment.m], onM: [comment.om] };
@@ -2559,6 +2690,30 @@ Deno.test("groups: members, posts, comments, likes, blocks, reports, public_prof
         const forX = await exported(x.id);
         assertEquals(forX.reports?.map((r) => r.reason).sort(), ["harassment", "spam"], "X's");
         assertEquals(forX.blocks, [], "X blocked nobody (O's block of X is O's)");
+        const forM = await exported(m.id);
+        assertEquals(
+          forM.reports?.map((r) => r.reason).sort(),
+          ["harassment", "other", "spam"],
+          "M's",
+        );
+        const keys = [
+          "comment_id",
+          "created_at",
+          "id",
+          "kind",
+          "post_id",
+          "reason",
+          "reporter_id",
+        ].sort();
+        for (const [who, reports] of [["M", forM.reports], ["X", forX.reports]] as const) {
+          for (const report of reports ?? []) {
+            assertEquals(
+              Object.keys(report).sort(),
+              keys,
+              `${who}: no author id or copy of another person's text`,
+            );
+          }
+        }
       },
     );
 
@@ -2623,10 +2778,16 @@ Deno.test("groups: members, posts, comments, likes, blocks, reports, public_prof
           ["blocks", "blocker_id"],
           ["blocks", "blocked_id"],
           ["reports", "reporter_id"],
+          ["reports", "author_id"],
         ];
         for (const [table, column] of owned) {
           assertEquals(await left(table, column, o.id), 0, `${table}.${column}`);
         }
+        assertEquals(
+          (await pick(admin, "reports", "author_id", m.id)).length,
+          2,
+          "the reports about M's content stay when O's account is deleted",
+        );
         assertEquals(await pick(admin, "comments", "id", comment.m), [], "comments on O's post");
         const kept = await admin.from("groups").select("owner_id, is_private").eq("id", group)
           .single();
@@ -2639,8 +2800,16 @@ Deno.test("groups: members, posts, comments, likes, blocks, reports, public_prof
         for (const user of [m, x]) {
           const { error } = await admin.auth.admin.deleteUser(user.id);
           if (error) throw error;
-          for (const table of ["group_members", "posts", "comments", "post_likes"]) {
-            assertEquals(await left(table, "user_id", user.id), 0, table);
+          const ownedByUser: [string, string][] = [
+            ["group_members", "user_id"],
+            ["posts", "user_id"],
+            ["comments", "user_id"],
+            ["post_likes", "user_id"],
+            ["reports", "reporter_id"],
+            ["reports", "author_id"],
+          ];
+          for (const [table, column] of ownedByUser) {
+            assertEquals(await left(table, column, user.id), 0, `${table}.${column}`);
           }
         }
       },

@@ -283,21 +283,72 @@ grant insert (post_id, user_id) on public.post_likes to authenticated;
 -- A report of a post or a comment the reporter reads, with one of board 96's reasons:
 -- harmful_advice "Yanlış ya da zararlı sağlık önerisi", harassment "Hakaret ya da taciz", spam
 -- "Reklam ya da spam", inappropriate "Uygunsuz içerik", other "Başka bir neden". Once per reporter
--- and post or comment. Inserted only: no session reads a report back, its own included; the
--- owner's team reads them with the service role (research.md, community moderation). A report
--- goes with the content it is about.
+-- and post or comment while it exists. Inserted only: no session reads a report back, its own
+-- included; the owner's team reads them with the service role (research.md, community moderation).
+-- A report outlives the content it is about: a before insert trigger, with the caller's rights,
+-- copies the kind, the author and the text at report time. Deleting the post or comment nulls its
+-- id, and the report keeps the copy; deleting the reported author's account deletes the reports
+-- about their content, as deleting the reporter's account does today.
+-- ponytail: no history of edits to the reported text (no board draws one); the copy is the text
+-- at report time.
 
 create table public.reports (
   id uuid primary key default gen_random_uuid(),
   created_at timestamptz not null default now(),
   reporter_id uuid not null references auth.users on delete cascade,
-  post_id uuid references public.posts on delete cascade,
-  comment_id uuid references public.comments on delete cascade,
+  post_id uuid references public.posts on delete set null,
+  comment_id uuid references public.comments on delete set null,
   reason text not null
     check (reason in ('harmful_advice', 'harassment', 'spam', 'inappropriate', 'other')),
-  constraint reports_one_target check (num_nonnulls(post_id, comment_id) = 1),
-  constraint reports_once unique nulls not distinct (reporter_id, post_id, comment_id)
+  kind text not null check (kind in ('post', 'comment')),
+  author_id uuid not null references auth.users on delete cascade,
+  body text not null check (char_length(body) between 1 and 500),
+  constraint reports_one_target check (num_nonnulls(post_id, comment_id) = 1)
 );
+
+create index reports_post on public.reports (post_id);
+create index reports_comment on public.reports (comment_id);
+create index reports_author on public.reports (author_id);
+-- Null targets are not targets: two reports whose posts or comments are gone do not collide.
+create unique index reports_once_post on public.reports (reporter_id, post_id)
+  where post_id is not null;
+create unique index reports_once_comment on public.reports (reporter_id, comment_id)
+  where comment_id is not null;
+
+-- The three copied columns belong to the database, not to the session (which has no grant for
+-- them). The trigger keeps the caller's rights: a post or comment the reporter cannot read looks
+-- absent and is refused with insufficient_privilege (42501). It also raises check_violation
+-- (23514) for both or neither target before the copied columns could be null.
+create function public.reports_copy_target() returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if num_nonnulls(new.post_id, new.comment_id) <> 1 then
+    raise exception 'reports: a post or a comment, not both or neither'
+      using errcode = 'check_violation';
+  end if;
+  if new.post_id is not null then
+    select p.user_id, p.body into new.author_id, new.body
+    from public.posts p where p.id = new.post_id;
+    if not found then
+      raise exception 'reports: post not readable' using errcode = 'insufficient_privilege';
+    end if;
+    new.kind := 'post';
+  else
+    select c.user_id, c.body into new.author_id, new.body
+    from public.comments c where c.id = new.comment_id;
+    if not found then
+      raise exception 'reports: comment not readable' using errcode = 'insufficient_privilege';
+    end if;
+    new.kind := 'comment';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger reports_copy_target before insert on public.reports
+  for each row execute function public.reports_copy_target();
 
 alter table public.reports enable row level security;
 create policy "reports: report what one reads" on public.reports
@@ -465,6 +516,8 @@ revoke all on public.blocked_users from anon;
 -- a user's reports and blocks are in their export like every other row of theirs. groups comes in
 -- by owner_id (the private groups the user owns) and the other community tables by user_id. Not
 -- in it: reports about the user's content and blocks of the user, which are other people's rows.
+-- In a report's row the copied author id and text are left out too: they are another person's
+-- words, kept for the moderators and not part of the reporter's data.
 
 create or replace function public.export_user(p_user_id uuid)
 returns jsonb
@@ -489,8 +542,10 @@ begin
     order by 1
   loop
     execute format(
-      'select coalesce(jsonb_agg(to_jsonb(r)), ''[]'') '
-      'from public.%I r where r.%I = $1',
+      'select coalesce(jsonb_agg(%s), ''[]'') from public.%I r where r.%I = $1',
+      case when v_table.name = 'reports'
+        then 'to_jsonb(r) - ''author_id'' - ''body'''
+        else 'to_jsonb(r)' end,
       v_table.name, v_table.owner
     ) into v_rows using p_user_id;
     v_export := v_export || jsonb_build_object(v_table.name, v_rows);
