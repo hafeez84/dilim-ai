@@ -280,3 +280,29 @@ use. Results are in `research/data/namecheck-2026-12-17*.txt`.
 Not checked: the trademark register (TÜRKPATENT). The addresses dilim.app, dilim.ai and
 dilimai.com are registered by others; dilimapp.com and getdilim.com had no DNS record on that
 day, which is a hint and not proof that they are free.
+
+## 14. Dependencies, one line each
+
+The constitution asks for a reason for every dependency. Anything not listed here must not be
+added without a line.
+
+App (`mobile/package.json`):
+
+| Package | Why it is there |
+|---|---|
+| `expo`, `react`, `react-native`, `react-dom` | The platform (section 2) |
+| `expo-router`, `react-native-screens`, `react-native-safe-area-context`, `expo-linking`, `expo-constants` | Navigation by files and the pieces Expo Router requires |
+| `expo-font`, `@expo-google-fonts/inter`, `expo-splash-screen`, `expo-system-ui` | Inter, the brand font, loaded before the first screen on the dark canvas |
+| `@supabase/supabase-js` | The client for sign-in, tables and functions |
+| `expo-secure-store`, `@react-native-async-storage/async-storage` | The session and the sign-up answers in the keychain (D27); the offline queue and small settings |
+| `expo-apple-authentication` | Sign in with Apple, required by the store once another provider is offered (off until D26 is lifted) |
+| `expo-camera`, `expo-image-manipulator` | The plate photo, and shrinking it before upload |
+| `expo-notifications` | Reminders scheduled on the phone, and later push (section 7) |
+| `expo-localization`, `i18next`, `react-i18next` | The phone's language and the three languages of the copy |
+| `react-native-svg` | The calorie ring and the weight chart, drawn without a chart library |
+| `expo-store-review` | The store's own rating request (board 108, FR-177); there is no other way to show it |
+
+Server (`supabase/functions/deno.json`): `@supabase/supabase-js` (database and storage with the
+service role), `@anthropic-ai/sdk` (the model calls, section 3) and `zod` (the shape of every
+request and of every model reply).
+
