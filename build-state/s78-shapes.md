@@ -54,3 +54,28 @@ supabase/tests/fixtures/reference.ts --email=deniz-a@example.com --subscription=
 
 Response: `{ plan: { target_kcal, protein_g, carbs_g, fat_g, deficit_kcal, target_date, days,
 overridden } }`.
+
+## `account` and the store (answer on the shared serve process, which runs with `DEV_PURCHASES=1`)
+
+All `POST account` with the user's session; none of these actions needs consent or a subscription;
+an unknown action answers 404 `not_found`.
+
+- `{ action: "dev-purchase", product: "yearly" | "monthly" (default yearly), kind: "trial" |
+  "purchase" | "cancel" | "expire" | "restore" }` → 200 `{ subscription: { status, product,
+  expires_at, cancelled, started_at, first_amount, currency, verified_at } | null }`. `restore`
+  changes nothing and returns the row (null if none); `cancel` or `expire` without a row → 400
+  `invalid`; without `DEV_PURCHASES=1` on the server → 404 `not_found` (D66).
+- `{ action: "guarantee-claim" }` → 202 `{ claim: { id, created_at, started_on, amount, currency,
+  status, resolved_at } }`; a second call returns the same claim; not claimable → 400 `{ error: {
+  code: "invalid", status: "running" | "met" | "not_eligible" | "closed" | null } }`; claimable
+  but never paid → 400 with status `claimable` and reason `no_payment`.
+- `{ action: "export" }` → 202 `{ expires_at }`; the link is e-mailed (no mail provider yet, so
+  nothing arrives on this machine).
+- `{ action: "delete" }` → 204: files, rows and the auth user are gone; the app then signs out and
+  clears its local data.
+- `{ action: "support", message: "1 to 2000 characters" }` → 202 `{ id }`.
+- `store-webhook` (RevenueCat only; `Authorization: Bearer <STORE_WEBHOOK_SECRET>`): `{
+  api_version, event: { type, app_user_id, product_id, period_type, expiration_at_ms,
+  event_timestamp_ms, price_in_purchased_currency, currency, … } }` → 200 `{ result: "applied" }`
+  or `{ result: "ignored", reason }`. The app must call `Purchases.logIn(<our user id>)` so that
+  `app_user_id` is the Supabase user id.
