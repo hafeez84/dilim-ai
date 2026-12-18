@@ -86,6 +86,18 @@ Deno.test("numbers use the language's thousands separator", () => {
   assert(adviceText("en", all, numbers).includes("1,020 kcal"));
 });
 
+Deno.test("slotTitle: the fasting day's meals (board 61: İftar, Ara öğün, Sahur)", () => {
+  assertEquals(
+    (["sahur", "iftar", "evening_snack"] as const).map((slot) => slotTitle(slot, "tr", true)),
+    ["Sahur", "İftar", "Ara öğün"],
+  );
+  assertEquals(slotTitle("evening_snack", "tr"), "Gece ara öğünü", "the normal day keeps its own");
+  assertEquals([slotTitle("sahur", "en", true), slotTitle("iftar", "de", true)], [
+    "Suhoor",
+    "Iftar",
+  ]);
+});
+
 Deno.test("every text exists in every language, fits advice_text and has at most two sentences", () => {
   const slots: DaySlot[] = ["breakfast", "lunch", "snack", "dinner", "evening_snack"];
   const cases = [
@@ -180,6 +192,50 @@ Deno.test("pre-meal message: board 25 and agent.md, the numbers passed in", () =
     preMealMessage("de", { ...story, minutes: 1 }),
     "In 1 Minute ist Zeit fürs Abendessen. Heute hast du noch 770 kcal, fürs Abendessen habe " +
       "ich 650 kcal eingeplant.",
+  );
+});
+
+Deno.test("the dietitian's messages on a fasting day (D80): sahur, iftar, the evening snack", () => {
+  assertEquals(
+    morningMessage("tr", { name: "Deniz", targetKcal: 2050, breakfast: "Menemen", fasting: true }),
+    "Hayırlı sahurlar Deniz. Bugünkü hedefin 2.050 kcal. Sahurda menemen var.",
+  );
+  assertEquals(
+    morningMessage("en", { name: null, targetKcal: 2050, breakfast: null, fasting: true }),
+    "Have a blessed suhoor. Your target today is 2,050 kcal.",
+  );
+  assertEquals(
+    morningMessage("de", { name: "Deniz", targetKcal: 2050, breakfast: "Menemen", fasting: true }),
+    "Gesegnetes Sahur, Deniz. Dein Ziel heute: 2.050 kcal. Zum Sahur gibt es Menemen.",
+  );
+  assertEquals(
+    preMealMessage("tr", { slot: "sahur", minutes: 10, leftKcal: 2050, budgetKcal: 800 }),
+    "Sahura 10 dakika var. Bugün 2.050 kcal hakkın kaldı, sahur için 800 kcal ayırdım.",
+  );
+  assertEquals(
+    preMealMessage("tr", { slot: "iftar", minutes: 0, leftKcal: 1250, budgetKcal: 900 }),
+    "İftar vakti. Bugün 1.250 kcal hakkın kaldı, iftar için 900 kcal ayırdım.",
+  );
+  assertEquals(
+    preMealMessage("tr", { slot: "evening_snack", minutes: 15, leftKcal: 350, budgetKcal: 350 }),
+    "Ara öğüne 15 dakika var. Bugün 350 kcal hakkın kaldı, ara öğün için 350 kcal ayırdım.",
+  );
+  assertEquals(
+    preMealMessage("en", { slot: "iftar", minutes: 15, leftKcal: 1250, budgetKcal: 900 }),
+    "Iftar is in 15 minutes. You have 1,250 kcal left today; I set aside 900 kcal for iftar.",
+  );
+  assertEquals(
+    missedMealMessage("tr", "sahur"),
+    "Sahur kaydı görünmüyor. Yedin mi? Yediysen birlikte ekleyelim.",
+  );
+  assertEquals(
+    missedMealMessage("de", "iftar"),
+    "Ich sehe noch kein Iftar. Hast du schon gegessen? Wenn ja, tragen wir die Mahlzeit " +
+      "zusammen ein.",
+  );
+  assertEquals(
+    missedMealMessage("en", "evening_snack"),
+    "I don't see your snack yet. Did you eat? If you did, let's add it.",
   );
 });
 

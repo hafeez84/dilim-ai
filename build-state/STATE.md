@@ -6,7 +6,7 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 `specs/001-ai-dietitian-app/tasks.md`. Unfinished files are on the branch `wip/snapshot`
 (`scripts/snapshot.sh`); each running builder keeps its own notes in `build-state/<package>.md`.
 
-**Updated**: 18 December 2026, story 9 finished and committed; the week's usage is past 50%, so the next packages go through opencode's free models.
+**Updated**: 18 December 2026, story 10 finished and committed except the official prayer times (T144, the owner's).
 
 ## Done and committed (main)
 
@@ -34,25 +34,22 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 | Story 7, app: the purchases module (RevenueCat's module, development mode without a key), paywall, why, guarantee terms, subscription with cancel and resume, the unverified-subscription sheet, Today locked and after a subscription ended (board 123), the five guarantee states | T118 to T121, T125 | boards 20, 62, 81, 102 to 106, 109 to 115 and 123 compared with the app by the architect; a new user walked from sign-up through trial, cancel, expiry and purchase with real taps; **the real store path has never run** |
 | Story 8, app: profile, personal details and nutrition goals through `plan-update`, preferences, language (the profile's language wins at start), privacy with export, consent withdrawal and account deletion, support; units (lb, ft) on every screen of the app | T132 to T137 | boards 55 to 57, 59, 60, 64, 65, 79, 80, 99 and 107 compared with the app by the architect; every flow walked with real taps |
 | Story 9: `weather_cache`, `ramadan_times` (empty), the 81 provinces, `weather-refresh` behind a provider interface with a stub (D72), the weather in the dietitian's context with a six-hour age limit (D74); the four season layers, Today's theme, weather line and first sentence, the theme screen with a one-time location reading | T138 to T143 | gate after a clean reset (339 database steps); boards 21, 28 to 31, 76 and 123 compared with the app by the architect; the walk with real taps; 50 of the 81 coordinates cross-checked by the architect, none against an official source |
+| Story 10, Ramadan mode: the fasting day in `rules.ts` (D78, D79), `meal-advice`, the menu with a Ramadan week, the dietitian's messages, logged days and weekly statistics on fasting days (D80), dates at iftar; the app's screen 61 with the doctor-first popup (board 124), Today, the menu tab, every way to log, and reminders moved to sahur and iftar. Also a fix for a first menu asked for in the afternoon (a story 4 defect). Three small parts were written by a free model (opencode) from exact briefs and reviewed line by line | T145 to T147 (T144 open) | gate after a clean reset; boards 61 and 124 compared with the app by the architect; the walk with real taps on a test week; **the official times are not loaded**: Diyanet's site refused automated reading |
+| Launch gates written; access-rule coverage and secrets checked; the sample menu's evening snack (D75) | T162, T167 | by the architect (documents and checks); the fixture change by a free model, reviewed and tested |
 
 ## In progress
 
-**The harness runs again at the owner's word (18 December 2026, 13:52), under the rule of D76:
-Fable orchestrates, easy code goes to opencode's free models, harder code to Opus builders; pause
-when the five-hour session reaches 60%, full stop when the week reaches 80%
-(`python3 scripts/usage.py`).** If builders were cut off, resume each with SendMessage or start a
-new one from its notes file.
-
-| Package | Who | Notes file | State |
-|---|---|---|---|
-| The fixture's evening snack (D75): "Kefir, mandalina" | free builder (opencode) | `build-state/f1-evening-snack.md` (brief: `f1-evening-snack.brief.md`, log: `f1-evening-snack.log`) | Running. Afterwards the architect reviews the diff, runs the tests, and changes board 32's row |
-| Story 10, prayer times and Ramadan mode on the server (T144 and the server side of Ramadan mode) | Opus | `build-state/s10-server.md` | Running; the only builder who may reset the database |
-| Story 10, Ramadan mode in the app (T145, T146) | Opus | `build-state/s10-screens.md` | Running; simulator "iPhone 17e", user deniz-a |
+Nothing is running. The gate (`bash scripts/check.sh --db`) passed on 18 December 2026 after a
+clean reset, with story 10 in. The rule in force is D76: Fable orchestrates, easy code goes to
+opencode's free models (`scripts/free-builder.sh <package>` with an exact brief in
+`build-state/<package>.brief.md`; it worked three times on 18 December), harder code to Opus
+builders; pause when the five-hour session reaches 60%, full stop when the week reaches 80%
+(`python3 scripts/usage.py`).
 
 ## Next
 
-Stories 10 (Ramadan mode: T144 needs the official imsak and iftar times, which need the internet and a source the owner accepts), 11 (health data), 12 (groups) and 13 (widget and invitations), then the polish phase, through the free builders. T127 waits for the owner's store accounts. Open points for later packages are listed at
-the end of `decisions.md`.
+Story 11 (health data: T148 to T150, a native module and a rebuild), story 12 (groups: T151 to T155; the migration and its access rules are hard code, for an Opus builder), story 13 (widget and invitations: T156 to T158), then the polish phase (T159 accessibility, T160 placeholders, T164 translations, T165 store listings). Waiting for the owner: T144 (the official prayer times), T127 (the store accounts), T161 and T163 (the Anthropic key), T166 (real phones). Open points for later packages are listed at
+the end of `decisions.md`; the gates before the stores are in `specs/001-ai-dietitian-app/checklists/launch.md`.
 
 ## What is running on this machine
 

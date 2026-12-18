@@ -1,0 +1,43 @@
+{
+  "title": "Ramadan mode",
+  "fasting": "I'm fasting",
+  "fastingNote": "Your meals are arranged around iftar and sahur",
+  "city": "City",
+  "cityPick": "Pick your city",
+  "cityNote": "Iftar and imsak times update automatically every day for your city.",
+  "todayTimes": "Today: imsak {{imsak}}, iftar {{iftar}}.",
+  "noTimes": "Today's imsak and iftar times for this city aren't available yet. Reminders start once they are.",
+  "split": "Your daily {{kcal}} kcal is split like this",
+  "rows": {
+    "iftar": { "name": "Iftar", "note": "Soup, main dish, salad" },
+    "evening_snack": { "name": "Snack", "note": "2 hours after iftar" },
+    "sahur": { "name": "Sahur", "note": "Filling and high in protein" }
+  },
+  "doctor": {
+    "title": "Have you asked your doctor about fasting?",
+    "text": "Because of your health condition, your doctor should decide whether you fast. The app can't judge that for you.",
+    "yes": "Yes, turn it on",
+    "no": "Cancel"
+  },
+  "kcal": "{{value}} kcal",
+  "save": "Save",
+  "close": "Close",
+  "slots": { "evening_snack": "Snack" },
+  "next": {
+    "sahur": "Time for sahur",
+    "iftar": "Time for iftar",
+    "evening_snack": "Time for a snack"
+  },
+  "notification": {
+    "pre_meal": {
+      "sahur": "Sahur is in {{minutes}} minutes. Remember to take a photo of your plate before you eat.",
+      "iftar": "Iftar is in {{minutes}} minutes. Remember to take a photo of your plate before you eat.",
+      "evening_snack": "Your snack is in {{minutes}} minutes. Remember to take a photo of your plate before you eat."
+    },
+    "missed_meal": {
+      "sahur": "Did you have sahur? If so, let's add it now so your day adds up.",
+      "iftar": "Did you have iftar? If so, let's add it now so your day adds up.",
+      "evening_snack": "Did you have your snack? If so, let's add it now so your day adds up."
+    }
+  }
+}

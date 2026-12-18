@@ -20,12 +20,21 @@ import {
   violations,
 } from "../../functions/_shared/menuCheck.ts";
 import { type MenuPrompt, promptOf } from "../../functions/_shared/prompts/menu.ts";
-import { addDays, dayPlan, macros, type MealSlot, PARAMS } from "../../functions/_shared/rules.ts";
+import {
+  addDays,
+  dayPlan,
+  macros,
+  mealBudget,
+  type MealSlot,
+  mondayOf,
+  PARAMS,
+  RAMADAN_DAY,
+} from "../../functions/_shared/rules.ts";
 import type { WeekMenu } from "../../functions/_shared/schemas.ts";
 import { cannedMenu, fakeClient, type Sent, stubFoods } from "../../functions/_shared/stub.ts";
 import { localDateOf } from "../../functions/_shared/guard.ts";
 import { createHandler, menuFoodList, promptFor, settle } from "../../functions/menu/handler.ts";
-import { admin, createReference, removeUser, signIn } from "../fixtures/reference.ts";
+import { admin, createReference, RAMADAN_DATE, removeUser, signIn } from "../fixtures/reference.ts";
 
 const SECRET = "cron-secret-for-tests";
 Deno.env.set("CRON_SECRET", SECRET);
@@ -747,6 +756,136 @@ Deno.test("menu", async (t) => {
         assertEquals(sent.length, 0);
       },
     );
+  } finally {
+    for (const email of emails) await removeUser(email);
+  }
+});
+
+Deno.test("menu in Ramadan mode: sahur, iftar and the evening snack; switching rebuilds (D78)", async () => {
+  const email = `menu-${crypto.randomUUID()}@example.com`;
+  const foods = menuFoods(await menuFoodList());
+  const fasting = (rows: Row[]) =>
+    rows.toSorted((a, b) =>
+      a.day.localeCompare(b.day) ||
+      RAMADAN_DAY.indexOf(a.slot as typeof RAMADAN_DAY[number]) -
+        RAMADAN_DAY.indexOf(b.slot as typeof RAMADAN_DAY[number])
+    );
+  try {
+    // Monday 15 February 2027 in İstanbul, the fixture's test times (imsak 06:14, iftar 18:16) and
+    // its sahur of 800 kcal at 05:10.
+    const id = await createReference(email, { ramadan: true, storyDay: false });
+    const token = await signIn(email);
+    const { fn, clock, settle, sent } = withModel();
+    clock.at = istanbul(`${RAMADAN_DATE}T12:00`);
+
+    // generate: today's iftar and evening snack, then six fasting days
+    assertEquals(
+      (await post(fn, token, { action: "generate", exclusions: ["seafood"] })).status,
+      202,
+    );
+    await settle();
+    let menu = (await menuOf(id, RAMADAN_DATE))!;
+    assertEquals(menu.status, "ready");
+    const rows = fasting(menu.meals);
+    assertEquals(rows.filter((m) => m.day === RAMADAN_DATE).map((m) => m.slot), [
+      "iftar",
+      "evening_snack",
+    ]);
+    assertEquals(rows.length, 2 + 6 * 3);
+    assert(rows.every((m) => RAMADAN_DAY.includes(m.slot as typeof RAMADAN_DAY[number])));
+    const prompt = promptIn(sent[0]!);
+    assertEquals(prompt.ramadan, true);
+    const plan = dayPlan(2050, true);
+    assertEquals(
+      prompt.meals_to_fill.slice(0, 5).map((m) => [m.date, m.slot, m.kcal]),
+      [
+        [RAMADAN_DATE, "iftar", 900],
+        [
+          RAMADAN_DATE,
+          "evening_snack",
+          mealBudget(2050, 800, ["iftar", "evening_snack"], "evening_snack", true),
+        ],
+        [addDays(RAMADAN_DATE, 1), "sahur", plan.sahur],
+        [addDays(RAMADAN_DATE, 1), "iftar", plan.iftar],
+        [addDays(RAMADAN_DATE, 1), "evening_snack", plan.evening_snack],
+      ],
+    );
+    assert(sent[0]!.system[1]!.text.includes("ramadan: present (true)"), "the task says so");
+    const fill = (r: Row[]) => r.map((m) => ({ date: m.day, slot: m.slot, kcal: plan[m.slot]! }));
+    const whole = rows.filter((m) => m.day !== RAMADAN_DATE);
+    assertEquals(check(whole, foods, { ramadan: true, fill: fill(whole) }), []);
+
+    // change: the rest of the week again as fasting days, every main dish new
+    assertEquals((await post(fn, token, { action: "change" })).status, 202);
+    await settle();
+    menu = (await menuOf(id, RAMADAN_DATE))!;
+    assertEquals([menu.status, menu.changes_used], ["ready", 1]);
+    assertEquals(promptIn(sent[1]!).kind, "change");
+    assertEquals(promptIn(sent[1]!).ramadan, true);
+    assertEquals(menu.meals.length, 2 + 6 * 3);
+    const changed = menu.meals.filter((m) => m.day !== RAMADAN_DATE);
+    assertEquals(check(changed, foods, { ramadan: true, fill: fill(changed) }), []);
+
+    // Switched off (plan-update writes the mode and asks for a rebuild): from 13:00 today the
+    // normal day, and no iftar or sahur is left on the days rebuilt.
+    throwIf((await admin.from("profiles").update({ ramadan_mode: false }).eq("id", id)).error);
+    clock.at = istanbul(`${RAMADAN_DATE}T13:00`);
+    assertEquals((await post(fn, SECRET, { action: "rebuild", user_id: id })).status, 202);
+    await settle();
+    menu = (await menuOf(id, RAMADAN_DATE))!;
+    assertEquals(promptIn(sent[2]!).ramadan, undefined);
+    assertEquals(menu.meals.filter((m) => m.day === RAMADAN_DATE).map((m) => m.slot), [
+      "lunch",
+      "snack",
+      "dinner",
+      "evening_snack",
+    ]);
+    assertEquals(menu.meals.length, 4 + 6 * 5);
+    const normal = menu.meals.filter((m) => m.day !== RAMADAN_DATE);
+    assertEquals(check(normal, foods), []);
+    assertEquals(menu.changes_used, 1, "a rebuild is not a change");
+
+    // And on again.
+    throwIf((await admin.from("profiles").update({ ramadan_mode: true }).eq("id", id)).error);
+    assertEquals((await post(fn, SECRET, { action: "rebuild", user_id: id })).status, 202);
+    await settle();
+    menu = (await menuOf(id, RAMADAN_DATE))!;
+    assertEquals(menu.meals.length, 2 + 6 * 3);
+    assert(menu.meals.every((m) => RAMADAN_DAY.includes(m.slot as typeof RAMADAN_DAY[number])));
+  } finally {
+    await removeUser(email);
+  }
+});
+
+Deno.test("a first menu asked for in the afternoon of a day with nothing logged yet", async () => {
+  // Today's passed meals are not part of the request: the day is held to the meals still to come,
+  // as on a day partly eaten, instead of the whole target (which failed every such menu).
+  const emails = [
+    `menu-${crypto.randomUUID()}@example.com`,
+    `menu-${crypto.randomUUID()}@example.com`,
+  ];
+  try {
+    for (
+      const [email, ramadan, at, slots] of [
+        [emails[0]!, false, `${WEEK}T16:00`, ["snack", "dinner", "evening_snack"]],
+        [emails[1]!, true, `${addDays(RAMADAN_DATE, 1)}T15:00`, ["iftar", "evening_snack"]],
+      ] as const
+    ) {
+      const id = await createReference(email, { storyDay: false, ramadan });
+      const token = await signIn(email);
+      const { fn, clock, settle, sent } = withModel();
+      clock.at = istanbul(at);
+      assertEquals((await post(fn, token, { action: "generate" })).status, 202);
+      await settle();
+      const menu = (await menuOf(id, mondayOf(at.slice(0, 10))))!;
+      assertEquals(menu.status, "ready", at);
+      const today = menu.meals.filter((m) => m.day === at.slice(0, 10)).map((m) => m.slot);
+      assertEquals(today.toSorted(), [...slots].toSorted());
+      const fill = promptIn(sent[0]!).meals_to_fill.filter((m) => m.date === at.slice(0, 10));
+      const plan = dayPlan(2050, ramadan);
+      assertEquals(fill.map((m) => m.kcal), slots.map((s) => plan[s]!), "their shares of the day");
+      assertEquals(sent.length, 1, "valid at the first answer");
+    }
   } finally {
     for (const email of emails) await removeUser(email);
   }

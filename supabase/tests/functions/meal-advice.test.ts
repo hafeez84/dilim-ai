@@ -24,7 +24,7 @@ import {
 } from "../../functions/_shared/stub.ts";
 import { adviceText } from "../../functions/_shared/templates.ts";
 import { createHandler, handler } from "../../functions/meal-advice/handler.ts";
-import { admin, createReference, removeUser, signIn } from "../fixtures/reference.ts";
+import { admin, createReference, RAMADAN_DATE, removeUser, signIn } from "../fixtures/reference.ts";
 
 const STORY_EVENING = "2026-12-28T19:34:00+03:00";
 const FRACTIONS = [1, 0.5, 0, 1, 1]; // board 24: lavaş 0, bulgur 0.5, the rest 1
@@ -789,5 +789,101 @@ Deno.test("meal-advice", async (t) => {
     );
   } finally {
     for (const email of emails) await removeUser(email);
+  }
+});
+
+Deno.test("meal-advice in Ramadan mode: iftar and sahur budgets from the city's times (D78)", async () => {
+  const email = `meal-advice-${crypto.randomUUID()}@example.com`;
+  const normalEmail = `meal-advice-${crypto.randomUUID()}@example.com`;
+  try {
+    // İstanbul's test times of the fixture (imsak 06:14, iftar 18:16 on RAMADAN_DATE) and a sahur of
+    // 800 kcal at 05:10.
+    await createReference(email, { ramadan: true, storyDay: false });
+    const token = await signIn(email);
+    const { fn } = withModel(() => REFERENCE_PLATE);
+    const at = (time: string, date = RAMADAN_DATE) => `${date}T${time}:00+03:00`;
+    const items = REFERENCE_PLATE.items.map((i) => ({ kcal: i.kcal, category: i.category }));
+
+    // A plate at iftar: the iftar budget of a 2,050 kcal day after its sahur, 900 (spec US10), with
+    // the same rules as any plate: the 850 kcal plate fits, so the model's halving is refused
+    // (below_fit) and fitPlate keeps everything.
+    const iftar = await post(fn, token, plate(photo(), { local_time: at("18:20") }));
+    assertEquals(iftar.status, 200);
+    assertObjectMatch(iftar.body, {
+      slot: "iftar",
+      title: "İftar",
+      budget_kcal: 900,
+      plate_kcal: 850,
+      advised_kcal: fitPlate(items, 900).advisedKcal,
+      left_after_kcal: 2050 - 800 - 850,
+      verdict: "eat_all",
+    });
+    assertEquals(mealBudget(2050, 800, ["iftar", "evening_snack"], "iftar", true), 900);
+    // Named by the app, the same.
+    const named = await post(fn, token, plate(photo(), { local_time: at("17:00"), slot: "iftar" }));
+    assertObjectMatch(named.body, { slot: "iftar", budget_kcal: 900 });
+    // Before imsak + 30 a second entry is the same sahur: 1,250 left over sahur, iftar and the
+    // snack by their shares.
+    const sahur = await post(fn, token, plate(photo(), { local_time: at("06:40") }));
+    assertObjectMatch(sahur.body, { slot: "sahur", title: "Sahur", budget_kcal: 490 });
+    // After iftar's window: the evening snack, "Ara öğün" (board 61), up to 1.5 × 350.
+    const snack = await post(fn, token, plate(photo(), { local_time: at("20:17") }));
+    assertObjectMatch(snack.body, { slot: "evening_snack", title: "Ara öğün", budget_kcal: 530 });
+    // A day without the city's times: the stand-ins (iftar 18:30) choose; nothing eaten that day,
+    // so iftar's budget is its largest, 1.5 × 900.
+    const outside = await post(
+      fn,
+      token,
+      plate(photo(), { local_time: at("18:20", "2027-06-01") }),
+    );
+    assertObjectMatch(outside.body, { slot: "iftar", budget_kcal: 1350 });
+    // A meal of the normal day is not a meal of this day.
+    const dinner = await post(
+      fn,
+      token,
+      plate(photo(), { local_time: at("18:20"), slot: "dinner" }),
+    );
+    assertEquals([dinner.status, dinner.code], [400, "invalid"]);
+    // Words that name a normal meal ("öğlen") leave the choice to the clock.
+    const words = withModel(() => TEXT_VOICE);
+    const text = await post(words.fn, token, {
+      kind: "text",
+      text: "Öğlen bir kase mercimek çorbası ve yarım ekmek yedim",
+      slot: null,
+      local_time: at("18:20"),
+    });
+    assertEquals(text.status, 200);
+    assertObjectMatch(text.body, { slot: "iftar", budget_kcal: 900 });
+    // D80: words that name iftar or sahur log into it, whatever the clock says.
+    const saying = (slot: "iftar" | "sahur", sentence: string, time: string) =>
+      post(withModel(() => ({ ...TEXT_VOICE, slot })).fn, token, {
+        kind: "text",
+        text: sentence,
+        slot: null,
+        local_time: at(time),
+      });
+    const lateIftar = await saying("iftar", "İftarda mercimek çorbası içtim", "21:00");
+    assertObjectMatch(lateIftar.body, { slot: "iftar", title: "İftar" });
+    const sahurWords = await saying("sahur", "Sahurda yumurta yedim", "18:20");
+    assertObjectMatch(sahurWords.body, { slot: "sahur", title: "Sahur" });
+
+    // A user who is not in Ramadan mode cannot ask for iftar.
+    await createReference(normalEmail);
+    // ...and words naming iftar fall back to the clock for them: the story evening's dinner.
+    const normalWords = await post(
+      withModel(() => ({ ...TEXT_VOICE, slot: "iftar" })).fn,
+      await signIn(normalEmail),
+      { kind: "text", text: "İftarda çorba içtim", slot: null, local_time: STORY_EVENING },
+    );
+    assertObjectMatch(normalWords.body, { slot: "dinner" });
+    const normal = await post(
+      fn,
+      await signIn(normalEmail),
+      plate(photo(), { slot: "iftar" }),
+    );
+    assertEquals([normal.status, normal.code], [400, "invalid"]);
+  } finally {
+    await removeUser(email);
+    await removeUser(normalEmail);
   }
 });

@@ -12,7 +12,7 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import type { UserContext } from "../context.ts";
 import { MENU_RULES, type MenuFood } from "../menuCheck.ts";
-import type { MealSlot } from "../rules.ts";
+import { type MealSlot, PARAMS } from "../rules.ts";
 
 /** What the user message tells the model about this request (`<menu_request>`). */
 export interface MenuPrompt {
@@ -23,6 +23,8 @@ export interface MenuPrompt {
   protein_g: number;
   /** Only for a user with heart_kidney (D62): the most protein a day may give, in grams. */
   protein_max_g?: number;
+  /** Only in Ramadan mode (D78): the days are sahur, iftar and the evening snack. */
+  ramadan?: true;
   meals_to_fill: { date: string; slot: MealSlot; kcal: number }[];
   kept: { date: string; slot: MealSlot; title: string; kcal: number; main_dish: string }[];
   previous_main_dishes: string[];
@@ -76,13 +78,16 @@ You plan the user's meals from Turkish dishes. The user message holds <user_cont
 - avoid: dishes the user said they do not want. Never use them.
 - notes: what you know about the user's tastes, with what the menu should do about them (menu_prefer, menu_avoid). Follow them where the rules allow.
 - month: prefer foods in season (the months column of the food list).
+- ramadan: present (true) only when the user fasts in Ramadan. Then every day is sahur (before dawn), iftar (at sunset) and the evening snack (after iftar), in that order, and meals_to_fill names only these. Iftar: open with a soup, then a main dish with a salad or yoghurt, as Turkish iftar tables do. Sahur: filling and protein-rich (eggs, cheese, yoghurt, legumes, a home dish), not salty, so the fast is easier. The evening snack: light, fruit or a dairy food.
 
 ## The rules the app checks; a menu that breaks one is refused
 - Each day: the kept meals of that day plus your meals total user_context.plan.target_kcal within ${MENU_RULES.dayTolerancePercent}%, and give at least ${MENU_RULES.minProteinPercent}% of protein_g (and no more than protein_max_g when it is given). Unless protein_max_g is given, choose lean protein (grilled chicken, turkey, beef, eggs, yoghurt, cheese, legumes) so that the protein is reached at these calories.
 - The main dish of a breakfast, lunch or dinner is its item with the most protein. No main dish more than ${MENU_RULES.maxMainRepeats} times in the week, kept meals included.
 - No item whose food breaks an exclusion (the contains column), and nothing outside the list that is an excluded group by name. Nothing from avoid.
 - No pork and no pork product (domuz, jambon, bacon, ham, lard, salami), in any item.
-- A food of the list only in the slots its slots column allows.
+- A food of the list only in the slots its slots column allows. With ramadan: at sahur a food marked B or L, at iftar one marked L or D, as the evening snack one marked S or E; at iftar also ${
+  PARAMS.ramadanIftarExtras.join(", ")
+}, the dates many people open the fast with (a small portion, before the soup).
 - Use the foods of the list: food_id is the id of the line, and the app replaces your numbers with the list's values for your grams. Only when no line fits, an ordinary ingredient sold in every Turkish supermarket may stand with food_id null and your own estimate.
 
 ## A meal

@@ -11,7 +11,7 @@
     "subtitle": "We set your menu and reminders to these times.",
     "slots": { "breakfast": "Breakfast", "lunch": "Lunch", "snack": "Snack", "dinner": "Dinner" },
     "pickerTitle": { "breakfast": "Breakfast time", "lunch": "Lunch time", "snack": "Snack time", "dinner": "Dinner time" },
-    "ramadan": "Ramadan mode (iftar and suhoor times)",
+    "ramadan": "Ramadan mode (iftar and sahur times)",
     "cancel": "Cancel",
     "picker": { "hourUp": "Increase hour", "hourDown": "Decrease hour", "minuteUp": "Increase minutes", "minuteDown": "Decrease minutes" }
   },

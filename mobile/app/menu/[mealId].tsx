@@ -17,6 +17,7 @@ import { askMenu, eatAsMenu, errorShown, loadMenuMeal, useMenuDone } from '@/lib
 import { itemName, type Food, type MenuMeal, type WeekMenu } from '@/lib/menuWeek';
 import { online, showOffline } from '@/lib/offlineQueue';
 import { useLang } from '@/lib/onboardingStore';
+import { slotName } from '@/lib/ramadan';
 import { backToToday } from '@/lib/scanFlow';
 import { colors, fontFamily, pills, radius, size, space, typography } from '@/theme/tokens';
 
@@ -159,7 +160,7 @@ function MealView({ loaded, waiting, error, onError, onDislike }: MealViewProps)
         <View style={styles.blocks}>
           <View style={styles.titleRow}>
             <View style={styles.titleText}>
-              <Text style={styles.when}>{t('meal.when', { day: weekday, slot: t(`slots.${meal.slot}`) })}</Text>
+              <Text style={styles.when}>{t('meal.when', { day: weekday, slot: slotName(t, `slots.${meal.slot}`, meal.slot) })}</Text>
               <Text style={styles.title} accessibilityRole="header">
                 {meal.title}
               </Text>

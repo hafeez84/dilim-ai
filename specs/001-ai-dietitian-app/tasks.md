@@ -336,9 +336,9 @@ route so it matches `design/screens/<Board>.html` and reproduces its links".
 **Independent Test**: quickstart.md, scenario US10
 
 - [ ] T144 [US10] Load the year's imsak and iftar times per city into `supabase/seed/ramadan_times.csv` from the official source (research.md section 9)
-- [ ] T145 [US10] Build screen 61 in `mobile/app/profile/ramadan.tsx`: the toggle calls `plan-update`, the split comes from `dayPlan`, the menu is rebuilt
-- [ ] T146 [US10] Shift the reminders in `mobile/src/lib/notifications.ts` to iftar and sahur and silence daytime meal and water reminders
-- [ ] T147 [US10] Compare board 61 with the running app and run the `specs/001-ai-dietitian-app/quickstart.md` scenario US10
+- [x] T145 [US10] Build screen 61 in `mobile/app/profile/ramadan.tsx`: the toggle calls `plan-update`, the split comes from `dayPlan`, the menu is rebuilt
+- [x] T146 [US10] Shift the reminders in `mobile/src/lib/notifications.ts` to iftar and sahur and silence daytime meal and water reminders
+- [x] T147 [US10] Compare board 61 with the running app and run the `specs/001-ai-dietitian-app/quickstart.md` scenario US10
 
 ---
 

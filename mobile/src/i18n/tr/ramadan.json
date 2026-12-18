@@ -1,0 +1,43 @@
+{
+  "title": "Ramazan modu",
+  "fasting": "Oruç tutuyorum",
+  "fastingNote": "Öğünler iftar ve sahura göre düzenlenir",
+  "city": "Şehir",
+  "cityPick": "Şehrini seç",
+  "cityNote": "İftar ve imsak saatleri her gün şehrine göre otomatik güncellenir.",
+  "todayTimes": "Bugün imsak {{imsak}}, iftar {{iftar}}.",
+  "noTimes": "Bu şehrin bugünkü imsak ve iftar saatleri henüz yok. Saatler gelince hatırlatmalar da başlar.",
+  "split": "Günlük {{kcal}} kcal şöyle bölünür",
+  "rows": {
+    "iftar": { "name": "İftar", "note": "Çorba, ana yemek, salata" },
+    "evening_snack": { "name": "Ara öğün", "note": "İftardan 2 saat sonra" },
+    "sahur": { "name": "Sahur", "note": "Tok tutan, protein ağırlıklı" }
+  },
+  "doctor": {
+    "title": "Oruç için doktoruna danıştın mı?",
+    "text": "Sağlık durumun nedeniyle oruç tutup tutmayacağına doktorun karar vermeli. Uygulama bunu senin yerine değerlendiremez.",
+    "yes": "Evet, modu aç",
+    "no": "Vazgeç"
+  },
+  "kcal": "{{value}} kcal",
+  "save": "Kaydet",
+  "close": "Kapat",
+  "slots": { "evening_snack": "Ara öğün" },
+  "next": {
+    "sahur": "Sahur zamanı",
+    "iftar": "İftar zamanı",
+    "evening_snack": "Ara öğün zamanı"
+  },
+  "notification": {
+    "pre_meal": {
+      "sahur": "Sahura {{minutes}} dakika var. Yemeden önce tabağını çekmeyi unutma.",
+      "iftar": "İftara {{minutes}} dakika var. Yemeden önce tabağını çekmeyi unutma.",
+      "evening_snack": "Ara öğüne {{minutes}} dakika var. Yemeden önce tabağını çekmeyi unutma."
+    },
+    "missed_meal": {
+      "sahur": "Sahurunu yaptın mı? Yaptıysan şimdi ekleyelim, günün hesabı doğru kalsın.",
+      "iftar": "İftarını yaptın mı? Yaptıysan şimdi ekleyelim, günün hesabı doğru kalsın.",
+      "evening_snack": "Ara öğününü yaptın mı? Yaptıysan şimdi ekleyelim, günün hesabı doğru kalsın."
+    }
+  }
+}

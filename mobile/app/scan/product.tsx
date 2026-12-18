@@ -58,7 +58,7 @@ export default function ProductScreen() {
     setBusy(true);
     setFailed(false);
     try {
-      await logPortion(portion, amount, label, today.next?.slot ?? 'evening_snack', product.source);
+      await logPortion(portion, amount, label, today.entrySlot ?? today.next?.slot ?? 'evening_snack', product.source);
       backToToday();
     } catch {
       setFailed(true);

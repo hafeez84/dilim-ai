@@ -961,3 +961,103 @@ Deno.test("chat", async (t) => {
     for (const email of emails) await removeUser(email);
   }
 });
+
+Deno.test("chat tools in Ramadan mode: meal_budget and get_summary follow the fasting day (D78)", async () => {
+  const { buildUserContext } = await import("../../functions/_shared/context.ts");
+  const { chatTools } = await import("../../functions/_shared/chatTools.ts");
+  const { RAMADAN_DATE } = await import("../fixtures/reference.ts");
+  const email = `chat-${crypto.randomUUID()}@example.com`;
+  try {
+    // the fixture's test times (imsak 06:14, iftar 18:16) and its 800 kcal sahur at 05:10
+    const id = await createReference(email, { ramadan: true, storyDay: false });
+    const at = `${RAMADAN_DATE}T17:00:00+03:00`;
+    const { tools } = chatTools(id, at, await buildUserContext(id, at));
+    const run = async (name: string, input: unknown) =>
+      JSON.parse(await tools.find((t) => t.definition.name === name)!.run(input) as string);
+    assertEquals(await run("meal_budget", { slot: "iftar" }), {
+      slot: "iftar",
+      time: "18:16",
+      budget_kcal: 900,
+      left_today_kcal: 1250,
+    });
+    assertEquals(await run("meal_budget", { slot: "sahur" }), {
+      slot: "sahur",
+      logged_today: true,
+    });
+    // today: the sahur on plan, iftar and the snack still to come (not missed)
+    const today = await run("get_summary", { from: RAMADAN_DATE, to: RAMADAN_DATE });
+    assertEquals([today.on_plan, today.planned], [1, 1]);
+  } finally {
+    await removeUser(email);
+  }
+});
+
+Deno.test("sync on a fasting day: sahur, iftar and the evening snack; nothing during the fast (D80)", async () => {
+  const { addDays: plus } = await import("../../functions/_shared/rules.ts");
+  const { RAMADAN_DATE } = await import("../fixtures/reference.ts");
+  const email = `chat-${crypto.randomUUID()}@example.com`;
+  try {
+    // The fixture's test times for 16 February: imsak 06:13, iftar 18:17, so sahur at 05:28 and
+    // the evening snack at 20:17 (rules.ts ramadanMealTimes); nothing is logged that day.
+    const id = await createReference(email, { ramadan: true, storyDay: false });
+    const token = await signIn(email);
+    const day = plus(RAMADAN_DATE, 1);
+    const times = [
+      "04:00", // before the greeting (sahur − 60)
+      "04:40", // the greeting
+      "05:18", // 10 minutes before sahur
+      "06:00", // sahur missed, before imsak
+      "06:13", // imsak: from here nothing until iftar − 15
+      "10:00",
+      "18:00",
+      "18:05", // 12 minutes before iftar
+      "18:50", // iftar missed
+      "20:05", // 12 minutes before the evening snack
+      "20:50", // the evening snack missed
+      "21:40", // the evening summary
+    ];
+    for (const time of times) {
+      assertEquals((await sync(handler, token, `${day}T${time}:00+03:00`)).status, 204, time);
+    }
+    assertEquals((await messagesOf(id)).map((m) => [m.template, m.slot, m.content]), [
+      ["morning", null, "Hayırlı sahurlar Deniz. Bugünkü hedefin 2.050 kcal."],
+      [
+        "pre_meal",
+        "sahur",
+        "Sahura 10 dakika var. Bugün 2.050 kcal hakkın kaldı, sahur için 800 kcal ayırdım.",
+      ],
+      ["missed_meal", "sahur", "Sahur kaydı görünmüyor. Yedin mi? Yediysen birlikte ekleyelim."],
+      [
+        "pre_meal",
+        "iftar",
+        "İftara 12 dakika var. Bugün 2.050 kcal hakkın kaldı, iftar için 1.350 kcal ayırdım.",
+      ],
+      ["missed_meal", "iftar", "İftar kaydı görünmüyor. Yedin mi? Yediysen birlikte ekleyelim."],
+      [
+        "pre_meal",
+        "evening_snack",
+        "Ara öğüne 12 dakika var. Bugün 2.050 kcal hakkın kaldı, ara öğün için 530 kcal ayırdım.",
+      ],
+      [
+        "missed_meal",
+        "evening_snack",
+        "Ara öğün kaydı görünmüyor. Yedin mi? Yediysen birlikte ekleyelim.",
+      ],
+      ["evening", null, "Bugün kayıtlı öğün görünmüyor. Yediklerini eklemek istersen buradayım."],
+    ]);
+
+    // A day without the city's times (outside ramadan_times): no message is timed by the
+    // stand-ins, so only the evening summary.
+    const outside = plus(RAMADAN_DATE, 10);
+    for (const time of ["04:40", "05:18", "06:00", "12:00", "18:05", "18:50", "20:50", "21:40"]) {
+      await sync(handler, token, `${outside}T${time}:00+03:00`);
+    }
+    assertEquals(
+      (await messagesOf(id)).filter((m) => m.local_date === outside).map((m) => m.template),
+      ["evening"],
+    );
+    assert(SYSTEM.includes("When profile.ramadan is true the user fasts"), "the system prompt");
+  } finally {
+    await removeUser(email);
+  }
+});

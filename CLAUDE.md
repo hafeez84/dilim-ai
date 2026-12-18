@@ -27,16 +27,19 @@ story 4 (the weekly menu), user story 5 (weigh-in, weekly review, progress), use
 (barcode, label, search, saved foods, manual entry, voice, water, exercise, the day detail), user
 story 7 (trial, subscription and the result guarantee; purchases run in a development mode
 because no store account exists yet, D66), user story 8 (profile, settings, export, account
-deletion, support) and user story 9 (the four season themes, the weather line, the theme screen;
-weather comes from a stub because the provider is the owner's open decision, D72), and the
-evaluation sets for advice, safety, chat and menus (`evals/`, never
+deletion, support), user story 9 (the four season themes, the weather line, the theme screen;
+weather comes from a stub because the provider is the owner's open decision, D72) and user story
+10 (Ramadan mode: the fasting day in the app, the menu, the advice and the dietitian; **the
+official prayer times are not loaded**, because Diyanet's site refused automated reading, D79, so
+no times are shown and no iftar or sahur reminder is scheduled until the owner supplies them),
+and the evaluation sets for advice, safety, chat and menus (`evals/`, never
 run against a real model).
 Everything that calls the model was walked against a stub: no real plate has been analysed, no
 real menu built and no real answer judged yet. `build-state/STATE.md` is the live board of the build.
 
 | Where | What |
 |---|---|
-| `design/index.html` | Open in a browser: all 122 boards, clickable |
+| `design/index.html` | Open in a browser: all 123 boards, clickable |
 | `design/screens/<Board>.html` | One plain HTML file per board (inline styles, Turkish copy); the source of truth for the UI |
 | `design/boards.json` | The index: number, title, row, route, story |
 | `design/build.py` | Checks links, rebuilds `index.html` and `screens.md`; `--png` renders `design/png/` |
@@ -57,7 +60,8 @@ drawn later that day on the owner's instruction, and boards 116 and 117 (editing
 logged meal), 118 (deleting a weigh-in), 119 to 122 (the permission popups, typing mode and
 error state of voice logging) and 123 (Today for a user whose subscription has ended) during the
 build. The owner handed the review of these fifteen to the architect on 18 December 2026: all
-are kept (decisions.md D75; `design/review.html` shows them). Three approved boards were corrected
+are kept (decisions.md D75; `design/review.html` shows them). Board 124 (the doctor-first popup
+of Ramadan mode, D80) was drawn after that review and has not been seen by the owner. Three approved boards were corrected
 during the build and one in that review: board 46 (the Open Food Facts line, D64), board 54
 (health score 8, D63), board 57 (calorie floor 1.600, D68) and board 48 (grams, and a second line
 a rule can compute, D75).
@@ -147,8 +151,10 @@ reference only.
 ## Next steps
 
 Continue the build with the harness at the first unticked task of
-`specs/001-ai-dietitian-app/tasks.md` (stories 10 to 13: Ramadan mode, health data, groups, widget
-and invitations; then the polish phase), under the usage rule above. T127 (story 7 in both stores' test
+`specs/001-ai-dietitian-app/tasks.md` (stories 11 to 13: health data, groups, widget and
+invitations; then the polish phase), under the usage rule above. T144 (the official prayer
+times) waits for the owner; `specs/001-ai-dietitian-app/checklists/launch.md` lists every gate
+before the stores. T127 (story 7 in both stores' test
 environments) waits for the store accounts. Apple and
 Google developer accounts, a RevenueCat account and an Anthropic key are needed before the
 parts that depend on them can be tested for real.

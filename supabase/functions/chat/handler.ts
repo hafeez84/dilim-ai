@@ -12,8 +12,8 @@ import type Anthropic from "@anthropic-ai/sdk";
 import { corsHeaders } from "@supabase/supabase-js/cors";
 import { z } from "zod";
 import { chat, type ChatTool, type Client } from "../_shared/claude.ts";
-import { chatTools, knownKcal, menuBreakfast, numbersIn } from "../_shared/chatTools.ts";
-import { buildUserContext } from "../_shared/context.ts";
+import { chatTools, knownKcal, menuMainDish, numbersIn } from "../_shared/chatTools.ts";
+import { buildUserContext, ramadanTimesOf } from "../_shared/context.ts";
 import { admin, checkConsent, handle, HttpError, json } from "../_shared/guard.ts";
 import { CHAT_SYSTEM } from "../_shared/prompts/chat.ts";
 import { SYSTEM } from "../_shared/prompts/system.ts";
@@ -24,13 +24,18 @@ import {
   type MealSlot,
   type MealTimes,
   minutesOf,
+  openRamadanSlots,
   openSlots,
   PARAMS,
+  RAMADAN_DAY,
+  ramadanMealTimes,
+  type RamadanTimes,
   underEating,
 } from "../_shared/rules.ts";
 import { chatStubFor } from "../_shared/stub.ts";
 import {
   eveningMessage,
+  type MessageSlot,
   missedMealMessage,
   morningMessage,
   preMealMessage,
@@ -55,12 +60,13 @@ const DUE = {
   preMealBefore: 15, // FR-040: 15 minutes before each meal, until the missed-meal question
   missedAfter: 30, // FR-040: 30 minutes after a meal time with no log, while the meal is open
   evening: 21 * 60 + 30, // FR-040: the evening summary at 21:30
+  fastGreetingBefore: 60, // D80: a fasting day's greeting from an hour before sahur until imsak
 };
 const TIMED: readonly TimedSlot[] = ["breakfast", "lunch", "snack", "dinner"];
 
 interface Templated {
   template: "morning" | "pre_meal" | "missed_meal" | "evening";
-  slot: TimedSlot | null;
+  slot: MessageSlot | null;
   action: "open_scan" | null;
   content: string;
 }
@@ -82,6 +88,11 @@ async function underEatingUntil(userId: string, date: string, targetKcal: number
   return underEating(dayLogs(mealsQ.data, kcal), targetKcal);
 }
 
+/** True from imsak until 15 minutes before iftar, when a fasting day gets no message (FR-110). */
+function duringFast(now: number, fast: RamadanTimes): boolean {
+  return now >= minutesOf(fast.imsak) && now < minutesOf(fast.iftar) - DUE.preMealBefore;
+}
+
 /** `sync`: writes the templated messages due at `localTime` that are not written yet. The unique
  * index of 0003_dietitian.sql keeps each one to once a day (and slot), also when two syncs run at
  * the same time: a duplicate is 23505 and means "already written". */
@@ -89,8 +100,15 @@ async function syncMessages(userId: string, localTime: string): Promise<void> {
   const date = localTime.slice(0, 10);
   const now = minutesOf(localTime.slice(11, 16));
   const [profileQ, writtenQ, context] = await Promise.all([
-    admin().from("profiles").select("display_name, meal_times").eq("id", userId)
-      .single<{ display_name: string | null; meal_times: MealTimes }>(),
+    admin().from("profiles").select("display_name, meal_times, ramadan_mode, city").eq("id", userId)
+      .single<
+        {
+          display_name: string | null;
+          meal_times: MealTimes;
+          ramadan_mode: boolean;
+          city: string | null;
+        }
+      >(),
     admin().from("chat_messages").select("template, slot").eq("user_id", userId)
       .eq("local_date", date).not("template", "is", null)
       .overrideTypes<{ template: string; slot: string | null }[], { merge: false }>(),
@@ -103,24 +121,24 @@ async function syncMessages(userId: string, localTime: string): Promise<void> {
   const { eaten_kcal: eaten, left_kcal: left } = context.today;
   const target = eaten + left; // the day's target, adjustments included (day_target)
   const logged = new Set(context.today.meals.map((m) => m.slot));
-  const times = profileQ.data.meal_times;
+  const { display_name: name, meal_times: times, ramadan_mode: ramadan, city } = profileQ.data;
 
   const due: Templated[] = [];
-  if (now >= DUE.morning.from && now < DUE.morning.until) {
+  const greet = async (fasting: boolean) =>
     due.push({
       template: "morning",
       slot: null,
       action: null,
       content: morningMessage(lang, {
-        name: profileQ.data.display_name,
+        name,
         targetKcal: target,
-        breakfast: await menuBreakfast(userId, date),
+        breakfast: await menuMainDish(userId, date, fasting ? "sahur" : "breakfast"),
+        fasting,
       }),
     });
-  }
-  for (const slot of TIMED) {
-    const time = minutesOf(times[slot]);
-    if (logged.has(slot)) continue;
+  /** The pre-meal message or the missed-meal question of a meal not logged at `time`, if due. */
+  const mealMessage = (slot: MessageSlot, time: number, budget: () => number) => {
+    if (logged.has(slot)) return;
     if (now >= time - DUE.preMealBefore && now < time + DUE.missedAfter) {
       due.push({
         template: "pre_meal",
@@ -130,7 +148,7 @@ async function syncMessages(userId: string, localTime: string): Promise<void> {
           slot,
           minutes: time - now,
           leftKcal: left,
-          budgetKcal: mealBudget(target, eaten, openSlots(now, times, logged), slot),
+          budgetKcal: budget(),
         }),
       });
     } else if (now >= time + DUE.missedAfter && now <= time + PARAMS.slotOpenMinutes) {
@@ -140,6 +158,34 @@ async function syncMessages(userId: string, localTime: string): Promise<void> {
         action: "open_scan",
         content: missedMealMessage(lang, slot),
       });
+    }
+  };
+  if (ramadan) {
+    // D80, a fasting day: the greeting before imsak, then sahur, iftar and the evening snack at
+    // the times of rules.ts ramadanMealTimes; nothing from imsak until 15 minutes before iftar.
+    // Without the city's times no message is timed (the stand-ins never time one): only the
+    // evening summary.
+    const fast = city ? await ramadanTimesOf(city, date) : null;
+    if (fast && !duringFast(now, fast)) {
+      const at = ramadanMealTimes(fast);
+      const imsak = minutesOf(fast.imsak);
+      if (now >= minutesOf(at.sahur) - DUE.fastGreetingBefore && now < imsak) await greet(true);
+      for (const slot of RAMADAN_DAY) {
+        mealMessage(
+          slot,
+          minutesOf(at[slot]),
+          () => mealBudget(target, eaten, openRamadanSlots(now, fast, logged), slot, true),
+        );
+      }
+    }
+  } else {
+    if (now >= DUE.morning.from && now < DUE.morning.until) await greet(false);
+    for (const slot of TIMED) {
+      mealMessage(
+        slot,
+        minutesOf(times[slot]),
+        () => mealBudget(target, eaten, openSlots(now, times, logged), slot),
+      );
     }
   }
   if (now >= DUE.evening && !written.has("evening/null")) {

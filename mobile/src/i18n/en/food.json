@@ -42,7 +42,9 @@
       "lunch": "Lunch",
       "snack": "Snack",
       "dinner": "Dinner",
-      "evening_snack": "Late snack"
+      "evening_snack": "Late snack",
+      "iftar": "Iftar",
+      "sahur": "Sahur"
     },
     "start": "{{slot}}: a good start. This meal still has room for {{kcal}} kcal.",
     "fits": "{{slot}}: it fits your budget. This meal still has room for {{kcal}} kcal.",

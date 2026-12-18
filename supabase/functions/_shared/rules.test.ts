@@ -9,6 +9,7 @@ import {
   adherence,
   aheadKg,
   bmi,
+  chooseRamadanSlot,
   chooseSlot,
   dayLogs,
   dayPlan,
@@ -26,15 +27,19 @@ import {
   minimumTargetKg10,
   minutesOf,
   mondayOf,
+  openRamadanSlots,
   openSlots,
   overrideFloor,
   paceForDeficit,
   paceOptions,
   PARAMS,
   planLine,
+  RAMADAN_DAY,
+  ramadanMealTimes,
   recovery,
   roundTo,
   season,
+  servedIn,
   streak,
   themeFor,
   underEating,
@@ -645,6 +650,35 @@ Deno.test("dayLogs: a date's planned meals are its distinct breakfast, lunch, sn
   assertEquals(dayLogs([], new Map()), []);
 });
 
+Deno.test("dayLogs (D80): a day with a sahur or an iftar counts sahur, iftar and the evening snack", () => {
+  const on = (date: string, ...slots: MealSlot[]) =>
+    slots.map((slot) => ({ local_date: date, slot }));
+  const meals = [
+    ...on("2027-02-15", "sahur", "iftar"), // counts (two)
+    ...on("2027-02-16", "iftar", "evening_snack"), // counts (two)
+    ...on("2027-02-17", "iftar"), // one: not a logged day
+    ...on("2027-02-18", "sahur", "iftar", "evening_snack", "iftar"), // fully logged (three)
+    ...on("2027-02-19", "breakfast", "lunch", "evening_snack"), // a normal day keeps its rule
+    ...on("2027-02-20", "lunch", "iftar"), // a fasting day: the lunch is not one of its meals
+  ];
+  assertEquals(dayLogs(meals, new Map()).map((d) => [d.date, d.plannedMeals]), [
+    ["2027-02-15", 2],
+    ["2027-02-16", 2],
+    ["2027-02-17", 1],
+    ["2027-02-18", 3],
+    ["2027-02-19", 2],
+    ["2027-02-20", 1],
+  ]);
+  // the guarantee counts a fasting day with two of its meals; the under-eating rule a fully
+  // logged one (three)
+  const days = dayLogs(meals, new Map());
+  assertEquals(
+    days.filter((d) => d.plannedMeals >= PARAMS.guarantee.mealsPerLoggedDay).length,
+    4,
+  );
+  assertEquals(days.filter((d) => d.plannedMeals >= PARAMS.fullyLoggedMeals).length, 1);
+});
+
 Deno.test("guaranteeStart: the plan in force on day 1 and the start weight", () => {
   const plan = (startDate: string, startWeightKg10: number, deficitKcal: number) => ({
     startDate,
@@ -831,6 +865,103 @@ Deno.test("openSlots: no meal logged and not past their window; the evening snac
   assertEquals(openSlots(at("21:31"), TIMES, story), ["evening_snack"], "dinner closed at 21:30");
   assertEquals(openSlots(at("21:30"), TIMES, story), ["dinner", "evening_snack"]);
   assertEquals(openSlots(at("23:00"), TIMES, new Set(["evening_snack"] as const)), []);
+});
+
+// Test times, not official ones: imsak 06:00, iftar 18:00.
+const FAST = { imsak: "06:00", iftar: "18:00" };
+
+Deno.test("Ramadan day (D78): sahur, iftar, evening snack; their times from imsak and iftar", () => {
+  assertEquals(RAMADAN_DAY, ["sahur", "iftar", "evening_snack"]);
+  assertEquals(ramadanMealTimes(FAST), { sahur: "05:15", iftar: "18:00", evening_snack: "20:00" });
+  // ramadan_times rows come as "HH:MM:SS"
+  assertEquals(ramadanMealTimes({ imsak: "05:07:00", iftar: "19:41:00" }), {
+    sahur: "04:22",
+    iftar: "19:41",
+    evening_snack: "21:41",
+  });
+  // no city, or a day outside the table: the stand-ins 05:30 and 18:30
+  assertEquals(PARAMS.ramadanStandIn, { imsak: "05:30", iftar: "18:30" });
+  assertEquals(ramadanMealTimes(null), { sahur: "04:45", iftar: "18:30", evening_snack: "20:30" });
+  // the shares and the reference split stay those of dayPlan
+  assertEquals(dayPlan(2050, true), { iftar: 900, evening_snack: 350, sahur: 800 });
+});
+
+Deno.test("chooseRamadanSlot (D78): sahur until imsak + 30, iftar until iftar + 120, else snack", () => {
+  assertEquals(chooseRamadanSlot(at("03:30"), FAST, none), "sahur");
+  assertEquals(chooseRamadanSlot(at("00:20"), FAST, none), "sahur", "after midnight");
+  assertEquals(chooseRamadanSlot(at("06:30"), FAST, none), "sahur", "imsak + 30");
+  assertEquals(chooseRamadanSlot(at("06:31"), FAST, none), "iftar", "a day without the fast");
+  assertEquals(chooseRamadanSlot(at("11:00"), FAST, new Set(["sahur"] as const)), "iftar");
+  assertEquals(chooseRamadanSlot(at("18:05"), FAST, new Set(["sahur"] as const)), "iftar");
+  assertEquals(chooseRamadanSlot(at("20:00"), FAST, none), "iftar", "iftar + 120");
+  assertEquals(chooseRamadanSlot(at("20:01"), FAST, none), "evening_snack");
+  assertEquals(
+    chooseRamadanSlot(at("18:40"), FAST, new Set(["sahur", "iftar"] as const)),
+    "evening_snack",
+    "iftar already logged",
+  );
+  assertEquals(
+    chooseRamadanSlot(at("04:40"), FAST, new Set(["sahur"] as const)),
+    "sahur",
+    "a second entry before imsak + 30 is the same sahur",
+  );
+  // its budget: what is left of the day (1,250 after an 800 kcal sahur) over sahur, iftar and
+  // the snack by their shares (39 / 100), so iftar keeps its part
+  const afterSahur = openRamadanSlots(at("04:40"), FAST, new Set(["sahur"] as const));
+  assertEquals(afterSahur, ["iftar", "evening_snack"]);
+  assertEquals(mealBudget(2050, 800, afterSahur, "sahur", true), 490);
+  // the stand-ins: imsak 05:30, iftar 18:30
+  assertEquals(chooseRamadanSlot(at("06:00"), null, none), "sahur");
+  assertEquals(chooseRamadanSlot(at("06:01"), null, none), "iftar");
+  assertEquals(chooseRamadanSlot(at("20:31"), null, none), "evening_snack");
+});
+
+Deno.test("openRamadanSlots: in the day's order, not logged, sahur until imsak + 30", () => {
+  assertEquals(openRamadanSlots(at("04:00"), FAST, none), ["sahur", "iftar", "evening_snack"]);
+  assertEquals(openRamadanSlots(at("06:30"), FAST, none), ["sahur", "iftar", "evening_snack"]);
+  assertEquals(openRamadanSlots(at("06:31"), FAST, none), ["iftar", "evening_snack"]);
+  assertEquals(openRamadanSlots(at("17:00"), FAST, new Set(["sahur"] as const)), [
+    "iftar",
+    "evening_snack",
+  ]);
+  assertEquals(openRamadanSlots(at("20:01"), FAST, none), ["evening_snack"], "iftar closed");
+  assertEquals(openRamadanSlots(at("23:00"), FAST, new Set(["evening_snack"] as const)), []);
+  assertEquals(openRamadanSlots(at("06:01"), null, none), ["iftar", "evening_snack"]);
+  // the budgets of a fasting day (mealBudget, ramadan = true)
+  const story = new Set(["sahur"] as const);
+  assertEquals(
+    mealBudget(2050, 800, openRamadanSlots(at("18:00"), FAST, story), "iftar", true),
+    900,
+  );
+  assertEquals(mealBudget(2050, 0, openRamadanSlots(at("17:00"), FAST, none), "iftar", true), 1350);
+  assertEquals(mealBudget(2050, 0, openRamadanSlots(at("04:00"), FAST, none), "sahur", true), 800);
+});
+
+Deno.test("servedIn: the food list's serving slots, and what they allow on a fasting day (D78)", () => {
+  const food = (menu_slots: MealSlot[]) => ({ slug: "test", menu_slots });
+  assert(servedIn(food(["lunch", "dinner"]), "dinner", false));
+  assert(!servedIn(food(["breakfast", "snack"]), "evening_snack", false));
+  assert(!servedIn(food(["lunch", "dinner"]), "iftar", false), "no iftar on a normal day");
+  assert(servedIn(food(["lunch", "dinner"]), "iftar", true));
+  assert(servedIn(food(["dinner"]), "iftar", true));
+  assert(!servedIn(food(["breakfast"]), "iftar", true));
+  assert(servedIn(food(["breakfast"]), "sahur", true));
+  assert(servedIn(food(["lunch", "dinner"]), "sahur", true), "a home dish at sahur");
+  assert(!servedIn(food(["dinner"]), "sahur", true));
+  assert(servedIn(food(["snack"]), "evening_snack", true), "the afternoon snack's foods too");
+  assert(servedIn(food(["evening_snack"]), "evening_snack", true));
+  assert(!servedIn(food(["lunch", "dinner"]), "evening_snack", true));
+  assert(!servedIn(food(["breakfast", "snack"]), "lunch", true), "no lunch on a fasting day");
+  assert(!servedIn(food([]), "iftar", true));
+});
+
+Deno.test("servedIn: iftar also serves PARAMS.ramadanIftarExtras, dates to open the fast (D80)", () => {
+  assertEquals(PARAMS.ramadanIftarExtras, ["hurma"]);
+  const hurma = { slug: "hurma", menu_slots: ["snack", "evening_snack"] as MealSlot[] };
+  assert(servedIn(hurma, "iftar", true));
+  assert(servedIn(hurma, "evening_snack", true));
+  assert(!servedIn(hurma, "sahur", true));
+  assert(!servedIn(hurma, "dinner", false), "a normal day keeps the list's slots");
 });
 
 Deno.test("minutesOf: minutes after midnight", () => {

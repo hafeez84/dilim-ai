@@ -1,13 +1,16 @@
 // The reminders of FR-040 as local notifications on the phone, from profiles.meal_times and
 // profiles.reminders, and the push token (profiles.expo_push_token). Which reminders are due is
-// decided in reminderPlan.ts; this file only hands them to the phone. Nothing is scheduled without
-// the system's permission, which only board 15 asks for (FR-041).
+// decided in reminderPlan.ts; this file only hands them to the phone. In Ramadan mode (FR-110, D78)
+// the plan takes the city's imsak and iftar of the next days. Nothing is scheduled without the
+// system's permission, which only board 15 asks for (FR-041).
 import * as Notifications from 'expo-notifications';
 import { router, type Href } from 'expo-router';
 import { useEffect } from 'react';
 import { getI18n } from 'react-i18next';
 
-import { PRE_MEAL_MINUTES, reminderPlan, type MealTimes, type Reminder, type ReminderKind, type Reminders, type Trigger } from './reminderPlan';
+import { fastTimes } from './ramadan';
+import { DAYS_AHEAD, PRE_MEAL_MINUTES, reminderPlan, type MealTimes, type Reminder, type ReminderKind, type Reminders, type Trigger } from './reminderPlan';
+import { addDays, ramadanMealTimes, RAMADAN_DAY } from './rules';
 import { supabase } from './supabase';
 
 // A reminder that arrives while the app is open still shows.
@@ -46,13 +49,14 @@ function trigger(t: Trigger): Notifications.SchedulableNotificationTriggerInput 
   }
 }
 
-/** The text in the app's language (reminders.json). */
+/** The text in the app's language (reminders.json; the fasting day's meals in ramadan.json). */
 function body(r: Reminder): string {
-  const t = getI18n().getFixedT(null, 'reminders');
+  const ramadan = RAMADAN_DAY.some((slot) => slot === r.slot);
+  const t = getI18n().getFixedT(null, ramadan ? 'ramadan' : 'reminders');
   return t(r.slot ? `notification.${r.kind}.${r.slot}` : `notification.${r.kind}`, { minutes: PRE_MEAL_MINUTES });
 }
 
-type ProfileRow = { meal_times: MealTimes; reminders: Reminders; expo_push_token: string | null };
+type ProfileRow = { meal_times: MealTimes; reminders: Reminders; expo_push_token: string | null; ramadan_mode: boolean; city: string | null };
 
 async function schedule(): Promise<void> {
   const { data } = await supabase.auth.getSession();
@@ -61,11 +65,21 @@ async function schedule(): Promise<void> {
   const { today, now } = phoneClock();
   // Read first: without a connection the reminders already scheduled stay.
   const [profile, meals] = await Promise.all([
-    supabase.from('profiles').select('meal_times, reminders, expo_push_token').eq('id', userId).single().overrideTypes<ProfileRow, { merge: false }>(),
+    supabase.from('profiles').select('meal_times, reminders, expo_push_token, ramadan_mode, city').eq('id', userId).single().overrideTypes<ProfileRow, { merge: false }>(),
     supabase.from('meals').select('slot').eq('local_date', today).overrideTypes<{ slot: string }[], { merge: false }>(),
   ]);
   if (profile.error) throw profile.error;
   if (meals.error) throw meals.error;
+  // Ramadan mode: each day's meal times from the city's imsak and iftar; a day without them gets
+  // no meal reminder (D78).
+  const fast = profile.data.ramadan_mode ? await fastTimes(profile.data.city, today, DAYS_AHEAD) : null;
+  const ramadan = fast
+    ? Array.from({ length: DAYS_AHEAD }, (_, day) => {
+        const date = addDays(today, day);
+        const times = fast.get(date);
+        return { date, times: times ? ramadanMealTimes(times) : null };
+      })
+    : undefined;
 
   await Notifications.cancelAllScheduledNotificationsAsync();
   if (!(await Notifications.getPermissionsAsync()).granted) return;
@@ -75,6 +89,7 @@ async function schedule(): Promise<void> {
     today,
     now,
     loggedToday: meals.data.map((m) => m.slot),
+    ramadan,
   });
   for (const r of plan) {
     await Notifications.scheduleNotificationAsync({

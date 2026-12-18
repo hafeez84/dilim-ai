@@ -45,7 +45,7 @@ export default function AddSheet() {
   const today = useToday(devNow());
   const { preset } = useLocalSearchParams<{ preset?: string }>();
   const board = __DEV__ && preset === 'board';
-  const slot = today ? (today.next?.slot ?? 'evening_snack') : null;
+  const slot = today ? (today.entrySlot ?? today.next?.slot ?? 'evening_snack') : null;
   const [frequent, setFrequent] = useState<FrequentMeal[]>([]);
   const [busy, setBusy] = useState(false);
 

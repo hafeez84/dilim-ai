@@ -141,7 +141,7 @@ export default function SearchScreen() {
   }, [query, lang]);
 
   const n = (value: number) => formatNumber(value, lang);
-  const slot: MealSlot = today?.next?.slot ?? 'evening_snack';
+  const slot: MealSlot = today?.entrySlot ?? today?.next?.slot ?? 'evening_snack';
   // One meal per tap: a second tap while the first is written does nothing.
   const [logging, setLogging] = useState(false);
   const log = (write: () => Promise<void>) => {

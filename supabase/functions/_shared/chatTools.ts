@@ -14,13 +14,22 @@ import {
   MEAL_COLUMNS,
   mealKcal,
   type MealRow,
+  ramadanTimesOf,
   summarize,
   type UserContext,
   waterOf,
 } from "./context.ts";
 import { admin } from "./guard.ts";
-import { daysBetween, type MealTimes, minutesOf, mondayOf, openSlots } from "./rules.ts";
-import { DaySlot } from "./schemas.ts";
+import {
+  daysBetween,
+  type MealTimes,
+  minutesOf,
+  mondayOf,
+  openRamadanSlots,
+  openSlots,
+  RAMADAN_DAY,
+} from "./rules.ts";
+import { DaySlot, MealSlot } from "./schemas.ts";
 import type { Language } from "./templates.ts";
 
 /** The buttons an answer may carry (chat_messages.action). */
@@ -68,7 +77,16 @@ async function sha256(text: string): Promise<string> {
   return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-const SLOT_ORDER: readonly string[] = DaySlot.options;
+/** The meals of a day in the order they are eaten, the normal day's and the fasting day's. */
+const SLOT_ORDER: readonly string[] = [
+  "sahur",
+  "breakfast",
+  "lunch",
+  "snack",
+  "iftar",
+  "dinner",
+  "evening_snack",
+];
 
 interface MenuMealRow {
   slot: string;
@@ -112,12 +130,17 @@ async function menuOf(userId: string, date: string): Promise<object> {
   };
 }
 
-/** The main dish of the day's menu breakfast (its item with the most protein, as menuCheck.ts
- * mainDish), for the morning greeting (FR-043, board 25: "Kahvaltıda menemen var."), or null. */
-export async function menuBreakfast(userId: string, date: string): Promise<string | null> {
-  const breakfast = (await menuMealsOf(userId, date))?.meals.find((m) => m.slot === "breakfast");
-  if (!breakfast?.items.length) return null;
-  return breakfast.items.reduce((best, i) => (i.protein_g > best.protein_g ? i : best)).name;
+/** The main dish of the day's menu breakfast, or of its sahur on a fasting day (its item with the
+ * most protein, as menuCheck.ts mainDish), for the morning greeting (FR-043, board 25: "Kahvaltıda
+ * menemen var."; D80), or null. */
+export async function menuMainDish(
+  userId: string,
+  date: string,
+  slot: "breakfast" | "sahur",
+): Promise<string | null> {
+  const meal = (await menuMealsOf(userId, date))?.meals.find((m) => m.slot === slot);
+  if (!meal?.items.length) return null;
+  return meal.items.reduce((best, i) => (i.protein_g > best.protein_g ? i : best)).name;
 }
 
 /**
@@ -216,23 +239,31 @@ export function chatTools(userId: string, localTime: string, context: UserContex
           admin().from("weigh_ins").select("local_date, weight_kg").eq("user_id", userId)
             .gte("local_date", from).lte("local_date", to).order("local_date")
             .overrideTypes<{ local_date: string; weight_kg: number }[], { merge: false }>(),
-          admin().from("profiles").select("meal_times").eq("id", userId)
-            .single<{ meal_times: MealTimes }>(),
+          admin().from("profiles").select("meal_times, ramadan_mode, city").eq("id", userId)
+            .single<{ meal_times: MealTimes; ramadan_mode: boolean; city: string | null }>(),
         ]);
         for (const q of [mealsQ, totalsQ, planQ, weighInsQ, profileQ]) if (q.error) throw q.error;
         const kcal = new Map(totalsQ.data!.map((t) => [t.local_date, t.kcal]));
         // A plan changed at a weigh-in starts that day; the days count from the first plan (D51).
         const plan = planQ.data!.find((p) => p.active);
         if (!plan) throw new Error("no active plan");
-        const first = { start_date: planQ.data![0]!.start_date, target_kcal: plan.target_kcal };
+        const { meal_times: times, ramadan_mode: ramadan, city } = profileQ.data!;
+        const first = {
+          start_date: planQ.data![0]!.start_date,
+          target_kcal: plan.target_kcal,
+          ramadan,
+        };
         // Today's meals still to come are not missed yet (finding 6 of the evaluation sets).
         const logged = new Set(
           mealsQ.data!.filter((m) => m.local_date === today).map((m) => m.slot),
         );
+        const now = minutesOf(localTime.slice(11, 16));
         const open = to === today
           ? {
             date: today,
-            slots: openSlots(minutesOf(localTime.slice(11, 16)), profileQ.data!.meal_times, logged),
+            slots: ramadan
+              ? openRamadanSlots(now, city ? await ramadanTimesOf(city, today) : null, logged)
+              : openSlots(now, times, logged),
           }
           : null;
         return JSON.stringify({
@@ -303,13 +334,19 @@ export function chatTools(userId: string, localTime: string, context: UserContex
         {
           slot: {
             type: "string",
-            enum: DaySlot.options,
-            description: "The meal of today.",
+            // One definition for every user, so the cached prefix is the same (D78).
+            enum: MealSlot.options,
+            description:
+              "The meal of today: breakfast, lunch, snack, dinner or evening_snack; when the context's profile.ramadan is true, sahur, iftar or evening_snack.",
           },
         },
       ),
       run: async (input) => {
-        const { slot } = parse(z.strictObject({ slot: DaySlot }), input);
+        const { slot } = parse(z.strictObject({ slot: MealSlot }), input);
+        const slots: readonly string[] = context.profile.ramadan ? RAMADAN_DAY : DaySlot.options;
+        if (!slots.includes(slot)) {
+          throw new Error(`invalid input: ${slot} is not a meal of this user's day`);
+        }
         const day = slot === context.today.next_meal.slot
           ? context
           : await buildUserContext(userId, localTime, slot);
