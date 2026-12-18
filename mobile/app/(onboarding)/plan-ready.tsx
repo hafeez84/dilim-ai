@@ -44,7 +44,7 @@ export default function PlanReadyScreen() {
   const keep = option.pace === 'keep';
   const weight = answers.weightKg10 ?? 0;
   const target = answers.targetKg10 ?? weight;
-  const { protein, carbs, fat } = macros(option.kcal, (keep ? weight : target) / 10);
+  const { protein, carbs, fat } = macros(option.kcal, (keep ? weight : target) / 10, answers.healthConditions);
   const number = (n: number) => formatNumber(n, lang);
   const highlight = { hl: <Text style={styles.accent} /> };
   const list = keep ? steps.map((s) => ({ icon: 'checkCircle' as const, text: s.text === 'plan.weigh' ? 'plan.weighKeep' : s.text })) : steps;

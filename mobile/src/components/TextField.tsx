@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View, type TextInputInstance, type TextInputProps } from 'react-native';
 
 import { Icon } from '@/components/Icon';
@@ -91,6 +91,8 @@ type NumberStepperProps = {
   /** "1 cm azalt", "1 cm artır" */
   decreaseLabel: string;
   increaseLabel: string;
+  /** A line under the number, between the buttons (board 35: "Geçen haftadan 0,6 kg az"). */
+  below?: ReactNode;
 };
 
 /**
@@ -98,7 +100,7 @@ type NumberStepperProps = {
  * so a far-away value can be typed instead of pressed step by step.
  */
 export function NumberStepper(props: NumberStepperProps) {
-  const { value, onChange, step, min, max, decimals, unit, lang, label, decreaseLabel, increaseLabel } = props;
+  const { value, onChange, step, min, max, decimals, unit, lang, label, decreaseLabel, increaseLabel, below } = props;
   const input = useRef<TextInputInstance>(null);
   const [draft, setDraft] = useState<string | null>(null);
 
@@ -128,44 +130,55 @@ export function NumberStepper(props: NumberStepperProps) {
     set(value + delta);
   };
 
+  const number = (
+    <Pressable
+      onPress={() => input.current?.focus()}
+      accessible
+      accessibilityRole="adjustable"
+      accessibilityLabel={label}
+      accessibilityValue={{ text: `${formatted} ${unit}` }}
+      accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }, { name: 'activate' }]}
+      onAccessibilityAction={(e) => {
+        if (e.nativeEvent.actionName === 'increment') nudge(step);
+        if (e.nativeEvent.actionName === 'decrement') nudge(-step);
+        if (e.nativeEvent.actionName === 'activate') input.current?.focus();
+      }}
+      style={styles.number}
+    >
+      {/* 72 points is already larger than the largest accessibility text size. */}
+      <Text style={styles.bigNumber} maxFontSizeMultiplier={1} numberOfLines={1}>
+        {draft ?? formatted}
+      </Text>
+      <Text style={styles.bigUnit} maxFontSizeMultiplier={1.5}>
+        {unit}
+      </Text>
+      <TextInput
+        ref={input}
+        value={draft ?? formatted}
+        onChangeText={type}
+        onBlur={commit}
+        onSubmitEditing={commit}
+        keyboardType={decimals > 0 ? 'decimal-pad' : 'number-pad'}
+        keyboardAppearance="dark"
+        selectTextOnFocus
+        caretHidden
+        accessible={false}
+        style={styles.hidden}
+      />
+    </Pressable>
+  );
+
   return (
     <View style={styles.stepper}>
       <StepButton icon="minus" label={decreaseLabel} onPress={() => nudge(-step)} />
-      <Pressable
-        onPress={() => input.current?.focus()}
-        accessible
-        accessibilityRole="adjustable"
-        accessibilityLabel={label}
-        accessibilityValue={{ text: `${formatted} ${unit}` }}
-        accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }, { name: 'activate' }]}
-        onAccessibilityAction={(e) => {
-          if (e.nativeEvent.actionName === 'increment') nudge(step);
-          if (e.nativeEvent.actionName === 'decrement') nudge(-step);
-          if (e.nativeEvent.actionName === 'activate') input.current?.focus();
-        }}
-        style={styles.number}
-      >
-        {/* 72 points is already larger than the largest accessibility text size. */}
-        <Text style={styles.bigNumber} maxFontSizeMultiplier={1} numberOfLines={1}>
-          {draft ?? formatted}
-        </Text>
-        <Text style={styles.bigUnit} maxFontSizeMultiplier={1.5}>
-          {unit}
-        </Text>
-        <TextInput
-          ref={input}
-          value={draft ?? formatted}
-          onChangeText={type}
-          onBlur={commit}
-          onSubmitEditing={commit}
-          keyboardType={decimals > 0 ? 'decimal-pad' : 'number-pad'}
-          keyboardAppearance="dark"
-          selectTextOnFocus
-          caretHidden
-          accessible={false}
-          style={styles.hidden}
-        />
-      </Pressable>
+      {below === undefined ? (
+        number
+      ) : (
+        <View style={styles.middle}>
+          {number}
+          {below}
+        </View>
+      )}
       <StepButton icon="plus" label={increaseLabel} onPress={() => nudge(step)} />
     </View>
   );
@@ -269,6 +282,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     backgroundColor: colors.card,
   },
+  middle: { flexShrink: 1, alignItems: 'center', gap: space.md },
   number: { flexShrink: 1, flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', gap: space.md },
   bigNumber: { ...bigNumber, flexShrink: 1, color: colors.text },
   bigUnit: { ...bigUnit, color: colors.textMuted },

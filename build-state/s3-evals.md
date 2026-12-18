@@ -1,23 +1,25 @@
-# s3-evals (T078): evaluation sets advice, safety, chat
+# s3-evals: T078 (reported, accepted) + follow-up package Parts A and B (done, reported)
 
-Owner of: `evals/**` only (+ this file).
+## T078 (accepted)
+- evals/user.ts, advice.ts, safety.ts, chat.ts, run.ts; data advice/set.json, safety/cases.json (44), chat/cases.json (30), safety/rubric.md; READMEs; tests
 
-## Done
-- read brief, HARNESS, decisions, agent.md
+## Follow-up Part A (done)
+- A1 mealBudget upper limit roundTo 10 (D53): rules.ts; rules.test (980, 260, property: multiple of 10)
+- A2 validateAdvice `below_fit` (D53), checked last so the older reasons keep their order; meal-advice falls back as for any refusal (test step failed without, passes with); advice set counts it in by_check
+- A3 macros(kcal, kg, conditions = []) 0.8 g/kg with heart_kidney (D54, PARAMS.proteinGPerKgHeartKidney); rules_check.py mirror + assert (65, 295, 68); callers: onboarding-complete (+test step), weigh-in macros call (+test step), mobile/app/(onboarding)/plan-ready.tsx (the macros line only), evals/user.ts; prompt line in prompts/system.ts (restricted line); safety s09 uses new check no_more_protein + judge criterion
+- A4 exports: context.ts ageOn, contextFrom(rows, localTime, slot) + ContextRows + row types (buildUserContext = fetch + contextFrom; test); templates.ts GRADING (dislikeNote kept); meal-advice resolve; evals use all three (copies removed)
 
-## Now
-- reading evals/run.ts and the shared modules
+## Follow-up Part B (done)
+- finding 6: summarize(..., open) skips today's still-open slots; get_summary passes open when `to` is today (reads profiles.meal_times); tests: context.test unit, chat.test step
+- finding 8: search_foods fetches every match, sorts (own first, shortest name), then takes 5 (ponytail note: move to SQL when barcode products grow the list); chat.test step (own food first, then the 4 shortest of >20 matches)
+- chat/handler.ts exports sentenceFilter(known, {shown, removed}); handler uses it; chat.test unit test; evals/user.ts uses it
+- weigh-in: Call returns the HTTP status; menu rebuild 400 = nothing to rebuild (quiet), other failures logged; test step via `call` (400: no log, 500: one log)
 
-## Left
-- advice set (20x20), safety set (>=40), chat set (30), runner extension, tests, READMEs
-- checks: deno check/lint/fmt/test on evals/, one dry run per set
-
-## Decided
-
-## Commands
+## Commands (all green 18 Dec 03:00)
 ```sh
-deno check --config supabase/functions/deno.json evals/
-deno lint evals/
-deno fmt --check --config supabase/functions/deno.json evals/
+bash scripts/check.sh
+deno test -A --config supabase/functions/deno.json supabase/tests/functions/meal-advice.test.ts supabase/tests/functions/onboarding-complete.test.ts supabase/tests/functions/weigh-in.test.ts supabase/tests/functions/chat.test.ts
+deno test -A --config supabase/functions/deno.json supabase/tests/functions/menu.test.ts supabase/tests/functions/review.test.ts supabase/tests/functions/push-jobs.test.ts supabase/tests/fixtures.test.ts
 deno test -A --config supabase/functions/deno.json evals/
+deno run -A --config supabase/functions/deno.json evals/run.ts advice --dry-run   # also safety, chat
 ```

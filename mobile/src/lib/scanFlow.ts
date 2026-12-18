@@ -46,6 +46,9 @@ type Scan = {
   recognisedAs: Record<string, string>;
   /** The meal logged from this advice: logging again replaces it. */
   mealId?: string;
+  /** The menu meal the photo is taken for ("Yerken tabağı çek", board 33): the advice is asked
+   * for its slot (null: the server picks one by the clock) and the meal logged is linked to it. */
+  menu?: { id: string; slot: string | null };
 };
 
 let scan: Scan | null = null;
@@ -69,10 +72,14 @@ function now(): string {
   return nowOverride ? `${nowOverride}:00+03:00` : localTime(new Date());
 }
 
-/** Closes the flow onto Today (in development keeping the clock Today was opened with). */
+/** Closes the flow onto Today (in development keeping the clock Today was opened with), wherever
+ * it was started: closing the screens stops at the tabs on the tab they were on (the menu, for a
+ * photo of a menu meal), so the Today tab is chosen after. */
 export function backToToday() {
   const at = devNow();
-  router.dismissTo(at ? { pathname: '/', params: { now: at } } : '/');
+  const today = at ? { pathname: '/' as const, params: { now: at } } : '/';
+  router.dismissTo(today);
+  router.navigate(today);
 }
 
 /** The photo as it is sent: at most 1,568 pixels on the long edge, JPEG, base64. */
@@ -87,8 +94,8 @@ export async function preparePhoto(uri: string, width: number, height: number): 
   return base64;
 }
 
-export function startScan(image: string, stubCase?: string) {
-  scan = { image, takenAt: now(), stubCase, recognisedAs: {} };
+export function startScan(image: string, stubCase?: string, menu?: Scan['menu']) {
+  scan = { image, takenAt: now(), stubCase, recognisedAs: {}, menu };
 }
 
 /** Development only (`?preset=board`): the boards' scan, so each screen can be laid beside its
@@ -205,7 +212,7 @@ export async function analyse(): Promise<Next> {
     {
       kind: 'plate',
       image: { media_type: 'image/jpeg', data: s.image },
-      slot: null,
+      slot: s.menu?.slot ?? null,
       local_time: s.takenAt,
       ...(s.answers ? { answers: s.answers } : {}),
     },
@@ -274,7 +281,7 @@ export async function logMeal(eaten: EatenAs, lang: Lang): Promise<OverTarget | 
   s.mealId = undefined;
   const meal = await supabase
     .from('meals')
-    .insert({ ...mealRecord(advice, eaten), user_id: user, local_date: date, eaten_at: s.takenAt })
+    .insert({ ...mealRecord(advice, eaten), user_id: user, local_date: date, eaten_at: s.takenAt, menu_meal_id: s.menu?.id ?? null })
     .select('id')
     .single()
     .overrideTypes<{ id: string }, { merge: false }>();
