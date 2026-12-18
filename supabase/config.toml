@@ -463,6 +463,11 @@ import_map = "./functions/deno.json"
 verify_jwt = true
 import_map = "./functions/deno.json"
 
+# Called every three hours by the cron job weather with the cron secret (guard.ts checks it).
+[functions.weather-refresh]
+verify_jwt = false
+import_map = "./functions/deno.json"
+
 [analytics]
 enabled = true
 port = 54327

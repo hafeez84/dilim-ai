@@ -1,0 +1,43 @@
+{
+  "title": "Theme",
+  "auto": "Automatic by season and weather",
+  "today": "Today: {{season}}",
+  "todayWeather": "Today: {{season}}, {{weather}}",
+  "weather": "{{temp}}° {{condition}}",
+  "dateLine": "{{date}} · {{weather}}",
+  "conditions": {
+    "clear": "sunny",
+    "cloudy": "cloudy",
+    "rain": "rainy",
+    "snow": "snowy"
+  },
+  "seasons": {
+    "spring": {
+      "name": "Spring",
+      "detail": "Blossoms and rain"
+    },
+    "summer": {
+      "name": "Summer",
+      "detail": "Sun"
+    },
+    "autumn": {
+      "name": "Autumn",
+      "detail": "Leaves and wind"
+    },
+    "winter": {
+      "name": "Winter",
+      "detail": "Snow"
+    }
+  },
+  "city": "Weather city",
+  "useLocation": "Use my location",
+  "motion": "Let snow and rain move",
+  "note": "The theme changes how the Today screen looks. Buttons and colours stay the same in every theme.",
+  "close": "Close",
+  "first": {
+    "heat": "It's {{temp}}°, drink {{glasses}} extra glasses of water today.",
+    "rain": "A rainy evening: starting with soup is a good idea.",
+    "autumn": "Courgettes and leeks are in season, I've added them to your menu.",
+    "body": "{{first}} Snap your plate before you eat, your budget is {{budget}} kcal."
+  }
+}
