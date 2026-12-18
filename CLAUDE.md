@@ -93,12 +93,12 @@ reference only.
 - **Commit and push every finished piece of work** (standing instruction, 17 December 2026) to
   the private repository `github.com/hafeez84/dilim-ai`, branch `main`. The local folder stays
   the working copy. Nothing goes to any other cloud service, with one exception the owner
-  ordered: between 50% and 70% of the weekly usage limit, code is written through `opencode`
-  with its free models, whose providers then receive the code and documents they work on.
-- **Usage rule** (17 December 2026): under 50% of the weekly limit Opus builders write the code;
-  from 50% to 70% opencode's free models write it and Claude (Fable or Opus) only reviews and
-  verifies; over 70% everything stops. `python3 scripts/usage.py` says which band applies;
-  `HARNESS.md` has the procedure.
+  ordered: cheap and easy code is written through `opencode` with its free models, whose
+  providers then receive the code and documents they work on.
+- **Usage rule** (18 December 2026, replacing the day before's): Fable orchestrates; cheap and
+  easy code goes to opencode's free models, harder code to Opus builders; work pauses when the
+  five-hour session reaches 60% and stops when the week reaches 80%. `python3 scripts/usage.py`
+  says which applies; `HARNESS.md` has the procedure.
 - `hafeez84` is the owner's personal GitHub account. This machine's default `gh` account is a
   work account and must not be used for this project. Pushing works over SSH (the default key
   is the personal one); for `gh` commands prefix `GH_TOKEN=$(gh auth token --user hafeez84)`.
@@ -148,8 +148,7 @@ reference only.
 
 Continue the build with the harness at the first unticked task of
 `specs/001-ai-dietitian-app/tasks.md` (stories 10 to 13: Ramadan mode, health data, groups, widget
-and invitations; then the polish phase). The week's usage passed 50% on 18 December 2026, so by
-the owner's rule the code is now written through opencode's free models and Claude reviews. T127 (story 7 in both stores' test
+and invitations; then the polish phase), under the usage rule above. T127 (story 7 in both stores' test
 environments) waits for the store accounts. Apple and
 Google developer accounts, a RevenueCat account and an Anthropic key are needed before the
 parts that depend on them can be tested for real.

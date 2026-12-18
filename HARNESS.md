@@ -71,20 +71,21 @@ Work must be resumable at any moment, also after an abrupt stop:
   `wip/snapshot` without touching `main`, each snapshot on top of the last, so none is
   overwritten. It runs every ten minutes while builders work, and once more before stopping.
 
-The owner's usage rule (17 December 2026), read with `python3 scripts/usage.py`:
+The owner's usage rule (18 December 2026; it replaces the 50% and 70% bands of the day before),
+read with `python3 scripts/usage.py`:
 
-| Weekly usage | Band | Who writes code | Who decides, reviews and verifies |
-|---|---|---|---|
-| under 50% | `opus` | Opus builders, as described above | the architect (Fable) |
-| 50% to 70% | `free` | opencode with a free model: `scripts/free-builder.sh <package>` | Fable or Opus, and nothing else is spent on Claude |
-| over 70% | `stop` | nobody | full stop |
+| Reading | Band | What it means |
+|---|---|---|
+| week under 80%, session under 60% | `work` | The architect (Fable) orchestrates. Cheap and easy code goes to opencode's free models (`scripts/free-builder.sh <package>`), so the session lasts; code that is hard, touches safety or money, or needs the simulator goes to Opus builders, few at a time |
+| the five-hour session at 60% or more | `pause` | Nothing new is started; running work finishes its step; state is saved and reported. Work continues in the next session |
+| the week at 80% or more | `stop` | Full stop |
 
 The figure comes from `build-state/usage.json`, written every 30 seconds by the status line
 script `scripts/usage-statusline.py`. The architect reads it before starting a package and at
 every hand-back. `unknown` (no fresh figure) is treated as a reason to ask the owner, not as
 permission to carry on with large packages.
 
-In the `free` band a package runs like this: the architect writes the brief to
+A package given to a free builder runs like this: the architect writes the brief to
 `build-state/<package>.brief.md` (tasks, files owned, checks, what is left); the free builder
 works from it and keeps `build-state/<package>.md` like any builder; when it stops, the
 architect or an Opus reviewer reads the whole diff, runs `scripts/check.sh`, compares screens
@@ -94,8 +95,8 @@ denies the free builder commits, pushes, resets, database resets and deploys; `A
 it the same standing brief as the Opus builders.
 
 Crossing a line while builders run: they finish the step they are in and update their notes;
-the snapshot is pushed; `STATE.md` is brought up to date; over 70% the architect reports and
-stops, between 50% and 70% the rest of the package is handed to a free builder.
+the snapshot is pushed; `STATE.md` is brought up to date; the architect reports and stops
+starting work (session at 60%) or stops altogether (week at 80%).
 
 The five-hour session limit is separate: when it runs out, every Claude agent pauses until it
 resets, and nothing can drive the free builders either. Work continues from the notes.
