@@ -152,7 +152,8 @@ Deno.test("meal-advice", async (t) => {
         assertEquals(referenceModel.sent.length, 1);
         const { model, system, messages } = referenceModel.sent[0]!;
         assertEquals(model, "claude-haiku-5-5");
-        const { data: foods } = await admin.from("foods").select("slug").is("owner_id", null);
+        const { data: foods } = await admin.from("foods").select("slug").is("owner_id", null)
+          .not("slug", "is", null); // the food list; barcode products have no slug
         assertEquals(system.length, 2);
         assertEquals(system[0], {
           type: "text",

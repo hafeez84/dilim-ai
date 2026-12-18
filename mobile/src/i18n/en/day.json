@@ -1,0 +1,47 @@
+{
+  "back": "Back",
+  "title": "Day details",
+  "score": "Health score",
+  "outOf": "/ 10",
+  "scoreLabel": "Health score {{score}} out of 10",
+  "praise": {
+    "protein": "Your protein balance is good.",
+    "fibre": "Your fibre balance is good.",
+    "vegFruit": "Your vegetable and fruit balance is good.",
+    "sugar": "Your sugar is under the limit.",
+    "sodium": "Your sodium is under the limit."
+  },
+  "suggest": {
+    "protein": "Add some protein this evening and your score goes up.",
+    "fibre": "Add pulses or whole grains this evening and your score goes up.",
+    "vegFruit": "Add vegetables this evening and your score goes up.",
+    "sugar": "Cut back on sugary foods tomorrow and your score goes up.",
+    "sodium": "Cut back on salty foods tomorrow and your score goes up."
+  },
+  "suggestTomorrow": {
+    "protein": "Add protein to every meal tomorrow and your score goes up.",
+    "fibre": "Add pulses or whole grains tomorrow and your score goes up.",
+    "vegFruit": "Add vegetables and fruit tomorrow and your score goes up."
+  },
+  "fibre": "Fibre",
+  "sugar": "Sugar",
+  "sodium": "Sodium",
+  "grams": "{{value}} g",
+  "mg": "{{value}} mg",
+  "fibreGoal": "goal {{value}} g",
+  "sugarLimit": "limit {{value}} g",
+  "sodiumLimit": "limit {{value}} mg",
+  "water": "Water",
+  "waterLine": "{{count}} / {{goal}} glasses · {{ml}} ml",
+  "addWater": "Add water",
+  "movement": "Movement",
+  "steps": "{{value}} steps",
+  "noMovement": "No movement yet",
+  "exercise": {
+    "walk": "{{count}} min walking",
+    "run": "{{count}} min running",
+    "weights": "{{count}} min weights",
+    "other": "{{count}} min exercise"
+  },
+  "addExercise": "Add exercise"
+}

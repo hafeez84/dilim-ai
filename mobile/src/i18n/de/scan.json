@@ -109,5 +109,17 @@
     "none": "Nichts tun",
     "noneNote": "{{kcal}} kcal bringen deinen Wochenplan nicht durcheinander",
     "ok": "OK"
+  },
+  "barcode": {
+    "title": "Barcode scannen",
+    "hint": "Richte den Barcode im Rahmen aus",
+    "reading": "Barcode wird gelesen",
+    "failed": "Ich konnte ihn gerade nicht lesen. Versuch es noch einmal.",
+    "search": "Kein Barcode? Such das Essen"
+  },
+  "label": {
+    "hint": "Die Nährwerttabelle sollte im Bild sein",
+    "unknown": "Diesen Barcode kenne ich nicht. Fotografiere das Etikett.",
+    "manual": "Von Hand eintragen"
   }
 }

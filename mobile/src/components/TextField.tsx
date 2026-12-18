@@ -9,20 +9,28 @@ import { colors, fontFamily, radius, size, space, typography } from '@/theme/tok
 const INPUT_HEIGHT = 56; // board 71
 const BOX_HEIGHT = 60; // select boxes (board 04) and code boxes (board 72)
 const inputText = { fontFamily: fontFamily[500], fontSize: 17 }; // board 71
+const INPUT_HEIGHT_SMALL = 52; // board 50
+const inputTextSmall = { fontFamily: fontFamily[500], fontSize: 16 }; // board 50
 const selectText = { fontFamily: fontFamily[600], fontSize: 20, lineHeight: 24 }; // board 04
 const codeDigit = { fontFamily: fontFamily[700], fontSize: 24, lineHeight: 29 }; // board 72
 const bigNumber = { fontFamily: fontFamily[700], fontSize: 72, lineHeight: 72, letterSpacing: -2.88 }; // boards 05, 06, 08
 const bigUnit = { fontFamily: fontFamily[600], fontSize: 20, lineHeight: 28 }; // boards 05, 06, 08
 const CODE_LENGTH = 6;
 
-type TextFieldProps = Omit<TextInputProps, 'style' | 'placeholderTextColor'> & { label: string };
+type TextFieldProps = Omit<TextInputProps, 'style' | 'placeholderTextColor'> & {
+  label: string;
+  /** The label's colour: the macro colours on board 50; grey otherwise. */
+  labelColor?: string;
+  /** 52 points high with 16/500 text (board 50). */
+  small?: boolean;
+};
 
 /** Label above a 56-point field with a lime border while focused (board 71). */
-export function TextField({ label, onFocus, onBlur, ...input }: TextFieldProps) {
+export function TextField({ label, labelColor, small = false, onFocus, onBlur, ...input }: TextFieldProps) {
   const [focused, setFocused] = useState(false);
   return (
     <View style={styles.field}>
-      <Text style={styles.label} importantForAccessibility="no" accessibilityElementsHidden>
+      <Text style={[styles.label, labelColor !== undefined && { color: labelColor }]} importantForAccessibility="no" accessibilityElementsHidden>
         {label}
       </Text>
       <TextInput
@@ -40,7 +48,7 @@ export function TextField({ label, onFocus, onBlur, ...input }: TextFieldProps) 
         selectionColor={colors.accent}
         cursorColor={colors.accent}
         keyboardAppearance="dark"
-        style={[styles.input, focused && styles.focused]}
+        style={[styles.input, small && styles.inputSmall, focused && styles.focused]}
       />
     </View>
   );
@@ -256,6 +264,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     color: colors.text,
   },
+  inputSmall: { ...inputTextSmall, minHeight: INPUT_HEIGHT_SMALL },
   focused: { borderWidth: size.borderSelected, borderColor: colors.accent },
   select: {
     flexDirection: 'row',

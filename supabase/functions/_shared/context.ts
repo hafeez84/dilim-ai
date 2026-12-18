@@ -10,11 +10,15 @@ import {
   addDays,
   adherence,
   aheadKg,
+  chooseSlot,
   type DayLog,
   dayPlan,
   daysBetween,
   mealBudget,
   type MealSlot,
+  type MealTimes,
+  minutesOf,
+  openSlots,
   type Pace,
   paceForDeficit,
   PARAMS,
@@ -26,55 +30,11 @@ import {
 import type { DaySlot } from "./schemas.ts";
 import type { Language } from "./templates.ts";
 
-/** profiles.meal_times. */
-export interface MealTimes {
-  breakfast: string;
-  lunch: string;
-  snack: string;
-  dinner: string;
-}
+// The slot rules (FR-030) live in rules.ts; re-exported for evals/menus.ts and evals/user.ts,
+// which still import them from here.
+export { chooseSlot, type MealTimes, minutesOf, openSlots } from "./rules.ts";
 
-/** The slots of the day in their order; the evening snack has no time of its own. */
-const DAY: readonly DaySlot[] = ["breakfast", "lunch", "snack", "dinner", "evening_snack"];
-const WINDOW = PARAMS.slotOpenMinutes;
 const WEEKDAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
-
-/** Minutes after midnight of "HH:MM". */
-export const minutesOf = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
-
-function timeOf(slot: DaySlot, times: MealTimes): number | null {
-  return slot === "evening_snack" ? null : minutesOf(times[slot]);
-}
-
-/** The slots that share what is left of the day (rules.md, mealBudget): no meal logged and not
- * more than 120 minutes past their time. The evening snack stays open until it is logged. */
-export function openSlots(
-  now: number,
-  times: MealTimes,
-  logged: ReadonlySet<MealSlot>,
-): DaySlot[] {
-  return DAY.filter((slot) => {
-    const time = timeOf(slot, times);
-    return !logged.has(slot) && (time === null || now <= time + WINDOW);
-  });
-}
-
-/** FR-030: the open planned meal nearest in time when one is within 120 minutes of now;
- * otherwise a snack: the afternoon snack before dinner time while it has no meal, else the
- * evening snack. `now` is minutes after midnight. */
-export function chooseSlot(now: number, times: MealTimes, logged: ReadonlySet<MealSlot>): DaySlot {
-  let nearest: { slot: DaySlot; distance: number } | null = null;
-  for (const slot of openSlots(now, times, logged)) {
-    const time = timeOf(slot, times);
-    if (time === null) continue;
-    const distance = Math.abs(now - time);
-    if (distance <= WINDOW && (nearest === null || distance < nearest.distance)) {
-      nearest = { slot, distance };
-    }
-  }
-  if (nearest) return nearest.slot;
-  return !logged.has("snack") && now < minutesOf(times.dinner) ? "snack" : "evening_snack";
-}
 
 export interface UserContext {
   now: { local_time: string; weekday: string; language: Language; season: string };

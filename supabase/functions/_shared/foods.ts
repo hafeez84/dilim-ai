@@ -1,7 +1,8 @@
-// The shared food list (table foods, seeded from data/foods/foods_tr.csv) as the server uses it:
-// prompt lines for the plate route (contracts/agent.md, Prompt layout and caching), lookup of the
-// id the model names, nutrition scaled by grams and the range checks on the model's estimates
-// (agent.md, PlateAnalysis, steps 2 and 3). The list is read once per function instance.
+// The shared food list (table foods, seeded from data/foods/foods_tr.csv: the shared rows with a
+// slug; products stored by the barcode lookup have none and are not part of it) as the server
+// uses it: prompt lines for the plate route (contracts/agent.md, Prompt layout and caching),
+// lookup of the id the model names, nutrition scaled by grams and the range checks on the model's
+// estimates (agent.md, PlateAnalysis, steps 2 and 3). The list is read once per function instance.
 
 import { admin } from "./guard.ts";
 import { type FoodCategory, roundTo } from "./rules.ts";
@@ -114,12 +115,12 @@ export interface FoodList {
 
 let list: Promise<FoodList> | undefined;
 
-/** The shared list (owner_id null), read once per function instance; a failed read is retried
- * by the next call. */
+/** The shared list (owner_id null, with a slug), read once per function instance; a failed read
+ * is retried by the next call. */
 export function foodList(): Promise<FoodList> {
   return list ??= (async () => {
     const { data, error } = await admin().from("foods").select(COLUMNS).is("owner_id", null)
-      .overrideTypes<Food[], { merge: false }>();
+      .not("slug", "is", null).overrideTypes<Food[], { merge: false }>();
     if (error) throw error;
     return { index: indexFoods(data), lines: promptLines(data) };
   })().catch((err) => {
