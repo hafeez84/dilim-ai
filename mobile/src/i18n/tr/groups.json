@@ -1,0 +1,15 @@
+{
+  "title": "Gruplar",
+  "subtitle": "Aynı hedefe yürüyenlerle birlikte ol.",
+  "join": "Katıl",
+  "member": "Üyesin",
+  "create": "Arkadaşlarınla özel grup kur",
+  "blockedLink": "Engellediklerim",
+  "blocked": {
+    "title": "Engellediklerim",
+    "subtitle": "Engellediğin kişilerin paylaşımlarını ve yorumlarını görmezsin.",
+    "unblock": "Engeli kaldır",
+    "empty": "Engellediğin kimse yok.",
+    "noName": "İsimsiz"
+  }
+}

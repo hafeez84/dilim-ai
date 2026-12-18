@@ -127,6 +127,9 @@ function Routes() {
           <Stack.Screen name="target-reached" options={{ gestureEnabled: false }} />
           <Stack.Screen name="badges" />
           <Stack.Screen name="weight-history" />
+          {/* Story 12: the groups (board 67) and the people blocked (board 98). */}
+          <Stack.Screen name="groups/index" />
+          <Stack.Screen name="groups/blocked" />
           {/* The menu builder's: exclusions (board 12) and a menu meal (board 33). */}
           <Stack.Screen name="setup/exclusions" />
           <Stack.Screen name="menu/[mealId]" />
