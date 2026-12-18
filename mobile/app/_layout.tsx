@@ -95,8 +95,8 @@ function Routes() {
         <Stack.Protected guard={planSaved}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="scan" options={{ presentation: 'fullScreenModal' }} />
-          {/* Board 39 slides up over Today, which stays visible behind it. */}
-          <Stack.Screen name="add" options={{ presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }} />
+          {/* Board 39 slides up over Today. */}
+          <Stack.Screen name="add" options={sheet} />
           <Stack.Screen name="meal/[id]" />
           {/* Reminders (board 58) and the questions asked later (FR-161: boards 15, 13, 11). */}
           <Stack.Screen name="profile/reminders" />
@@ -114,6 +114,16 @@ function Routes() {
           {/* The menu builder's: exclusions (board 12) and a menu meal (board 33). */}
           <Stack.Screen name="setup/exclusions" />
           <Stack.Screen name="menu/[mealId]" />
+          {/* Story 6. Food search and a food (boards 47 to 49, 101); barcode and product (45, 46)
+              are screens of the scan stack above. Manual entry (50), voice (51, a sheet), exercise
+              (52), water (53, a sheet) and the day's details (54). */}
+          <Stack.Screen name="food/search" />
+          <Stack.Screen name="food/[id]" />
+          <Stack.Screen name="food/manual" />
+          <Stack.Screen name="food/voice" options={sheet} />
+          <Stack.Screen name="exercise" />
+          <Stack.Screen name="water" options={sheet} />
+          <Stack.Screen name="day/[date]" />
         </Stack.Protected>
       </Stack>
       {(queued || storedSession.offline) && (
@@ -137,5 +147,8 @@ function useStoredSessionOffline(signedOut: boolean) {
   }, [signedOut, retry]);
   return { offline: signedOut && offline, retry };
 }
+
+/** A sheet slides up over the screen it was opened from, which stays visible behind it (boards 39, 51, 53). */
+const sheet = { presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } } as const;
 
 const styles = StyleSheet.create({ root: { flex: 1, backgroundColor: colors.canvas } });

@@ -1,29 +1,65 @@
-// Board 39 Ekle: the add sheet over Today. The section "Bu saatte sık yediklerin" needs the
-// frequent foods of story 6 and is left out until then (T110).
+// Board 39 Ekle: the add sheet over Today. Under the ways to log, the meals the user often eats at
+// this time of day (FR-173: `frequent_meals` for the next meal of the day); one tap logs one again,
+// so a frequent meal is two taps from Today (the plus, then the row).
 import { router } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Icon, type IconName } from '@/components/Icon';
 import { Sheet } from '@/components/Sheet';
-import { colors, fontFamily, radius, space, typography } from '@/theme/tokens';
+import { useToday } from '@/lib/day';
+import { frequentMeals, logStored, type FrequentMeal } from '@/lib/foods';
+import { formatNumber } from '@/lib/format';
+import { useLang } from '@/lib/onboardingStore';
+import { backToToday, devNow } from '@/lib/scanFlow';
+import { colors, fontFamily, radius, size, space, typography } from '@/theme/tokens';
 
 const SNAP_HEIGHT = 72;
 const SNAP_PADDING = 18;
 const TILE_HEIGHT = 84;
+const FREQUENT_HEIGHT = 52;
+const FREQUENT_PLUS = 36;
+const frequentHeading = { fontFamily: fontFamily[600], fontSize: 13, lineHeight: 18.2 };
+const frequentSubtitle = { fontFamily: fontFamily[400], fontSize: 12, lineHeight: 15.6 };
 
-// Story 6 builds where these go: barcode T108 (app/scan/barcode.tsx), food search T109
-// (app/food/search.tsx), exercise and water T112 (app/exercise.tsx, app/water.tsx). Until then
-// they are drawn and do nothing (D33).
-const tiles: readonly { icon: IconName; color: string; label: string }[] = [
-  { icon: 'barcode', color: colors.accent, label: 'barcode' },
-  { icon: 'search', color: colors.accent, label: 'search' },
-  { icon: 'dumbbell', color: colors.accent, label: 'exercise' },
-  { icon: 'drop', color: colors.protein, label: 'water' },
+const tiles: readonly { icon: IconName; color: string; label: string; open: () => void }[] = [
+  { icon: 'barcode', color: colors.accent, label: 'barcode', open: () => router.replace('/scan/barcode') },
+  // Over the sheet, so that the search's back button returns to it (board 47).
+  { icon: 'search', color: colors.accent, label: 'search', open: () => router.push('/food/search') },
+  { icon: 'dumbbell', color: colors.accent, label: 'exercise', open: () => router.replace('/exercise') },
+  { icon: 'drop', color: colors.protein, label: 'water', open: () => router.replace('/water') },
 ];
 
 export default function AddSheet() {
   const { t } = useTranslation('add');
+  const lang = useLang();
+  const today = useToday(devNow());
+  const slot = today ? (today.next?.slot ?? 'evening_snack') : null;
+  const [frequent, setFrequent] = useState<FrequentMeal[]>([]);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!slot) return;
+    let current = true;
+    frequentMeals(slot)
+      .then((meals) => {
+        if (current) setFrequent(meals);
+      })
+      .catch(() => undefined); // no connection: the section stays away
+    return () => {
+      current = false;
+    };
+  }, [slot]);
+
+  const log = (meal: FrequentMeal) => {
+    if (busy) return;
+    setBusy(true);
+    logStored(meal.title, meal.items, meal.slot)
+      .then(backToToday)
+      .catch(() => setBusy(false)); // nothing logged: the row can be tapped again
+  };
+
   return (
     <Sheet visible onClose={() => router.back()} title={t('title')} closeLabel={t('close')} gap={space.xl}>
       <Pressable
@@ -39,12 +75,42 @@ export default function AddSheet() {
       </Pressable>
       <View style={styles.tiles}>
         {tiles.map((tile) => (
-          <View key={tile.label} style={styles.tile} accessible accessibilityLabel={t(tile.label)}>
+          <Pressable
+            key={tile.label}
+            onPress={tile.open}
+            accessibilityRole="button"
+            style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
+          >
             <Icon name={tile.icon} color={tile.color} size={22} />
             <Text style={styles.tileText}>{t(tile.label)}</Text>
-          </View>
+          </Pressable>
         ))}
       </View>
+      {frequent.length > 0 && (
+        <View style={styles.frequent}>
+          <Text style={styles.frequentHeading}>{t('frequent')}</Text>
+          {frequent.map((meal) => (
+            <Pressable
+              key={meal.title}
+              onPress={() => log(meal)}
+              disabled={busy}
+              accessibilityRole="button"
+              accessibilityLabel={t('frequentAdd', { title: meal.title })}
+              style={({ pressed }) => [styles.frequentRow, pressed && styles.pressed]}
+            >
+              <View style={styles.frequentText}>
+                <Text style={styles.frequentTitle} numberOfLines={1}>
+                  {meal.title}
+                </Text>
+                <Text style={styles.frequentSubtitle}>{t('frequentRow', { kcal: formatNumber(meal.kcal, lang) })}</Text>
+              </View>
+              <View style={styles.frequentPlus}>
+                <Icon name="plus" color={colors.accent} size={size.iconSmall} />
+              </View>
+            </Pressable>
+          ))}
+        </View>
+      )}
     </Sheet>
   );
 }
@@ -77,4 +143,30 @@ const styles = StyleSheet.create({
     backgroundColor: colors.canvas,
   },
   tileText: { ...typography.buttonSecondary, color: colors.text },
+  frequent: { gap: space.md },
+  frequentHeading: { ...frequentHeading, color: colors.textMuted },
+  frequentRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space.lg,
+    height: FREQUENT_HEIGHT,
+    paddingLeft: space.xxl,
+    paddingRight: space.md,
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: radius.control,
+    backgroundColor: colors.canvas,
+  },
+  frequentText: { flexShrink: 1, gap: space.hair },
+  frequentTitle: { ...typography.itemTitle, color: colors.text },
+  frequentSubtitle: { ...frequentSubtitle, color: colors.textMuted },
+  frequentPlus: {
+    width: FREQUENT_PLUS,
+    height: FREQUENT_PLUS,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.pill,
+    backgroundColor: colors.line,
+  },
 });

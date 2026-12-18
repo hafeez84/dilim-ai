@@ -14,14 +14,11 @@ import {
   MEAL_COLUMNS,
   mealKcal,
   type MealRow,
-  type MealTimes,
-  minutesOf,
-  openSlots,
   summarize,
   type UserContext,
 } from "./context.ts";
 import { admin } from "./guard.ts";
-import { daysBetween, mondayOf } from "./rules.ts";
+import { daysBetween, type MealTimes, minutesOf, mondayOf, openSlots } from "./rules.ts";
 import { DaySlot } from "./schemas.ts";
 import type { Language } from "./templates.ts";
 
