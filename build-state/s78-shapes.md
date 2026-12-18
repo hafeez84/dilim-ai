@@ -39,3 +39,18 @@ supabase/tests/fixtures/reference.ts --email=deniz-a@example.com --subscription=
   115: 19 days, 3 weeks, 0.6 kg). Day 30 is today by the real Istanbul clock, so a claim also
   works on the server; not combinable with `history`, `review` or `menu`. Board 110 (running, day
   12) is the default fixture with `--history` and the app's development clock `?now=2026-12-28`.
+
+## `plan-update` (answers on the shared serve process)
+
+`POST plan-update` with the session; send only the fields that change:
+- personal details: `{ height_cm | sex | birth_date | workouts }` (the weight goes through
+  `weigh-in` with the choice `same`);
+- target, goal, pace: `{ target_weight_kg }`, `{ goal, target_weight_kg }` or `{ pace }`; board
+  93's "Yeni bir hedef belirle": `{ target_weight_kg[, pace] }`;
+- health conditions: `{ health_conditions: [...] }`; the exclusions screen: `{ exclusions: [...] }`;
+  Ramadan: `{ ramadan_mode }`;
+- board 57: `{ override: { target_kcal, protein_g, carbs_g, fat_g } }`, and "Diyetisyenin
+  önerisine dön": `{ override: null }`.
+
+Response: `{ plan: { target_kcal, protein_g, carbs_g, fat_g, deficit_kcal, target_date, days,
+overridden } }`.
