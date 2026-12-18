@@ -10,8 +10,8 @@ def tdee(sex, born, cm, kg10, workouts, on):
     return round_to((10 * kg10 / 10 + 6.25 * cm - 5 * age_on(born, on) + s) * f, 50)
 MIN_INTAKE = {"male": 1500, "female": 1200, "unspecified": 1500}
 def days_for(kg10, deficit): return ceil(kg10 * 770 / deficit)
-def macros(kcal, ref_kg):
-    p = round_to(1.75 * ref_kg, 5); f = round_to(0.30 * kcal / 9, 1)
+def macros(kcal, ref_kg, conditions=()):                          # 0.8 g/kg with heart_kidney (D54)
+    p = round_to((0.8 if "heart_kidney" in conditions else 1.75) * ref_kg, 5); f = round_to(0.30 * kcal / 9, 1)
     return p, round_to((kcal - 4 * p - 9 * f) / 4, 5), f
 SHARES = [("kahvalti", 23.5), ("ogle", 30), ("ara", 9), ("aksam", 31.5), ("gece", 6)]
 def split(total, shares, step=10):
@@ -38,6 +38,7 @@ for name, d, days, kcal, when in (("hizli", max_def, 93, 1600, date(2027, 3, 20)
     n = days_for(120, d); assert (n, T - d, start + timedelta(n)) == (days, kcal, when), (name, n, T - d, start + timedelta(n))
 assert [round(round_to(d * 7 / 7700, 0.05), 2) for d in (1000, 550, 275)] == [0.9, 0.5, 0.25]
 assert macros(2050, 80) == (140, 220, 68), macros(2050, 80)
+assert macros(2050, 80, ("heart_kidney",)) == (65, 295, 68), macros(2050, 80, ("heart_kidney",))
 assert round(92 / 1.78**2, 1) == 29.0 and round(80 / 1.78**2, 1) == 25.2
 assert split(2050, SHARES) == {"kahvalti": 480, "ogle": 620, "ara": 180, "aksam": 650, "gece": 120}, split(2050, SHARES)
 assert split(770, SHARES[3:]) == {"aksam": 650, "gece": 120}

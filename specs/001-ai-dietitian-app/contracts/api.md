@@ -178,8 +178,22 @@ profile first. With a menu already there it returns `invalid`.
 dish out of later menus, and does not count as a change.
 
 Response 202 `{ "status": "preparing", "changes_left": 1 }`. The work continues in the
-background; the app polls `weekly_menus.status`. `no_changes_left` carries
+background; the app polls `weekly_menus.status`. `no_changes_left` (409) carries
 `{ "renews_on": "2027-01-04" }`.
+
+The status of a menu: `preparing` is written before the 202 answer (for a cron `generate` the row
+is inserted then); a second request on a menu that is preparing answers `invalid`. `ready`: the
+new meals replace the old ones in one upsert, a change counts one, `updated_at` is set. `failed`:
+the reply stayed invalid after one retry and scaling, or the work broke; the old meals are
+untouched and nothing is counted. A failed menu with meals is shown as it was and a change may
+start again; a failed menu without meals lets the app send `generate` again. A menu `preparing`
+for more than 10 minutes (`updated_at`) counts as failed, for the server and for the app's
+polling alike.
+
+A change or rebuild replaces only meals whose day has not passed and that have nothing logged;
+`rebuild` for a user without a menu this week answers 400 `invalid` (nothing to rebuild), and a
+change with nothing left to replace answers `invalid` and is not counted. The preference note of
+a dislike has the key `menu_avoid_<food slug>` and the effect `{ "menu_avoid": ["<slug>"] }`.
 
 ## `POST weigh-in`
 
