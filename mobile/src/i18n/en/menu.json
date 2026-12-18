@@ -1,0 +1,87 @@
+{
+  "title": "Weekly menu",
+  "subtitle": "{{range}} · {{kcal}} kcal a day",
+  "range": "{{from}} - {{to}}",
+  "days": { "mon": "Mon", "tue": "Tue", "wed": "Wed", "thu": "Thu", "fri": "Fri", "sat": "Sat", "sun": "Sun" },
+  "slots": {
+    "breakfast": "Breakfast",
+    "lunch": "Lunch",
+    "snack": "Snack",
+    "dinner": "Dinner",
+    "evening_snack": "Late snack",
+    "iftar": "Iftar",
+    "sahur": "Suhoor"
+  },
+  "kcal": "{{value}} kcal",
+  "logged": "Eaten",
+  "change": {
+    "title": "Tired of the menu?",
+    "left": "{{count}} changes left this week",
+    "leftOne": "{{count}} change left this week",
+    "button": "Change",
+    "usedUp": "No changes left this week",
+    "dots": {
+      "0": "0 of {{total}} changes used",
+      "1": "1 of {{total}} changes used",
+      "2": "2 of {{total}} changes used",
+      "3": "3 of {{total}} changes used"
+    },
+    "renews": {
+      "1": "Renews on {{day}} January",
+      "2": "Renews on {{day}} February",
+      "3": "Renews on {{day}} March",
+      "4": "Renews on {{day}} April",
+      "5": "Renews on {{day}} May",
+      "6": "Renews on {{day}} June",
+      "7": "Renews on {{day}} July",
+      "8": "Renews on {{day}} August",
+      "9": "Renews on {{day}} September",
+      "10": "Renews on {{day}} October",
+      "11": "Renews on {{day}} November",
+      "12": "Renews on {{day}} December"
+    }
+  },
+  "sheet": {
+    "title": "Change this week's menu?",
+    "message": "We'll prepare a new menu with the same calories for the remaining days. What you've eaten today stays.",
+    "left": "You have {{count}} changes this week. If you change, {{after}} will be left.",
+    "leftLast": "You have {{count}} change this week. If you change, none will be left.",
+    "confirm": "Change menu",
+    "cancel": "Cancel"
+  },
+  "preparing": {
+    "title": "Your new menu is on its way",
+    "text": "We're choosing new dishes with the same calories for the remaining days. It takes about half a minute.",
+    "pill": "What you've eaten today stays",
+    "label": "Preparing"
+  },
+  "failed": {
+    "title": "Your menu couldn't be prepared",
+    "text": "Something went wrong. Try again in a moment.",
+    "retry": "Try again"
+  },
+  "meal": {
+    "back": "Back",
+    "when": "{{day}} · {{slot}}",
+    "item": "{{name}}, {{portion}}",
+    "kcal": "kcal",
+    "note": "Your dietitian's note",
+    "snap": "Snap your plate as you eat",
+    "ate": "I ate it as on the menu",
+    "dislike": "I didn't like this, don't suggest it again",
+    "logged": "You've logged this meal"
+  },
+  "exclusions": {
+    "title": "What should your menu leave out?",
+    "subtitle": "We'll plan your weekly menu around it. You can pick more than one.",
+    "options": {
+      "meat_poultry": "Meat and poultry",
+      "seafood": "Seafood",
+      "gluten": "Gluten",
+      "lactose": "Lactose",
+      "nuts": "Nuts"
+    },
+    "everything": "I eat everything",
+    "save": "Prepare my menu"
+  }
+}
