@@ -5,7 +5,9 @@
 // meals of board 21, and the water, walk and steps of board 54. On request (`history`, D39) also the ten logged days before it, 18 to 27
 // December, with four dinners over budget: the story day is then the 11th day in a row; with it
 // (`review`) the weekly review of 21 to 27 December of board 36. On request (`menu`) the weekly
-// menu of 28 December to 3 January of boards 32 and 33. Written into the local stack with the
+// menu of 28 December to 3 January of boards 32 and 33. On request (`subscription`) another
+// subscription state than the trial, and (`guarantee`) a result guarantee period that reaches
+// day 30 today, in one of its states (boards 112 to 115). Written into the local stack with the
 // service role; every plan number and meal budget comes from rules.ts, every menu item's
 // nutrition from the food list.
 //
@@ -816,8 +818,9 @@ async function insertMenu(userId: string, targetKcal: number) {
   );
 }
 
-/** The reference plan as a `plans` row, computed by rules.ts. */
-export function referencePlan() {
+/** The reference plan as a `plans` row, computed by rules.ts; `start` moves its start date (the
+ * guarantee option). */
+export function referencePlan(start: string = REFERENCE.startDate) {
   const p = REFERENCE.profile;
   const profile: Profile = {
     sex: p.sex,
@@ -829,7 +832,6 @@ export function referencePlan() {
   };
   const weightKg10 = Math.round(REFERENCE.weighIns[0].weight_kg * 10);
   const targetKg10 = Math.round(p.target_weight_kg * 10);
-  const start = REFERENCE.startDate;
   const option = paceOptions(profile, weightKg10, targetKg10, start)
     .find((o) => o.pace === REFERENCE.pace);
   if (!option) throw new Error(`rules.ts offers no ${REFERENCE.pace} pace for the reference user`);
@@ -906,15 +908,100 @@ export interface ReferenceOptions {
   review?: boolean;
   /** The ready menu of the week of the story day, `MENU`, boards 32 and 33 (default false). */
   menu?: boolean;
+  /** The subscription, by the real clock (default "trial", D31; "active" with `guarantee`):
+   * trial (running 7 days), active (yearly, paid 849.99 TRY, a year left), cancelled (paid,
+   * renewal off, 20 days left: board 104), expired (the trial ended, renewal off), grace (paid,
+   * renewal on, the period ended an hour ago and the store has not confirmed: board 106), none
+   * (no row: board 102). Every one but none started on the reference start, 17 December 2026. */
+  subscription?: SubscriptionState;
+  /** A result guarantee period whose day 30 is today by the real clock in Istanbul, so that the
+   * claim opens on the server too (boards 112 to 115): the plan, the weigh-ins and the logged days
+   * (breakfast and lunch) move into that period, the story day is left out, and the subscription
+   * is paid (849.99 TRY). claimable: 26 days logged, four weeks weighed, 0.4 kg lost (board
+   * 112); claimed: the same with a requested claim (113); met: 27 days, 2.3 kg (114);
+   * not_eligible: 19 days, three weeks, 0.6 kg (115). Not with history, review or menu. */
+  guarantee?: GuaranteeState;
+}
+
+export type SubscriptionState = "none" | "trial" | "active" | "cancelled" | "expired" | "grace";
+export type GuaranteeState = "claimable" | "claimed" | "met" | "not_eligible";
+
+/** The weigh-ins (day of the period, kg) and the logged days of each guarantee state, as in the
+ * guarantee cases of rules.test.ts and boards 112, 114 and 115. */
+const GUARANTEE: Record<GuaranteeState, { weighIns: [number, number][]; logged: number }> = {
+  claimable: { weighIns: [[1, 92.0], [8, 91.5], [15, 91.5], [29, 91.6]], logged: 26 },
+  claimed: { weighIns: [[1, 92.0], [8, 91.5], [15, 91.5], [29, 91.6]], logged: 26 },
+  met: { weighIns: [[1, 92.0], [8, 91.5], [15, 91.5], [29, 89.7]], logged: 27 },
+  not_eligible: { weighIns: [[1, 92.0], [8, 91.5], [29, 91.4]], logged: 19 },
+};
+
+/** The first payment of the fixtures: the yearly plan. */
+const YEARLY = "dilim_ai_yearly" as const;
+const FIRST_PAYMENT = {
+  first_amount: config.products[YEARLY].amount,
+  currency: config.currency,
+};
+
+/** Today's date in Istanbul by the real clock. */
+function istanbulToday(): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(new Date());
+}
+
+/** The subscriptions row of a state, or null for none. */
+function subscriptionRow(state: SubscriptionState, startedOn: string) {
+  const now = Date.now();
+  const at = (hours: number) => new Date(now + hours * 3_600_000).toISOString();
+  const base = {
+    product: YEARLY,
+    started_at: `${startedOn}T09:00:00+03:00`,
+    verified_at: at(0),
+    cancelled: false,
+  };
+  switch (state) {
+    case "none":
+      return null;
+    case "trial":
+      return { ...base, status: "trial", expires_at: at(config.trialDays * 24) };
+    case "active":
+      return { ...base, ...FIRST_PAYMENT, status: "active", expires_at: at(365 * 24) };
+    case "cancelled":
+      return {
+        ...base,
+        ...FIRST_PAYMENT,
+        status: "active",
+        cancelled: true,
+        expires_at: at(20 * 24),
+      };
+    case "expired":
+      return { ...base, status: "expired", cancelled: true, expires_at: at(-24), verified_at: at(-24) };
+    case "grace":
+      return {
+        ...base,
+        ...FIRST_PAYMENT,
+        status: "active",
+        expires_at: at(-1),
+        verified_at: at(-1 - 7 * 24),
+      };
+  }
 }
 
 /** Creates the reference user under `email`, replacing an earlier one, and returns its id. */
 export async function createReference(
   email: string = REFERENCE.email,
-  { storyDay = true, storyDayWeighIn = true, history = false, review = false, menu = false }:
-    ReferenceOptions = {},
+  {
+    storyDay = true,
+    storyDayWeighIn = true,
+    history = false,
+    review = false,
+    menu = false,
+    guarantee,
+    subscription = guarantee ? "active" : "trial",
+  }: ReferenceOptions = {},
 ): Promise<string> {
   if (review && !history) throw new Error("the review option needs the history option");
+  if (guarantee && (history || menu)) {
+    throw new Error("the guarantee option moves the plan; not with history, review or menu");
+  }
   await removeUser(email);
   const created = await admin.auth.admin.createUser({ email, email_confirm: true });
   if (created.error) throw created.error;
@@ -929,25 +1016,45 @@ export async function createReference(
       text_version: config.consentTextVersions[kind],
     })),
   );
-  const plan = referencePlan();
+  // With a guarantee option the period's day 30 is today: the plan starts on its day 1.
+  const startedOn = guarantee ? addDays(istanbulToday(), -29) : REFERENCE.startDate;
+  const plan = referencePlan(startedOn);
   await insert("plans", { user_id: id, ...plan });
-  await insert(
-    "weigh_ins",
-    REFERENCE.weighIns
-      .filter((w) => storyDayWeighIn || w.local_date !== STORY_DAY.date)
-      .map((w) => ({ user_id: id, source: "manual", ...w })),
-  );
-  // D31: a trial that runs by the real clock, which the subscription check reads.
-  const expires = new Date(Date.now() + config.trialDays * 86_400_000);
-  await insert("subscriptions", {
-    user_id: id,
-    status: "trial",
-    expires_at: expires.toISOString(),
-  });
+  const weighIns = guarantee
+    ? GUARANTEE[guarantee].weighIns.map(([n, kg]) => ({
+      local_date: addDays(startedOn, n - 1),
+      weight_kg: kg,
+    }))
+    : REFERENCE.weighIns.filter((w) => storyDayWeighIn || w.local_date !== STORY_DAY.date);
+  await insert("weigh_ins", weighIns.map((w) => ({ user_id: id, source: "manual", ...w })));
+  // D31: by the real clock, which the subscription check reads.
+  const row = subscriptionRow(subscription, startedOn);
+  if (row) {
+    await insert("subscriptions", {
+      user_id: id,
+      ...row,
+      ...(guarantee ? FIRST_PAYMENT : {}),
+    });
+  }
+  if (guarantee) {
+    // The logged days are the last ones of the period, up to day 30 (today).
+    const { logged } = GUARANTEE[guarantee];
+    for (let n = 30 - logged + 1; n <= 30; n++) {
+      await insertDay(id, addDays(startedOn, n - 1), [MENEMEN, MERCIMEK], plan.target_kcal);
+    }
+    if (guarantee === "claimed") {
+      await insert("guarantee_claims", {
+        user_id: id,
+        started_on: startedOn,
+        amount: FIRST_PAYMENT.first_amount,
+        currency: FIRST_PAYMENT.currency,
+      });
+    }
+  }
   for (const day of history ? HISTORY : []) {
     await insertDay(id, day.date, day.meals, plan.target_kcal);
   }
-  if (storyDay) {
+  if (storyDay && !guarantee) {
     await insertDay(id, STORY_DAY.date, [MENEMEN, MERCIMEK, YOGURT], plan.target_kcal);
     const day = { user_id: id, local_date: STORY_DAY.date };
     await insert("water_logs", STORY_ACTIVITY.waterMl.map((ml) => ({ ...day, ml })));
@@ -984,8 +1091,16 @@ export async function signIn(email: string): Promise<string> {
   return data.session.access_token;
 }
 
+// From the command line, with options as `--name=value` (or `--name` for true):
+//   deno run -A supabase/tests/fixtures/reference.ts --email=deniz-a@example.com \
+//     --subscription=grace --guarantee=claimable --history --review --menu --storyDay=false
 if (import.meta.main) {
-  await createReference();
-  console.log(`e-mail: ${REFERENCE.email}`);
-  console.log(`code:   ${await signInCode(REFERENCE.email)}`);
+  const args = Object.fromEntries(Deno.args.map((arg) => {
+    const [name = "", value = "true"] = arg.replace(/^--/, "").split("=");
+    return [name, value === "true" ? true : value === "false" ? false : value];
+  }));
+  const { email = REFERENCE.email, ...options } = args;
+  await createReference(String(email), options as ReferenceOptions);
+  console.log(`e-mail: ${email}`);
+  console.log(`code:   ${await signInCode(String(email))}`);
 }

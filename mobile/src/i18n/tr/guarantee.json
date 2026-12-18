@@ -1,0 +1,85 @@
+{
+  "changed": {
+    "lose": "{{days}} günde {{change}} kg verdin",
+    "gain": "{{days}} günde {{change}} kg aldın",
+    "keep": "{{days}} günde kilon {{change}} kg değişti"
+  },
+  "terms": {
+    "badge": "Sonuç garantisi",
+    "title": "{{days}} gün uygula.",
+    "titleAccent": "Etkisini görmezsen paran iade.",
+    "yourPart": "Senin payın",
+    "logMeals": "{{days}} günün en az {{logged}}'ünde öğünlerini kaydet",
+    "weighIn": "Her hafta en az bir kez tartıl",
+    "ourPromise": "Bizim sözümüz",
+    "promise": {
+      "lose": "Planın {{days}} günde {{predicted}} kg öngörüyor. Bunun yarısını, yani {{threshold}} kg’ı veremezsen ilk ödemenin tamamını geri veririz.",
+      "gain": "Planın {{days}} günde {{predicted}} kg almanı öngörüyor. Bunun yarısını, yani {{threshold}} kg’ı alamazsan ilk ödemenin tamamını geri veririz.",
+      "keep": "Planın kilonu korumak. {{days}} günde {{threshold}} kg’dan fazla değişirse ilk ödemenin tamamını geri veririz."
+    },
+    "when": "İadeni {{from}}. ile {{until}}. gün arasında Abonelik ekranından istersin. Önce mağazadan isteriz; mağaza onaylamazsa 14 gün içinde banka hesabına biz öderiz.",
+    "ok": "Anladım"
+  },
+  "status": {
+    "title": "Sonuç garantisi",
+    "day": "{{day}}. gün",
+    "ofDays": "{{days}} günün",
+    "progress": "{{days}} günün {{day}}. günü",
+    "logged": "Öğün kaydı",
+    "loggedValue": "{{count}} / {{need}} gün",
+    "weighed": "Haftalık tartı",
+    "weighedValue": "{{count}} / {{need}} hafta",
+    "change": {
+      "lose": "Verdiğin kilo",
+      "gain": "Aldığın kilo",
+      "keep": "Kilo değişimi"
+    },
+    "changeValue": "{{change}} kg · sınır {{threshold}} kg",
+    "running": {
+      "note": "Plan işliyor. Böyle giderse iadeye gerek kalmayacak.",
+      "behind": "Henüz sınırın altındasın. Payını yerine getirmeye devam et.",
+      "text": "{{days}}. günde sınırın altında kalırsan iadeni buradan istersin. Koşulları yerine getirmen yeterli, başka soru sormayız.",
+      "claimIn": "İade iste · {{count}} gün sonra açılır"
+    },
+    "claimable": {
+      "note": "Sınırın altında kaldın. Payını yerine getirdin; ilk ödemeni geri isteyebilirsin.",
+      "text": "İadeni {{until}}. güne kadar isteyebilirsin: {{count}} gün kaldı. Başka soru sormayız.",
+      "claim": "İade iste"
+    },
+    "met": {
+      "note": "{{changed}}. Plan işledi.",
+      "text": "Sınırı geçtiğin için garanti kapandı. Aboneliğin aynı şekilde devam ediyor.",
+      "progress": "İlerlemeni gör"
+    },
+    "notEligible": {
+      "note": "Garanti koşulları tamamlanmadı: {{missing}}.",
+      "loggedMissing": "{{need}} yerine {{count}} gün kayıt",
+      "weighedMissing": "{{need}} yerine {{count}} hafta tartı",
+      "and": ", ",
+      "text": "Garanti süresi doldu. Aboneliğin devam ediyor; iptal ve diğer iade yolları Abonelik ekranında.",
+      "back": "Aboneliğe dön"
+    },
+    "terms": "Koşulları gör"
+  },
+  "claim": {
+    "title": "İadeni isteyelim mi?",
+    "text": "{{changed}}; garanti sınırı {{threshold}} kg. İlk ödemen olan {{price}} geri ödenir ve aboneliğin sona erer.",
+    "textNoAmount": "{{changed}}; garanti sınırı {{threshold}} kg. İlk ödemen geri ödenir ve aboneliğin sona erer.",
+    "store": "Önce mağazadan isteriz. Onaylamazsa 14 gün içinde banka hesabına biz öderiz.",
+    "confirm": "İade iste",
+    "keep": "Planıma devam edeceğim"
+  },
+  "requested": {
+    "title": "İaden istendi",
+    "amount": "{{price}} · ilk ödemen",
+    "next": "Bundan sonra",
+    "steps": {
+      "one": "Mağazadan iade istedik. Sonucu mağaza sana bildirir.",
+      "two": "Mağaza onaylamazsa 14 gün içinde sana e-posta yazar, banka hesabına biz öderiz.",
+      "three": "Yeniden ücret alınmaması için yenilemeyi mağazadan kapat."
+    },
+    "locked": "Tabak önerisi, menü ve hatırlatmalar kapandı. Yediklerini elle kaydetmeye ücretsiz devam edebilirsin.",
+    "store": "Yenilemeyi mağazada kapat",
+    "ok": "Tamam"
+  }
+}

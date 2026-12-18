@@ -21,6 +21,8 @@ type ScreenProps = {
   back?: { label: string; onPress: () => void; icon?: 'back' | 'close' };
   /** Title beside the back button, 20/700 (board 49). */
   title?: string;
+  /** 22/700 instead (board 55). */
+  largeTitle?: boolean;
   /** Sign-up progress beside the back button, 0 to 1 (boards 02 to 10). */
   progress?: number;
   /** Space between the header row and the first block: 24 on most boards, 20 on board 10, 14 on board 49. */
@@ -28,7 +30,7 @@ type ScreenProps = {
 };
 
 /** Canvas, safe areas and the boards' 16 / 20 / 24 padding, with an optional header row. */
-export function Screen({ children, footer, back, title, progress, headerGap = space.x4 }: ScreenProps) {
+export function Screen({ children, footer, back, title, largeTitle = false, progress, headerGap = space.x4 }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const header = back !== undefined || title !== undefined || progress !== undefined;
   return (
@@ -54,7 +56,7 @@ export function Screen({ children, footer, back, title, progress, headerGap = sp
           )}
           {progress !== undefined && <StepProgress value={progress} />}
           {title !== undefined && (
-            <Text style={styles.title} accessibilityRole="header">
+            <Text style={[styles.title, largeTitle && styles.largeTitle]} accessibilityRole="header">
               {title}
             </Text>
           )}
@@ -107,6 +109,7 @@ const styles = StyleSheet.create({
   },
   pressed: { opacity: 0.8 },
   title: { ...typography.header, flexShrink: 1, color: colors.text },
+  largeTitle: { fontSize: 22, lineHeight: 24.2, letterSpacing: -0.44 },
   body: { flex: 1 },
   content: { flexGrow: 1, justifyContent: 'space-between', gap: space.xxl },
   titleBlock: { gap: space.md },
