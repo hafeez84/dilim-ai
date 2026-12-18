@@ -33,7 +33,20 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 
 ## In progress
 
-Nothing. The gate (`bash scripts/check.sh --db`) passed on 18 December 2026 after a clean reset, with story 6 in.
+Stories 7 and 8 (decisions D66, D67), started 18 December 2026 at 08:35 by this machine's clock.
+The gate passed on `main` before the start. **If builders were cut off by the session limit,
+resume each with SendMessage, or start a new one from its notes file.**
+
+| Package | Tasks | Notes file | State |
+|---|---|---|---|
+| Subscriptions, guarantee, account and privacy on the server | T115 to T117, T121 (server), T122 to T124, T126, T129, T131, the development purchase (D66) | `build-state/s78-server.md` | Running; the only builder who may reset the database, and only before its "migrations final" message |
+| `plan-update` | T128, T130 | `build-state/s8-plan-update.md` | Running; sends any SQL it needs to the architect, who passes it to the server builder |
+| Subscription and guarantee screens, the purchases module | T118 to T121 (app), T125 | `build-state/s7-screens.md` | Running; simulator "iPhone 17e", user deniz-a; owns `_layout.tsx`, `package.json`, `app.config.ts`, `(tabs)/index.tsx`; one rebuild for `react-native-purchases` |
+| Profile and privacy screens | T132 to T136 | `build-state/s8-screens.md` | Running; simulator "iPhone 17e B", user deniz-b |
+
+When they report: forward shapes between them, review, read the pictures (boards 20, 62, 81, 102
+to 106, 109 to 115; 55 to 57, 59, 60, 64, 65, 79, 80, 99, 107), run `bash scripts/check.sh --db`,
+tick the tasks (T127 stays open: it needs the store accounts), commit, push, update the demo copy.
 
 ## Next
 
