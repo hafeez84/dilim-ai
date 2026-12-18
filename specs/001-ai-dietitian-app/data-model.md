@@ -213,7 +213,7 @@ Policy: select only.
 |---|---|---|
 | week_start | date | a Monday; unique with `user_id` |
 | weight_change_kg | numeric(3,1) | null when there are not two weigh-ins |
-| avg_kcal | integer | |
+| avg_kcal | integer | average of the days with a logged meal; null when the week has none (D50) |
 | meals_on_plan, meals_planned | smallint | |
 | went_well | text[] | at most 2 |
 | struggled | text[] | at most 2 |

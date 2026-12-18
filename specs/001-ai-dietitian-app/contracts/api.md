@@ -187,8 +187,13 @@ Request `{ "weight_kg": 90.9, "local_date": "2026-12-28", "choice": "same" }` wi
 of `same`, `faster`, `slower`. The app shows the options from its own copy of `rules.ts`; the
 server recomputes them and rejects a choice that is not offered.
 
-Response 200 `{ "plan": { … }, "review_status": "preparing" }`. A changed target rebuilds the
-menu; a first weigh-in of the week starts the weekly review.
+Response 200 `{ "plan": { "target_kcal", "protein_g", "carbs_g", "fat_g", "deficit_kcal",
+"target_date", "days" }, "review_status": "preparing" | "none", "target_reached": false }`.
+`days` are the days left from the weigh-in date (null with no target date); `review_status` is
+`preparing` when this call started last week's review; `target_reached` true sends the app to
+board 93, and the stored plan then keeps the weight (no deficit, no target date). A changed
+target rebuilds the menu; a first weigh-in of the week starts the weekly review. A choice that is
+not offered answers `invalid` and nothing is written.
 
 ## `POST plan-update`
 

@@ -227,6 +227,11 @@ Reference: deficit 550 → predicted 2.1 kg, threshold 1.1 kg. Started 17 Decemb
 28 December 2026 → day 12, the claim opens in 18 days; with 1.1 kg lost, `onTrack` is true. On
 day 30 the claim stays open for 15 more days.
 
+### `mondayOf(date) → date`
+
+The Monday of the date's week (the date itself on a Monday). `weekly_menus.week_start` and
+`weekly_reviews.week_start` are always this value; the app and every function take it from here.
+
 ### `streak(loggedDates, today) → days`
 
 Consecutive days with at least one logged meal, ending today if today has a meal, otherwise
