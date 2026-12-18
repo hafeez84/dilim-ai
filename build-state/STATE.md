@@ -41,16 +41,16 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 ## In progress
 
 Nothing is running. The gate (`bash scripts/check.sh --db`) passed on 18 December 2026 after a
-clean reset, with story 12's database in. **No new package is started in this session (D76):
-it stood at 53% of the five-hour limit after this commit, and no package of the list below fits
-before the 60% line.** The week stood at 60%; everything stops at 80%
-(`python3 scripts/usage.py`). The build's servers, database and simulators are still up; the
+clean reset, with story 12's database in. **The rule changed on 18 December 2026, evening (D82): Fable is
+the harness master, all code is written through opencode's free models
+(`scripts/free-builder.sh <package> [model]` with a brief in `build-state/<package>.brief.md`), no
+Opus builder is started; pause when the five-hour session reaches 80%, full stop when the week
+reaches 80%** (`python3 scripts/usage.py`). The build's servers, database and simulators are still up; the
 demo copy (stories 1 to 10) runs beside them.
 
 ## Next
 
-In this order when the next session starts (the rule of D76: Fable orchestrates, easy and exactly
-specified code to `scripts/free-builder.sh`, hard code to Opus builders, few at a time):
+In this order (the rule of D82: every package through `scripts/free-builder.sh`, cut small and specified almost to the line; the architect reviews, runs and looks):
 1. Story 12's follow-up in the database (Opus): a report keeps a copy of the reported text and its
    author and outlives the content; say whether `blocked_between` can stop telling a blocked
    person about the block. Then the group screens T152 to T155 (Opus, simulator; the shapes are in

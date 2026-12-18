@@ -97,11 +97,11 @@ reference only.
 - **Commit and push every finished piece of work** (standing instruction, 17 December 2026) to
   the private repository `github.com/hafeez84/dilim-ai`, branch `main`. The local folder stays
   the working copy. Nothing goes to any other cloud service, with one exception the owner
-  ordered: cheap and easy code is written through `opencode` with its free models, whose
-  providers then receive the code and documents they work on.
-- **Usage rule** (18 December 2026, replacing the day before's): Fable orchestrates; cheap and
-  easy code goes to opencode's free models, harder code to Opus builders; work pauses when the
-  five-hour session reaches 60% and stops when the week reaches 80%. `python3 scripts/usage.py`
+  ordered: code is written through `opencode` with its free models, whose providers then
+  receive the code and documents they work on.
+- **Usage rule** (18 December 2026, evening, replacing the earlier ones): Fable is the harness
+  master and writes no code; all code is written through opencode's free models; work pauses when
+  the five-hour session reaches 80% and stops when the week reaches 80%. `python3 scripts/usage.py`
   says which applies; `HARNESS.md` has the procedure.
 - `hafeez84` is the owner's personal GitHub account. This machine's default `gh` account is a
   work account and must not be used for this project. Pushing works over SSH (the default key

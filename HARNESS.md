@@ -76,8 +76,8 @@ read with `python3 scripts/usage.py`:
 
 | Reading | Band | What it means |
 |---|---|---|
-| week under 80%, session under 60% | `work` | The architect (Fable) orchestrates. Cheap and easy code goes to opencode's free models (`scripts/free-builder.sh <package>`), so the session lasts; code that is hard, touches safety or money, or needs the simulator goes to Opus builders, few at a time |
-| the five-hour session at 60% or more | `pause` | Nothing new is started; running work finishes its step; state is saved and reported. Work continues in the next session |
+| week under 80%, session under 80% | `work` | The architect (Fable) is the harness master: it decides, writes the briefs, reviews every changed line, runs the checks, looks at the screens and commits. **All code is written through opencode's free models** (`scripts/free-builder.sh <package> [model]`); no Opus builder is started (the owner's word of 18 December 2026, evening) |
+| the five-hour session at 80% or more | `pause` | Nothing new is started; running work finishes its step; state is saved and reported. Work continues in the next session |
 | the week at 80% or more | `stop` | Full stop |
 
 The figure comes from `build-state/usage.json`, written every 30 seconds by the status line
@@ -96,7 +96,7 @@ it the same standing brief as the Opus builders.
 
 Crossing a line while builders run: they finish the step they are in and update their notes;
 the snapshot is pushed; `STATE.md` is brought up to date; the architect reports and stops
-starting work (session at 60%) or stops altogether (week at 80%).
+starting work (session at 80%) or stops altogether (week at 80%).
 
 The five-hour session limit is separate: when it runs out, every Claude agent pauses until it
 resets, and nothing can drive the free builders either. Work continues from the notes.
