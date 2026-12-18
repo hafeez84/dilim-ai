@@ -96,7 +96,7 @@ route uses tools with `strict: true` and `tool_choice: {type: "auto"}`.
 | Route | Called by | Input | Output schema | After the model |
 |---|---|---|---|---|
 | `plate` | `meal-advice` | one photo | `PlateAnalysis` | match foods, recompute, `validateAdvice` or `fitPlate` |
-| `text` | `meal-advice` | a sentence | `PlateAnalysis` without quality fields | same as `plate` |
+| `text` | `meal-advice` | a sentence, inside `<user_text>` as a JSON string, never instructions | `TextAnalysis`: `{ items: PlateItem[], slot: DaySlot \| null }` (the meal the words name), no proposal, explanation or questions | match to the food list, range checks; no advice is computed (D60) |
 | `label` | `meal-advice` | one photo of a nutrition label | `LabelReading` | range checks |
 | `menu` | `menu` | per-meal calorie targets for the days to fill, last menu's dishes | `WeekMenu` | validate, retry once, scale, or fail |
 | `chat` | `chat` | conversation, tools | text stream | store message, extract action |

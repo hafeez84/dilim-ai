@@ -255,3 +255,22 @@ under 50 g, sodium under 2,300 mg, and at least two vegetable or fruit items. "O
 least 85% of the goal scaled by the share of the day's calories already eaten; 60% earns one
 point. This formula is a first version: it has no golden test and must be finalised with the
 dietitian.
+
+`healthChecks(dayTotals, plan) → { protein, fibre, sugar, sodium, vegFruit }` gives the points of
+each check (0, 1 or 2); the score is their sum, and the day detail's tip is chosen from them
+(D61). A day with nothing eaten has no score: every goal scales to 0 and the sum would be 8.
+
+Reference: the story day before dinner (1,280 of 2,050 kcal, protein 78 g, fibre 18 g, one
+vegetable or fruit item) scores 8: protein 2, fibre 2, sugar 2, sodium 2, vegetable and fruit 0.
+Board 54 draws 7, which no reading of the rule gives (it counts fibre against the whole day's
+30 g and protein against the scaled goal); the board is to be corrected.
+
+### `waterGoal(highC) → ml`
+
+2,000 ml, or 2,500 ml when the day's high is 30 °C or more; `null` (no weather yet) gives 2,000.
+
+### `chooseSlot(mealTimes, localTime, loggedSlots)`, `openSlots`, `minutesOf`
+
+The meal a new entry belongs to (FR-030), shared by the server and by manual entry on the phone:
+the open slot whose time is within 120 minutes; with none near, the afternoon snack while it is
+empty and dinner time has not come, otherwise the evening snack.

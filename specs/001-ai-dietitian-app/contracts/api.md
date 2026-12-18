@@ -120,7 +120,22 @@ carries `"dropped_items": [names]`; the app then opens the correction screen (bo
 Kind `items` makes no model call, so only the consent check applies to it: it is the
 correction of an advice the user already has.
 
-For `kind: "label"` the response is one item with the label's values and no advice fields.
+For `kind: "label"` the response is `{ "slot": …, "items": [one item] }` with the label's values
+(`food_id` null, `estimated` true) and no advice fields. The portion is the package when it is
+500 g or less, otherwise the printed amount. 422 `unreadable` (dark, blurry, values that cannot be
+right) or `not_food` (no label). The label photo is neither cached nor kept.
+
+For `kind: "text"` (`"text"`: 1 to 500 characters) the response has the photo answer's shape and
+no advice: every `advised_fraction` is 1, `advised_kcal` equals `plate_kcal`, `verdict` is
+`eat_all`, `headline` and `explanation` are empty and `over_budget_minimum` is false. `slot` is the
+request's, else the meal the words name, else the clock's, with that slot's `budget_kcal`. Items
+matched to the food list carry its values (`estimated` false); the others are the model's
+estimate (`estimated` true). 422 `unreadable` when the text names no food. This kind never
+returns questions. A meal logged from it (voice, the search screen's estimate) stores null in
+its advice columns.
+
+`text` and `label` make a model call: they need consent and a trial or subscription and have
+their own daily caps (30 and 20). The free first advice is a plate's only.
 
 **Questions.** When the analysis returns questions and the request has no `answers`, the
 response is `{ "questions": [{"key": "rice_fat", "text": "Pilav neyle pişti?", "options":
@@ -226,9 +241,16 @@ the model for the review and the notes, validates them and writes `weekly_review
 
 ## `GET barcode?code=8690000000000`
 
-Returns `{ "food": { … } }` from `foods`, or looks the code up in the product database, stores
-the result as a shared food and returns it. 404 `not_found` leads to the label photo or manual
-entry.
+Returns `{ "food": { … } }` (a `foods` row, with `brand`): the caller's own food with that code
+first, then a stored product; otherwise the code (8 to 14 digits, else 400 `invalid`) is looked
+up once in Open Food Facts, checked, stored as a shared food and returned. 404 `not_found` leads
+to the label photo or manual entry; it is also the answer when the product database cannot be
+reached or refuses, with the error logged. The lookup needs a session and no subscription, and
+makes no model call.
+
+Before a product is stored it must have a name, energy of at most 900 kcal per 100 g that agrees
+with its macros (a value in kJ is refused), no macro above 100 g per 100 g and no more sugar than
+carbohydrate; missing fibre, sugar or salt count as 0. The same check applies to a label reading.
 
 ## `POST account`
 
