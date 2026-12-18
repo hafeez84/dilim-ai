@@ -1,0 +1,43 @@
+{
+  "title": "Tema",
+  "auto": "Mevsime ve havaya göre otomatik",
+  "today": "Bugün: {{season}}",
+  "todayWeather": "Bugün: {{season}}, {{weather}}",
+  "weather": "{{temp}}° {{condition}}",
+  "dateLine": "{{date}} · {{weather}}",
+  "conditions": {
+    "clear": "güneşli",
+    "cloudy": "bulutlu",
+    "rain": "yağmurlu",
+    "snow": "karlı"
+  },
+  "seasons": {
+    "spring": {
+      "name": "İlkbahar",
+      "detail": "Çiçek ve yağmur"
+    },
+    "summer": {
+      "name": "Yaz",
+      "detail": "Güneş"
+    },
+    "autumn": {
+      "name": "Sonbahar",
+      "detail": "Yaprak ve rüzgâr"
+    },
+    "winter": {
+      "name": "Kış",
+      "detail": "Kar"
+    }
+  },
+  "city": "Hava durumu şehri",
+  "useLocation": "Konumumu kullan",
+  "motion": "Kar ve yağmur hareket etsin",
+  "note": "Tema, Bugün ekranının görünümünü değiştirir. Düğmeler ve renkler her temada aynı kalır.",
+  "close": "Kapat",
+  "first": {
+    "heat": "Hava {{temp}}°, bugün {{glasses}} bardak fazla su iç.",
+    "rain": "Yağmurlu bir akşam, çorbayla başlamak iyi gider.",
+    "autumn": "Kabak ve pırasa mevsimi geldi, menüne ekledim.",
+    "body": "{{first}} Yemeden önce tabağını çek, bütçen {{budget}} kcal."
+  }
+}

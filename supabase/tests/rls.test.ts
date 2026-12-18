@@ -10,7 +10,8 @@
 // frequent_foods and frequent_meals, the shared foods, the bucket plates, meal_times as a setting
 // (D40), deleting a dietitian note, the templated chat messages and a logged meal whose menu meal
 // is replaced have their own steps after the rules, as have plan_update, export_user,
-// expired_exports, subscription_access and the bucket exports.
+// expired_exports, subscription_access and the bucket exports, and the reference tables
+// weather_cache and ramadan_times (read by every signed-in user, written by no session).
 
 import { assert, assertEquals } from "jsr:@std/assert@1.0.19";
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.120.0";
@@ -124,6 +125,17 @@ const food = (owner_id: string | null): Row => ({
 
 /** A shared food written by the service role, as the seed and the barcode lookup do. */
 const SHARED = { ...food(null), slug: "rls_test_food", barcode: "8690000000000" };
+
+/** A city's weather and a Ramadan day as the service role writes them (weather-refresh, story
+ * 10's seed). Kilis's row is put back afterwards; no Ramadan falls in July 2026. */
+const WEATHER = {
+  city: "Kilis",
+  fetched_at: "2026-12-28T16:00:00+00:00",
+  temp_c: 2,
+  high_c: 4,
+  condition: "snow",
+};
+const RAMADAN = { city: "Kilis", day: "2026-07-01", imsak: "04:12:00", iftar: "20:05:00" };
 
 const TABLES: Table[] = [
   {
@@ -463,6 +475,8 @@ async function adminInsert(table: string, rows: Row | Row[]) {
 Deno.test("row-level security and checks of the core tables", async (t) => {
   const a = await signedInUser();
   const b = await signedInUser();
+  const kilis = await admin.from("weather_cache").select().eq("city", WEATHER.city).maybeSingle();
+  if (kilis.error) throw kilis.error;
   try {
     for (const table of TABLES) {
       const may = (op: Op) => table.user.includes(op);
@@ -531,6 +545,9 @@ Deno.test("row-level security and checks of the core tables", async (t) => {
     const meals = { breakfast: "08:00", lunch: "13:00", snack: "16:30" };
     const reminders = { missed_meal: true, weigh_in: true, evening: true };
     await adminInsert("foods", SHARED);
+    const weather = await admin.from("weather_cache").upsert(WEATHER);
+    if (weather.error) throw weather.error;
+    await adminInsert("ramadan_times", RAMADAN);
     const insertShared = (change: Row) => admin.from("foods").insert({ ...SHARED, ...change });
     const text = (length: number) => "a".repeat(length);
     const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
@@ -1126,6 +1143,27 @@ Deno.test("row-level security and checks of the core tables", async (t) => {
         CHECK,
         () => insertShared({ slug: "branded", barcode: "8690000000036", brand: "" }),
       ],
+      [
+        "weather_cache.city one of the 81 provinces",
+        CHECK,
+        () => admin.from("weather_cache").insert({ ...WEATHER, city: "Paris" }),
+      ],
+      ["weather_cache.city once", UNIQUE, () => admin.from("weather_cache").insert(WEATHER)],
+      [
+        "weather_cache.condition clear, cloudy, rain or snow",
+        BAD_ENUM,
+        () => admin.from("weather_cache").update({ condition: "fog" }).eq("city", WEATHER.city),
+      ],
+      [
+        "ramadan_times.city one of the 81 provinces",
+        CHECK,
+        () => admin.from("ramadan_times").insert({ ...RAMADAN, city: "Paris" }),
+      ],
+      [
+        "ramadan_times.day once per city",
+        UNIQUE,
+        () => admin.from("ramadan_times").insert(RAMADAN),
+      ],
     ];
     for (const [rule, code, attempt] of REJECTS) {
       await t.step(`rejects: ${rule}`, async () => {
@@ -1711,6 +1749,44 @@ Deno.test("row-level security and checks of the core tables", async (t) => {
       await exports(admin).remove([own, theirs]);
     });
 
+    await t.step(
+      "weather_cache, ramadan_times: read when signed in, written by no session",
+      async () => {
+        const anon = createClient(env.url, env.anonKey, options);
+        const cases = [
+          {
+            table: "weather_cache",
+            row: WEATHER,
+            key: { city: WEATHER.city },
+            change: { temp_c: 30 },
+          },
+          {
+            table: "ramadan_times",
+            row: RAMADAN,
+            key: { city: RAMADAN.city, day: RAMADAN.day },
+            change: { iftar: "21:00:00" },
+          },
+        ];
+        for (const { table, row, key, change } of cases) {
+          const stored = () => admin.from(table).select().match(key);
+          const before = (await stored()).data;
+          assertEquals(before?.length, 1, `${table}: the service role's row`);
+          assertEquals(
+            (await a.db.from(table).select().match(key)).data,
+            before,
+            `${table}: A reads`,
+          );
+          const byAnon = await anon.from(table).select().eq("city", row.city);
+          assert(!byAnon.data?.length, `${table}: no row without a session`);
+          await a.db.from(table).update(change).eq("city", row.city);
+          await a.db.from(table).delete().eq("city", row.city);
+          assertEquals((await stored()).data, before, `${table}: after A's update and delete`);
+          const add = await a.db.from(table).insert({ ...row, city: "Bartın" });
+          assertEquals(add.error?.code, DENIED, `${table}: A adds a row`);
+        }
+      },
+    );
+
     await t.step("deleting a user deletes all of their rows", async () => {
       for (const user of [a, b]) {
         const { error } = await admin.auth.admin.deleteUser(user.id);
@@ -1725,6 +1801,10 @@ Deno.test("row-level security and checks of the core tables", async (t) => {
     await admin.auth.admin.deleteUser(a.id);
     await admin.auth.admin.deleteUser(b.id);
     await admin.from("foods").delete().eq("slug", SHARED.slug);
+    await admin.from("ramadan_times").delete().eq("city", RAMADAN.city).eq("day", RAMADAN.day);
+    await (kilis.data
+      ? admin.from("weather_cache").upsert(kilis.data)
+      : admin.from("weather_cache").delete().eq("city", WEATHER.city));
     await admin.storage.from("plates").remove([`${a.id}/plate.jpg`, `${b.id}/plate.jpg`]);
     await admin.storage.from("exports").remove([`${a.id}/export.json`, `${b.id}/export.json`]);
   }
