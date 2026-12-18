@@ -127,7 +127,10 @@ Deno.test("wrong values are rejected", () => {
   rejects(S.PlateAnalysis, questions(1, ["a", "b", "c", "d", "e"]));
   rejects(S.PlateAnalysis, { ...plate, explanation: "x".repeat(301) });
   accepts(S.TextAnalysis, { ...text, slot: null });
-  rejects(S.TextAnalysis, { ...text, slot: "iftar" }); // the normal day's slots only
+  // D80: the words may name iftar or sahur (meal-advice uses them only in Ramadan mode)
+  accepts(S.TextAnalysis, { ...text, slot: "iftar" });
+  accepts(S.TextAnalysis, { ...text, slot: "sahur" });
+  rejects(S.TextAnalysis, { ...text, slot: "brunch" });
   rejects(S.TextAnalysis, { items: plate.items }); // the slot is required, null when not named
 
   rejects(S.LabelReading, { ...label, quality: "no_food" });
@@ -149,6 +152,9 @@ Deno.test("wrong values are rejected", () => {
   rejects(S.WeekReview, { ...review, struggled: ["a", "b", "c"] });
   rejects(S.WeekReview, { ...review, goal: "x".repeat(121) });
   rejects(S.WeekReview, { ...review, notes: [{ ...note, key: "drinks too much" }] });
+  // the fasting day's patterns (D80)
+  accepts(S.WeekReview, { ...review, notes: [{ ...note, key: "sahur_skipped" }] });
+  accepts(S.WeekReview, { ...review, notes: [{ ...note, key: "iftar_over_budget" }] });
   rejects(S.WeekReview, { ...review, notes: [{ ...note, kind: "preference" }] });
   rejects(S.WeekReview, { ...review, notes: [{ ...note, text: "x".repeat(161) }] });
   rejects(S.WeekReview, { ...review, notes: [{ ...note, effect: { menu_prefer: "chicken" } }] });

@@ -79,14 +79,16 @@ export const changesLeft = (changesUsed: number) => Math.max(0, CHANGES_PER_WEEK
 /** Unused changes are not carried over; the allowance renews on the next Monday (FR-054). */
 export const renewsOn = (weekStart: string) => addDays(weekStart, 7);
 
-const slotOrder: readonly MenuSlot[] = ['breakfast', 'lunch', 'snack', 'dinner', 'iftar', 'evening_snack', 'sahur'];
+/** The normal day and the fasting day (D78: sahur, iftar, the evening snack) in one order. */
+const slotOrder: readonly MenuSlot[] = ['sahur', 'breakfast', 'lunch', 'snack', 'dinner', 'iftar', 'evening_snack'];
 
 /** The day's meals in the order of the day. */
 export const mealsOf = (meals: readonly MenuMeal[], day: string) =>
   meals.filter((m) => m.day === day).sort((a, b) => slotOrder.indexOf(a.slot) - slotOrder.indexOf(b.slot));
 
-/** meal-advice's DaySlot: the slots a plate photo may be asked for (Ramadan's come with story 10). */
-const adviceSlots: readonly MenuSlot[] = ['breakfast', 'lunch', 'snack', 'dinner', 'evening_snack'];
+/** The slots a plate photo may be asked for: the normal day's, and iftar and sahur, which
+ * meal-advice takes for a user in Ramadan mode (story 10). */
+const adviceSlots: readonly MenuSlot[] = ['breakfast', 'lunch', 'snack', 'dinner', 'evening_snack', 'iftar', 'sahur'];
 
 /**
  * The menu meal a plate photo is taken for, from the camera's route (`/scan?menuMealId=…&slot=…`,

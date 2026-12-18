@@ -27,6 +27,9 @@ Deno.test('three changes a week, never fewer than none', () => {
 Deno.test('a day lists its meals in the order of the day', () => {
   const meals = [meal('d', '2026-12-28', 'dinner'), meal('x', '2026-12-29', 'breakfast'), meal('e', '2026-12-28', 'evening_snack'), meal('b', '2026-12-28', 'breakfast')];
   deepEqual(mealsOf(meals, '2026-12-28').map((m) => m.id), ['b', 'd', 'e']);
+  // A fasting day (D78): sahur, iftar, the evening snack.
+  const fasting = [meal('e', '2027-02-15', 'evening_snack'), meal('i', '2027-02-15', 'iftar'), meal('s', '2027-02-15', 'sahur')];
+  deepEqual(mealsOf(fasting, '2027-02-15').map((m) => m.id), ['s', 'i', 'e']);
 });
 
 Deno.test('dish names come from the food list in the user language, else the item name', () => {
@@ -67,8 +70,9 @@ Deno.test('a plate photo from a menu meal carries its id and the slot meal-advic
   equal(menuPhoto({}), undefined); // from Today or the plus button: the server picks the slot by the clock
   deepEqual(menuPhoto({ menuMealId: 'm1', slot: 'dinner' }), { id: 'm1', slot: 'dinner' });
   deepEqual(menuPhoto({ menuMealId: 'm1', slot: 'evening_snack' }), { id: 'm1', slot: 'evening_snack' });
-  // meal-advice has no Ramadan slots yet (story 10), and nothing else is a slot: linked, slot by the clock.
-  deepEqual(menuPhoto({ menuMealId: 'm1', slot: 'iftar' }), { id: 'm1', slot: null });
+  // meal-advice takes iftar and sahur in Ramadan mode (story 10); nothing else is a slot: linked, slot by the clock.
+  deepEqual(menuPhoto({ menuMealId: 'm1', slot: 'iftar' }), { id: 'm1', slot: 'iftar' });
+  deepEqual(menuPhoto({ menuMealId: 'm1', slot: 'sahur' }), { id: 'm1', slot: 'sahur' });
   deepEqual(menuPhoto({ menuMealId: 'm1', slot: 'brunch' }), { id: 'm1', slot: null });
   deepEqual(menuPhoto({ menuMealId: 'm1' }), { id: 'm1', slot: null });
 });

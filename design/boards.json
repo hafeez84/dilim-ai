@@ -1232,6 +1232,16 @@
    "h": 844,
    "route": "app/(tabs)/index.tsx (no trial or subscription; one has run before)",
    "story": "US7"
+  },
+  {
+   "no": "124",
+   "file": "RamazanDoktor",
+   "title": "Popup: Ramadan mode with a health condition",
+   "row": 10,
+   "w": 390,
+   "h": 844,
+   "route": "src/components/ConfirmDialog.tsx, in profile/ramadan.tsx and setup/meal-times.tsx (a health condition, switching on)",
+   "story": "US10"
   }
  ]
 }

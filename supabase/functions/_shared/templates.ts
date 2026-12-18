@@ -5,6 +5,7 @@
 // pre-meal message, missed-meal question, evening summary, the nudge; boards 25 and 26). Every
 // number comes from the caller, which takes it from rules.ts or stored rows.
 
+import type { MealSlot, RamadanSlot } from "./rules.ts";
 import type { DaySlot } from "./schemas.ts";
 
 export const LANGUAGES = ["tr", "en", "de"] as const;
@@ -25,7 +26,7 @@ interface Numbers {
 }
 
 interface Texts {
-  slots: Record<DaySlot, string>;
+  slots: Record<MealSlot, string>;
   headline: Record<"eat_all" | "eat_part", string>;
   /** Labels of the action sentence, "Bırak: Lavaş; yarısını ye: Bulgur pilavı". */
   leave: string;
@@ -46,6 +47,8 @@ const TEXTS: Record<Language, Texts> = {
       snack: "Ara öğün",
       dinner: "Akşam yemeği",
       evening_snack: "Gece ara öğünü",
+      iftar: "İftar",
+      sahur: "Sahur",
     },
     headline: { eat_all: "Hepsini yiyebilirsin", eat_part: "Hepsini bitirme" },
     leave: "bırak",
@@ -67,6 +70,8 @@ const TEXTS: Record<Language, Texts> = {
       snack: "Snack",
       dinner: "Dinner",
       evening_snack: "Evening snack",
+      iftar: "Iftar",
+      sahur: "Suhoor",
     },
     headline: { eat_all: "You can eat it all", eat_part: "Don't finish it all" },
     leave: "leave",
@@ -88,6 +93,8 @@ const TEXTS: Record<Language, Texts> = {
       snack: "Zwischenmahlzeit",
       dinner: "Abendessen",
       evening_snack: "Spätmahlzeit",
+      iftar: "Iftar",
+      sahur: "Sahur",
     },
     headline: { eat_all: "Du kannst alles essen", eat_part: "Iss nicht alles auf" },
     leave: "lass liegen",
@@ -110,8 +117,10 @@ function format(kcal: number, lang: Language): string {
   return String(Math.round(kcal)).replace(/\B(?=(\d{3})+(?!\d))/g, TEXTS[lang].thousands);
 }
 
-export function slotTitle(slot: DaySlot, lang: Language): string {
-  return TEXTS[lang].slots[slot];
+/** A meal's title; in Ramadan mode the evening snack after iftar is the day's one snack, "Ara
+ * öğün" (board 61). */
+export function slotTitle(slot: MealSlot, lang: Language, ramadan = false): string {
+  return TEXTS[lang].slots[ramadan && slot === "evening_snack" ? "snack" : slot];
 }
 
 export function headline(verdict: "eat_all" | "eat_part", lang: Language): string {
@@ -148,12 +157,18 @@ function capital(text: string): string {
 /** The planned meals that have a time of their own (profiles.meal_times). */
 export type TimedSlot = Exclude<DaySlot, "evening_snack">;
 
+/** The meals the messages of the day speak of: the normal day's timed meals, and a fasting day's
+ * sahur, iftar and evening snack (D80), whose snack is "Ara öğün" (board 61). */
+export type MessageSlot = TimedSlot | RamadanSlot;
+
 /** The messages of the day; numbers arrive formatted, `left` is null when nothing is left. */
 interface DayTexts {
   morning(name: string | null, target: string, breakfast: string | null): string;
+  /** The greeting of a fasting day, before imsak; `sahur` is the menu's sahur dish. */
+  fastMorning(name: string | null, target: string, sahur: string | null): string;
   /** `minutes` until the meal; 0 or less: it is time. */
-  preMeal(slot: TimedSlot, minutes: number, left: string | null, budget: string): string;
-  missed(slot: TimedSlot): string;
+  preMeal(slot: MessageSlot, minutes: number, left: string | null, budget: string): string;
+  missed(slot: MessageSlot): string;
   evening(meals: number, eaten: string, target: string): string;
   noMeals: string;
   /** FR-175: added to the evening summary; checks in, never praises. */
@@ -161,23 +176,35 @@ interface DayTexts {
   nudge(name: string | null): string;
 }
 
-const TR_SLOTS: Record<TimedSlot, { title: string; to: string; for: string }> = {
+const TR_SNACK = { title: "Ara öğün", to: "Ara öğüne", for: "ara öğün" };
+const TR_SLOTS: Record<MessageSlot, { title: string; to: string; for: string }> = {
   breakfast: { title: "Kahvaltı", to: "Kahvaltıya", for: "kahvaltı" },
   lunch: { title: "Öğle yemeği", to: "Öğle yemeğine", for: "öğle yemeği" },
-  snack: { title: "Ara öğün", to: "Ara öğüne", for: "ara öğün" },
+  snack: TR_SNACK,
   dinner: { title: "Akşam yemeği", to: "Akşam yemeğine", for: "akşam" }, // board 25
+  sahur: { title: "Sahur", to: "Sahura", for: "sahur" },
+  iftar: { title: "İftar", to: "İftara", for: "iftar" },
+  evening_snack: TR_SNACK,
 };
-const EN_SLOTS: Record<TimedSlot, { noun: string; is: string; for: string }> = {
+const EN_SNACK = { noun: "snack", is: "Your snack is", for: "your snack" };
+const EN_SLOTS: Record<MessageSlot, { noun: string; is: string; for: string }> = {
   breakfast: { noun: "breakfast", is: "Breakfast is", for: "breakfast" },
   lunch: { noun: "lunch", is: "Lunch is", for: "lunch" },
-  snack: { noun: "snack", is: "Your snack is", for: "your snack" },
+  snack: EN_SNACK,
   dinner: { noun: "dinner", is: "Dinner is", for: "dinner" },
+  sahur: { noun: "suhoor", is: "Suhoor is", for: "suhoor" },
+  iftar: { noun: "iftar", is: "Iftar is", for: "iftar" },
+  evening_snack: EN_SNACK,
 };
-const DE_SLOTS: Record<TimedSlot, { for: string; none: string }> = {
+const DE_SNACK = { for: "für die Zwischenmahlzeit", none: "keine Zwischenmahlzeit" };
+const DE_SLOTS: Record<MessageSlot, { for: string; none: string }> = {
   breakfast: { for: "fürs Frühstück", none: "kein Frühstück" },
   lunch: { for: "fürs Mittagessen", none: "kein Mittagessen" },
-  snack: { for: "für die Zwischenmahlzeit", none: "keine Zwischenmahlzeit" },
+  snack: DE_SNACK,
   dinner: { for: "fürs Abendessen", none: "kein Abendessen" },
+  sahur: { for: "fürs Sahur", none: "kein Sahur" },
+  iftar: { for: "fürs Iftar", none: "kein Iftar" },
+  evening_snack: DE_SNACK,
 };
 
 const DAY: Record<Language, DayTexts> = {
@@ -187,6 +214,9 @@ const DAY: Record<Language, DayTexts> = {
       (breakfast
         ? ` Kahvaltıda ${breakfast.charAt(0).toLocaleLowerCase("tr")}${breakfast.slice(1)} var.`
         : ""),
+    fastMorning: (name, target, sahur) =>
+      `Hayırlı sahurlar${name ? ` ${name}` : ""}. Bugünkü hedefin ${target} kcal.` +
+      (sahur ? ` Sahurda ${sahur.charAt(0).toLocaleLowerCase("tr")}${sahur.slice(1)} var.` : ""),
     preMeal: (slot, minutes, left, budget) => {
       const s = TR_SLOTS[slot];
       return (minutes > 0 ? `${s.to} ${minutes} dakika var. ` : `${s.title} vakti. `) +
@@ -210,6 +240,9 @@ const DAY: Record<Language, DayTexts> = {
     morning: (name, target, breakfast) =>
       `Good morning${name ? `, ${name}` : ""}. Your target today is ${target} kcal.` +
       (breakfast ? ` Breakfast on your menu: ${breakfast}.` : ""),
+    fastMorning: (name, target, sahur) =>
+      `Have a blessed suhoor${name ? `, ${name}` : ""}. Your target today is ${target} kcal.` +
+      (sahur ? ` Suhoor on your menu: ${sahur}.` : ""),
     preMeal: (slot, minutes, left, budget) => {
       const s = EN_SLOTS[slot];
       return (minutes > 0
@@ -238,6 +271,9 @@ const DAY: Record<Language, DayTexts> = {
     morning: (name, target, breakfast) =>
       `Guten Morgen${name ? `, ${name}` : ""}. Dein Ziel heute: ${target} kcal.` +
       (breakfast ? ` Zum Frühstück gibt es ${breakfast}.` : ""),
+    fastMorning: (name, target, sahur) =>
+      `Gesegnetes Sahur${name ? `, ${name}` : ""}. Dein Ziel heute: ${target} kcal.` +
+      (sahur ? ` Zum Sahur gibt es ${sahur}.` : ""),
     preMeal: (slot, minutes, left, budget) => {
       const s = DE_SLOTS[slot];
       return (minutes > 0
@@ -266,25 +302,27 @@ const DAY: Record<Language, DayTexts> = {
 };
 
 /** Morning greeting (board 25): the day's target and, once story 4 makes menus, the breakfast
- * of the menu. `name` is display_name; templates never reach the model, so it may appear. */
+ * of the menu. `name` is display_name; templates never reach the model, so it may appear. On a
+ * fasting day (D80) the greeting of the sahur, with the menu's sahur dish as `breakfast`. */
 export function morningMessage(
   lang: Language,
-  n: { name: string | null; targetKcal: number; breakfast: string | null },
+  n: { name: string | null; targetKcal: number; breakfast: string | null; fasting?: boolean },
 ): string {
-  return DAY[lang].morning(n.name, format(n.targetKcal, lang), n.breakfast);
+  const greet = n.fasting ? DAY[lang].fastMorning : DAY[lang].morning;
+  return greet(n.name, format(n.targetKcal, lang), n.breakfast);
 }
 
 /** Pre-meal message (board 25): minutes to the meal, what is left of the day, the meal's budget. */
 export function preMealMessage(
   lang: Language,
-  n: { slot: TimedSlot; minutes: number; leftKcal: number; budgetKcal: number },
+  n: { slot: MessageSlot; minutes: number; leftKcal: number; budgetKcal: number },
 ): string {
   const left = n.leftKcal > 0 ? format(n.leftKcal, lang) : null;
   return DAY[lang].preMeal(n.slot, n.minutes, left, format(n.budgetKcal, lang));
 }
 
 /** Missed-meal question: the meal's time passed 30 minutes ago and nothing was logged. */
-export function missedMealMessage(lang: Language, slot: TimedSlot): string {
+export function missedMealMessage(lang: Language, slot: MessageSlot): string {
   return DAY[lang].missed(slot);
 }
 

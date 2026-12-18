@@ -42,7 +42,9 @@
       "lunch": "Mittag",
       "snack": "Snack",
       "dinner": "Abend",
-      "evening_snack": "Spätsnack"
+      "evening_snack": "Spätsnack",
+      "iftar": "Iftar",
+      "sahur": "Sahur"
     },
     "start": "{{slot}}: ein guter Anfang. In diese Mahlzeit passen noch {{kcal}} kcal.",
     "fits": "{{slot}}: Das passt in dein Budget. In diese Mahlzeit passen noch {{kcal}} kcal.",

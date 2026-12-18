@@ -17,7 +17,8 @@ import { AMOUNT_STEP, MAX_AMOUNT, MIN_AMOUNT, portionOf, slotNote, weightOf, typ
 import { amountText, foodsWhere, loadFood, logPortion, pickedPortion, rememberEstimate } from '@/lib/foods';
 import { formatNumber } from '@/lib/format';
 import { useLang } from '@/lib/onboardingStore';
-import { mealBudget, PARAMS, type MealSlot } from '@/lib/rules';
+import { slotName } from '@/lib/ramadan';
+import { mealBudget, PARAMS, RAMADAN_DAY, type MealSlot } from '@/lib/rules';
 import { backToToday, devNow } from '@/lib/scanFlow';
 import { colors, fontFamily, pills, radius, space, typography } from '@/theme/tokens';
 
@@ -28,16 +29,20 @@ const kcalFigure = { fontFamily: fontFamily[700], fontSize: 30, lineHeight: 30, 
 const kcalUnit = { fontFamily: fontFamily[600], fontSize: 14, lineHeight: 18.2 };
 const chip = { fontSize: 13, lineHeight: 16.9 };
 
-/** The four slots board 48 offers. */
+/** The four slots board 48 offers; in Ramadan mode the fasting day's three (D78). */
 const SLOTS: readonly MealSlot[] = ['breakfast', 'lunch', 'snack', 'dinner'];
 const DAY_SLOTS = Object.keys(PARAMS.mealShares) as MealSlot[];
 
 /** The budget of `slot` as Today counts it (rules.ts mealBudget): what is left of the day shared
- * with the later slots that have no meal yet. */
-function slotBudget(today: Today, slot: MealSlot): number {
+ * with the later slots that have no meal yet. Null for a slot of the other day plan (a stale copy
+ * of Today while Ramadan mode changes). */
+function slotBudget(today: Today, slot: MealSlot): number | null {
+  const ramadan = today.ramadan ?? false;
+  const day: readonly MealSlot[] = ramadan ? RAMADAN_DAY : DAY_SLOTS;
+  if (!day.includes(slot)) return null;
   const logged = new Set(today.meals.map((m) => m.slot));
-  const open = DAY_SLOTS.slice(DAY_SLOTS.indexOf(slot)).filter((s) => s === slot || !logged.has(s));
-  return mealBudget(today.target, today.eaten, open, slot);
+  const open = day.slice(day.indexOf(slot)).filter((s) => s === slot || !logged.has(s));
+  return mealBudget(today.target, today.eaten, open, slot, ramadan);
 }
 
 export default function FoodScreen() {
@@ -76,7 +81,8 @@ export default function FoodScreen() {
   const chosen = slot ?? today?.next?.slot ?? 'evening_snack';
   const budget = today && slotBudget(today, chosen);
   const note = budget === null ? null : slotNote(kcal, budget);
-  const slotName = t(`detail.slots.${chosen}`);
+  const ramadan = today?.ramadan ?? false;
+  const chosenName = slotName(t, `detail.slots.${chosen}`, chosen, ramadan);
 
   const add = async () => {
     setBusy(true);
@@ -140,7 +146,7 @@ export default function FoodScreen() {
           onMore={() => setAmount((a) => Math.min(MAX_AMOUNT, a + AMOUNT_STEP))}
         />
         <View style={styles.chips} accessibilityRole="radiogroup" accessibilityLabel={t('detail.slot')}>
-          {SLOTS.map((s) => {
+          {(ramadan ? RAMADAN_DAY : SLOTS).map((s) => {
             const on = s === chosen;
             return (
               <Pressable
@@ -151,7 +157,7 @@ export default function FoodScreen() {
                 style={({ pressed }) => [styles.chip, on && styles.chipOn, pressed && styles.pressed]}
               >
                 <Text style={[styles.chipText, on && styles.chipTextOn]} numberOfLines={1} adjustsFontSizeToFit>
-                  {t(`detail.slots.${s}`)}
+                  {slotName(t, `detail.slots.${s}`, s, ramadan)}
                 </Text>
               </Pressable>
             );
@@ -160,7 +166,7 @@ export default function FoodScreen() {
         {note && budget !== null && (
           <NoteBox
             warn={note === 'over'}
-            text={t(`detail.${note}`, { slot: slotName, kcal: n(Math.abs(budget - kcal)), budget: n(budget) })}
+            text={t(`detail.${note}`, { slot: chosenName, kcal: n(Math.abs(budget - kcal)), budget: n(budget) })}
           />
         )}
       </View>

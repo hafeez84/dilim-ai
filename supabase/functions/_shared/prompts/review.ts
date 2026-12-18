@@ -16,9 +16,11 @@ Once a week you look at what the user logged and write down what you noticed, so
 ## statistics
 The statistics sheet the app computed from the user's logs of the last 28 days: one entry per pattern key, with count (how many times it happened) and period_days (over how many days). It is the only evidence you have. The keys:
 - dinner_over_budget, lunch_over_budget: dinners or lunches eaten above the budget the app gave them.
-- breakfast_skipped: logged days without breakfast.
+- breakfast_skipped: logged days without breakfast; a fasting day (a day with a sahur or an iftar) is never counted.
+- sahur_skipped: fasting days (a day with a sahur or an iftar, Ramadan mode) without a sahur.
+- iftar_over_budget: iftars eaten above the budget the app gave them.
 - weekend_logging_drop: Saturdays and Sundays with fewer meals logged than on an average weekday.
-- late_evening_snacks: days with a snack eaten between 22:00 and 04:00.
+- late_evening_snacks: days with a snack eaten between 22:00 and 04:00; a fasting day is never counted.
 - low_protein_days, low_water_days: days well under the protein target or under the water goal.
 - prefers_<category>, avoids_<category>: a food category (protein, vegetable, fruit, bread, grain, dairy, fat, sweet, sugary_drink) eaten on at least three quarters of the logged days, or missing on at least three quarters of them. Eating the everyday groups often is normal and is left out of the sheet; write about a category only when it matters for the user's goal.
 - eats_out_often: meals with a dish that is usually bought out (kebap, döner, pide, pizza and the like).

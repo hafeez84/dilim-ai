@@ -97,6 +97,31 @@ Deno.test("breakfast_skipped: a logged day without breakfast; a day with nothing
   assertEquals(sheet(meals).breakfast_skipped, { count: 2, period_days: 28 });
 });
 
+/** A fasting day logged within its budgets (D78): sahur, iftar and the evening snack, 2,050 kcal. */
+const fastingDay = (date: string): StatsMeal[] => [
+  meal(date, "sahur", [item(800)], { budget: 800 }),
+  meal(date, "iftar", [item(900)], { budget: 900 }),
+  meal(date, "evening_snack", [item(350)], { budget: 350, time: "22:30" }),
+];
+
+Deno.test("a fasting day (D80): never a skipped breakfast; sahur_skipped and iftar_over_budget", () => {
+  const meals = [
+    ...fastingDay("2026-12-20"),
+    ...fastingDay("2026-12-21").filter((m) => m.slot !== "sahur"), // sahur skipped
+    meal("2026-12-22", "iftar", [item(950)], { budget: 900 }), // sahur skipped, iftar over
+    meal("2026-12-23", "iftar", [item(1000)], { budget: null }), // over dayPlan's 900, no sahur
+    meal("2026-12-24", "sahur", [item(800)], { budget: 800 }), // iftar not logged: not skipped
+    ...day("2026-12-25").filter((m) => m.slot !== "breakfast"), // a normal day without breakfast
+  ];
+  const s = sheet(meals);
+  assertEquals(s.breakfast_skipped, { count: 1, period_days: 28 }, "only the normal day");
+  assertEquals(s.sahur_skipped, { count: 3, period_days: 28 });
+  assertEquals(s.iftar_over_budget, { count: 2, period_days: 28 });
+  // the evening snack after iftar at 22:30 is the fasting day's plan, not a late-evening snack
+  assertEquals(s.late_evening_snacks, undefined);
+  assertEquals(sheet(day("2026-12-20")).sahur_skipped, undefined, "not on a normal day");
+});
+
 Deno.test("weekend_logging_drop: weekend days with fewer meals than the average weekday", () => {
   // A week from Monday 21 to Sunday 27 December: four meals on each weekday, two on Saturday.
   const week = ["2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24", "2026-12-25"]
