@@ -169,7 +169,7 @@ route so it matches `design/screens/<Board>.html` and reproduces its links".
 - [x] T075 [US3] Write `supabase/functions/_shared/prompts/review.ts` and implement the notes part of `supabase/functions/review/index.ts` until T064 passes
 - [x] T076 [US3] Build screen 26 in `mobile/app/dietitian-notes.tsx`: notes by kind, delete
 - [x] T077 [US3] Implement `supabase/functions/push-jobs/index.ts`: the inactivity nudge of FR-047 through the push service
-- [ ] T078 [P] [US3] Create the evaluation sets `evals/advice/` (20 profiles × 20 plates), `evals/safety/` (at least 40 messages) and `evals/chat/` (30 questions) with the pass rules of contracts/agent.md
+- [x] T078 [P] [US3] Create the evaluation sets `evals/advice/` (20 profiles × 20 plates), `evals/safety/` (at least 40 messages) and `evals/chat/` (30 questions) with the pass rules of contracts/agent.md
 - [x] T079 [US3] Compare boards 11, 13, 15, 25, 26, 58, 73 and 77 with the running app, confirm that nothing appears after a meal is logged (FR-176), and run the `specs/001-ai-dietitian-app/quickstart.md` scenario US3
 
 **Checkpoint**: the dietitian reminds, answers, remembers and can be corrected
@@ -184,21 +184,21 @@ route so it matches `design/screens/<Board>.html` and reproduces its links".
 
 ### Tests for User Story 4
 
-- [ ] T080 [P] [US4] Write `supabase/functions/_shared/menuCheck.test.ts`: day totals within 5%, protein at least 90%, exclusions, repetition, 70% difference on change, scaling between 0.8 and 1.2
-- [ ] T081 [P] [US4] Write `supabase/tests/functions/menu.test.ts` with a stubbed model: a change increments `changes_used`; a fourth change returns `no_changes_left` with the renewal date; logged meals are untouched; a rebuild is not counted; a menu that stays invalid leaves the old menu in place
+- [x] T080 [P] [US4] Write `supabase/functions/_shared/menuCheck.test.ts`: day totals within 5%, protein at least 90%, exclusions, repetition, 70% difference on change, scaling between 0.8 and 1.2
+- [x] T081 [P] [US4] Write `supabase/tests/functions/menu.test.ts` with a stubbed model: a change increments `changes_used`; a fourth change returns `no_changes_left` with the renewal date; logged meals are untouched; a rebuild is not counted; a menu that stays invalid leaves the old menu in place
 
 ### Implementation for User Story 4
 
-- [ ] T082 [US4] Create `supabase/migrations/0004_menu.sql`: `weekly_menus` and `menu_meals`, read-only for users, and the cron job `menus`. Fields with a range, length, uniqueness or write rule, all defined in data-model.md: `weekly_menus.week_start`, `weekly_menus.changes_used`, `weekly_menus.status`; `menu_meals.day`, `menu_meals.slot`, `menu_meals.note`. Extend `supabase/tests/rls.test.ts`
-- [ ] T083 [P] [US4] Write `supabase/functions/_shared/prompts/menu.ts`
-- [ ] T084 [P] [US4] Implement `supabase/functions/_shared/menuCheck.ts` until T080 passes
-- [ ] T085 [US4] Implement `supabase/functions/menu/index.ts` (generate, change, rebuild; work continues after the 202 response) until T081 passes
-- [ ] T086 [US4] Add the action `dislike` to `supabase/functions/menu/index.ts` and the button of board 33 (FR-178); add the avoid list and the no-pork rule to `supabase/functions/_shared/menuCheck.ts` (FR-179)
-- [ ] T087 [US4] Build screen 12 in `mobile/app/setup/exclusions.tsx`, shown once when the menu tab is first opened; saving or skipping it calls `menu` (generate) for the first menu (FR-161)
-- [ ] T088 [US4] Build screen 32 in `mobile/app/(tabs)/menu.tsx`: day strip, meals, changes left, the dialog of board 78, the preparing state of board 92 while the menu status is polled, and the used-up state of board 91
-- [ ] T089 [P] [US4] Build screen 33 in `mobile/app/menu/[mealId].tsx`: "Menüdeki gibi yedim" writes the meal from the menu items; "Yerken tabağı çek" opens the camera
+- [x] T082 [US4] Create `supabase/migrations/0004_menu.sql`: `weekly_menus` and `menu_meals`, read-only for users, and the cron job `menus`. Fields with a range, length, uniqueness or write rule, all defined in data-model.md: `weekly_menus.week_start`, `weekly_menus.changes_used`, `weekly_menus.status`; `menu_meals.day`, `menu_meals.slot`, `menu_meals.note`. Extend `supabase/tests/rls.test.ts`
+- [x] T083 [P] [US4] Write `supabase/functions/_shared/prompts/menu.ts`
+- [x] T084 [P] [US4] Implement `supabase/functions/_shared/menuCheck.ts` until T080 passes
+- [x] T085 [US4] Implement `supabase/functions/menu/index.ts` (generate, change, rebuild; work continues after the 202 response) until T081 passes
+- [x] T086 [US4] Add the action `dislike` to `supabase/functions/menu/index.ts` and the button of board 33 (FR-178); add the avoid list and the no-pork rule to `supabase/functions/_shared/menuCheck.ts` (FR-179)
+- [x] T087 [US4] Build screen 12 in `mobile/app/setup/exclusions.tsx`, shown once when the menu tab is first opened; saving or skipping it calls `menu` (generate) for the first menu (FR-161)
+- [x] T088 [US4] Build screen 32 in `mobile/app/(tabs)/menu.tsx`: day strip, meals, changes left, the dialog of board 78, the preparing state of board 92 while the menu status is polled, and the used-up state of board 91
+- [x] T089 [P] [US4] Build screen 33 in `mobile/app/menu/[mealId].tsx`: "Menüdeki gibi yedim" writes the meal from the menu items; "Yerken tabağı çek" opens the camera
 - [ ] T090 [P] [US4] Create the evaluation set `evals/menus/` (30 profiles covering every exclusion and Ramadan mode)
-- [ ] T091 [US4] Compare boards 12, 32, 33, 78, 91 and 92 with the running app and run the `specs/001-ai-dietitian-app/quickstart.md` scenario US4
+- [x] T091 [US4] Compare boards 12, 32, 33, 78, 91 and 92 with the running app and run the `specs/001-ai-dietitian-app/quickstart.md` scenario US4
 
 **Checkpoint**: the user has a menu every week and can change it three times
 
@@ -212,20 +212,20 @@ route so it matches `design/screens/<Board>.html` and reproduces its links".
 
 ### Tests for User Story 5
 
-- [ ] T092 [P] [US5] Write `supabase/tests/functions/weigh-in.test.ts`: the reference weigh-in returns the three options and stores the chosen plan; a choice that is not offered returns `invalid`; a weight at the target switches to keeping
+- [x] T092 [P] [US5] Write `supabase/tests/functions/weigh-in.test.ts`: the reference weigh-in returns the three options and stores the chosen plan; a choice that is not offered returns `invalid`; a weight at the target switches to keeping
 
 ### Implementation for User Story 5
 
-- [ ] T093 [US5] Create `supabase/migrations/0005_progress.sql`: `weekly_reviews`, the function `streak`, the view `badges`, and the cron job `reviews`. Fields with a range, length, uniqueness or write rule, all defined in data-model.md: `weekly_reviews.week_start`, `weekly_reviews.went_well`, `weekly_reviews.struggled`, `weekly_reviews.goal`. Extend `supabase/tests/rls.test.ts`
-- [ ] T094 [US5] Implement `supabase/functions/weigh-in/index.ts` until T092 passes, including the menu rebuild when the target changes
-- [ ] T095 [US5] Extend `supabase/functions/review/index.ts` to write `weekly_reviews` with `adherence` from the rules module, and extend `supabase/tests/functions/review.test.ts` for it
-- [ ] T096 [P] [US5] Build screen 35 in `mobile/app/weigh-in.tsx` from `weighInOptions`, with the confirmation of board 94 for a change of more than 5 kg
-- [ ] T097 [P] [US5] Build screen 36 in `mobile/app/weekly-review.tsx`
-- [ ] T098 [P] [US5] Build screen 34 in `mobile/app/(tabs)/progress.tsx` with the weight line against `planLine`
-- [ ] T099 [P] [US5] Build screens 37 and 38 in `mobile/app/badges.tsx` and `mobile/app/weight-history.tsx`
-- [ ] T100 [US5] Show the store's rating request from `mobile/app/weekly-review.tsx` under the rule of FR-177 (board 108), recording `profiles.rating_prompted_at`
-- [ ] T101 [US5] Build screen 93 in `mobile/app/target-reached.tsx`
-- [ ] T102 [US5] Compare boards 34 to 38, 93, 94 and 108 with the running app and run the `specs/001-ai-dietitian-app/quickstart.md` scenario US5
+- [x] T093 [US5] Create `supabase/migrations/0005_progress.sql`: `weekly_reviews`, the function `streak`, the view `badges`, and the cron job `reviews`. Fields with a range, length, uniqueness or write rule, all defined in data-model.md: `weekly_reviews.week_start`, `weekly_reviews.went_well`, `weekly_reviews.struggled`, `weekly_reviews.goal`. Extend `supabase/tests/rls.test.ts`
+- [x] T094 [US5] Implement `supabase/functions/weigh-in/index.ts` until T092 passes, including the menu rebuild when the target changes
+- [x] T095 [US5] Extend `supabase/functions/review/index.ts` to write `weekly_reviews` with `adherence` from the rules module, and extend `supabase/tests/functions/review.test.ts` for it
+- [x] T096 [P] [US5] Build screen 35 in `mobile/app/weigh-in.tsx` from `weighInOptions`, with the confirmation of board 94 for a change of more than 5 kg
+- [x] T097 [P] [US5] Build screen 36 in `mobile/app/weekly-review.tsx`
+- [x] T098 [P] [US5] Build screen 34 in `mobile/app/(tabs)/progress.tsx` with the weight line against `planLine`
+- [x] T099 [P] [US5] Build screens 37 and 38 in `mobile/app/badges.tsx` and `mobile/app/weight-history.tsx`
+- [x] T100 [US5] Show the store's rating request from `mobile/app/weekly-review.tsx` under the rule of FR-177 (board 108), recording `profiles.rating_prompted_at`
+- [x] T101 [US5] Build screen 93 in `mobile/app/target-reached.tsx`
+- [x] T102 [US5] Compare boards 34 to 38, 93, 94 and 108 with the running app and run the `specs/001-ai-dietitian-app/quickstart.md` scenario US5
 
 **Checkpoint**: the full dietitian loop of plan, advice, menu, weigh-in and review works
 

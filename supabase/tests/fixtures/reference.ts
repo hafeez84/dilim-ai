@@ -3,9 +3,11 @@
 // weigh-ins of board 38 up to the story day (90.9 kg on 28 December 2026), terms and health-data
 // consent, a running trial (D31) and, unless asked not to, the story day before dinner: the three
 // meals of board 21. On request (`history`, D39) also the ten logged days before it, 18 to 27
-// December, with four dinners over budget: the story day is then the 11th day in a row. Written
-// into the local stack with the service role; every plan number and meal budget comes from
-// rules.ts.
+// December, with four dinners over budget: the story day is then the 11th day in a row; with it
+// (`review`) the weekly review of 21 to 27 December of board 36. On request (`menu`) the weekly
+// menu of 28 December to 3 January of boards 32 and 33. Written into the local stack with the
+// service role; every plan number and meal budget comes from rules.ts, every menu item's
+// nutrition from the food list.
 //
 //   deno run -A supabase/tests/fixtures/reference.ts     # prints an e-mail address and a code
 //
@@ -17,6 +19,9 @@
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { config } from "../../functions/_shared/config.ts";
 import {
+  addDays,
+  adherence,
+  dayPlan,
   energyNeed,
   fitPlate,
   type FoodCategory,
@@ -24,6 +29,8 @@ import {
   mealBudget,
   type MealSlot,
   paceOptions,
+  PARAMS,
+  type PlannedMeal,
   type Profile,
 } from "../../functions/_shared/rules.ts";
 
@@ -174,6 +181,9 @@ const EKMEK = item("Tam buğday ekmeği", "1 dilim", 30, "bread", 70, 3, 13, 1, 
 const PILAV = item("Pirinç pilavı", "1 porsiyon", 150, "grain", 250, 4.5, 45, 5.5, 0.5, 0, 300);
 const LAVAS = item("Lavaş", "1 adet", 60, "bread", 170, 6, 35, 1, 1, 1, 330);
 
+const SOUP = STORY_DAY.meals[1].items[0]; // mercimek çorbası
+const TURSU = item("Karışık turşu", "1 küçük kase", 100, "vegetable", 30, 1, 5, 0.3, 2, 2, 1200);
+
 /** The meals of the days before the story day, in the same style: the model's estimates for a
  * 2,050 kcal plan. The last four are dinners that do not fit a dinner budget. */
 const H = {
@@ -233,6 +243,7 @@ const H = {
     item("Izgara köfte", "4 adet", 120, "protein", 320, 26, 5, 22, 0.5, 1, 520),
     item("Piyaz", "1 kase", 150, "mixed", 200, 9, 26, 7, 7, 3, 400),
     EKMEK,
+    AYRAN,
   ),
   karniyarik: meal(
     "dinner",
@@ -241,15 +252,17 @@ const H = {
     item("Karnıyarık", "1 adet", 250, "mixed", 320, 14, 18, 21, 6, 9, 600),
     item("Pirinç pilavı", "yarım porsiyon", 100, "grain", 165, 3, 30, 3.5, 0.3, 0, 200),
     item("Yoğurt", "1 küçük kase", 100, "dairy", 85, 4, 9, 3, 0, 8, 35),
+    EKMEK,
   ),
   sis: meal(
     "dinner",
     "19:40",
     "Tavuk şiş, mercimek çorbası",
-    STORY_DAY.meals[1].items[0], // mercimek çorbası
+    SOUP,
     item("Tavuk şiş", "1 porsiyon", 150, "protein", 270, 36, 3, 12, 0, 1, 500),
     SALATA,
     EKMEK,
+    AYRAN,
   ),
   but: meal(
     "dinner",
@@ -285,14 +298,18 @@ const H = {
     "dinner",
     "19:50",
     "Kıymalı pide, ayran",
+    SOUP,
     item("Kıymalı pide", "1 adet", 300, "grain", 720, 32, 90, 25, 4, 4, 1300),
+    SALATA,
     AYRAN,
   ),
   manti: meal(
     "dinner",
     "19:40",
     "Mantı, ayran",
+    SOUP,
     item("Mantı", "1 porsiyon, yoğurtlu", 300, "grain", 690, 30, 80, 27, 3, 6, 900),
+    SALATA,
     AYRAN,
   ),
   doner: meal(
@@ -303,12 +320,26 @@ const H = {
     PILAV,
     LAVAS,
     AYRAN,
+    SALATA,
+    TURSU,
   ),
 };
+/** Sunday's dinner, 27 December: H.sote with ayran and bread (H.sote alone stays 18 December's,
+ * whose budget is smaller). */
+const SOTE_AYRAN = meal(
+  "dinner",
+  H.sote.time,
+  "Tavuk sote, pilav, salata, ayran",
+  ...H.sote.items,
+  AYRAN,
+  EKMEK,
+);
 
 /** The ten days before the story day (D39): every day logged, so that the story day is the 11th
  * day in a row; the weekends without the afternoon snack; four of the ten dinners over budget
- * (19, 22, 24 and 26 December, three of them in the seven days before the story day). */
+ * (19, 22, 24 and 26 December, three of them in the seven days before the story day). The week
+ * of 21 to 27 December is board 36's: 2,010 kcal a day on average and 23 of its 28 planned meals
+ * on plan (the two weekend snacks are missing, the three dinners over budget are off plan). */
 export const HISTORY: readonly { date: string; meals: readonly Meal[] }[] = [
   day("2026-12-18", H.yumurta, MERCIMEK, YOGURT, H.sote),
   day("2026-12-19", MENEMEN, H.fasulye, H.kebap),
@@ -319,11 +350,456 @@ export const HISTORY: readonly { date: string; meals: readonly Meal[] }[] = [
   day("2026-12-24", MENEMEN, H.durum, H.elma, H.manti),
   day("2026-12-25", H.yumurta, H.fasulye, YOGURT, H.sis),
   day("2026-12-26", H.yulaf, MERCIMEK, H.doner),
-  day("2026-12-27", MENEMEN, H.fasulye, H.sote),
+  day("2026-12-27", MENEMEN, H.fasulye, SOTE_AYRAN),
 ];
 
 /** The slots of the day plan in order; a meal's budget is shared over its slot and the later ones. */
 const DAY_SLOTS: readonly MealSlot[] = ["breakfast", "lunch", "snack", "dinner", "evening_snack"];
+
+/** A day's meals, each with the budget rules.ts gives it at the time and, when it does not fit,
+ * fitPlate's advice. */
+function planDay(meals: readonly Meal[], targetKcal: number) {
+  let eaten = 0;
+  return meals.map((meal) => {
+    const kcal = meal.items.reduce((sum, i) => sum + i.kcal, 0);
+    const open = DAY_SLOTS.slice(DAY_SLOTS.indexOf(meal.slot));
+    const budget = mealBudget(targetKcal, eaten, open, meal.slot);
+    const fit = kcal > budget ? fitPlate(meal.items, budget) : null;
+    eaten += kcal;
+    return { meal, kcal, budget, fit, advisedKcal: fit ? Math.round(fit.advisedKcal) : kcal };
+  });
+}
+
+/** The week board 36 reviews: Monday 21 to Sunday 27 December. */
+export const REVIEW_WEEK = "2026-12-21";
+
+/** Board 36, the weekly review of REVIEW_WEEK as a `weekly_reviews` row. The numbers come from
+ * HISTORY: adherence from rules.ts over the 28 planned meals, the average of the seven days'
+ * calories, and the weight change from the weigh-in of the week's Monday to the next Monday's
+ * (91.5 to 90.9 kg; spec US5: "0.6 kg less than last week"). The texts are the board's. */
+export function referenceReview(targetKcal: number) {
+  const days = HISTORY.filter((d) => d.date >= REVIEW_WEEK && d.date <= addDays(REVIEW_WEEK, 6));
+  const slots = dayPlan(targetKcal, false);
+  const planned = days.flatMap((d) => {
+    const meals = planDay(d.meals, targetKcal);
+    return PARAMS.plannedMeals.normal.map((slot): PlannedMeal => {
+      const m = meals.find((p) => p.meal.slot === slot);
+      return m
+        ? { eatenKcal: m.kcal, advisedKcal: m.advisedKcal, budgetKcal: m.budget }
+        : { eatenKcal: null, advisedKcal: null, budgetKcal: slots[slot] ?? 0 };
+    });
+  });
+  const { onPlan, planned: count } = adherence(planned);
+  const eaten = days.flatMap((d) => planDay(d.meals, targetKcal)).reduce((s, m) => s + m.kcal, 0);
+  const weight = (date: string) => REFERENCE.weighIns.find((w) => w.local_date === date)!.weight_kg;
+  return {
+    week_start: REVIEW_WEEK,
+    weight_change_kg: Math.round((weight(addDays(REVIEW_WEEK, 7)) - weight(REVIEW_WEEK)) * 10) / 10,
+    avg_kcal: Math.round(eaten / days.length),
+    meals_on_plan: onPlan,
+    meals_planned: count,
+    went_well: ["Kahvaltıyı hiç atlamadın.", "28 öğünün 23'ünde önerilen kadar yedin."],
+    struggled: ["Akşam yemeklerinde 3 kez bütçeyi aştın."],
+    goal: "Akşam tabağını çekmeden yemeğe başlama.",
+  };
+}
+
+/** An item of a menu meal: a food of the list by slug, its weight and the portion as shown. */
+type MenuItem = readonly [slug: string, grams: number, portionLabel: string];
+interface MenuMeal {
+  slot: MealSlot;
+  title: string;
+  note: string;
+  items: readonly MenuItem[];
+}
+const mm = (slot: MealSlot, title: string, note: string, ...items: MenuItem[]): MenuMeal => ({
+  slot,
+  title,
+  note,
+  items,
+});
+
+/** The Monday the menu's week starts on: the story day. */
+export const MENU_WEEK = "2026-12-28";
+
+/** The weekly menu of 28 December to 3 January, one list of meals per day from Monday. Monday is
+ * boards 32 and 33: the titles of board 32 and the dinner of board 33 with its note; the other
+ * days are not drawn and are filled from the food list, with winter fruit. Every item is a food
+ * of the list, so its nutrition is the list's for its weight (contracts/agent.md, WeekMenu): the
+ * meals therefore differ from the boards by a few kcal (dinner 647, not 650), and the portions
+ * of Monday's lunch and snack are larger in protein than the story day's meals, so that every day
+ * reaches 90% of the protein target (126 g of 140) within 5% of 2,050 kcal. No seafood (Deniz's
+ * exclusion), no main dish more than twice. Board 32's "Yarım simit, çay" is kept as the evening
+ * snack although the food list offers simit for breakfast and snacks only. */
+export const MENU: readonly (readonly MenuMeal[])[] = [
+  [
+    mm(
+      "breakfast",
+      "Menemen, beyaz peynir, ekmek",
+      "Menemeni tereyağı yerine bir tatlı kaşığı zeytinyağıyla pişir.",
+      ["menemen", 220, "1 porsiyon"],
+      ["beyaz_peynir", 30, "1 dilim (30 g)"],
+      ["tam_bugday_ekmegi", 28, "1 dilim"],
+      ["domates_salatalik", 150, "1 küçük tabak"],
+    ),
+    mm(
+      "lunch",
+      "Mercimek çorbası, ızgara tavuk, bulgur",
+      "Tavuğu yoğurt ve baharatla marine edip ızgarada pişir; bulguru yarım porsiyonda tut.",
+      ["mercimek_corbasi", 250, "1 kase"],
+      ["izgara_tavuk", 195, "1,5 porsiyon (195 g)"],
+      ["bulgur_pilavi", 75, "yarım porsiyon"],
+    ),
+    mm(
+      "snack",
+      "Yoğurt, ceviz",
+      "Cevizi yoğurdun üstüne kırarak ekle.",
+      ["yarim_yagli_yogurt", 200, "1 kase"],
+      ["ceviz", 10, "2 tam"],
+    ),
+    mm(
+      "dinner",
+      "Izgara köfte, taze fasulye, cacık",
+      "Köfteyi yağsız tavada ya da ızgarada pişir. Fasulyeye bir yemek kaşığından fazla zeytinyağı koyma.",
+      ["izgara_kofte", 120, "4 adet (120 g)"],
+      ["zeytinyagli_taze_fasulye", 200, "200 g"],
+      ["cacik", 200, "1 kase"],
+      ["tam_bugday_ekmegi", 23.5, "1 ince dilim"],
+    ),
+    mm(
+      "evening_snack",
+      "Yarım simit, çay",
+      "Simidin yarısını ayır, çayı şekersiz iç.",
+      ["simit", 50, "yarım"],
+      ["cay", 100, "1 çay bardağı"],
+    ),
+  ],
+  [
+    mm(
+      "breakfast",
+      "Peynirli omlet, ekmek, zeytin",
+      "Omleti yapışmaz tavada az yağla pişir.",
+      ["peynirli_omlet", 140, "2 yumurtalı"],
+      ["tam_bugday_ekmegi", 56, "2 dilim"],
+      ["domates_salatalik", 150, "1 küçük tabak"],
+      ["yesil_zeytin", 20, "5 adet"],
+    ),
+    mm(
+      "lunch",
+      "Tavuk sote, bulgur pilavı, cacık",
+      "Tavuk soteyi bol sebzeyle, bir yemek kaşığı yağla yap.",
+      ["tavuk_sote", 250, "1 porsiyon"],
+      ["bulgur_pilavi", 150, "1 porsiyon"],
+      ["cacik", 200, "1 kase"],
+      ["yesil_salata", 120, "1 porsiyon"],
+    ),
+    mm(
+      "snack",
+      "Kefir, mandalina",
+      "Mandalina tam mevsiminde; iki tane yeterli.",
+      ["kefir", 200, "1 su bardağı"],
+      ["mandalina", 150, "2 adet"],
+    ),
+    mm(
+      "dinner",
+      "Izgara hindi, fırında karnabahar",
+      "Hindiyi baharatla marine et; karnabaharı fırında kızarana kadar pişir.",
+      ["izgara_hindi", 195, "1,5 porsiyon (195 g)"],
+      ["firinda_karnabahar", 230, "1 porsiyon"],
+      ["bulgur_pilavi", 75, "yarım porsiyon"],
+    ),
+    mm(
+      "evening_snack",
+      "Süt, kuru kayısı",
+      "Sütü ılık iç, kayısıyla birlikte.",
+      ["yarim_yagli_sut", 200, "1 su bardağı"],
+      ["kuru_kayisi", 15, "2 adet"],
+    ),
+  ],
+  [
+    mm(
+      "breakfast",
+      "Haşlanmış yumurta, kaşar, ekmek",
+      "Yumurtaları 8 dakika haşla; ekmeği iki dilimde tut.",
+      ["haslanmis_yumurta", 100, "2 adet"],
+      ["kasar_peyniri", 25, "1 dilim"],
+      ["tam_bugday_ekmegi", 56, "2 dilim"],
+      ["domates_salatalik", 150, "1 küçük tabak"],
+      ["ceviz", 10, "2 tam"],
+    ),
+    mm(
+      "lunch",
+      "Tavuklu salata, mercimek çorbası",
+      "Salatayı zeytinyağı ve limonla, çorbayı tereyağsız yap.",
+      ["tavuklu_salata", 280, "1 porsiyon"],
+      ["mercimek_corbasi", 250, "1 kase"],
+      ["tam_bugday_ekmegi", 56, "2 dilim"],
+      ["ayran", 200, "1 bardak"],
+    ),
+    mm(
+      "snack",
+      "Yoğurt, elma",
+      "Elmayı kabuğuyla küp küp doğra, yoğurda kat.",
+      ["yarim_yagli_yogurt", 200, "1 kase"],
+      ["elma", 90, "yarım"],
+    ),
+    mm(
+      "dinner",
+      "Tavuk şiş, sebzeli pilav, çoban salata",
+      "Şişleri ızgarada çevirerek pişir; pilavı bir porsiyonda bırak.",
+      ["tavuk_sis", 150, "1 porsiyon"],
+      ["sebzeli_pilav", 180, "1 porsiyon"],
+      ["coban_salata", 200, "1 porsiyon"],
+    ),
+    mm(
+      "evening_snack",
+      "Meyveli yoğurt",
+      "Hazır alıyorsan şeker eklenmemiş olanı seç.",
+      ["meyveli_yogurt", 200, "1 küçük kase"],
+    ),
+  ],
+  [
+    mm(
+      "breakfast",
+      "Sahanda yumurta, peynir, ekmek",
+      "Yumurtaları az yağda pişir, zeytini beş taneyle sınırla.",
+      ["sahanda_yumurta", 110, "2 yumurta"],
+      ["beyaz_peynir", 30, "1 dilim (30 g)"],
+      ["tam_bugday_ekmegi", 56, "2 dilim"],
+      ["domates_salatalik", 150, "1 küçük tabak"],
+      ["yesil_zeytin", 20, "5 adet"],
+    ),
+    mm(
+      "lunch",
+      "Yeşil mercimek, yoğurt, çoban salata",
+      "Mercimeği soğanla pişir, yağı bir yemek kaşığında tut.",
+      ["yesil_mercimek_yemegi", 250, "1 kase"],
+      ["yarim_yagli_yogurt", 200, "1 kase"],
+      ["coban_salata", 200, "1 porsiyon"],
+      ["tam_bugday_ekmegi", 28, "1 dilim"],
+    ),
+    mm(
+      "snack",
+      "Süzme yoğurt, ceviz",
+      "Süzme yoğurdun yanına bir ceviz yeterli.",
+      ["suzme_yogurt", 150, "4 yemek kaşığı"],
+      ["ceviz", 5, "1 tam"],
+    ),
+    mm(
+      "dinner",
+      "Kuzu tandır, iç pilav, yeşil salata",
+      "Yılbaşı akşamı: tandırın yağlı kısımlarını ayır, pilavı yarım porsiyon al.",
+      ["kuzu_tandir", 200, "1 büyük porsiyon (200 g)"],
+      ["ic_pilav", 80, "yarım porsiyon"],
+      ["yesil_salata", 120, "1 porsiyon"],
+    ),
+    mm(
+      "evening_snack",
+      "Kefir, portakal",
+      "Kefiri portakalın yarısıyla iç.",
+      ["kefir", 150, "1 küçük bardak"],
+      ["portakal", 90, "yarım"],
+    ),
+  ],
+  [
+    mm(
+      "breakfast",
+      "Sütlü yulaf, muz, ceviz",
+      "Yulafı sütle pişir, muzu dilimleyip üstüne ekle.",
+      ["yulaf_ezmesi_sutlu", 250, "1 kase"],
+      ["muz", 120, "1 orta boy"],
+      ["ceviz", 10, "2 tam"],
+    ),
+    mm(
+      "lunch",
+      "Izgara tavuk, sebzeli pilav, ayran",
+      "Tavuğu ızgarada pişir, salatayı bol yeşillikle yap.",
+      ["izgara_tavuk", 195, "1,5 porsiyon (195 g)"],
+      ["sebzeli_pilav", 90, "yarım porsiyon"],
+      ["yesil_salata", 120, "1 porsiyon"],
+      ["ayran", 200, "1 bardak"],
+    ),
+    mm(
+      "snack",
+      "Kefir, kuru kayısı",
+      "Kuru kayısıyı dört taneyle sınırla.",
+      ["kefir", 200, "1 su bardağı"],
+      ["kuru_kayisi", 30, "4 adet"],
+    ),
+    mm(
+      "dinner",
+      "Et sote, bulgur pilavı, yoğurt",
+      "Eti az yağla sotele; yoğurdu yanında ayrı ye.",
+      ["et_sote", 250, "1 porsiyon"],
+      ["bulgur_pilavi", 150, "1 porsiyon"],
+      ["yarim_yagli_yogurt", 200, "1 kase"],
+    ),
+    mm(
+      "evening_snack",
+      "Mandalina, badem",
+      "Bademi tuzsuz seç.",
+      ["mandalina", 150, "2 adet"],
+      ["badem", 7, "5 adet"],
+    ),
+  ],
+  [
+    mm(
+      "breakfast",
+      "Sucuklu yumurta, peynir, ekmek",
+      "Sucuğu yağsız tavada pişir, yumurtayı üstüne kır.",
+      ["sucuklu_yumurta", 140, "1 porsiyon"],
+      ["beyaz_peynir", 30, "1 dilim (30 g)"],
+      ["tam_bugday_ekmegi", 28, "1 dilim"],
+      ["domates_salatalik", 150, "1 küçük tabak"],
+    ),
+    mm(
+      "lunch",
+      "Etli nohut, pilav, cacık",
+      "Nohudu bir gece önceden ıslat; pilavı yarım porsiyonda tut.",
+      ["etli_nohut", 250, "1 kase"],
+      ["pirinc_pilavi", 75, "yarım porsiyon"],
+      ["cacik", 200, "1 kase"],
+      ["yesil_salata", 120, "1 porsiyon"],
+    ),
+    mm(
+      "snack",
+      "Haşlanmış yumurta, mandalina",
+      "Yumurtayı sabahtan haşla, mandalinayla birlikte ye.",
+      ["haslanmis_yumurta", 50, "1 adet"],
+      ["mandalina", 150, "2 adet"],
+    ),
+    mm(
+      "dinner",
+      "Izgara hindi, fırında patates, salata",
+      "Hindiyi ızgarada, patatesi kabuğuyla fırında pişir.",
+      ["izgara_hindi", 195, "1,5 porsiyon (195 g)"],
+      ["firinda_patates", 150, "1 porsiyon"],
+      ["yesil_salata", 120, "1 porsiyon"],
+    ),
+    mm(
+      "evening_snack",
+      "Kefir, kuru kayısı",
+      "Kefiri yatmadan bir saat önce iç.",
+      ["kefir", 200, "1 su bardağı"],
+      ["kuru_kayisi", 7.5, "1 adet"],
+    ),
+  ],
+  [
+    mm(
+      "breakfast",
+      "Menemen, kaşar, ekmek",
+      "Menemene biberi ve domatesi bol koy, yağı az tut.",
+      ["menemen", 220, "1 porsiyon"],
+      ["kasar_peyniri", 25, "1 dilim"],
+      ["tam_bugday_ekmegi", 28, "1 dilim"],
+      ["domates_salatalik", 150, "1 küçük tabak"],
+    ),
+    mm(
+      "lunch",
+      "Tavuk sote, pilav, cacık",
+      "Tavuk soteyi sebzeyle pişir; cacığı yanında ye.",
+      ["tavuk_sote", 250, "1 porsiyon"],
+      ["pirinc_pilavi", 75, "yarım porsiyon"],
+      ["cacik", 200, "1 kase"],
+      ["coban_salata", 200, "1 porsiyon"],
+    ),
+    mm(
+      "snack",
+      "Süzme yoğurt, ceviz",
+      "Cevizi üç taneyle sınırla.",
+      ["suzme_yogurt", 100, "3 yemek kaşığı"],
+      ["ceviz", 15, "3 tam"],
+    ),
+    mm(
+      "dinner",
+      "Kuzu şiş, bulgur pilavı, çoban salata",
+      "Kuzu şişi ızgarada pişir, salatayı limonla yap.",
+      ["kuzu_sis", 225, "1,5 porsiyon (225 g)"],
+      ["bulgur_pilavi", 75, "yarım porsiyon"],
+      ["coban_salata", 200, "1 porsiyon"],
+    ),
+    mm(
+      "evening_snack",
+      "Portakal, badem",
+      "Portakalı soyup dilimle, bademle ye.",
+      ["portakal", 180, "1 orta boy"],
+      ["badem", 7, "5 adet"],
+    ),
+  ],
+];
+
+/** A food of the shared list, as menuItem reads it. */
+interface ListFood {
+  id: string;
+  slug: string;
+  name_tr: string;
+  portion_g: number;
+  kcal: number;
+  protein_g: number;
+  carbs_g: number;
+  fat_g: number;
+}
+
+/** A menu_meals item: the food's nutrition per portion scaled to `grams`. */
+export function menuItem(food: ListFood, grams: number, portion_label: string) {
+  const scale = grams / food.portion_g;
+  const tenth = (x: number) => Math.round(x * scale * 10) / 10;
+  return {
+    food_id: food.id,
+    name: food.name_tr,
+    portion_label,
+    grams,
+    kcal: Math.round(food.kcal * scale),
+    protein_g: tenth(food.protein_g),
+    carbs_g: tenth(food.carbs_g),
+    fat_g: tenth(food.fat_g),
+  };
+}
+
+/** The shared foods the menu uses, by slug. */
+export async function menuFoods(): Promise<Map<string, ListFood>> {
+  const slugs = [...new Set(MENU.flat().flatMap((m) => m.items.map(([slug]) => slug)))];
+  const { data, error } = await admin.from("foods")
+    .select("id, slug, name_tr, portion_g, kcal, protein_g, carbs_g, fat_g")
+    .is("owner_id", null).in("slug", slugs).overrideTypes<ListFood[], { merge: false }>();
+  if (error) throw error;
+  const foods = new Map(data.map((f) => [f.slug, f]));
+  const missing = slugs.filter((slug) => !foods.has(slug));
+  if (missing.length > 0) throw new Error(`not in the food list: ${missing.join(", ")}`);
+  return foods;
+}
+
+/** Writes MENU as the user's ready menu with one of its three changes used (board 32: "Bu hafta
+ * 2 hak kaldı"). */
+async function insertMenu(userId: string, targetKcal: number) {
+  const foods = await menuFoods();
+  const { data: menu, error } = await admin.from("weekly_menus").insert({
+    user_id: userId,
+    week_start: MENU_WEEK,
+    target_kcal: targetKcal,
+    changes_used: 1,
+    status: "ready",
+  }).select("id").single();
+  if (error) throw error;
+  await insert(
+    "menu_meals",
+    MENU.flatMap((meals, n) =>
+      meals.map(({ slot, title, note, items }) => {
+        const rows = items.map(([slug, grams, label]) => menuItem(foods.get(slug)!, grams, label));
+        return {
+          user_id: userId,
+          menu_id: menu.id,
+          day: addDays(MENU_WEEK, n),
+          slot,
+          title,
+          note,
+          items: rows,
+          kcal: rows.reduce((sum, i) => sum + i.kcal, 0),
+        };
+      })
+    ),
+  );
+}
 
 /** The reference plan as a `plans` row, computed by rules.ts. */
 export function referencePlan() {
@@ -375,12 +851,7 @@ export async function removeUser(email: string): Promise<void> {
 /** Writes the meals of a day, each with the budget rules.ts gives it at the time. A meal within
  * its budget was eaten as advised; one over it got fitPlate's advice and was eaten whole anyway. */
 async function insertDay(userId: string, date: string, meals: readonly Meal[], targetKcal: number) {
-  let eaten = 0;
-  for (const meal of meals) {
-    const kcal = meal.items.reduce((sum, i) => sum + i.kcal, 0);
-    const open = DAY_SLOTS.slice(DAY_SLOTS.indexOf(meal.slot));
-    const budget = mealBudget(targetKcal, eaten, open, meal.slot);
-    const fit = kcal > budget ? fitPlate(meal.items, budget) : null;
+  for (const { meal, budget, fit, advisedKcal } of planDay(meals, targetKcal)) {
     const { data, error } = await admin.from("meals").insert({
       user_id: userId,
       local_date: date,
@@ -389,7 +860,7 @@ async function insertDay(userId: string, date: string, meals: readonly Meal[], t
       source: "photo",
       title: meal.title,
       budget_kcal: budget,
-      advised_kcal: fit ? Math.round(fit.advisedKcal) : kcal,
+      advised_kcal: advisedKcal,
       verdict: fit ? "eat_part" : "eat_all",
       ate_as_advised: !fit,
     }).select("id").single();
@@ -405,7 +876,6 @@ async function insertDay(userId: string, date: string, meals: readonly Meal[], t
         estimated: true,
       })),
     );
-    eaten += kcal;
   }
 }
 
@@ -416,13 +886,19 @@ export interface ReferenceOptions {
   storyDayWeighIn?: boolean;
   /** The ten logged days before the story day, `HISTORY` (default false; D39). */
   history?: boolean;
+  /** The weekly review of 21 to 27 December, board 36 (default false); needs `history`. */
+  review?: boolean;
+  /** The ready menu of the week of the story day, `MENU`, boards 32 and 33 (default false). */
+  menu?: boolean;
 }
 
 /** Creates the reference user under `email`, replacing an earlier one, and returns its id. */
 export async function createReference(
   email: string = REFERENCE.email,
-  { storyDay = true, storyDayWeighIn = true, history = false }: ReferenceOptions = {},
+  { storyDay = true, storyDayWeighIn = true, history = false, review = false, menu = false }:
+    ReferenceOptions = {},
 ): Promise<string> {
+  if (review && !history) throw new Error("the review option needs the history option");
   await removeUser(email);
   const created = await admin.auth.admin.createUser({ email, email_confirm: true });
   if (created.error) throw created.error;
@@ -458,6 +934,10 @@ export async function createReference(
   if (storyDay) {
     await insertDay(id, STORY_DAY.date, [MENEMEN, MERCIMEK, YOGURT], plan.target_kcal);
   }
+  if (review) {
+    await insert("weekly_reviews", { user_id: id, ...referenceReview(plan.target_kcal) });
+  }
+  if (menu) await insertMenu(id, plan.target_kcal);
   return id;
 }
 

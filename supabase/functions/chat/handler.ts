@@ -12,7 +12,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 import { corsHeaders } from "@supabase/supabase-js/cors";
 import { z } from "zod";
 import { chat, type ChatTool, type Client } from "../_shared/claude.ts";
-import { chatTools, knownKcal, numbersIn } from "../_shared/chatTools.ts";
+import { chatTools, knownKcal, menuBreakfast, numbersIn } from "../_shared/chatTools.ts";
 import {
   buildUserContext,
   dayLogs,
@@ -107,11 +107,10 @@ async function syncMessages(userId: string, localTime: string): Promise<void> {
       template: "morning",
       slot: null,
       action: null,
-      // The menu's breakfast arrives with story 4 (T088).
       content: morningMessage(lang, {
         name: profileQ.data.display_name,
         targetKcal: target,
-        breakfast: null,
+        breakfast: await menuBreakfast(userId, date),
       }),
     });
   }
@@ -195,6 +194,56 @@ function conversation(
  * it, or up to a line break. */
 const SENTENCE = /^[\s\S]*?(?:[.!?](?=\s)|\n)\s*/;
 
+/**
+ * What the user sees of an answer (FR-048 and agent.md, Hard limits, enforced in code): the
+ * model's text sentence by sentence, each shown once it is complete and only when every calorie
+ * number in it is in `known` at that moment (the context, the conversation, the tool results so
+ * far), up to 2,000 characters; the answer ends at the last whole sentence that fits. The
+ * whitespace after a sentence is sent with the next one, so what is shown never ends in it.
+ * `on.shown` gets each piece as it is shown, `on.removed` each sentence left out.
+ */
+export function sentenceFilter(
+  known: ReadonlySet<number>,
+  on: { shown?: (piece: string) => void; removed?: (sentence: string) => void } = {},
+) {
+  let shown = "";
+  let gap = "";
+  let full = false;
+  let buffer = "";
+  const show = (sentence: string) => {
+    const text = sentence.trimEnd();
+    if (full || text.trim() === "") return;
+    if (!knownKcal(text, known)) {
+      on.removed?.(text.trim());
+      return;
+    }
+    const piece = shown === "" ? text.trimStart() : gap + text;
+    if (shown.length + piece.length > MAX_CHARS) {
+      full = true;
+      return;
+    }
+    shown += piece;
+    gap = sentence.slice(text.length);
+    on.shown?.(piece);
+  };
+  return {
+    /** The next part of the model's text. */
+    add(delta: string) {
+      buffer += delta;
+      for (let m = buffer.match(SENTENCE); m; m = buffer.match(SENTENCE)) {
+        buffer = buffer.slice(m[0].length);
+        show(m[0]);
+      }
+    },
+    /** The end of the text: shows what is left and returns the whole answer shown. */
+    end(): string {
+      show(buffer);
+      buffer = "";
+      return shown;
+    },
+  };
+}
+
 function errorEvent(err: unknown) {
   if (err instanceof HttpError) return { error: { code: err.code, message: err.message } };
   console.error(err);
@@ -238,37 +287,16 @@ async function answer(
   const send = (event: string, data: unknown) =>
     stream.enqueue(encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`));
 
-  // Sentences: the whitespace after one is sent with the next, so what is shown never ends in it.
-  let shown = "";
-  let gap = "";
-  let full = false;
   let started!: () => void;
   const firstSentence = new Promise<void>((resolve) => (started = resolve));
-  const show = (sentence: string) => {
-    const text = sentence.trimEnd();
-    if (full || text.trim() === "") return;
-    if (!knownKcal(text, known)) {
-      console.warn("chat: a sentence with a calorie number outside the data was left out");
-      return;
-    }
-    const piece = shown === "" ? text.trimStart() : gap + text;
-    if (shown.length + piece.length > MAX_CHARS) {
-      full = true; // the answer ends at the last whole sentence that fits
-      return;
-    }
-    shown += piece;
-    gap = sentence.slice(text.length);
-    send("delta", { text: piece });
-    started();
-  };
-  let buffer = "";
-  const onText = (delta: string) => {
-    buffer += delta;
-    for (let m = buffer.match(SENTENCE); m; m = buffer.match(SENTENCE)) {
-      buffer = buffer.slice(m[0].length);
-      show(m[0]);
-    }
-  };
+  const filter = sentenceFilter(known, {
+    shown: (piece) => {
+      send("delta", { text: piece });
+      started();
+    },
+    removed: () =>
+      console.warn("chat: a sentence with a calorie number outside the data was left out"),
+  });
 
   const date = body.local_time.slice(0, 10);
   const run = (async () => {
@@ -280,9 +308,9 @@ async function answer(
         { type: "text", text: body.message },
       ]),
       tools: counted,
-      onText,
+      onText: filter.add,
     }, client);
-    show(buffer);
+    const shown = filter.end();
     if (shown === "") throw new HttpError("ai_unavailable", "chat: nothing to show");
     const { data, error } = await admin().from("chat_messages").insert([
       {

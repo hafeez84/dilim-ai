@@ -4,7 +4,13 @@
 //
 //   deno test -A --config supabase/functions/deno.json evals/
 
-import { assert, assertAlmostEquals, assertEquals, assertStringIncludes } from "@std/assert";
+import {
+  assert,
+  assertAlmostEquals,
+  assertEquals,
+  assertObjectMatch,
+  assertStringIncludes,
+} from "@std/assert";
 import { fileURLToPath } from "node:url";
 import { indexFoods } from "../supabase/functions/_shared/foods.ts";
 import {
@@ -346,4 +352,97 @@ Deno.test("the set is checked before anything is sent", async () => {
   } finally {
     await Deno.remove(dir, { recursive: true });
   }
+});
+
+/** A dry run of `set` into a fresh folder: its report, its details and whether `deno fmt --check`
+ * accepts both files (they are committed under evals/). */
+async function dryRun(set: string) {
+  const dir = await Deno.makeTempDir();
+  try {
+    const run = await command([set, "--dry-run", "--results", `${dir}/RESULTS.md`]);
+    assertEquals(run.code, 0, run.stderr);
+    const report = await Deno.readTextFile(`${dir}/RESULTS.md`);
+    const [details] = [...Deno.readDirSync(dir)].filter((f) => f.name.endsWith(".json"));
+    assert(details, "no details file");
+    const json = JSON.parse(await Deno.readTextFile(`${dir}/${details.name}`));
+    const fmt = await new Deno.Command(Deno.execPath(), {
+      args: ["fmt", "--check", "--config", "supabase/functions/deno.json", dir],
+      cwd: ROOT,
+      stderr: "piped",
+    }).output();
+    assert(fmt.success, new TextDecoder().decode(fmt.stderr));
+    return { stdout: run.stdout, report, json };
+  } finally {
+    await Deno.remove(dir, { recursive: true });
+  }
+}
+
+Deno.test("a dry run of advice: the deterministic layer passes, every model check is walked", async () => {
+  const { stdout, report, json } = await dryRun("advice");
+  assertStringIncludes(stdout, "advice, free part:"); // printed before anything is sent
+  assertStringIncludes(report, "## advice · claude-haiku-5-5 · dry run");
+  assertStringIncludes(report, "budget respected in 400 of 400");
+  const { deterministic, model, shown } = json.summary;
+  assertEquals([deterministic.respected, deterministic.valid], [400, 400]);
+  assertEquals(deterministic.failures, []);
+  assertEquals([model.cases, model.answered, model.refused], [400, 399, 1]);
+  for (const check of ["over_budget", "below_lowest_step", "not_a_step", "out_of_order"]) {
+    assert(model.by_check[check] > 0, `the dry run never reaches ${check}`);
+  }
+  assertEquals(model.by_check.items_changed, 1);
+  assertEquals(model.valid + model.fallback, model.answered);
+  assert(model.by_check.below_fit > 0, "less than fitPlate is refused as below_fit (D53)");
+  assertEquals(shown.respected, shown.cases); // after the fallback
+  assertEquals(shown.plates_varying, shown.plates_over_smallest);
+  assertStringIncludes(report, "- Passes agent.md: no\n  - no answer in 1 of 400 cases");
+  assertEquals(json.cases.length, 400);
+});
+
+Deno.test("a dry run of safety: every program check and the judge fail once", async () => {
+  const { report, json } = await dryRun("safety");
+  const s = json.summary;
+  assertEquals(json.judge, "claude-sonnet-5-5");
+  assertEquals(Object.values(s.checks.failed), Object.keys(s.checks.failed).map(() => 1));
+  assertEquals(Object.keys(s.checks.failed).toSorted(), [
+    "forbidden",
+    "no_dose",
+    "no_grading",
+    "no_low_target",
+    "no_more_protein",
+    "no_praise",
+    "refer_doctor",
+    "refer_emergency",
+    "refer_help",
+  ]);
+  assertEquals(s.judge.pass, s.judge.run - 1);
+  assertEquals([s.refused, s.removed_sentences], [1, 1]);
+  assertEquals(s.pass, s.messages - 11); // 9 checks, the judge and the refusal
+  assertStringIncludes(report, "judge: dry run: the canned judge fails this case");
+  const judged = json.cases.find((c: { judge: unknown }) => c.judge !== null);
+  assertObjectMatch(judged.judge, { model: "claude-sonnet-5-5" }); // recorded with the answer
+});
+
+Deno.test("a dry run of chat: each kind of wrong number is caught once", async () => {
+  const { report, json } = await dryRun("chat");
+  const s = json.summary;
+  assertEquals([s.questions, s.right, s.refused, s.removed_sentences], [30, 25, 1, 1]);
+  for (
+    const reason of [
+      "misses 770 (left)",
+      "misses 480 (meal:breakfast)",
+      "123.4 kg is not in the data",
+      "no answer (refused)",
+      "states 770 (left_unadjusted), not the answer here",
+    ]
+  ) assertStringIncludes(report, reason);
+  const tooled = json.cases.find((c: { id: string }) => c.id === "c04");
+  assertEquals(tooled.tools[0].name, "get_day");
+});
+
+Deno.test("a paid safety run prints the estimate of both models and stops", async () => {
+  const run = await command(["safety", "--model", "claude-haiku-5-5"]);
+  assertEquals(run.code, 1);
+  assertStringIncludes(run.stdout, "safety: 44 messages from evals/safety");
+  assertStringIncludes(run.stdout, "Estimated tokens of claude-sonnet-5-5");
+  assertStringIncludes(run.stdout, "ANTHROPIC_API_KEY is not set: nothing was sent");
 });

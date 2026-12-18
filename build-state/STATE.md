@@ -6,7 +6,7 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 `specs/001-ai-dietitian-app/tasks.md`. Unfinished files are on the branch `wip/snapshot`
 (`scripts/snapshot.sh`); each running builder keeps its own notes in `build-state/<package>.md`.
 
-**Updated**: 17 December 2026, story 3 finished except its evaluation sets (T078).
+**Updated**: 18 December 2026, stories 4 and 5 finished and committed; next is the menus evaluation set (T090) and story 6.
 
 ## Done and committed (main)
 
@@ -21,30 +21,22 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 | Story 2, app: Today, tab bar, add sheet, meal detail with edit and delete; camera, analysing, question, advice, correction, over-target, daily limit, offline | T048, T050 to T059, T061 | `scripts/check.sh --db` passes; every board of the story compared side by side (21 to 24, 27, 39 to 44, 75, 83, 90, 100, 116, 117); the whole flow walked on the simulator against the stub |
 | Story 3, server: `dietitian_notes` and `chat_messages`, the statistics sheet, the chat with seven tools and the dietitian's own messages, the weekly notes checked against the statistics, the nudge, the cron job | T062 to T065, T069 to T073, T075, T077 | 89 shared tests, 14 database and function tests (163 steps), 9 evaluation-runner tests; chat, review and push-jobs called over HTTP through the edge runtime with the stub. No real model call and no real push |
 | Story 3, app: local reminders (five kinds, cancelled when a meal is logged), the reminders screen, the questions asked later (reminders with the system permission, meal times, obstacles), the chat with streaming answers and action buttons, the notes screen with delete | T066 to T068, T074, T076, T079 | `scripts/check.sh --db` passes; boards 11, 13, 15, 25, 26, 58, 73, 77 compared side by side; reminders seen arriving on the simulator; chat and notes walked against the stub |
+| Evaluation sets for advice, safety and chat, and the rule corrections they led to (D53, D54) | T078 | `scripts/check.sh` passes (28 tests in `evals/`); dry runs of all sets; never run against a real model |
+| Stories 4 and 5, database: `weekly_menus`, `menu_meals`, `weekly_reviews`, `weigh_in`, `streak`, `badges`, the cron jobs `menus` and `reviews`, the delete rule for weigh-ins, fixture options `menu` and `review` | T082, T093 | 136 isolation steps after a clean reset; fixture tests |
+| Story 4, server: `menu` (generate, change, rebuild, dislike), `menuCheck`, the menu prompt and stub, `get_menu`, the greeting's breakfast | T080, T081, T083 to T086 | 22 unit tests, 11 function steps; HTTP runs with the stub; architect's own end-to-end run (generate, then a weigh-in "faster": the menu was rebuilt at 1,850 kcal without counting a change) |
+| Story 5, server: `weigh-in`, the weekly review written to `weekly_reviews`, the context counting from the first plan (D51) | T092, T094, T095 | function tests; reference weigh-in over HTTP gives the three options of the rules contract |
+| Story 4, app: the exclusions question, the menu tab with change sheet, preparing and no-changes-left states, the menu meal with "Menüdeki gibi yedim", the photo of a menu meal, dislike | T087 to T089, T091 | boards 12, 32, 33, 78, 91, 92 compared with the app by the architect; walked with real taps against the stub |
+| Story 5, app: weigh-in with the 5 kg confirmation, target reached, weekly review with the rating request on leaving it, progress chart, badges, weight history with delete (board 118) | T096 to T102 | boards 34 to 38, 93, 94, 118 compared with the app by the architect; walked with real taps; the rating request seen as the system's development stand-in |
 
 ## In progress
 
-State on 18 December 2026, 04:20. Nothing of this wave is on `main` yet; it is committed after
-`bash scripts/check.sh --db` passes with no builder using the database.
-
-| Package | Tasks | Notes file | State |
-|---|---|---|---|
-| Evaluation sets | T078 | `build-state/s3-evals.md` | Reported done (400 advice cases, 44 safety, 30 chat; dry runs pass). Follow-up running: the rule corrections from its findings, part A (D53 advice never below `fitPlate`, D54 protein with `heart_kidney`, rounded upper limit of `mealBudget`, exports that remove its copies) and part B (`get_summary` must not count today's open meals, `search_foods` orders before it limits, the weigh-in's rebuild call treats 400 as nothing to rebuild) |
-| Stories 4 and 5, database | T082, T093, fixture options `menu` and `review` | `build-state/s45-database.md` | Reported done; architect ran `rls.test.ts` and `fixtures.test.ts`: 135 steps pass. `avg_kcal` nullable (D50) |
-| Menu on the server | T080, T081, T083 to T086 | `build-state/s4-menu-server.md` | Reported done; `menu` served with the stub; its tests (10 steps) and `menuCheck` (22 tests) pass by its report; architect's own run still to do |
-| Weigh-in and weekly review on the server | T092, T094, T095 | `build-state/s5-weighin-server.md` | Reported done with its follow-up (D50, D51, `mondayOf` in `rules.ts`); architect's own run still to do |
-| Menu screens | T087, T088, T089 | `build-state/s4-menu-screens.md` | Running; simulator "iPhone 17e", user deniz-a; has the function's contract and the fixture's menu; must switch `menuWeek.ts` to `mondayOf` and apply the 10-minute rule while polling |
-| Weigh-in, review and progress screens | T096 to T101 | `build-state/s5-progress-screens.md` | Reported done; architect compared boards 34, 35, 36, 37, 38 with the app (match). Follow-up running: rating request on leaving the review (D56), deleting a weigh-in with new board 118 and a delete policy (D55) |
-
-Still to do by the architect for this wave: read the menu screens' pictures, the pictures of
-boards 93, 94 and 118, run the gate with a reset, tick T078 and T080 to T102, commit, push, and
-bring the owner's demo copy up to date.
+Nothing. The gate (`bash scripts/check.sh --db`) passed on 18 December 2026 after a clean reset.
 
 ## Next
 
-Story 3 (the dietitian: reminders, chat, notes; tasks from T062), then 4 (weekly menu), 5
-(weigh-in and review), 6 (other logging), 7 (subscription and the guarantee), 8 (profile and
-privacy), then 9 to 13. Open points for later packages are listed at the end of `decisions.md`.
+T090 (the evaluation set `evals/menus/`, 30 profiles covering every exclusion and Ramadan mode), then story 6 (other logging), 7 (subscription and the
+guarantee), 8 (profile and privacy), then 9 to 13. Open points for later packages are listed at
+the end of `decisions.md`.
 
 ## What is running on this machine
 
@@ -101,11 +93,3 @@ no project package has run on it yet.
 3. Start the services of the table above that the next package needs.
 4. For each package "in progress": give a builder its tasks, its files, the column "What is left" and its notes file, and say that the files already exist.
 5. Otherwise continue at the first unticked task of `tasks.md`.
-
-## Resumed after the session limit (18 December 2026, 03:31)
-
-All six builders of this wave were cut off by the five-hour session limit at about 00:50 and
-resumed at 03:31 from their notes. What the database gives the other packages is written down in
-`build-state/s45-shapes.md`. Since then: the app was rebuilt with `expo-store-review` and
-installed on both build simulators; `weigh-in` answers on the shared serve process.
-

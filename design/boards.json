@@ -1172,6 +1172,16 @@
    "h": 844,
    "route": "src/components/ConfirmDialog.tsx, in meal/[id].tsx",
    "story": "US2"
+  },
+  {
+   "no": "118",
+   "file": "TartiSil",
+   "title": "Popup: delete weigh-in",
+   "row": 10,
+   "w": 390,
+   "h": 844,
+   "route": "src/components/ConfirmDialog.tsx, in weight-history.tsx",
+   "story": "US5"
   }
  ]
 }

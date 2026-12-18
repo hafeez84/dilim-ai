@@ -105,6 +105,15 @@ function Routes() {
           <Stack.Screen name="setup/obstacles" />
           {/* What the dietitian knows (board 26). */}
           <Stack.Screen name="dietitian-notes" />
+          {/* Weigh-in, weekly review, target reached, badges, weight history (boards 35, 36, 93, 37, 38). */}
+          <Stack.Screen name="weigh-in" />
+          <Stack.Screen name="weekly-review" />
+          <Stack.Screen name="target-reached" options={{ gestureEnabled: false }} />
+          <Stack.Screen name="badges" />
+          <Stack.Screen name="weight-history" />
+          {/* The menu builder's: exclusions (board 12) and a menu meal (board 33). */}
+          <Stack.Screen name="setup/exclusions" />
+          <Stack.Screen name="menu/[mealId]" />
         </Stack.Protected>
       </Stack>
       {(queued || storedSession.offline) && (
