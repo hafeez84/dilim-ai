@@ -258,8 +258,8 @@ export function errorShown(error: ApiError, photo: boolean): boolean {
     case 'daily_limit':
       router.push({ pathname: '/scan/limit', params: typeof error.data.limit === 'number' ? { limit: String(error.data.limit) } : {} });
       return true;
-    // D31: the trial screen comes with story 7 and board 64 with story 8; until then Today. A lost
-    // session is taken to sign-in by the session guard.
+    // Back to Today, which opens the trial screen (board 20) or the privacy screen (board 64) over
+    // itself (refusal.ts). A lost session is taken to sign-in by the session guard.
     case 'subscription_required':
     case 'consent_required':
       backToToday();

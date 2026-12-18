@@ -450,6 +450,19 @@ import_map = "./functions/deno.json"
 verify_jwt = true
 import_map = "./functions/deno.json"
 
+# RevenueCat's webhook, with STORE_WEBHOOK_SECRET as its authorization header (guard.ts checks it).
+[functions.store-webhook]
+verify_jwt = false
+import_map = "./functions/deno.json"
+
+[functions.account]
+verify_jwt = true
+import_map = "./functions/deno.json"
+
+[functions.plan-update]
+verify_jwt = true
+import_map = "./functions/deno.json"
+
 [analytics]
 enabled = true
 port = 54327

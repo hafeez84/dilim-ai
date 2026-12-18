@@ -24,9 +24,26 @@ export const config = {
     Record<Route, number>
   >,
   menuChangesPerWeek: 3,
-  /** Access continues this long after the store last confirmed a subscription (FR-166). */
+  /** Access continues this long after the store last confirmed a subscription (FR-166). The
+   * database's subscription_access (0007_guarantee) holds the same 72 hours. */
   subscriptionGraceHours: PARAMS.unverifiedAccessHours,
+  /** The one subscription in its two periods (decided 17 December 2026) by the store's product
+   * id: the first charge after the trial, which the trial-ending reminder names (FR-083), and
+   * what the development purchase writes (D66). Provisional ids until the store accounts exist;
+   * the stores' product data is what the user is finally shown and charged. */
+  products: {
+    dilim_ai_yearly: { plan: "yearly", amount: 849.99, months: 12 },
+    dilim_ai_monthly: { plan: "monthly", amount: 149.99, months: 1 },
+  },
+  currency: "TRY",
+  /** Where support messages and guarantee claims are e-mailed (FR-180, FR-185): the owner's
+   * contact address, null until the owner gives one; nothing is mailed meanwhile. */
+  supportEmail: null as string | null,
+  /** How long an export link works and its file is kept (contracts/api.md, account). */
+  exportDays: 7,
 } as const;
+
+export type ProductId = keyof typeof config.products;
 
 /** The variables of supabase/functions/.env.example, and those the platform sets itself. */
 export type EnvName =

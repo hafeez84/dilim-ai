@@ -10,20 +10,24 @@ import {
   aheadKg,
   bmi,
   chooseSlot,
+  dayLogs,
   dayPlan,
   daysBetween,
   energyNeed,
   exerciseKcal,
   fitPlate,
   guarantee,
+  guaranteeStart,
   healthChecks,
   healthScore,
   macros,
+  maxDeficit,
   mealBudget,
   minimumTargetKg10,
   minutesOf,
   mondayOf,
   openSlots,
+  overrideFloor,
   paceForDeficit,
   paceOptions,
   PARAMS,
@@ -296,6 +300,42 @@ Deno.test("paceOptions: restricted mode (board 84), no deficit (board 85), small
   ]);
 });
 
+Deno.test("maxDeficit: 1,000, 550 in restricted mode, none, or what the minimum intake leaves", () => {
+  assertEquals(maxDeficit(DENIZ, 2600), 1000); // ordinary: 2,600 − 1,500 leaves more than 1,000
+  assertEquals(maxDeficit({ ...DENIZ, healthConditions: ["hypertension"] }, 2600), 550);
+  for (const condition of ["pregnancy_breastfeeding", "eating_disorder_history"] as const) {
+    assertEquals(maxDeficit({ ...DENIZ, healthConditions: [condition] }, 2600), 0);
+  }
+  // the minimum intake binds: a woman needing 1,450 may go down to 1,200, so 250; a man needing
+  // 2,000 to 1,500, so 500; under 100 is no deficit at all
+  assertEquals(maxDeficit({ sex: "female", healthConditions: [] }, 1450), 250);
+  assertEquals(maxDeficit({ sex: "male", healthConditions: [] }, 2000), 500);
+  assertEquals(maxDeficit({ sex: "female", healthConditions: [] }, 1250), 0);
+});
+
+Deno.test("overrideFloor: the energy need minus the largest deficit (board 57)", () => {
+  // the reference user on the story day: 2,600 − 1,000 = 1,600, not the minimum intake of 1,500
+  assertEquals(overrideFloor(DENIZ, 909, STORY), 1600);
+  assertEquals(overrideFloor({ ...DENIZ, healthConditions: ["diabetes"] }, 909, STORY), 2050);
+  assertEquals(
+    overrideFloor({ ...DENIZ, healthConditions: ["pregnancy_breastfeeding"] }, 909, STORY),
+    2600,
+  );
+  const small: Profile = {
+    sex: "female",
+    birthDate: "1956-06-01",
+    heightCm: 150,
+    workouts: "0-2",
+    goal: "lose",
+    healthConditions: [],
+  };
+  assertEquals(overrideFloor(small, 620, START), 1200); // need 1,450: the minimum intake binds
+  // need 1,150 is under the minimum intake: no deficit is allowed, and the need itself is the floor
+  // (the minimum intake applies to plans with a deficit)
+  assertEquals(energyNeed(small, 410, START), 1150);
+  assertEquals(overrideFloor(small, 410, START), 1150);
+});
+
 Deno.test("paceOptions: nothing under 18 or under the lowest target weight", () => {
   assertEquals(minimumTargetKg10(178), 587);
   assert(bmi(587, 178) >= 18.5);
@@ -540,6 +580,103 @@ Deno.test("guarantee: claimable (board 112), met (114), not eligible (115), clos
     day(30),
   );
   assertEquals([drifted.status, drifted.changeKg], ["claimable", 1.6]);
+});
+
+Deno.test("guarantee: the edges of the period, of the user's part and of the threshold", () => {
+  const weighIns = (lastKg10: number) => [
+    { date: day(1), weightKg10: 920 },
+    { date: day(8), weightKg10: 917 },
+    { date: day(15), weightKg10: 916 },
+    { date: day(22), weightKg10: lastKg10 },
+  ];
+  const at = (n: number, days = logged(range(7, 30)), last = 916) =>
+    guarantee(DENIZ_PLAN, START, 920, days, weighIns(last), day(n));
+  // Day 29 still runs, day 30 opens the claim, day 45 is its last day, day 46 closes it.
+  assertEquals([at(29).status, at(29).claimOpensInDays], ["running", 1]);
+  assertEquals([at(30).status, at(30).claimDaysLeft], ["claimable", 15]);
+  assertEquals([at(45).status, at(45).claimDaysLeft], ["claimable", 0]);
+  assertEquals(at(46).status, "closed");
+  // 24 logged days are the user's part; 23 are not; a day with one planned meal does not count.
+  assertEquals([at(30).loggedDays, at(30).status], [24, "claimable"]);
+  assertEquals(at(30, logged(range(8, 30))).status, "not_eligible");
+  const oneMeal = [{ date: day(7), plannedMeals: 1 }, ...logged(range(8, 30))];
+  assertEquals([at(30, oneMeal).loggedDays, at(30, oneMeal).status], [23, "not_eligible"]);
+  // A weigh-in on day 22 counts for the fourth week (days 22 to 30); none there misses it.
+  const noFourth = guarantee(DENIZ_PLAN, START, 920, logged(range(1, 30)), [
+    { date: day(1), weightKg10: 920 },
+    { date: day(8), weightKg10: 917 },
+    { date: day(21), weightKg10: 916 },
+  ], day(30));
+  assertEquals([noFourth.weeksWeighed, noFourth.status], [3, "not_eligible"]);
+  // Exactly the threshold (1.1 kg) is on track: the plan worked.
+  assertEquals([at(30, undefined, 909).changeKg, at(30, undefined, 909).status], [1.1, "met"]);
+  assertEquals(at(30, undefined, 910).status, "claimable");
+  // Gaining: the change counts upwards, against half of the 30 days' surplus.
+  const gain: Plan = { ...DENIZ_PLAN, targetWeightKg10: 700, deficitKcal: -275 };
+  const gained = guarantee(gain, START, 650, logged(range(1, 30)), [
+    { date: day(1), weightKg10: 650 },
+    { date: day(8), weightKg10: 652 },
+    { date: day(15), weightKg10: 654 },
+    { date: day(29), weightKg10: 656 },
+  ], day(30));
+  assertEquals([gained.predictedKg, gained.thresholdKg, gained.changeKg, gained.status], [
+    1.1,
+    0.5,
+    0.6,
+    "met",
+  ]);
+});
+
+Deno.test("dayLogs: a date's planned meals are its distinct breakfast, lunch, snack and dinner", () => {
+  const meals = [
+    { local_date: "2026-12-27", slot: "breakfast" },
+    { local_date: "2026-12-27", slot: "breakfast" }, // a second breakfast is not a second meal
+    { local_date: "2026-12-27", slot: "evening_snack" }, // not a planned meal
+    { local_date: "2026-12-28", slot: "breakfast" },
+    { local_date: "2026-12-28", slot: "lunch" },
+    { local_date: "2026-12-28", slot: "snack" },
+    { local_date: "2026-12-29", slot: "evening_snack" },
+  ] as const;
+  assertEquals(dayLogs(meals, new Map([["2026-12-28", 1280]])), [
+    { date: "2026-12-27", plannedMeals: 1, kcal: 0 },
+    { date: "2026-12-28", plannedMeals: 3, kcal: 1280 },
+    { date: "2026-12-29", plannedMeals: 0, kcal: 0 },
+  ]);
+  assertEquals(dayLogs([], new Map()), []);
+});
+
+Deno.test("guaranteeStart: the plan in force on day 1 and the start weight", () => {
+  const plan = (startDate: string, startWeightKg10: number, deficitKcal: number) => ({
+    startDate,
+    startWeightKg10,
+    deficitKcal,
+  });
+  const plans = [ // in the order they were created
+    plan("2026-12-17", 920, 550),
+    plan("2026-12-28", 909, 750), // a weigh-in changed the plan
+    plan("2026-12-28", 909, 275), // and was changed again the same day: the later one counts
+  ];
+  const weighIns = [
+    { date: "2026-12-17", weightKg10: 920 },
+    { date: "2026-12-26", weightKg10: 910 },
+    { date: "2026-12-28", weightKg10: 909 },
+  ];
+  // The latest plan started on or before day 1, and the last weigh-in on or before it.
+  assertEquals(guaranteeStart(plans, weighIns, "2026-12-17"), { deficitKcal: 550, startKg10: 920 });
+  assertEquals(guaranteeStart(plans, weighIns, "2026-12-27"), { deficitKcal: 550, startKg10: 910 });
+  assertEquals(guaranteeStart(plans, weighIns, "2026-12-28"), { deficitKcal: 275, startKg10: 909 });
+  // Day 1 before every plan: the first plan; no weigh-in by then: that plan's start weight.
+  assertEquals(guaranteeStart(plans, weighIns, "2026-12-01"), { deficitKcal: 550, startKg10: 920 });
+  assertEquals(
+    guaranteeStart([plan("2026-12-20", 915, 550), plan("2026-12-17", 921, 275)], [], "2026-12-01"),
+    { deficitKcal: 275, startKg10: 921 },
+    "the first plan is the one that starts first",
+  );
+  assertEquals(guaranteeStart([plan("2026-12-17", 921, 550)], weighIns, "2026-12-10"), {
+    deficitKcal: 550,
+    startKg10: 921,
+  });
+  assertEquals(guaranteeStart([], weighIns, "2026-12-17"), null);
 });
 
 Deno.test("streak: consecutive days ending today, or yesterday when today has no meal", () => {
