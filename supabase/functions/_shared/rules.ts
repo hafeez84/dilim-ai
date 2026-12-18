@@ -289,6 +289,12 @@ export function addDays(date: IsoDate, days: number): IsoDate {
   return new Date((dayNumber(date) + days) * DAY_MS).toISOString().slice(0, 10);
 }
 
+/** The Monday of the week of `date`, the date itself on a Monday (a week is Monday to Sunday).
+ * Day 0 of dayNumber, 1 January 1970, was a Thursday. */
+export function mondayOf(date: IsoDate): IsoDate {
+  return addDays(date, -((dayNumber(date) % 7 + 10) % 7));
+}
+
 /** Rounds half up to a multiple of `step`; a decimal step gives a clean decimal (0.9, not
  * 0.9000000000000001). */
 export function roundTo(x: number, step: number): number {

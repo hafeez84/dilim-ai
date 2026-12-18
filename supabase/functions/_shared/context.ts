@@ -146,6 +146,7 @@ interface ProfileRow {
 }
 
 interface PlanRow {
+  active: boolean;
   start_date: string;
   start_weight_kg: number;
   deficit_kcal: number;
@@ -285,16 +286,17 @@ export async function buildUserContext(
   const weekAgo = addDays(date, -7);
   const db = admin();
 
-  const [profileQ, planQ, weighInsQ, mealsQ, totalsQ, targetQ, foodsQ, explainedQ, notesQ] =
+  const [profileQ, plansQ, weighInsQ, mealsQ, totalsQ, targetQ, foodsQ, explainedQ, notesQ] =
     await Promise.all([
       db.from("profiles").select(
         "sex, birth_date, height_cm, workouts, goal, target_weight_kg, health_conditions, " +
           "obstacles, exclusions, meal_times, language, ramadan_mode, tone",
       ).eq("id", userId).single<ProfileRow>(),
+      // Every plan of the user: the active one, and the first one's start (D51).
       db.from("plans").select(
-        "start_date, start_weight_kg, deficit_kcal, target_kcal, protein_g, carbs_g, fat_g, " +
-          "target_date",
-      ).eq("user_id", userId).eq("active", true).single<PlanRow>(),
+        "active, start_date, start_weight_kg, deficit_kcal, target_kcal, protein_g, carbs_g, " +
+          "fat_g, target_date",
+      ).eq("user_id", userId).order("start_date").overrideTypes<PlanRow[], { merge: false }>(),
       db.from("weigh_ins").select("local_date, weight_kg").eq("user_id", userId)
         .lte("local_date", date).order("local_date", { ascending: false }).limit(4)
         .overrideTypes<{ local_date: string; weight_kg: number }[], { merge: false }>(),
@@ -314,12 +316,16 @@ export async function buildUserContext(
         .overrideTypes<UserContext["notes"], { merge: false }>(),
     ]);
   for (
-    const q of [profileQ, planQ, weighInsQ, mealsQ, totalsQ, targetQ, foodsQ, explainedQ, notesQ]
+    const q of [profileQ, plansQ, weighInsQ, mealsQ, totalsQ, targetQ, foodsQ, explainedQ, notesQ]
   ) {
     throwIf(q.error);
   }
   const profile = profileQ.data!;
-  const plan = planQ.data!;
+  const plan = plansQ.data!.find((p) => p.active);
+  if (!plan) throw new Error("no active plan");
+  // A plan changed at a weigh-in starts that day; the day number and the last seven days count
+  // from the user's first plan (D51), the plan line from the active one.
+  const firstStart = plansQ.data![0]!.start_date;
   const meals = mealsQ.data!;
   const totals = new Map(totalsQ.data!.map((t) => [t.local_date, t]));
   const dayTarget = targetQ.data!.target_kcal;
@@ -332,10 +338,13 @@ export async function buildUserContext(
   const today = totals.get(date);
   const eaten = today?.kcal ?? 0;
 
-  // The last seven days before today, from the plan's start
+  // The last seven days before today, from the first plan's start
   const kcalByDate = new Map([...totals].map(([d, t]) => [d, t.kcal]));
   const before = meals.filter((m) => m.local_date < date);
-  const week = summarize(before, kcalByDate, weekAgo, addDays(date, -1), plan);
+  const week = summarize(before, kcalByDate, weekAgo, addDays(date, -1), {
+    start_date: firstStart,
+    target_kcal: plan.target_kcal,
+  });
 
   // Weight and progress
   const latest = weighInsQ.data![0];
@@ -393,7 +402,7 @@ export async function buildUserContext(
       fat_g: plan.fat_g,
       pace: paceForDeficit(plan.deficit_kcal),
       target_date: plan.target_date,
-      day: daysBetween(plan.start_date, date) + 1,
+      day: daysBetween(firstStart, date) + 1,
       ahead_kg: aheadKg(line, Math.round(weightKg * 10), date),
     },
     today: {

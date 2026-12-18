@@ -195,8 +195,8 @@ export default function DietitianTab() {
 /** What a message's button opens (data-model.md, chat_messages.action). */
 function act(action: ChatAction | null) {
   if (action === 'open_scan') router.push('/scan');
-  // open_menu: the weekly menu tab, wired with T088 (story 4). open_weigh_in: the weigh-in,
-  // app/weigh-in.tsx, wired with T096 (story 5). Drawn and inert until then (D33).
+  if (action === 'open_menu') router.navigate('/menu');
+  if (action === 'open_weigh_in') router.push('/weigh-in');
 }
 
 type BubbleProps = {

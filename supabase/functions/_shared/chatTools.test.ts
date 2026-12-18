@@ -70,8 +70,10 @@ Deno.test("inputs are checked in code before any query", async () => {
   await refused("suggest_action", { action: "open_settings" }, "invalid input");
 });
 
-Deno.test("get_menu answers 'no menu yet' until story 4; suggest_action records the button", async () => {
-  assertEquals(JSON.parse(await run("get_menu", { date: "2026-12-29" })).menu, null);
+Deno.test("get_menu checks its date before any query; suggest_action records the button", async () => {
+  // The menu itself is read from rows: supabase/tests/functions/chat.test.ts.
+  await assertRejects(() => run("get_menu", { date: "29.12.2026" }), Error, "invalid input");
+  await assertRejects(() => run("get_menu", { date: "2026-12-29", user_id: "x" }), Error, "invalid");
   const { tools, action } = toolsFor();
   assertEquals(action(), null);
   const suggest = tools.find((t) => t.definition.name === "suggest_action")!;

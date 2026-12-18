@@ -19,6 +19,7 @@ import {
   macros,
   mealBudget,
   minimumTargetKg10,
+  mondayOf,
   paceForDeficit,
   paceOptions,
   PARAMS,
@@ -526,6 +527,20 @@ Deno.test("streak: consecutive days ending today, or yesterday when today has no
   assertEquals(streak(["2026-12-20", "2026-12-22", "2026-12-23", "2026-12-23"], "2026-12-23"), 2);
   assertEquals(streak(["2026-12-20"], STORY), 0);
   assertEquals(streak([], STORY), 0);
+});
+
+Deno.test("mondayOf: the Monday of a date's week, the date itself on a Monday", () => {
+  assertEquals(mondayOf("2026-12-28"), "2026-12-28"); // a Monday: the story day
+  assertEquals(mondayOf("2026-12-27"), "2026-12-21"); // a Sunday: six days before
+  assertEquals(mondayOf("2027-01-03"), "2026-12-28"); // across the year's end
+  assertEquals(mondayOf("2027-01-01"), "2026-12-28");
+  assertEquals(mondayOf("1969-12-31"), "1969-12-29"); // before day 0 of the date arithmetic
+  for (let n = 0; n < 400; n++) { // every weekday over a year: a Monday, at most six days before
+    const date = addDays("2026-12-01", n);
+    const monday = mondayOf(date);
+    assertEquals(new Date(`${monday}T00:00:00Z`).getUTCDay(), 1, date);
+    assert(daysBetween(monday, date) >= 0 && daysBetween(monday, date) <= 6, date);
+  }
 });
 
 Deno.test("season and themeFor (boards 21, 28 to 31)", () => {
