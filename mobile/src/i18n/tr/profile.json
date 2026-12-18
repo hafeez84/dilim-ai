@@ -1,0 +1,185 @@
+{
+  "title": "Profil",
+  "summary": "{{age}} yaş · {{height}} · {{weight}}",
+  "sections": {
+    "plan": "Planım",
+    "tracking": "Takip",
+    "app": "Uygulama",
+    "account": "Hesap"
+  },
+  "rows": {
+    "goals": "Beslenme hedefleri",
+    "target": "Hedef kilo",
+    "pace": "Hız",
+    "mealTimes": "Öğün saatleri",
+    "exclusions": "Menünde olmasın",
+    "ramadan": "Ramazan modu",
+    "reminders": "Hatırlatmalar",
+    "health": "Sağlık verisi",
+    "history": "Kilo geçmişi",
+    "badges": "Seri ve rozetler",
+    "groups": "Gruplar",
+    "widgets": "Ana ekran araçları",
+    "theme": "Tema",
+    "preferences": "Tercihler",
+    "language": "Dil",
+    "subscription": "Abonelik",
+    "invite": "Arkadaşını davet et",
+    "support": "Yardım ve destek",
+    "privacy": "KVKK ve verilerim"
+  },
+  "values": {
+    "kcal": "{{kcal}} kcal",
+    "meals": "{{count}} öğün",
+    "on": "Açık",
+    "off": "Kapalı",
+    "days": "{{count}} gün",
+    "daysOne": "{{count}} gün",
+    "keep": "Kilomu korumak",
+    "keepPace": "Koruma",
+    "themeAuto": "Otomatik · {{season}}",
+    "seasons": {
+      "spring": "ilkbahar",
+      "summer": "yaz",
+      "autumn": "sonbahar",
+      "winter": "kış"
+    },
+    "themes": {
+      "spring": "İlkbahar",
+      "summer": "Yaz",
+      "autumn": "Sonbahar",
+      "winter": "Kış"
+    },
+    "units": {
+      "metric": "kg, cm",
+      "imperial": "lb, ft"
+    },
+    "subscription": {
+      "trial": "Ücretsiz deneme",
+      "yearly": "Yıllık plan",
+      "monthly": "Aylık plan",
+      "cancelled": "İptal edildi"
+    }
+  },
+  "languages": {
+    "tr": "Türkçe",
+    "en": "English",
+    "de": "Deutsch"
+  },
+  "disclaimer": "{{product}} tıbbi tavsiye yerine geçmez.",
+  "save": "Kaydet",
+  "error": "Bir sorun oldu. Tekrar dene.",
+  "personal": {
+    "title": "Kişisel bilgiler",
+    "name": "Ad",
+    "email": "E-posta",
+    "sex": "Cinsiyet",
+    "birthDate": "Doğum tarihi",
+    "height": "Boy",
+    "weight": "Kilo",
+    "workouts": "Spor sıklığı",
+    "workoutsValue": {
+      "0-2": "Haftada 0-2 gün",
+      "3-5": "Haftada 3-5 gün",
+      "6+": "Haftada 6 gün ve üzeri"
+    },
+    "note": "Boy, kilo ya da spor sıklığını değiştirirsen günlük kalori hedefin yeniden hesaplanır.",
+    "overrideNote": "Elle belirlediğin hedefler de diyetisyenin önerisine döner.",
+    "newTarget": "Günlük kalori hedefin artık {{kcal}} kcal",
+    "saved": "Kaydedildi"
+  },
+  "goals": {
+    "title": "Beslenme hedefleri",
+    "daily": "Günlük kalori",
+    "kcal": "kcal",
+    "grams": "{{value}} g",
+    "decreaseKcal": "Kaloriyi 50 azalt",
+    "increaseKcal": "Kaloriyi 50 artır",
+    "protein": "Protein",
+    "carbs": "Karbonhidrat",
+    "fat": "Yağ",
+    "decrease": {
+      "protein": "Proteini azalt",
+      "carbs": "Karbonhidratı azalt",
+      "fat": "Yağı azalt"
+    },
+    "increase": {
+      "protein": "Proteini artır",
+      "carbs": "Karbonhidratı artır",
+      "fat": "Yağı artır"
+    },
+    "safety": "Güvenlik sınırı: günlük kalori {{kcal}} kcal'nin altına indirilemez.",
+    "reset": "Diyetisyenin önerisine dön"
+  },
+  "preferences": {
+    "title": "Tercihler",
+    "units": "Birimler",
+    "toneTitle": "Diyetisyen benimle nasıl konuşsun?",
+    "gentle": "Yumuşak",
+    "direct": "Net",
+    "addBurned": "Yakılan kaloriyi hedefe ekle",
+    "addBurnedDetail": "Önerilmez, plan şaşabilir",
+    "keepPhotos": "Tabak fotoğraflarını sakla",
+    "keepPhotosDetail": "Öğün geçmişinde görünür",
+    "healthScore": "Sağlık puanını göster",
+    "healthScoreDetail": "Günün detayında"
+  },
+  "privacy": {
+    "title": "KVKK ve verilerim",
+    "consents": "İzinlerim",
+    "healthConsent": "Sağlık verisi açık rızası",
+    "healthConsentDetail": "Plan ve öneriler için gerekli",
+    "marketing": "Kampanya iletileri",
+    "marketingDetail": "E-posta ve bildirim",
+    "data": "Verilerim",
+    "notice": "Aydınlatma metni",
+    "export": "Verilerimi indir",
+    "delete": "Hesabımı ve verilerimi sil",
+    "signOut": "Çıkış yap",
+    "withdraw": {
+      "title": "Sağlık verisi iznini geri almak istiyor musun?",
+      "text": "Bu izin olmadan planını kuramaz, tabağını inceleyemeyiz. İzni geri alırsan öneriler durur, kayıtların silinmez.",
+      "confirm": "İzni geri al",
+      "delete": "Hesabımı ve verilerimi sil",
+      "cancel": "Vazgeç"
+    },
+    "deleteDialog": {
+      "title": "Hesabın silinsin mi?",
+      "text": "Planın, öğün kayıtların ve tabak fotoğrafların kalıcı olarak silinir. Bu işlem geri alınamaz.",
+      "warning": "Hesabı silmek aboneliği durdurmaz. Aboneliğin varsa önce onu iptal et.",
+      "subscription": "Önce aboneliği iptal et",
+      "confirm": "Hesabı sil",
+      "cancel": "Vazgeç"
+    },
+    "exportDialog": {
+      "title": "Verilerin hazırlanıyor",
+      "text": "Planını, öğün kayıtlarını ve tartı geçmişini içeren dosyanın bağlantısını {{email}} adresine göndereceğiz.",
+      "ok": "Tamam",
+      "expires": "Bağlantı {{date}} tarihine kadar geçerli."
+    }
+  },
+  "notice": {
+    "title": "Aydınlatma metni",
+    "controller": "Veri sorumlusu",
+    "controllerText": "[AD SOYAD], [ADRES], [İLETİŞİM E-POSTASI]",
+    "what": "Hangi verileri işliyoruz?",
+    "whatText": "Adın ve e-posta adresin. Boy, kilo, hedef ve belirttiğin sağlık durumları. Öğün kayıtların ve tabak fotoğrafların. İzin verirsen adım ve egzersiz verin.",
+    "why": "Neden işliyoruz?",
+    "whyText": "Sana özel plan kurmak, porsiyon önermek ve haftalık menünü hazırlamak için.",
+    "rights": "Hakların",
+    "rightsText": "Verilerini görebilir, düzeltebilir, indirebilir ve silebilirsin. Verdiğin izni istediğin zaman geri alabilirsin.",
+    "full": "[HUKUKÇU ONAYLI TAM AYDINLATMA METNİ BURAYA GELECEK]",
+    "manage": "İzinlerimi yönet"
+  },
+  "support": {
+    "title": "Yardım ve destek",
+    "subtitle": "Yaz, [YANIT SÜRESİ] içinde e-postayla yanıtlayalım.",
+    "label": "Sorunun",
+    "placeholder": "Örn. ödeme yaptım ama tabak çekemiyorum",
+    "subscription": "Abonelik, ödeme ve iade",
+    "dietitian": "Beslenme sorusu mu? Diyetisyene sor",
+    "send": "Gönder",
+    "sent": "Mesajın gönderildi",
+    "cantSignIn": "Giriş yapamıyorum"
+  }
+}

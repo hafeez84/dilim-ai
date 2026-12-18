@@ -4,6 +4,7 @@
 import { fetch } from 'expo/fetch';
 
 import { apiCode, callFunction, errorOf, type ApiError, type ApiResult } from './api';
+import { byTime } from './chatOrder';
 import { readAnswer, type ChatAction } from './chatStream';
 import type { IsoDate } from './rules';
 import { localTime } from './scan';
@@ -17,7 +18,7 @@ export type ChatMessage = {
   id: string;
   role: 'user' | 'assistant';
   content: string;
-  /** morning, pre_meal, missed_meal, evening, nudge; null for a conversation message. */
+  /** morning, pre_meal, missed_meal, evening, nudge, trial_ending; null for a conversation message. */
   template: string | null;
   action: ChatAction | null;
   local_date: IsoDate;
@@ -44,10 +45,6 @@ export function setStubCase(value: string | undefined) {
 /** Writes the templated messages that are due today and not yet written; no model call. */
 export const syncChat = () => callFunction<null>('chat', { sync: true, local_time: now() });
 
-/** Rows written by one statement share `created_at` (now() is the transaction's time): then a
- * question comes before its answer and the templated messages keep the order of the day. */
-const rank = (m: ChatMessage) => (m.role === 'user' ? 0 : ['morning', 'pre_meal', 'missed_meal', 'evening', 'nudge', null].indexOf(m.template) + 1);
-
 /** The last messages, oldest first. Row-level security limits them to the user's own. */
 export async function loadMessages(): Promise<ChatMessage[]> {
   const { data, error } = await supabase
@@ -57,8 +54,7 @@ export async function loadMessages(): Promise<ChatMessage[]> {
     .limit(HISTORY)
     .overrideTypes<(ChatMessage & { created_at: string })[], { merge: false }>();
   if (error) throw error;
-  // The times come in one format and zone ("2026-12-28T16:15:00.123+00:00"), so they sort as text.
-  return data.sort((a, b) => (a.created_at < b.created_at ? -1 : a.created_at > b.created_at ? 1 : rank(a) - rank(b)));
+  return data.sort(byTime);
 }
 
 export type Answer = { id: string | null; text: string; action: ChatAction | null };

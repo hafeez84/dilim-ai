@@ -1,0 +1,185 @@
+{
+  "title": "Profile",
+  "summary": "{{age}} years · {{height}} · {{weight}}",
+  "sections": {
+    "plan": "My plan",
+    "tracking": "Tracking",
+    "app": "App",
+    "account": "Account"
+  },
+  "rows": {
+    "goals": "Nutrition goals",
+    "target": "Target weight",
+    "pace": "Pace",
+    "mealTimes": "Meal times",
+    "exclusions": "Not on my menu",
+    "ramadan": "Ramadan mode",
+    "reminders": "Reminders",
+    "health": "Health data",
+    "history": "Weight history",
+    "badges": "Streak and badges",
+    "groups": "Groups",
+    "widgets": "Home screen widgets",
+    "theme": "Theme",
+    "preferences": "Preferences",
+    "language": "Language",
+    "subscription": "Subscription",
+    "invite": "Invite a friend",
+    "support": "Help and support",
+    "privacy": "Privacy and my data"
+  },
+  "values": {
+    "kcal": "{{kcal}} kcal",
+    "meals": "{{count}} meals",
+    "on": "On",
+    "off": "Off",
+    "days": "{{count}} days",
+    "daysOne": "{{count}} day",
+    "keep": "Keep my weight",
+    "keepPace": "Maintenance",
+    "themeAuto": "Automatic · {{season}}",
+    "seasons": {
+      "spring": "spring",
+      "summer": "summer",
+      "autumn": "autumn",
+      "winter": "winter"
+    },
+    "themes": {
+      "spring": "Spring",
+      "summer": "Summer",
+      "autumn": "Autumn",
+      "winter": "Winter"
+    },
+    "units": {
+      "metric": "kg, cm",
+      "imperial": "lb, ft"
+    },
+    "subscription": {
+      "trial": "Free trial",
+      "yearly": "Yearly plan",
+      "monthly": "Monthly plan",
+      "cancelled": "Cancelled"
+    }
+  },
+  "languages": {
+    "tr": "Türkçe",
+    "en": "English",
+    "de": "Deutsch"
+  },
+  "disclaimer": "{{product}} is not a substitute for medical advice.",
+  "save": "Save",
+  "error": "Something went wrong. Try again.",
+  "personal": {
+    "title": "Personal details",
+    "name": "Name",
+    "email": "Email",
+    "sex": "Sex",
+    "birthDate": "Date of birth",
+    "height": "Height",
+    "weight": "Weight",
+    "workouts": "Workouts",
+    "workoutsValue": {
+      "0-2": "0-2 days a week",
+      "3-5": "3-5 days a week",
+      "6+": "6 or more days a week"
+    },
+    "note": "If you change your height, weight or workouts, your daily calorie target is recalculated.",
+    "overrideNote": "Targets you set yourself go back to your dietitian's suggestion too.",
+    "newTarget": "Your daily calorie target is now {{kcal}} kcal",
+    "saved": "Saved"
+  },
+  "goals": {
+    "title": "Nutrition goals",
+    "daily": "Daily calories",
+    "kcal": "kcal",
+    "grams": "{{value}} g",
+    "decreaseKcal": "50 kcal less",
+    "increaseKcal": "50 kcal more",
+    "protein": "Protein",
+    "carbs": "Carbs",
+    "fat": "Fat",
+    "decrease": {
+      "protein": "Less protein",
+      "carbs": "Fewer carbs",
+      "fat": "Less fat"
+    },
+    "increase": {
+      "protein": "More protein",
+      "carbs": "More carbs",
+      "fat": "More fat"
+    },
+    "safety": "Safety limit: daily calories can't go below {{kcal}} kcal.",
+    "reset": "Back to your dietitian's suggestion"
+  },
+  "preferences": {
+    "title": "Preferences",
+    "units": "Units",
+    "toneTitle": "How should your dietitian talk to you?",
+    "gentle": "Gentle",
+    "direct": "Direct",
+    "addBurned": "Add burned calories to my target",
+    "addBurnedDetail": "Not recommended, your plan may slip",
+    "keepPhotos": "Keep plate photos",
+    "keepPhotosDetail": "Shown in your meal history",
+    "healthScore": "Show health score",
+    "healthScoreDetail": "In the day's details"
+  },
+  "privacy": {
+    "title": "Privacy and my data",
+    "consents": "My consents",
+    "healthConsent": "Explicit consent for health data",
+    "healthConsentDetail": "Needed for your plan and advice",
+    "marketing": "Offers and news",
+    "marketingDetail": "Email and notifications",
+    "data": "My data",
+    "notice": "Privacy notice",
+    "export": "Download my data",
+    "delete": "Delete my account and data",
+    "signOut": "Sign out",
+    "withdraw": {
+      "title": "Do you want to withdraw your consent for health data?",
+      "text": "Without it we can't build your plan or look at your plate. If you withdraw it, the advice stops; your logs are not deleted.",
+      "confirm": "Withdraw consent",
+      "delete": "Delete my account and data",
+      "cancel": "Cancel"
+    },
+    "deleteDialog": {
+      "title": "Delete your account?",
+      "text": "Your plan, meal logs and plate photos are deleted for good. This can't be undone.",
+      "warning": "Deleting your account doesn't stop your subscription. If you have one, cancel it first.",
+      "subscription": "Cancel the subscription first",
+      "confirm": "Delete account",
+      "cancel": "Cancel"
+    },
+    "exportDialog": {
+      "title": "Your data is being prepared",
+      "text": "We'll send a link to a file with your plan, meal logs and weigh-in history to {{email}}.",
+      "ok": "OK",
+      "expires": "The link works until {{date}}."
+    }
+  },
+  "notice": {
+    "title": "Privacy notice",
+    "controller": "Data controller",
+    "controllerText": "[FULL NAME], [ADDRESS], [CONTACT EMAIL]",
+    "what": "What data do we process?",
+    "whatText": "Your name and email address. Your height, weight, target and the health conditions you told us about. Your meal logs and plate photos. Your step and exercise data, if you allow it.",
+    "why": "Why do we process it?",
+    "whyText": "To build a plan for you, suggest portions and put together your weekly menu.",
+    "rights": "Your rights",
+    "rightsText": "You can see, correct, download and delete your data. You can withdraw your consent at any time.",
+    "full": "[FULL PRIVACY NOTICE APPROVED BY A LAWYER GOES HERE]",
+    "manage": "Manage my consents"
+  },
+  "support": {
+    "title": "Help and support",
+    "subtitle": "Write to us and we'll answer by email within [ANSWER TIME].",
+    "label": "Your problem",
+    "placeholder": "E.g. I paid but I can't photograph my plate",
+    "subscription": "Subscription, payment and refunds",
+    "dietitian": "A nutrition question? Ask your dietitian",
+    "send": "Send",
+    "sent": "Your message was sent",
+    "cantSignIn": "I can't sign in"
+  }
+}
