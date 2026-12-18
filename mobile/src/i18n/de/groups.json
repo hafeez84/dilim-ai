@@ -1,0 +1,33 @@
+{
+  "title": "Gruppen",
+  "subtitle": "Geh gemeinsam mit anderen, die dasselbe Ziel verfolgen.",
+  "join": "Beitreten",
+  "member": "Mitglied",
+  "create": "Private Gruppe mit deinen Freunden starten",
+  "blockedLink": "Blockierte Personen",
+  "new": {
+    "title": "Private Gruppe erstellen",
+    "name": "Gruppenname",
+    "description": "Beschreibung (optional)",
+    "descriptionPlaceholder": "Z. B. Gemeinsam bis Ende März",
+    "hideWeight": "Mein Gewicht nicht in der Gruppe zeigen",
+    "hideWeightDetail": "Nur deine Chats und Beiträge sind sichtbar",
+    "inviteTitle": "Einladungslink",
+    "inviteExplanation": "Sobald die Gruppe besteht, teilst du diesen Link mit deinen Freunden. Nur wer den Link hat, kann beitreten.",
+    "create": "Gruppe erstellen",
+    "goToGroup": "Zur Gruppe",
+    "share": "Link teilen"
+  },
+  "join": {
+    "title": "Gruppen",
+    "invalid": "Dieser Einladungslink ist ungültig oder abgelaufen.",
+    "back": "Zurück zu den Gruppen"
+  },
+  "blocked": {
+    "title": "Blockierte Personen",
+    "subtitle": "Du siehst keine Beiträge und Kommentare von Personen, die du blockiert hast.",
+    "unblock": "Blockierung aufheben",
+    "empty": "Du hast niemanden blockiert.",
+    "noName": "Ohne Namen"
+  }
+}
