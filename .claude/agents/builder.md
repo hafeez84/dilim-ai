@@ -31,6 +31,10 @@ Rules:
 - Simplest thing that works: no abstraction with one use, no dependency for a few lines, no code
   for a later task.
 - Strict TypeScript, no `any`, no disabled lint rules. Match the code that is already there.
+- Format server and test files with `deno fmt --config supabase/functions/deno.json <files>`. Plain
+  `deno fmt` from the project root wraps at 80 columns and rewrites every line of a file; three
+  builders lost time to that. A function's block goes into `supabase/config.toml` in the same step
+  as its `index.ts`: a block without its file stops the shared serve process for everyone.
 - Secrets live in `.env` files that git ignores. Never write a key into a tracked file and never
   put the service-role key or the Anthropic key in `mobile/`.
 - Do not commit, push, or tick tasks. Do not edit `specs/`, `design/` or `data/`: if a document
