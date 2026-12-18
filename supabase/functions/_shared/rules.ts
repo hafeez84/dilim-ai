@@ -156,6 +156,8 @@ export interface Guarantee {
   claimDaysLeft: number;
 }
 
+/** A day as the view day_totals gives it (kcal, protein_g, fiber_g, sugar_g, sodium_mg,
+ * veg_fruit_items). */
 export interface DayTotals {
   kcal: number;
   proteinG: number;
@@ -164,6 +166,26 @@ export interface DayTotals {
   sodiumMg: number;
   vegFruitItems: number;
 }
+
+/** The points of each check of the health score: 0, 1 or 2. */
+export interface HealthChecks {
+  protein: number;
+  fibre: number;
+  sugar: number;
+  sodium: number;
+  vegFruit: number;
+}
+
+/** profiles.meal_times: "HH:MM" of each timed meal; the evening snack has no time of its own. */
+export interface MealTimes {
+  breakfast: string;
+  lunch: string;
+  snack: string;
+  dinner: string;
+}
+
+/** The slots of the normal day; iftar and sahur belong to Ramadan mode (story 10). */
+export type DaySlot = Exclude<MealSlot, "iftar" | "sahur">;
 
 export interface ThemeChoice {
   season: Season;
@@ -492,6 +514,47 @@ export function minimumTargetKg10(heightCm: number): number {
 
 // --------------------------------------------------------------------------- the day
 
+/** The slots of the normal day in their order; the evening snack has no time of its own. */
+const DAY_SLOTS: readonly DaySlot[] = ["breakfast", "lunch", "snack", "dinner", "evening_snack"];
+
+/** Minutes after midnight of "HH:MM". */
+export const minutesOf = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
+
+function timeOf(slot: DaySlot, times: MealTimes): number | null {
+  return slot === "evening_snack" ? null : minutesOf(times[slot]);
+}
+
+/** The slots that share what is left of the day (mealBudget): no meal logged and not more than
+ * 120 minutes past their time. The evening snack stays open until it is logged. `now` is minutes
+ * after midnight. */
+export function openSlots(
+  now: number,
+  times: MealTimes,
+  logged: ReadonlySet<MealSlot>,
+): DaySlot[] {
+  return DAY_SLOTS.filter((slot) => {
+    const time = timeOf(slot, times);
+    return !logged.has(slot) && (time === null || now <= time + PARAMS.slotOpenMinutes);
+  });
+}
+
+/** FR-030, the meal a new entry belongs to: the open planned meal nearest in time when one is
+ * within 120 minutes of now; otherwise a snack: the afternoon snack before dinner time while it
+ * has no meal, else the evening snack. `now` is minutes after midnight. */
+export function chooseSlot(now: number, times: MealTimes, logged: ReadonlySet<MealSlot>): DaySlot {
+  let nearest: { slot: DaySlot; distance: number } | null = null;
+  for (const slot of openSlots(now, times, logged)) {
+    const time = timeOf(slot, times);
+    if (time === null) continue;
+    const distance = Math.abs(now - time);
+    if (distance <= PARAMS.slotOpenMinutes && (nearest === null || distance < nearest.distance)) {
+      nearest = { slot, distance };
+    }
+  }
+  if (nearest) return nearest.slot;
+  return !logged.has("snack") && now < minutesOf(times.dinner) ? "snack" : "evening_snack";
+}
+
 /** The day split by the meal shares; the last slot takes the remainder. */
 export function dayPlan(targetKcal: number, ramadan: boolean): Partial<Record<MealSlot, number>> {
   const shares = ramadan ? PARAMS.ramadanShares : PARAMS.mealShares;
@@ -756,13 +819,14 @@ export function themeFor(
     : { season: preference, weather: null };
 }
 
-/** First version, to be finalised with the dietitian: five checks of two points. Protein and
- * fibre are on track at 85% of their goal scaled by the share of the day's calories eaten (one
- * point from 60%); sugar and sodium under their limits; two or more vegetable or fruit items. */
-export function healthScore(
+/** First version, to be finalised with the dietitian: five checks of 0, 1 or 2 points. Protein
+ * and fibre are on track at 85% of their goal scaled by the share of the day's calories eaten
+ * (one point from 60%); sugar and sodium under their limits; two or more vegetable or fruit items.
+ * The day detail's tip names a check that did not earn its two points. */
+export function healthChecks(
   day: DayTotals,
   plan: { targetKcal: number; proteinG: number },
-): number {
+): HealthChecks {
   const h = PARAMS.health;
   const share = plan.targetKcal > 0 ? Math.min(1, day.kcal / plan.targetKcal) : 1;
   const points = (eaten: number, goal: number) => {
@@ -770,7 +834,26 @@ export function healthScore(
     if (eaten * 100 >= h.onTrackPercent * scaled) return 2;
     return eaten * 100 >= h.partialPercent * scaled ? 1 : 0;
   };
-  return points(day.proteinG, plan.proteinG) + points(day.fiberG, h.fibreGoalG) +
-    (day.sugarG < h.sugarLimitG ? 2 : 0) + (day.sodiumMg < h.sodiumLimitMg ? 2 : 0) +
-    (day.vegFruitItems >= h.minVegFruitItems ? 2 : 0);
+  return {
+    protein: points(day.proteinG, plan.proteinG),
+    fibre: points(day.fiberG, h.fibreGoalG),
+    sugar: day.sugarG < h.sugarLimitG ? 2 : 0,
+    sodium: day.sodiumMg < h.sodiumLimitMg ? 2 : 0,
+    vegFruit: day.vegFruitItems >= h.minVegFruitItems ? 2 : 0,
+  };
+}
+
+/** The health score out of 10: the sum of healthChecks. */
+export function healthScore(
+  day: DayTotals,
+  plan: { targetKcal: number; proteinG: number },
+): number {
+  return Object.values(healthChecks(day, plan)).reduce((sum, p) => sum + p, 0);
+}
+
+/** The day's water goal in ml (FR-074): 2,000, and 500 more when the day's high is 30 °C or more;
+ * `highC` is null while the city's weather is not known. */
+export function waterGoal(highC: number | null): number {
+  return PARAMS.waterGoalMl +
+    (highC !== null && highC >= PARAMS.hotDayHighC ? PARAMS.hotDayExtraMl : 0);
 }

@@ -21,7 +21,7 @@ const destination: Record<ReminderKind, Href> = {
   missed_meal: '/scan',
   weigh_in: '/weigh-in',
   evening: '/dietitian', // the evening summary is written into the chat (contracts/agent.md)
-  water: '/', // the water screen comes with T112
+  water: '/water', // board 53
 };
 
 const pad = (n: number) => String(n).padStart(2, '0');
