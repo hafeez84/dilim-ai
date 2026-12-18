@@ -37,23 +37,19 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 
 ## In progress
 
-**The harness is stopped, at the owner's word (18 December 2026, 13:30).** Nothing was running:
-story 9 is committed and `main` is the whole state (no unfinished work, no snapshot needed).
-Stopped: the snapshot loop, the build's Metro (8081), its function server, its local Supabase
-stack (`supabase stop`, data kept), and the simulators "iPhone 17e", "iPhone 17e B" and "Dilim AI
-demo". Still running, for the owner to try the app: the demo copy's Supabase stack, its Metro on
-8082 and its function server, and the simulator "iPhone 17" (the one Xcode's DeviceHub shows) with
-the demo app at stories 1 to 9.
+**The harness runs again at the owner's word (18 December 2026, 13:52), under the rule of D76:
+Fable orchestrates, easy code goes to opencode's free models, harder code to Opus builders; pause
+when the five-hour session reaches 60%, full stop when the week reaches 80%
+(`python3 scripts/usage.py`).** If builders were cut off, resume each with SendMessage or start a
+new one from its notes file.
 
-To take the build up again: `supabase start` in this folder, the services of the table below,
-boot the two build simulators, then continue at "Next". The week's usage is past 50%: code is
-written through `scripts/free-builder.sh` (opencode's free models), Claude reviews and verifies;
-over 70% everything stops. **The owner approved fetching the official Diyanet prayer times from
-the internet for story 10 ("go ahead", 18 December 2026).**
+| Package | Who | Notes file | State |
+|---|---|---|---|
+| The fixture's evening snack (D75): "Kefir, mandalina" | free builder (opencode) | `build-state/f1-evening-snack.md` (brief: `f1-evening-snack.brief.md`, log: `f1-evening-snack.log`) | Running. Afterwards the architect reviews the diff, runs the tests, and changes board 32's row |
+| Story 10, prayer times and Ramadan mode on the server (T144 and the server side of Ramadan mode) | Opus | `build-state/s10-server.md` | Running; the only builder who may reset the database |
+| Story 10, Ramadan mode in the app (T145, T146) | Opus | `build-state/s10-screens.md` | Running; simulator "iPhone 17e", user deniz-a |
 
 ## Next
-
-First, a small change left by the board review (D75): the fixture's Monday evening snack (half a simit) breaks the serving-slot rule of the menu; make it a snack the food list offers for the evening, in the fixture and on board 32, with the tests that name it.
 
 Stories 10 (Ramadan mode: T144 needs the official imsak and iftar times, which need the internet and a source the owner accepts), 11 (health data), 12 (groups) and 13 (widget and invitations), then the polish phase, through the free builders. T127 waits for the owner's store accounts. Open points for later packages are listed at
 the end of `decisions.md`.
