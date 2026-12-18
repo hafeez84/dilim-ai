@@ -2,8 +2,10 @@
 // how often it happened (`count`) over how many days (`period_days`), computed in code from the
 // user's rows so that the model never counts. A line is the evidence a note stores
 // (dietitian_notes.evidence). The period is the last 28 days up to `to`, from the first plan's
-// start at the earliest. A pattern that did not happen has no line. `statsSheet` is pure;
-// `loadStats` reads one user's rows and calls it.
+// start at the earliest. A pattern that did not happen has no line. A day with a sahur or an iftar
+// is a fasting day (Ramadan mode, D80, as rules.ts dayLogs): never a skipped breakfast and never a
+// late-evening snack (its evening snack after iftar is the plan), but it can skip sahur or eat
+// over the iftar budget. `statsSheet` is pure; `loadStats` reads one user's rows and calls it.
 
 import { admin } from "./guard.ts";
 import {
@@ -128,12 +130,16 @@ export function statsSheet(
   const mealsOn = new Map(days.map((d) => [d, meals.filter((m) => m.local_date === d)]));
   const ofDay = (d: string) => mealsOn.get(d) ?? [];
   const logged = days.filter((d) => ofDay(d).length > 0);
+  const fasting = (d: string) => ofDay(d).some((m) => m.slot === "sahur" || m.slot === "iftar");
+  const has = (d: string, slot: MealSlot) => ofDay(d).some((m) => m.slot === slot);
   const inPeriod = meals.filter((m) => mealsOn.has(m.local_date));
 
   const overBudget = (slot: MealSlot) =>
     inPeriod.filter((m) =>
       m.slot === slot &&
-      eatenKcal(m) > (m.budget_kcal ?? dayPlan(planOn(m.local_date).target_kcal, false)[slot] ?? 0)
+      eatenKcal(m) > (m.budget_kcal ??
+          dayPlan(planOn(m.local_date).target_kcal, slot === "iftar" || slot === "sahur")[slot] ??
+          0)
     ).length;
 
   const weekday = (d: string) => new Date(`${d}T00:00:00Z`).getUTCDay(); // 0 Sunday, 6 Saturday
@@ -166,10 +172,12 @@ export function statsSheet(
   const counts: Record<string, number> = {
     dinner_over_budget: overBudget("dinner"),
     lunch_over_budget: overBudget("lunch"),
-    breakfast_skipped: logged.filter((d) => !ofDay(d).some((m) => m.slot === "breakfast")).length,
+    breakfast_skipped: logged.filter((d) => !fasting(d) && !has(d, "breakfast")).length,
+    sahur_skipped: logged.filter((d) => fasting(d) && !has(d, "sahur")).length,
+    iftar_over_budget: overBudget("iftar"),
     weekend_logging_drop: days.filter((d) => weekday(d) % 6 === 0 && ofDay(d).length < weekdayMeals)
       .length,
-    late_evening_snacks: logged.filter((d) => ofDay(d).some(late)).length,
+    late_evening_snacks: logged.filter((d) => !fasting(d) && ofDay(d).some(late)).length,
     low_protein_days: logged.filter(lowProtein).length,
     low_water_days: days.filter((d) => (waterOn.get(d) ?? PARAMS.waterGoalMl) < PARAMS.waterGoalMl)
       .length,

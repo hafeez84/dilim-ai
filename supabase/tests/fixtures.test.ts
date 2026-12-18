@@ -12,13 +12,15 @@ import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import {
   addDays,
   adherence,
-  dayPlan,
   dayLogs,
+  dayPlan,
   daysBetween,
   guarantee,
   mealBudget,
+  openRamadanSlots,
   PARAMS,
   type PlannedMeal,
+  RAMADAN_DAY,
   streak,
 } from "../functions/_shared/rules.ts";
 import {
@@ -26,6 +28,8 @@ import {
   createReference,
   type GuaranteeState,
   MENU_WEEK,
+  RAMADAN_DATE,
+  RAMADAN_TIMES,
   REFERENCE,
   removeUser,
   REVIEW_WEEK,
@@ -444,6 +448,36 @@ Deno.test("reference fixture: the menu of boards 32 and 33 meets the menu contra
       dinner.note,
       "Köfteyi yağsız tavada ya da ızgarada pişir. Fasulyeye bir yemek kaşığından fazla zeytinyağı koyma.",
     );
+  } finally {
+    await removeUser(email);
+  }
+});
+
+Deno.test("reference fixture: Ramadan mode on a day inside Ramadan 2027 (D78)", async () => {
+  const email = `fixture-${crypto.randomUUID()}@example.com`;
+  try {
+    await createReference(email, { ramadan: true, storyDay: false });
+    const user = await asUser(email);
+    const profile = await user.from("profiles").select("ramadan_mode, city").single();
+    assertEquals(profile.data, { ramadan_mode: true, city: "İstanbul" });
+    // The week's test rows, read as the user reads today's imsak and iftar.
+    const times = await user.from("ramadan_times").select("city, day, imsak, iftar")
+      .eq("city", "İstanbul").gte("day", RAMADAN_DATE).lte("day", addDays(RAMADAN_DATE, 6))
+      .order("day");
+    assertEquals(
+      times.data,
+      RAMADAN_TIMES.map((t) => ({ ...t, imsak: `${t.imsak}:00`, iftar: `${t.iftar}:00` })),
+    );
+    // The sahur: 800 kcal, its whole budget; what is left gives iftar its 900 (spec US10).
+    const meals = await user.from("meals").select("slot, budget_kcal, ate_as_advised")
+      .eq("local_date", RAMADAN_DATE);
+    assertEquals(meals.data, [{ slot: "sahur", budget_kcal: 800, ate_as_advised: true }]);
+    const day = await user.from("day_totals").select("kcal").eq("local_date", RAMADAN_DATE)
+      .single();
+    assertEquals(day.data?.kcal, 800);
+    const open = openRamadanSlots(18 * 60 + 20, times.data![0]!, new Set(["sahur"] as const));
+    assertEquals(open, RAMADAN_DAY.slice(1));
+    assertEquals(mealBudget(2050, 800, open, "iftar", true), 900);
   } finally {
     await removeUser(email);
   }

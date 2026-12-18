@@ -130,11 +130,12 @@ export const PlateAnalysis = z.object({
 });
 
 /** A typed or spoken sentence, or a searched dish name (route `text`, D60): the items named, no
- * advice and no questions, and the meal the words name ("öğlen": lunch), null when they name none.
- * No items: the words name no food. */
+ * advice and no questions, and the meal the words name ("öğlen": lunch; "iftarda": iftar, D80),
+ * null when they name none; meal-advice uses it only when it is a meal of the user's day. No
+ * items: the words name no food. */
 export const TextAnalysis = z.object({
   items: z.array(PlateItem),
-  slot: DaySlot.nullable(),
+  slot: MealSlot.nullable(),
 });
 
 /** A photo of a nutrition label (route `label`): the values as printed. Code scales them to the
@@ -178,7 +179,7 @@ export const WeekMenu = z.object({
 
 /** The initial pattern keys of agent.md; `prefers_` and `avoids_` take a food group. */
 export const PatternKey = z.string().regex(
-  /^(dinner_over_budget|lunch_over_budget|breakfast_skipped|weekend_logging_drop|late_evening_snacks|low_protein_days|low_water_days|eats_out_often|sweets_frequent|(prefers|avoids)_[a-z_]+)$/,
+  /^(dinner_over_budget|lunch_over_budget|breakfast_skipped|sahur_skipped|iftar_over_budget|weekend_logging_drop|late_evening_snacks|low_protein_days|low_water_days|eats_out_often|sweets_frequent|(prefers|avoids)_[a-z_]+)$/,
 );
 
 /** The weekly review and its notes (route `review`). Lengths are those of weekly_reviews and

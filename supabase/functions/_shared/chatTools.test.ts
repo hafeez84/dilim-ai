@@ -12,12 +12,19 @@ const STORY_EVENING = "2026-12-28T19:34:00+03:00";
 // Only what the tools read before a query; never sent anywhere.
 const context = {
   now: { language: "tr" },
+  profile: { ramadan: false },
   today: { next_meal: { slot: "dinner" }, meals: [] },
 } as unknown as UserContext;
+const fasting = {
+  ...context,
+  profile: { ramadan: true },
+  today: { next_meal: { slot: "iftar" }, meals: [] },
+} as unknown as UserContext;
 
-const toolsFor = () => chatTools("00000000-0000-0000-0000-000000000000", STORY_EVENING, context);
-const run = (name: string, input: unknown) =>
-  toolsFor().tools.find((t) => t.definition.name === name)!.run(input);
+const toolsFor = (c = context) =>
+  chatTools("00000000-0000-0000-0000-000000000000", STORY_EVENING, c);
+const run = (name: string, input: unknown, c = context) =>
+  toolsFor(c).tools.find((t) => t.definition.name === name)!.run(input);
 
 Deno.test("the seven tools of agent.md, each a strict schema without ids", () => {
   const { tools } = toolsFor();
@@ -63,7 +70,7 @@ Deno.test("inputs are checked in code before any query", async () => {
   await refused("get_summary", { from: "2026-12-28", to: "2026-12-21" }, "from is after to");
   await refused("get_summary", { from: "2026-11-01", to: "2026-12-28" }, "at most 28 days");
   await refused("meal_budget", { slot: "brunch" }, "invalid input");
-  await refused("meal_budget", { slot: "iftar" }, "invalid input");
+  await refused("meal_budget", { slot: "iftar" }, "not a meal of this user's day");
   await refused("search_foods", { query: "%," }, "2 letters");
   await refused("remember_preference", { text: "Günde 1200 kcal yer." }, "no calorie");
   await refused("remember_preference", { text: "x".repeat(161) }, "invalid input");
@@ -110,4 +117,26 @@ Deno.test("a sentence may state only calorie numbers that are in the data (FR-04
   assert(knownKcal("Pilavı yarım iste.", known), "no number at all");
   assert(!knownKcal("Bence günde 1.200 kcal sana yeter.", known));
   assert(!knownKcal("Akşam 650 kcal, gece 120 kcal.", known), "one unknown number is enough");
+});
+
+Deno.test("meal_budget in Ramadan mode (D78): one definition for everyone, the day checked in code", async () => {
+  const budget = toolsFor().tools.find((t) => t.definition.name === "meal_budget")!.definition;
+  const slot =
+    (budget.input_schema as { properties: { slot: { enum: string[] } } }).properties.slot;
+  assertEquals(slot.enum, [
+    "breakfast",
+    "lunch",
+    "snack",
+    "dinner",
+    "evening_snack",
+    "iftar",
+    "sahur",
+  ]);
+  assertEquals(
+    toolsFor(fasting).tools.find((t) => t.definition.name === "meal_budget")!.definition,
+    budget,
+    "the same tools for a fasting user: the cached prefix stays the same",
+  );
+  const err = await assertRejects(() => run("meal_budget", { slot: "dinner" }, fasting));
+  assert((err as Error).message.includes("not a meal of this user's day"), (err as Error).message);
 });

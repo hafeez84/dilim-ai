@@ -20,6 +20,7 @@ import { errorShown, readLabel, showProduct } from '@/lib/foods';
 import { formatNumber } from '@/lib/format';
 import { menuPhoto } from '@/lib/menuWeek';
 import { useLang } from '@/lib/onboardingStore';
+import { slotName } from '@/lib/ramadan';
 import { devNow, preparePhoto, startScan } from '@/lib/scanFlow';
 import { colors, fontFamily, radius, size, space, typography } from '@/theme/tokens';
 
@@ -134,7 +135,7 @@ export default function ScanScreen() {
         <RoundButton icon="close" {...close} />
         <View style={styles.heading}>
           <Text style={styles.title} accessibilityRole="header">
-            {t(`slots.${slot}`)}
+            {slotName(t, `slots.${slot}`, slot)}
           </Text>
           {next && <Text style={styles.subtitle}>{t('camera.budget', { kcal: formatNumber(next.budget, lang) })}</Text>}
         </View>

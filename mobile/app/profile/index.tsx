@@ -95,8 +95,7 @@ function Profile({ data: { profile: p, account, streak }, back }: { data: Data; 
             height={ROW_HEIGHT_PROFILE}
             onPress={go('/setup/exclusions')}
           />
-          {/* Board 61 belongs to story 10 (T145), D33. */}
-          <ListRow label={t('rows.ramadan')} value={t(p.ramadanMode ? 'values.on' : 'values.off')} height={ROW_HEIGHT_PROFILE} />
+          <ListRow label={t('rows.ramadan')} value={t(p.ramadanMode ? 'values.on' : 'values.off')} height={ROW_HEIGHT_PROFILE} onPress={go('/profile/ramadan')} />
         </ListGroup>
 
         <ListGroup heading={t('sections.tracking')} cornerRadius={radius.panel}>

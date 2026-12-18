@@ -15,11 +15,16 @@
 //
 // Every number stored comes from the food list or rules.ts: menuCheck.ts replaces the model's
 // numbers for listed foods and refuses a menu that breaks a rule.
+//
+// Ramadan mode (story 10, D78): the days are sahur, iftar and the evening snack (dayPlan(target,
+// true)); today's open meals follow the city's imsak and iftar (ramadan_times, else the stand-ins).
+// The mode applies to every day built, also after Ramadan's last day, until the user switches it
+// off. A rebuild after a switch removes the other day plan's meals still to come.
 
 import { z } from "zod";
 import { type Client, structured } from "../_shared/claude.ts";
 import { config } from "../_shared/config.ts";
-import { buildUserContext } from "../_shared/context.ts";
+import { buildUserContext, ramadanTimesOf } from "../_shared/context.ts";
 import { nameIn } from "../_shared/foods.ts";
 import { admin, checkBeforeAi, handle, HttpError, json, localDateOf } from "../_shared/guard.ts";
 import {
@@ -47,8 +52,11 @@ import {
   type MealTimes,
   minutesOf,
   mondayOf,
+  openRamadanSlots,
   openSlots,
   PARAMS,
+  RAMADAN_DAY,
+  type RamadanTimes,
   roundTo,
 } from "../_shared/rules.ts";
 import { type DaySlot, Exclusion as ExclusionSchema, WeekMenu } from "../_shared/schemas.ts";
@@ -122,31 +130,42 @@ export interface User {
   timezone: string;
   target_kcal: number;
   protein_g: number;
+  /** Ramadan mode (D78); absent is off. */
+  ramadan_mode?: boolean;
+  /** In Ramadan mode, the city's imsak and iftar of the user's today; null without a city or
+   * outside ramadan_times (the stand-ins then choose today's open meals). */
+  ramadan_today?: RamadanTimes | null;
 }
 
-/** The parts of a menu request that come from the user: the plan's numbers, the exclusions, and
- * the protein ceiling of a heart or kidney condition (D62). */
+/** The parts of a menu request that come from the user: the plan's numbers, the exclusions, the
+ * protein ceiling of a heart or kidney condition (D62) and Ramadan mode (D78). */
 function forUser(user: User) {
   return {
     targetKcal: user.target_kcal,
     proteinG: user.protein_g,
     exclusions: user.exclusions,
     heartKidney: user.health_conditions.includes("heart_kidney"),
+    ramadan: user.ramadan_mode ?? false,
   };
 }
 
-async function userOf(userId: string): Promise<User> {
+/** The user and their wall-clock time at `now`. */
+async function userOf(userId: string, now: Date): Promise<{ user: User; clock: Clock }> {
   const [profile, plan] = await Promise.all([
-    admin().from("profiles").select("exclusions, health_conditions, meal_times, language, timezone")
-      .eq("id", userId)
-      .maybeSingle<Omit<User, "target_kcal" | "protein_g">>(),
+    admin().from("profiles").select(
+      "exclusions, health_conditions, meal_times, language, timezone, ramadan_mode, city",
+    ).eq("id", userId)
+      .maybeSingle<Omit<User, "target_kcal" | "protein_g"> & { city: string | null }>(),
     admin().from("plans").select("target_kcal, protein_g").eq("user_id", userId)
       .eq("active", true).maybeSingle<{ target_kcal: number; protein_g: number }>(),
   ]);
   throwIf(profile.error);
   throwIf(plan.error);
   if (!profile.data || !plan.data) throw invalid("the user has no plan yet");
-  return { ...profile.data, ...plan.data };
+  const { city, ...user } = profile.data;
+  const clock = clockIn(user.timezone, now);
+  const today = user.ramadan_mode && city ? await ramadanTimesOf(city, clock.date) : null;
+  return { user: { ...user, ...plan.data, ramadan_today: today }, clock };
 }
 
 interface MenuRow {
@@ -286,9 +305,13 @@ function systemFor(list: MenuFood[]): string {
  * The meals of a week a request writes and those that stay. A meal is written when its day has
  * not passed, nothing is logged in its slot (and no logged meal names it), and, today, its slot
  * is still open (rules.ts openSlots: not more than 120 minutes past its time). A day on which
- * something was logged that is not a kept menu meal is partly eaten (menuCheck eatenDays). The
+ * something was logged that is not a kept menu meal, or one of whose meals passed with neither a
+ * menu meal nor a logged one, is partly eaten (menuCheck eatenDays). The
  * calories of each meal to write: its share of the day (rules.ts dayPlan) on a day of which
- * nothing is fixed yet, otherwise what mealBudget leaves after what was eaten and kept.
+ * nothing is fixed yet, otherwise what mealBudget leaves after what was eaten and kept. In Ramadan
+ * mode the day is sahur, iftar and the evening snack, today's open ones by openRamadanSlots.
+ * `stale` are the meals of the other day plan from today on that no logged meal names: after a
+ * switch of the mode they are removed with the new meals.
  */
 export function weekPlan(
   week: string,
@@ -298,40 +321,55 @@ export function weekPlan(
   { logged, eaten }: Awaited<ReturnType<typeof loggedOf>>,
 ) {
   const linked = new Set(logged.flatMap((l) => (l.menu_meal_id ? [l.menu_meal_id] : [])));
-  const slots: { date: string; slot: DaySlot }[] = [];
+  const ramadan = user.ramadan_mode ?? false;
+  const day: readonly MealSlot[] = ramadan ? RAMADAN_DAY : DAY;
+  const slots: { date: string; slot: MealSlot }[] = [];
   const kept: MealRow[] = [];
   const eatenDays: string[] = [];
   for (let d = 0; d < 7; d++) {
     const date = addDays(week, d);
     const today = logged.filter((l) => l.local_date === date);
     const loggedSlots = new Set(today.map((l) => l.slot));
-    const open = date < clock.date
+    const open: readonly MealSlot[] = date < clock.date
       ? []
       : date === clock.date
-      ? openSlots(clock.minutes, user.meal_times, loggedSlots)
-      : DAY.filter((s) => !loggedSlots.has(s));
-    for (const slot of DAY) {
+      ? ramadan
+        ? openRamadanSlots(clock.minutes, user.ramadan_today ?? null, loggedSlots)
+        : openSlots(clock.minutes, user.meal_times, loggedSlots)
+      : day.filter((s) => !loggedSlots.has(s));
+    for (const slot of day) {
       const row = rows.find((r) => r.day === date && r.slot === slot);
       if (open.includes(slot) && !(row && linked.has(row.id))) slots.push({ date, slot });
       else if (row) kept.push(row);
     }
     const keptIds = new Set(kept.map((k) => k.id));
     const outside = today.some((l) => !(l.menu_meal_id && keptIds.has(l.menu_meal_id)));
-    if (outside && slots.some((s) => s.date === date)) eatenDays.push(date);
+    // A meal of the day that has passed with neither a menu meal nor a logged one (a first menu
+    // or a switch of the mode in the afternoon): the day is held to what is still to come, too.
+    const missing = day.some((slot) =>
+      !slots.some((s) => s.date === date && s.slot === slot) &&
+      !kept.some((k) => k.day === date && k.slot === slot)
+    );
+    if ((outside || missing) && slots.some((s) => s.date === date)) eatenDays.push(date);
   }
 
-  const plan = dayPlan(user.target_kcal, false);
+  const plan = dayPlan(user.target_kcal, ramadan);
   const fill: MealTarget[] = slots.map(({ date, slot }) => {
     const loggedSlots = new Set(logged.filter((l) => l.local_date === date).map((l) => l.slot));
     const fixed = (eaten.get(date) ?? 0) +
       kept.filter((k) => k.day === date && !loggedSlots.has(k.slot))
         .reduce((sum, k) => sum + k.kcal, 0);
     const open = slots.filter((s) => s.date === date).map((s) => s.slot);
-    const kcal = fixed === 0 ? plan[slot]! : mealBudget(user.target_kcal, fixed, open, slot);
+    const kcal = fixed === 0
+      ? plan[slot]!
+      : mealBudget(user.target_kcal, fixed, open, slot, ramadan);
     return { date, slot, kcal };
   });
+  const stale = rows.filter((r) =>
+    r.day >= clock.date && !day.includes(r.slot) && !linked.has(r.id)
+  );
   // On a day already eaten up, a snack's budget is 0 (mealBudget): nothing is written for it.
-  return { fill: fill.filter((t) => t.kcal > 0), kept, eatenDays };
+  return { fill: fill.filter((t) => t.kcal > 0), kept, eatenDays, stale };
 }
 
 /** The main dishes of the main meals among `rows` (menuCheck mainDish). */
@@ -359,6 +397,8 @@ interface Job {
   req: MenuRequest;
   notes: MenuPrompt["notes"];
   client: Client | undefined;
+  /** Meals of the other day plan to remove with the new ones (weekPlan `stale`). */
+  staleIds?: string[];
 }
 
 /** What the user message says about a request (prompts/menu.ts `<menu_request>`). */
@@ -376,6 +416,7 @@ export function promptFor(
         protein_max_g: roundTo(req.proteinG * MENU_RULES.maxProteinPercentHeartKidney / 100, 0.1),
       }
       : {}),
+    ...(req.ramadan ? { ramadan: true as const } : {}),
     meals_to_fill: req.fill,
     kept: req.kept.map((m) => ({
       date: m.date,
@@ -473,6 +514,10 @@ async function run(job: Job): Promise<void> {
       { onConflict: "menu_id,day,slot" },
     );
     throwIf(error);
+    if (job.staleIds?.length) {
+      const removed = await admin().from("menu_meals").delete().in("id", job.staleIds);
+      throwIf(removed.error);
+    }
     await setMenu(job.menuId, {
       status: "ready",
       changes_used: job.changesUsed + (job.countsAsChange ? 1 : 0),
@@ -598,8 +643,7 @@ async function appGenerate(
   localDate: string,
   exclusions: Exclusion[] | undefined,
 ) {
-  const user = await userOf(userId);
-  const clock = clockIn(user.timezone, env.now());
+  const { user, clock } = await userOf(userId, env.now());
   const week = mondayOf(clock.date);
   const menu = await menuOf(userId, week);
   if (await hasMenu(menu)) throw invalid("there is a menu for this week");
@@ -620,8 +664,7 @@ async function appGenerate(
  * menus_due() picks the same users). */
 async function cronGenerate(env: Env, userId: string, localDate: string, week: string) {
   if (mondayOf(week) !== week) throw invalid("week_start is not a Monday");
-  const user = await userOf(userId);
-  const clock = clockIn(user.timezone, env.now());
+  const { user, clock } = await userOf(userId, env.now());
   if (addDays(week, 6) < clock.date) throw invalid("that week is over");
   const { count, error } = await admin().from("weekly_menus").select("id", {
     count: "exact",
@@ -637,8 +680,7 @@ async function cronGenerate(env: Env, userId: string, localDate: string, week: s
 
 /** The current week's menu with its meals, refused while it is being prepared. */
 async function currentMenu(env: Env, userId: string) {
-  const user = await userOf(userId);
-  const clock = clockIn(user.timezone, env.now());
+  const { user, clock } = await userOf(userId, env.now());
   const week = mondayOf(clock.date);
   const menu = await menuOf(userId, week);
   const rows = menu ? await mealsOf(menu.id) : [];
@@ -677,6 +719,7 @@ async function change(env: Env, userId: string, localDate: string) {
     countsAsChange: true,
     notes,
     client: env.client,
+    staleIds: plan.stale.map((r) => r.id),
     req: {
       kind: "change",
       ...forUser(user),
@@ -690,8 +733,8 @@ async function change(env: Env, userId: string, localDate: string) {
   return accepted(changesLeft(menu.changes_used + 1));
 }
 
-/** A rebuild after a change of pace, target, meal times or exclusions (FR-056): the meals still
- * to come at the new numbers, not counted as a change. */
+/** A rebuild after a change of pace, target, meal times, exclusions or Ramadan mode (FR-056): the
+ * meals still to come at the new numbers and day plan, not counted as a change. */
 async function rebuild(env: Env, userId: string, localDate: string) {
   const { user, clock, week, menu, rows } = await currentMenu(env, userId);
   const [logged, { avoid, notes }] = await Promise.all([loggedOf(userId, week), notesOf(userId)]);
@@ -709,6 +752,7 @@ async function rebuild(env: Env, userId: string, localDate: string) {
     countsAsChange: false,
     notes,
     client: env.client,
+    staleIds: plan.stale.map((r) => r.id),
     req: {
       kind: "rebuild",
       ...forUser(user),
@@ -745,7 +789,7 @@ async function dislike(env: Env, userId: string, localDate: string, mealId: stri
   const menu = menuQ.data!;
   if (statusOf(menu) === "preparing") throw invalid("the menu is being prepared");
 
-  const [user, list] = await Promise.all([userOf(userId), menuFoodList()]);
+  const [{ user, clock }, list] = await Promise.all([userOf(userId, env.now()), menuFoodList()]);
   const foods = menuFoods(list);
   const main = mainDish(asMeal(meal), foods);
   const food = foods.get(main.key);
@@ -764,7 +808,6 @@ async function dislike(env: Env, userId: string, localDate: string, mealId: stri
   // so it is not written again; this one replacement still leaves the dish out.
   if (note.error && note.error.code !== "23505" && note.error.code !== "23514") throw note.error;
 
-  const clock = clockIn(user.timezone, env.now());
   const [rows, logged, { avoid, notes }] = await Promise.all([
     mealsOf(menu.id),
     loggedOf(userId, menu.week_start),

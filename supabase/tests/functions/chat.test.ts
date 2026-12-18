@@ -961,3 +961,33 @@ Deno.test("chat", async (t) => {
     for (const email of emails) await removeUser(email);
   }
 });
+
+Deno.test("chat tools in Ramadan mode: meal_budget and get_summary follow the fasting day (D78)", async () => {
+  const { buildUserContext } = await import("../../functions/_shared/context.ts");
+  const { chatTools } = await import("../../functions/_shared/chatTools.ts");
+  const { RAMADAN_DATE } = await import("../fixtures/reference.ts");
+  const email = `chat-${crypto.randomUUID()}@example.com`;
+  try {
+    // the fixture's test times (imsak 06:14, iftar 18:16) and its 800 kcal sahur at 05:10
+    const id = await createReference(email, { ramadan: true, storyDay: false });
+    const at = `${RAMADAN_DATE}T17:00:00+03:00`;
+    const { tools } = chatTools(id, at, await buildUserContext(id, at));
+    const run = async (name: string, input: unknown) =>
+      JSON.parse(await tools.find((t) => t.definition.name === name)!.run(input) as string);
+    assertEquals(await run("meal_budget", { slot: "iftar" }), {
+      slot: "iftar",
+      time: "18:16",
+      budget_kcal: 900,
+      left_today_kcal: 1250,
+    });
+    assertEquals(await run("meal_budget", { slot: "sahur" }), {
+      slot: "sahur",
+      logged_today: true,
+    });
+    // today: the sahur on plan, iftar and the snack still to come (not missed)
+    const today = await run("get_summary", { from: RAMADAN_DATE, to: RAMADAN_DATE });
+    assertEquals([today.on_plan, today.planned], [1, 1]);
+  } finally {
+    await removeUser(email);
+  }
+});

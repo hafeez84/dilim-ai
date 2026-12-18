@@ -6,7 +6,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useIsFocused } from 'expo-router';
 import { useEffect, useState } from 'react';
 
-import { mealBudget, PARAMS, streak, type IsoDate, type MealSlot } from './rules';
+import { fastTimes, rememberRamadan } from './ramadan';
+import { mealBudget, minutesOf, openRamadanSlots, PARAMS, ramadanMealTimes, streak, type IsoDate, type MealSlot, type RamadanTimes } from './rules';
 import { useSession } from './session';
 import { supabase } from './supabase';
 
@@ -24,8 +25,12 @@ export type Today = {
   left: number;
   macros: { eaten: Grams; target: Grams };
   meals: TodayMeal[];
-  /** Null when every planned meal of the day is logged or past (rules.md: open for 120 minutes). */
-  next: { slot: MealSlot; time: string; budget: number } | null;
+  /** Null when every planned meal of the day is logged or past (rules.md: open for 120 minutes).
+   * No time in Ramadan mode without the city's times. */
+  next: { slot: MealSlot; time?: string; budget: number } | null;
+  /** Ramadan mode (story 10, D78): the day is sahur, iftar and the evening snack. Absent in a copy
+   * stored before story 10. */
+  ramadan?: boolean;
   streak: number;
   /** No meal logged yet and the free first advice unused: board 27. */
   firstDay: boolean;
@@ -55,17 +60,14 @@ function devNow(value: string | undefined): { date: IsoDate; time: string } | un
   return match?.[1] && match[2] ? { date: match[1], time: match[2] } : undefined;
 }
 
-const minutes = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
-
 /** The first planned meal that is not logged and at most 120 minutes past its time, and its budget
  * over itself and the later slots still open (rules.md, `mealBudget`). The evening snack has no
  * time of its own and stays open until a meal is logged in it. */
 function nextMeal(time: string, mealTimes: Partial<Record<MealSlot, string>>, logged: ReadonlySet<MealSlot>, target: number, eaten: number) {
   const open = (slot: MealSlot) => {
     const at = mealTimes[slot];
-    return !logged.has(slot) && (at === undefined || minutes(time) <= minutes(at) + PARAMS.slotOpenMinutes);
+    return !logged.has(slot) && (at === undefined || minutesOf(time) <= minutesOf(at) + PARAMS.slotOpenMinutes);
   };
-  // Ramadan mode (story 10) brings its own slots and times.
   const slot = PARAMS.plannedMeals.normal.find(open);
   if (!slot) return null;
   const slots = Object.keys(PARAMS.mealShares) as MealSlot[];
@@ -73,11 +75,27 @@ function nextMeal(time: string, mealTimes: Partial<Record<MealSlot, string>>, lo
   return { slot, time: mealTimes[slot] ?? '', budget: mealBudget(target, eaten, later, slot) };
 }
 
+/** Ramadan mode (D78): the first meal still open and its budget over the open ones. Without the
+ * city's times the rules' stand-ins choose the meal, and no time is shown. */
+function nextFast(time: string, fast: RamadanTimes | null, logged: ReadonlySet<MealSlot>, target: number, eaten: number) {
+  const open = openRamadanSlots(minutesOf(time), fast, logged);
+  const slot = open[0];
+  if (!slot) return null;
+  return { slot, ...(fast ? { time: ramadanMealTimes(fast)[slot] } : {}), budget: mealBudget(target, eaten, open, slot, true) };
+}
+
 /** ponytail: the streak looks back this many logged days; a longer streak shows as this number.
  * Use the database's `streak()` (data-model.md) when someone gets there. */
 const STREAK_DAYS = 400;
 
-type ProfileRow = { display_name: string | null; meal_times: Partial<Record<MealSlot, string>>; timezone: string; free_advice_used: boolean };
+type ProfileRow = {
+  display_name: string | null;
+  meal_times: Partial<Record<MealSlot, string>>;
+  timezone: string;
+  free_advice_used: boolean;
+  ramadan_mode: boolean;
+  city: string | null;
+};
 type TargetRow = { target_kcal: number; protein_g: number; carbs_g: number; fat_g: number };
 type DayRow = { local_date: IsoDate; kcal: number; protein_g: number; carbs_g: number; fat_g: number };
 type MealRow = { id: string; title: string; slot: MealSlot; eaten_at: string; meal_items: { kcal: number; eaten_fraction: number }[] };
@@ -85,16 +103,16 @@ type MealRow = { id: string; title: string; slot: MealSlot; eaten_at: string; me
 async function load(userId: string, now: string | undefined): Promise<Today> {
   const profile = await supabase
     .from('profiles')
-    .select('display_name, meal_times, timezone, free_advice_used')
+    .select('display_name, meal_times, timezone, free_advice_used, ramadan_mode, city')
     .eq('id', userId)
     .single()
     .overrideTypes<ProfileRow, { merge: false }>();
   if (profile.error) throw profile.error;
-  const { timezone } = profile.data;
+  const { timezone, ramadan_mode: ramadan } = profile.data;
   const { date, time } = devNow(now) ?? wallClock(new Date(), timezone);
 
   // Row-level security limits every read to the user's own rows.
-  const [target, days, meals] = await Promise.all([
+  const [target, days, meals, fast] = await Promise.all([
     supabase.rpc('day_target', { p_date: date }).single().overrideTypes<TargetRow, { merge: false }>(),
     supabase
       .from('day_totals')
@@ -109,13 +127,16 @@ async function load(userId: string, now: string | undefined): Promise<Today> {
       .eq('local_date', date)
       .order('eaten_at')
       .overrideTypes<MealRow[], { merge: false }>(),
+    ramadan ? fastTimes(profile.data.city, date) : new Map<IsoDate, RamadanTimes>(),
   ]);
   if (target.error) throw target.error; // also when there is no plan for the date yet
   if (!target.data) throw new Error('day_target returned nothing');
   if (days.error) throw days.error;
   if (meals.error) throw meals.error;
 
+  rememberRamadan(ramadan);
   const day = days.data[0]?.local_date === date ? days.data[0] : undefined;
+  const logged = new Set(meals.data.map((m) => m.slot));
   const eaten = day?.kcal ?? 0;
   const goal = target.data.target_kcal;
   return {
@@ -136,7 +157,8 @@ async function load(userId: string, now: string | undefined): Promise<Today> {
       // Summed like day_totals: each item's calories times what was eaten of it.
       kcal: Math.round(m.meal_items.reduce((sum, item) => sum + item.kcal * item.eaten_fraction, 0)),
     })),
-    next: nextMeal(time, profile.data.meal_times, new Set(meals.data.map((m) => m.slot)), goal, eaten),
+    next: ramadan ? nextFast(time, fast.get(date) ?? null, logged, goal, eaten) : nextMeal(time, profile.data.meal_times, logged, goal, eaten),
+    ramadan,
     streak: streak(
       days.data.map((d) => d.local_date),
       date,

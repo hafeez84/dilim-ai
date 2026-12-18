@@ -20,6 +20,7 @@ When the words name no food or drink (a greeting, a question, anything else), it
 
 ## slot
 The meal the words name: "sabah", "kahvaltı", "kahvaltıda" → "breakfast"; "öğle", "öğlen", "öğle yemeğinde" → "lunch"; "akşam", "akşam yemeğinde" → "dinner"; a snack ("ara öğün", "atıştırdım") → "snack" before dinner time in today's meals and now.local_time, "evening_snack" after it; "gece" → "evening_snack". The same words in English or German count. null when the words name no meal.
+Only when user_context.profile.ramadan is true (the user fasts in Ramadan, and the day is sahur, iftar and the evening snack): "iftar", "iftarda", "orucu açarken" → "iftar"; "sahur", "sahurda" → "sahur"; a snack or "gece" → "evening_snack"; "kahvaltı", "öğle" and "akşam" name no meal of that day → null. When profile.ramadan is false, never answer "iftar" or "sahur".
 
 ## food_list
 One line per food: id|name|portion|kcal. The portion is the household unit with its weight; kcal is for that portion.`;
