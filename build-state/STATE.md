@@ -37,9 +37,19 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 
 ## In progress
 
-Nothing. The gate (`bash scripts/check.sh --db`) passed on 18 December 2026 after a clean reset, with story 9 in.
+**The harness is stopped, at the owner's word (18 December 2026, 13:30).** Nothing was running:
+story 9 is committed and `main` is the whole state (no unfinished work, no snapshot needed).
+Stopped: the snapshot loop, the build's Metro (8081), its function server, its local Supabase
+stack (`supabase stop`, data kept), and the simulators "iPhone 17e", "iPhone 17e B" and "Dilim AI
+demo". Still running, for the owner to try the app: the demo copy's Supabase stack, its Metro on
+8082 and its function server, and the simulator "iPhone 17" (the one Xcode's DeviceHub shows) with
+the demo app at stories 1 to 9.
 
-**The week's usage is past 50%: no Opus builder is started. Code is written through `scripts/free-builder.sh` (opencode's free models); Claude reviews and verifies. Over 70% everything stops.**
+To take the build up again: `supabase start` in this folder, the services of the table below,
+boot the two build simulators, then continue at "Next". The week's usage is past 50%: code is
+written through `scripts/free-builder.sh` (opencode's free models), Claude reviews and verifies;
+over 70% everything stops. **The owner approved fetching the official Diyanet prayer times from
+the internet for story 10 ("go ahead", 18 December 2026).**
 
 ## Next
 
