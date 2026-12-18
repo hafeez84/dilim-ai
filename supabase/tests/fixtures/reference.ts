@@ -447,8 +447,7 @@ export const MENU_WEEK = "2026-12-28";
  * meals therefore differ from the boards by a few kcal (dinner 647, not 650), and the portions
  * of Monday's lunch and snack are larger in protein than the story day's meals, so that every day
  * reaches 90% of the protein target (126 g of 140) within 5% of 2,050 kcal. No seafood (Deniz's
- * exclusion), no main dish more than twice. Board 32's "Yarım simit, çay" is kept as the evening
- * snack although the food list offers simit for breakfast and snacks only. */
+ * exclusion), no main dish more than twice. */
 export const MENU: readonly (readonly MenuMeal[])[] = [
   [
     mm(
@@ -486,10 +485,10 @@ export const MENU: readonly (readonly MenuMeal[])[] = [
     ),
     mm(
       "evening_snack",
-      "Yarım simit, çay",
-      "Simidin yarısını ayır, çayı şekersiz iç.",
-      ["simit", 50, "yarım"],
-      ["cay", 100, "1 çay bardağı"],
+      "Kefir, mandalina",
+      "Kefiri soğuk iç; mandalina tatlı isteğini bastırır.",
+      ["kefir", 200, "1 su bardağı"],
+      ["mandalina", 75, "1 adet"],
     ),
   ],
   [

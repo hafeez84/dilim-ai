@@ -431,7 +431,7 @@ Deno.test("reference fixture: the menu of boards 32 and 33 meets the menu contra
       "Mercimek çorbası, ızgara tavuk, bulgur",
       "Yoğurt, ceviz",
       "Izgara köfte, taze fasulye, cacık",
-      "Yarım simit, çay",
+      "Kefir, mandalina",
     ]);
     const dinner = bySlot("dinner");
     assertEquals(dinner.items.map((i) => `${i.name}, ${i.portion_label}`), [
