@@ -27,11 +27,19 @@ export const colors = {
   protein: '#60A5FA',
   carbs: '#FBBF24',
   fat: '#F472B6',
+  /** The season themes of Today (boards 21, 28 to 30): the date line in the season's colour. */
   season: {
     spring: '#F9A8D4',
     summer: '#FDE047',
     autumn: '#FB923C',
     winter: '#BAE6FD',
+  },
+  /** The calorie card's border under each season theme. */
+  seasonLine: {
+    spring: 'rgba(249, 168, 212, 0.35)',
+    summer: 'rgba(253, 224, 71, 0.35)',
+    autumn: 'rgba(251, 146, 60, 0.4)',
+    winter: 'rgba(186, 230, 253, 0.35)',
   },
 } as const;
 

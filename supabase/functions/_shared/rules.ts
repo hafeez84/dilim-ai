@@ -262,6 +262,7 @@ export const PARAMS = deepFreeze(
     waterGoalMl: 2000,
     hotDayExtraMl: 500,
     hotDayHighC: 30,
+    weatherMaxAgeHours: 6, // D74: an older weather_cache row counts as no weather (two missed runs)
     underEatingPercent: 70,
     underEatingDays: 2,
     fullyLoggedMeals: 3,

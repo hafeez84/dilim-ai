@@ -1,0 +1,43 @@
+{
+  "title": "Design",
+  "auto": "Automatisch nach Jahreszeit und Wetter",
+  "today": "Heute: {{season}}",
+  "todayWeather": "Heute: {{season}}, {{weather}}",
+  "weather": "{{temp}}° {{condition}}",
+  "dateLine": "{{date}} · {{weather}}",
+  "conditions": {
+    "clear": "sonnig",
+    "cloudy": "bewölkt",
+    "rain": "Regen",
+    "snow": "Schnee"
+  },
+  "seasons": {
+    "spring": {
+      "name": "Frühling",
+      "detail": "Blüten und Regen"
+    },
+    "summer": {
+      "name": "Sommer",
+      "detail": "Sonne"
+    },
+    "autumn": {
+      "name": "Herbst",
+      "detail": "Blätter und Wind"
+    },
+    "winter": {
+      "name": "Winter",
+      "detail": "Schnee"
+    }
+  },
+  "city": "Stadt für das Wetter",
+  "useLocation": "Meinen Standort verwenden",
+  "motion": "Schnee und Regen bewegen lassen",
+  "note": "Das Design ändert, wie der Heute-Bildschirm aussieht. Schaltflächen und Farben bleiben in jedem Design gleich.",
+  "close": "Schließen",
+  "first": {
+    "heat": "Es hat {{temp}}°, trink heute {{glasses}} Gläser Wasser mehr.",
+    "rain": "Ein regnerischer Abend: Eine Suppe zum Anfang tut gut.",
+    "autumn": "Zucchini und Lauch haben jetzt Saison, ich habe sie in dein Menü aufgenommen.",
+    "body": "{{first}} Fotografiere deinen Teller, bevor du isst. Dein Budget: {{budget}} kcal."
+  }
+}

@@ -46,6 +46,9 @@ type SheetProps = {
   closeLabel?: string;
   /** Space between the sheet's blocks: 14 (board 39), 16 (105, 106), 18 (78), 20 (77). */
   gap?: number;
+  /** The sheet holds a long scrolling list (board 31's cities): it is not dragged down, so that a
+   * downward drag scrolls the list; the X, a tap beside the sheet and the back gesture close it. */
+  list?: boolean;
 };
 
 /**
@@ -61,7 +64,7 @@ export function Sheet({ visible, onClose, ...body }: SheetProps) {
   );
 }
 
-function SheetBody({ onClose, children, title, message: text, closeLabel, gap = space.xxl }: Omit<SheetProps, 'visible'>) {
+function SheetBody({ onClose, children, title, message: text, closeLabel, gap = space.xxl, list = false }: Omit<SheetProps, 'visible'>) {
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
   const [height, setHeight] = useState<number | null>(null);
@@ -95,7 +98,7 @@ function SheetBody({ onClose, children, title, message: text, closeLabel, gap = 
     <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Pressable style={[StyleSheet.absoluteFill, styles.backdrop]} onPress={onClose} accessible={false} />
       <Animated.View
-        {...pan.panHandlers}
+        {...(list ? {} : pan.panHandlers)}
         onLayout={(e) => setHeight(e.nativeEvent.layout.height)}
         accessibilityViewIsModal
         onAccessibilityEscape={onClose}

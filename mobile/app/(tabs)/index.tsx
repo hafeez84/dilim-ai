@@ -1,6 +1,7 @@
 // Board 21 Bugun2 (Today), board 27 BugunBos (the first day) and board 102 BugunKilitli (no trial or
-// subscription after the free first advice), in the brand's base look: the season themes, the snow
-// and the weather in the date line come with story 9 (T141).
+// subscription after the free first advice), under the theme of the day (T141): the season's
+// drawing over the top and inside the calorie card (boards 21, 28 to 30), the city's weather in the
+// date line, and a first sentence for the weather or the season on the next-meal card.
 import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { useEffect, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -9,15 +10,20 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CalorieSummary } from '@/components/CalorieSummary';
 import { Card } from '@/components/Card';
-import { Icon } from '@/components/Icon';
+import { Icon, type IconName } from '@/components/Icon';
 import { MacroBars } from '@/components/MacroBars';
 import { MealRow } from '@/components/MealRow';
 import { useToday, type Today } from '@/lib/day';
 import { formatNumber, formatWeekdayDate } from '@/lib/format';
+import { GLASS_ML } from '@/lib/logView';
 import { useLang } from '@/lib/onboardingStore';
 import { firstPaywall, refreshSubscription, useLocked, useSubscription, useYearlyPrice } from '@/lib/purchases';
 import { refusal } from '@/lib/refusal';
+import { PARAMS, season as seasonOf, themeFor, waterGoal } from '@/lib/rules';
 import { useSession } from '@/lib/session';
+import { useLook } from '@/lib/weather';
+import { firstSentence, type Condition } from '@/lib/weatherView';
+import { seasonArt, useMotion } from '@/theme/seasons';
 import { colors, fontFamily, radius, size, space, typography } from '@/theme/tokens';
 
 /** Today starts 36 points below the status bar (board 21), not 16 like the other screens. */
@@ -25,6 +31,10 @@ const TOP = 36;
 const HEADER_HEIGHT = 48;
 const EMPTY_HEIGHT = 96;
 const PILL_PADDING_Y = 3;
+const WEATHER_ICON = 14;
+const DATE_MIN_SCALE = 0.8;
+
+const conditionIcon: Record<Condition, IconName> = { snow: 'snowflake', rain: 'cloudRain', clear: 'sun', cloudy: 'cloud' };
 
 export default function TodayScreen() {
   const { now } = useLocalSearchParams<{ now?: string }>();
@@ -87,15 +97,45 @@ function TodayView({ today, lock }: { today: Today; lock: Lock }) {
   const percent = today.target > 0 ? Math.round((today.eaten / today.target) * 100) : 0;
   const snap = () => router.push('/scan');
 
+  // The theme of the day; until the settings are known (well under a second), the base look.
+  const look = useLook();
+  const moving = useMotion(look?.weather_motion ?? false);
+  const weather = look?.weather ?? null;
+  const theme = look ? themeFor(today.date, weather?.condition ?? null, look.theme) : null;
+  const Layer = theme ? seasonArt[theme.season] : null;
+  const date = formatWeekdayDate(today.date, lang);
+  // A season picked by hand comes without the weather (themeFor): then the date alone, as with no city.
+  const weatherLine = theme?.weather && weather ? t('theme:weather', { temp: number(weather.temp_c), condition: t(`theme:conditions.${weather.condition}`) }) : null;
+  // The first sentence follows the real season and weather, whatever look was picked.
+  const nextBody = (slot: string, budget: number) => {
+    const first = firstSentence(slot, seasonOf(today.date), weather, PARAMS.hotDayHighC);
+    if (!first) return t('next.body', { budget: number(budget) });
+    const extra = weather ? (waterGoal(weather.high_c) - waterGoal(null)) / GLASS_ML : 0;
+    const sentence = t(`theme:first.${first}`, { temp: number(weather?.high_c ?? 0), glasses: number(extra) });
+    return t('theme:first.body', { first: sentence, budget: number(budget) });
+  };
+
   return (
     <ScrollView
       style={styles.screen}
       contentContainerStyle={[styles.content, { paddingTop: insets.top + TOP }]}
       showsVerticalScrollIndicator={false}
     >
+      {/* Behind everything that follows; it takes no touch and no reader focus. */}
+      {Layer && <Layer part="top" top={insets.top} moving={moving} />}
       <View style={styles.header}>
         <View style={styles.greeting}>
-          <Text style={styles.date}>{formatWeekdayDate(today.date, lang)}</Text>
+          {theme && weather && weatherLine ? (
+            <View style={styles.dateRow}>
+              <Icon name={conditionIcon[weather.condition]} color={colors.season[theme.season]} size={WEATHER_ICON} />
+              {/* One line as on the boards; a long weekday and month (German) shrink it a little. */}
+              <Text style={[styles.date, styles.weatherDate, { color: colors.season[theme.season] }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={DATE_MIN_SCALE}>
+                {t('theme:dateLine', { date, weather: weatherLine })}
+              </Text>
+            </View>
+          ) : (
+            <Text style={styles.date}>{date}</Text>
+          )}
           <Text style={styles.hello} accessibilityRole="header" numberOfLines={1}>
             {greeting}
           </Text>
@@ -120,10 +160,11 @@ function TodayView({ today, lock }: { today: Today; lock: Lock }) {
 
       {/* Board 21 links the whole card to the day's details (board 54). */}
       <Card
-        style={styles.dayCard}
+        style={[styles.dayCard, theme && { borderColor: colors.seasonLine[theme.season] }]}
         onPress={() => router.push({ pathname: '/day/[date]', params: { date: today.date } })}
         accessibilityLabel={t('day:open')}
       >
+        {Layer && <Layer part="card" moving={moving} />}
         <CalorieSummary
           eaten={today.eaten}
           left={today.left}
@@ -150,7 +191,7 @@ function TodayView({ today, lock }: { today: Today; lock: Lock }) {
           <NextCard
             title={t(`next.${today.next.slot}`)}
             time={today.next.time}
-            body={t('next.body', { budget: number(today.next.budget) })}
+            body={nextBody(today.next.slot, today.next.budget)}
             snapLabel={t('snap')}
             onSnap={snap}
           />
@@ -231,6 +272,8 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md, minHeight: HEADER_HEIGHT },
   greeting: { flexShrink: 1, gap: space.xs },
   date: { ...typography.caption, color: colors.textMuted },
+  dateRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  weatherDate: { flexShrink: 1 },
   hello: { ...typography.greeting, color: colors.text },
   headerEnd: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   streak: {
@@ -248,7 +291,7 @@ const styles = StyleSheet.create({
   muted: { color: colors.textMuted },
   avatar: { width: size.touch, height: size.touch, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill, backgroundColor: colors.accent },
   avatarText: { fontFamily: fontFamily[700], fontSize: 16, lineHeight: 20, color: colors.onAccent },
-  dayCard: { gap: space.xl },
+  dayCard: { gap: space.xl, overflow: 'hidden' },
   next: { gap: space.lg, padding: space.xxl, borderRadius: radius.card, backgroundColor: colors.accent },
   nextText: { gap: space.xs },
   nextTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md },
