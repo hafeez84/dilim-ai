@@ -110,6 +110,15 @@ applies. Days and dates are computed as in `paceOptions` from `onDate` and the r
 
 When `weightKg10 ≤ targetKg10` the result is a single keep-the-weight plan.
 
+### `maxDeficit(profile, need) → kcal` and `overrideFloor(profile, weightKg10, onDate) → kcal`
+
+`maxDeficit` is the largest deficit a plan may have: `min(1000, need − minimumIntake)`, 550 in
+restricted mode, 0 with a condition that allows no deficit. `overrideFloor` is the lowest calorie
+value a user may set by hand (board 57, D68): `energyNeed − maxDeficit`. Where a deficit is
+allowed it is never below the minimum intake; where none is allowed it is the energy need itself.
+
+Reference: the reference user at 90.9 kg on 28 December 2026 → 1,600 kcal.
+
 ### `macros(kcal, referenceKg, conditions) → { protein, carbs, fat }`
 
 `protein = roundTo(1.75 × referenceKg, 5)`, `fat = round(0.30 × kcal / 9)`,
