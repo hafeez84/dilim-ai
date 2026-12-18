@@ -387,12 +387,12 @@ route so it matches `design/screens/<Board>.html` and reproduces its links".
 - [ ] T159 [P] Accessibility pass over `mobile/app/` and `mobile/src/components/`: screen-reader labels, text scaling, reduced motion (FR-152)
 - [ ] T160 [P] Fill every placeholder from configuration in `mobile/src/lib/config.ts` and `mobile/src/i18n/*.json`: persona title, trial length, invite reward, support answer time, legal texts (needs the owner's open decisions). Decided values: the name Dilim AI; 849.99 TL a year and 149.99 TL a month, set in the stores' product data
 - [ ] T161 Run every evaluation set on the three models, record the results in `evals/RESULTS.md`, and set the owner's choice in `supabase/functions/_shared/models.ts` (each run needs the owner's approval of its cost)
-- [ ] T162 Confirm `supabase/tests/rls.test.ts` covers every table of data-model.md and that no secret key is in `mobile/`
+- [x] T162 Confirm `supabase/tests/rls.test.ts` covers every table of data-model.md and that no secret key is in `mobile/`
 - [ ] T163 Measure the real AI cost per user from `ai_calls` after a week of test use and update `specs/001-ai-dietitian-app/research.md` section 3
 - [ ] T164 Translate every string of `mobile/src/i18n/tr.json`, the dietitian's fixed messages and the legal texts into English and German; a native speaker reads the German; `mobile/src/i18n/keys.test.ts` passes (FR-186)
 - [ ] T165 [P] Prepare the store listings in `store/` in Turkish, English and German, published under the owner's own name: icon from board 00, screenshots, privacy answers, age rating, review notes
 - [ ] T166 Run `specs/001-ai-dietitian-app/quickstart.md` from start to finish on an iPhone and on an Android phone
-- [ ] T167 Record the launch gates in `specs/001-ai-dietitian-app/checklists/launch.md`: legal review (including the wording of the result guarantee), the trademark search for the name, the dietitian's sign-off of contracts/rules.md and of `data/foods/dishes/`
+- [x] T167 Record the launch gates in `specs/001-ai-dietitian-app/checklists/launch.md`: legal review (including the wording of the result guarantee), the trademark search for the name, the dietitian's sign-off of contracts/rules.md and of `data/foods/dishes/`
 
 ---
 
