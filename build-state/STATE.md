@@ -39,8 +39,15 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 
 ## In progress
 
-Nothing is running. The gate (`bash scripts/check.sh --db`) passed on 18 December 2026 after a
-clean reset, with story 10 in. The rule in force is D76: Fable orchestrates, easy code goes to
+One package is running, started 18 December 2026 at 14:50 with the session at 45% (it is the
+last one of this session: at 60% nothing more is started):
+
+| Package | Who | Notes file | State |
+|---|---|---|---|
+| Story 12, the database of groups (T151): `0010_community.sql`, its isolation steps, a fixture option | Opus | `build-state/s12-database.md` | Running. It is the only builder, so it may reset the database. When it reports: review the SQL line by line (it is access-rule code), run `bash scripts/check.sh --db` and the weather refresh, commit |
+
+The gate (`bash scripts/check.sh --db`) passed on 18 December 2026 after a clean reset, with
+story 10 in. The rule in force is D76: Fable orchestrates, easy code goes to
 opencode's free models (`scripts/free-builder.sh <package>` with an exact brief in
 `build-state/<package>.brief.md`; it worked three times on 18 December), harder code to Opus
 builders; pause when the five-hour session reaches 60%, full stop when the week reaches 80%
