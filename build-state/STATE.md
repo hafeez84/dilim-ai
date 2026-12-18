@@ -56,7 +56,7 @@ the end of `decisions.md`.
 |---|---|---|
 | Local Supabase (Docker) | `supabase start`; `supabase db reset` loads the migrations and the 305 foods | everything on the server |
 | Metro | `cd mobile && source ~/.nvm/nvm.sh && nvm use && npx expo start --port 8081` (never with `CI=1`) | the app on the simulators |
-| Functions with the model stub | `printf 'AI_STUB=1\n' > /tmp/dilim-stub.env && supabase functions serve --env-file /tmp/dilim-stub.env` | walking the plate flow without a key |
+| Functions with the stubs | `/tmp/dilim-stub.env` holds `AI_STUB=1`, `CRON_SECRET=local-dev-cron-secret`, `DEV_PURCHASES=1`, `STORE_WEBHOOK_SECRET=local-dev-webhook-secret`, `WEATHER_STUB=1`; then `supabase functions serve --env-file /tmp/dilim-stub.env` from the project root. After a database reset run the weather refresh once: `curl -X POST http://127.0.0.1:54321/functions/v1/weather-refresh -H "Authorization: Bearer local-dev-cron-secret"` | walking every flow without a key, a store or a weather service |
 | Simulator "iPhone 17e" | app installed by `cd mobile && npx expo run:ios --device "iPhone 17e" --no-bundler` | first screen builder; test user `deniz-a@example.com` |
 | Simulator "iPhone 17e B" | created and installed as `HARNESS.md` describes | second screen builder; test user `deniz-b@example.com` |
 
