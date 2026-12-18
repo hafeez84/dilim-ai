@@ -104,6 +104,16 @@ Deno.test("reference fixture: the story day of board 21", async () => {
       },
     ]);
 
+    // Boards 53 and 54: 1,250 ml of water, a 35-minute walk of 200 kcal, 6,240 steps.
+    const water = await db.from("water_logs").select("ml").eq("local_date", STORY_DAY.date);
+    assertEquals(water.data!.reduce((sum, w) => sum + w.ml, 0), 1250);
+    const walk = await db.from("exercise_logs").select("kind, minutes, intensity, kcal")
+      .eq("local_date", STORY_DAY.date);
+    assertEquals(walk.data, [{ kind: "walk", minutes: 35, intensity: "moderate", kcal: 200 }]);
+    const activity = await db.from("activity_days").select("steps, exercise_minutes")
+      .eq("local_date", STORY_DAY.date);
+    assertEquals(activity.data, [{ steps: 6240, exercise_minutes: 35 }]);
+
     const trial = await db.from("subscriptions").select("status, expires_at").single();
     assertEquals(trial.data?.status, "trial");
     assert(Date.parse(trial.data!.expires_at) > Date.now(), "the trial is running");

@@ -21,6 +21,8 @@ export interface MenuPrompt {
   month: number;
   /** The day's protein target in grams. */
   protein_g: number;
+  /** Only for a user with heart_kidney (D62): the most protein a day may give, in grams. */
+  protein_max_g?: number;
   meals_to_fill: { date: string; slot: MealSlot; kcal: number }[];
   kept: { date: string; slot: MealSlot; title: string; kcal: number; main_dish: string }[];
   previous_main_dishes: string[];
@@ -68,6 +70,7 @@ You plan the user's meals from Turkish dishes. The user message holds <user_cont
 - meals_to_fill: the date, slot and kcal of each meal to write. Aim every meal at its kcal.
 - kept: meals of the same week that stay as they are (already eaten, already past, or not part of this request), with their main dish. They count for the day totals and for the repetition rule.
 - protein_g: the day's protein target.
+- protein_max_g: present only when the user's plan limits protein (a heart or kidney condition): a day must stay between ${MENU_RULES.minProteinPercent}% of protein_g and protein_max_g. Then choose moderate portions of meat, chicken, eggs and cheese, and fill the day with grains, vegetables, legumes and fruit.
 - previous_main_dishes: main dishes of the menu being replaced. For a change, at least ${MENU_RULES.minChangedPercent}% of your main dishes must not be in this list. For a new week, prefer other dishes. For a dislike, never use them.
 - exclusions: what the user does not eat (meat_poultry, seafood, gluten, lactose, nuts).
 - avoid: dishes the user said they do not want. Never use them.
@@ -75,7 +78,7 @@ You plan the user's meals from Turkish dishes. The user message holds <user_cont
 - month: prefer foods in season (the months column of the food list).
 
 ## The rules the app checks; a menu that breaks one is refused
-- Each day: the kept meals of that day plus your meals total user_context.plan.target_kcal within ${MENU_RULES.dayTolerancePercent}%, and give at least ${MENU_RULES.minProteinPercent}% of protein_g. Choose lean protein (grilled chicken, turkey, beef, eggs, yoghurt, cheese, legumes) so that the protein is reached at these calories.
+- Each day: the kept meals of that day plus your meals total user_context.plan.target_kcal within ${MENU_RULES.dayTolerancePercent}%, and give at least ${MENU_RULES.minProteinPercent}% of protein_g (and no more than protein_max_g when it is given). Unless protein_max_g is given, choose lean protein (grilled chicken, turkey, beef, eggs, yoghurt, cheese, legumes) so that the protein is reached at these calories.
 - The main dish of a breakfast, lunch or dinner is its item with the most protein. No main dish more than ${MENU_RULES.maxMainRepeats} times in the week, kept meals included.
 - No item whose food breaks an exclusion (the contains column), and nothing outside the list that is an excluded group by name. Nothing from avoid.
 - No pork and no pork product (domuz, jambon, bacon, ham, lard, salami), in any item.

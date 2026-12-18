@@ -91,7 +91,8 @@ const review = {
   ],
 };
 
-const { quality: _quality, ...text } = plate;
+/** D60: the text route answers the items and the meal the words name, never a question. */
+const text = { items: plate.items, slot: "lunch" };
 
 const accepts = (schema: z.ZodType, value: unknown) =>
   assert(schema.safeParse(value).success, JSON.stringify(schema.safeParse(value).error?.issues));
@@ -125,7 +126,9 @@ Deno.test("wrong values are rejected", () => {
   rejects(S.PlateAnalysis, questions(1, ["Evet"])); // two to four options
   rejects(S.PlateAnalysis, questions(1, ["a", "b", "c", "d", "e"]));
   rejects(S.PlateAnalysis, { ...plate, explanation: "x".repeat(301) });
-  rejects(S.TextAnalysis, { ...text, proposed: [{ index: 2, fraction: 1 }] });
+  accepts(S.TextAnalysis, { ...text, slot: null });
+  rejects(S.TextAnalysis, { ...text, slot: "iftar" }); // the normal day's slots only
+  rejects(S.TextAnalysis, { items: plate.items }); // the slot is required, null when not named
 
   rejects(S.LabelReading, { ...label, quality: "no_food" });
   rejects(S.LabelReading, { ...label, per_g: 0 });

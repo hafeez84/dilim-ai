@@ -1,0 +1,58 @@
+{
+  "back": "Back",
+  "kcal": "kcal",
+  "grams": "{{value}} g",
+  "protein": "Protein",
+  "carbs": "Carbs",
+  "fat": "Fat",
+  "amount": "Amount",
+  "less": "Less",
+  "more": "More",
+  "add": "Add to meal",
+  "onePortion": "1 portion",
+  "error": "Not saved. Check your internet and try again.",
+  "search": {
+    "title": "Add food",
+    "all": "All",
+    "mine": "My foods",
+    "meals": "My meals",
+    "saved": "Saved",
+    "label": "What did you eat?",
+    "placeholder": "What did you eat? E.g. 2 slices of su böreği",
+    "frequent": "Eaten often",
+    "row": "{{portion}} · {{kcal}} kcal",
+    "mealRow": "Meal, {{count}} items · {{kcal}} kcal",
+    "addRow": "Add {{name}}",
+    "savedHint": "To save a meal you eat often, tap “Save to my meals” in the meal's details.",
+    "mineHint": "Foods you add by hand with “Save to my foods” switched on are kept here.",
+    "manual": "Add by hand",
+    "voice": "Say it",
+    "notFound": "“{{query}}” isn't on my list",
+    "notFoundText": "I can estimate its calories from the name. You correct the amount afterwards, and I'll remember it next time.",
+    "estimate": "Estimate the calories",
+    "estimateFailed": "I can't estimate it right now. Try again in a moment or add it by hand."
+  },
+  "detail": {
+    "image": "Drawing of {{name}}",
+    "portion": "{{portion}}, about {{amount}}",
+    "estimated": "Estimate",
+    "slot": "Meal",
+    "slots": {
+      "breakfast": "Breakfast",
+      "lunch": "Lunch",
+      "snack": "Snack",
+      "dinner": "Dinner",
+      "evening_snack": "Late snack"
+    },
+    "start": "{{slot}}: a good start. This meal still has room for {{kcal}} kcal.",
+    "fits": "{{slot}}: it fits your budget. This meal still has room for {{kcal}} kcal.",
+    "over": "{{slot}}: your budget is {{budget}} kcal. This amount goes {{kcal}} kcal over it."
+  },
+  "product": {
+    "title": "Packaged product",
+    "left": "You have {{kcal}} kcal left today.",
+    "drink": "Go ahead and drink it.",
+    "eat": "Go ahead and eat it.",
+    "over": "This amount goes {{kcal}} kcal over what you have left."
+  }
+}

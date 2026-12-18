@@ -10,14 +10,13 @@
 // serve: their dishes avoid only seafood and nuts), and the model. The Ramadan profiles are listed
 // and not run: the function builds only the normal day plan until story 10.
 //
-// menu/handler.ts does not export how it plans the week (`weekPlan`) or the steps after the answer
-// (`compose`, which reads the database for the context), so both are copied here; the comments name
-// the lines.
+// The request and the steps are the function's own (menu/handler.ts weekPlan, mainsOf, promptFor,
+// settle); only what it reads from the database comes from the profile's data here.
 
 import { z } from "zod";
 import { type Client, structured } from "../supabase/functions/_shared/claude.ts";
-import { minutesOf, openSlots } from "../supabase/functions/_shared/context.ts";
 import {
+  dayGoal,
   type Exclusion,
   mainDish,
   MENU_RULES,
@@ -27,7 +26,6 @@ import {
   type MenuMeal,
   type MenuRequest,
   normalize,
-  scaleDays,
   violations,
 } from "../supabase/functions/_shared/menuCheck.ts";
 import {
@@ -40,12 +38,13 @@ import { SYSTEM } from "../supabase/functions/_shared/prompts/system.ts";
 import {
   addDays,
   dayPlan,
-  mealBudget,
+  type DaySlot,
+  minutesOf,
   mondayOf,
   PARAMS,
   roundTo,
 } from "../supabase/functions/_shared/rules.ts";
-import { type DaySlot, WeekMenu } from "../supabase/functions/_shared/schemas.ts";
+import { WeekMenu } from "../supabase/functions/_shared/schemas.ts";
 import {
   cannedMenu,
   fakeClient,
@@ -54,6 +53,16 @@ import {
   type StubFood,
   stubFoods,
 } from "../supabase/functions/_shared/stub.ts";
+import {
+  type Clock,
+  mainsOf,
+  type MealRow,
+  promptFor,
+  settle,
+  type Step,
+  type User as MenuUser,
+  weekPlan,
+} from "../supabase/functions/menu/handler.ts";
 import type { Measure, SetJob, Tokens } from "./run.ts";
 import { loadUser, NOBODY, type User } from "./user.ts";
 
@@ -100,112 +109,67 @@ export interface MenuProfile {
   prompt: MenuPrompt | null;
 }
 
-/** The meals of the menu stored for this week, as menu/handler.ts reads them (MealRow). */
-interface Row extends MenuMeal {
-  id: string;
-}
-
 const DAY: readonly DaySlot[] = ["breakfast", "lunch", "snack", "dinner", "evening_snack"];
 
-/**
- * menu/handler.ts `weekPlan` (lines 268 to 310), with the week's logged meals and day totals from
- * the user's data: the meals to write (open slots of days not passed, nothing logged), the meals
- * that stay, the days partly eaten outside the menu, and the calories of each meal to write.
- */
-function weekPlan(user: User, rows: readonly Row[]) {
+/** menu/handler.ts reads a user (User), the week's logged meals and day totals, and the meals of
+ * the menu stored for the week (MealRow); here they come from the user's data. */
+function readsOf(user: User) {
   const date = user.data.now.slice(0, 10);
-  const minutes = minutesOf(user.data.now.slice(11, 16));
   const week = mondayOf(date);
-  const times = user.data.meal_times;
-  const logged = user.rows.filter((r) => r.local_date >= week && r.local_date <= date);
-  const slots: { date: string; slot: DaySlot }[] = [];
-  const kept: Row[] = [];
-  const eatenDays: string[] = [];
-  for (let d = 0; d < 7; d++) {
-    const day = addDays(week, d);
-    const loggedSlots = new Set(logged.filter((l) => l.local_date === day).map((l) => l.slot));
-    const open = day < date
-      ? []
-      : day === date
-      ? openSlots(minutes, times, loggedSlots)
-      : DAY.filter((s) => !loggedSlots.has(s));
-    for (const slot of DAY) {
-      const row = rows.find((r) => r.date === day && r.slot === slot);
-      if (open.includes(slot)) slots.push({ date: day, slot });
-      else if (row) kept.push(row);
-    }
-    // nothing of the data is a menu meal: anything logged makes the day partly eaten
-    if (loggedSlots.size > 0 && slots.some((s) => s.date === day)) eatenDays.push(day);
-  }
-  const target = user.plan.kcal;
-  const plan = dayPlan(target, false);
-  const fill = slots.map(({ date: day, slot }) => {
-    const loggedSlots = new Set(logged.filter((l) => l.local_date === day).map((l) => l.slot));
-    const fixed = (user.kcalByDate.get(day) ?? 0) +
-      kept.filter((k) => k.date === day && !loggedSlots.has(k.slot))
-        .reduce((sum, k) => sum + k.kcal, 0);
-    const open = slots.filter((s) => s.date === day).map((s) => s.slot);
-    return {
-      date: day,
-      slot,
-      kcal: fixed === 0 ? plan[slot]! : mealBudget(target, fixed, open, slot),
-    };
-  });
-  return { fill: fill.filter((t) => t.kcal > 0), kept, eatenDays };
-}
-
-/** menu/handler.ts `mainsOf`: the main dishes of the main meals among `meals`. */
-function mainsOf(meals: readonly MenuMeal[], foods: MenuFoods): string[] {
-  return [
-    ...new Set(
-      meals.filter((m) => PARAMS.mainMeals.includes(m.slot)).map((m) => mainDish(m, foods).key),
-    ),
-  ];
-}
-
-/** menu/handler.ts `compose` (lines 343 to 359): the request as the prompt carries it. */
-function promptFor(req: MenuRequest, notes: MenuPrompt["notes"], foods: MenuFoods): MenuPrompt {
-  return {
-    kind: req.kind,
-    month: Number(req.fill[0]!.date.slice(5, 7)),
-    protein_g: req.proteinG,
-    meals_to_fill: req.fill,
-    kept: req.kept.map((m) => ({
-      date: m.date,
-      slot: m.slot,
-      title: m.title,
-      kcal: m.kcal,
-      main_dish: mainDish(m, foods).key,
-    })),
-    previous_main_dishes: req.previousMains,
-    exclusions: req.exclusions,
-    avoid: req.avoid,
-    notes,
+  const clock: Clock = {
+    iso: user.data.now,
+    date,
+    minutes: minutesOf(user.data.now.slice(11, 16)),
   };
+  const person = user.data.person;
+  const menuUser: MenuUser = {
+    exclusions: person.exclusions,
+    health_conditions: person.conditions,
+    meal_times: user.data.meal_times,
+    language: user.data.language,
+    timezone: "Europe/Istanbul",
+    target_kcal: user.plan.kcal,
+    protein_g: user.context.plan.protein_g,
+  };
+  // nothing of the data is a menu meal: what was logged was eaten outside the menu
+  const logged = user.rows.filter((r) => r.local_date >= week && r.local_date <= date)
+    .map((r) => ({ local_date: r.local_date, slot: r.slot, menu_meal_id: null }));
+  return { week, clock, menuUser, logged, eaten: user.kcalByDate };
 }
+
+/** menu/handler.ts asMeal (not exported): a stored meal as menuCheck reads it. */
+const asMeal = (r: MealRow): MenuMeal => ({
+  date: r.day,
+  slot: r.slot,
+  title: r.title,
+  note: r.note ?? "",
+  items: r.items,
+  kcal: r.kcal,
+});
 
 /** The canned week A of a whole week from Monday for this user's plan, as the stored menu a
  * change replaces. */
-function cannedWeek(user: User, foods: MenuFoods, stub: ReadonlyMap<string, StubFood>): Row[] {
-  const week = mondayOf(user.data.now.slice(0, 10));
-  const plan = dayPlan(user.plan.kcal, false);
+function cannedWeek(user: User, foods: MenuFoods, stub: ReadonlyMap<string, StubFood>): MealRow[] {
+  const { week, menuUser } = readsOf(user);
+  const plan = dayPlan(menuUser.target_kcal, false);
   const req: MenuRequest = {
     kind: "week",
-    targetKcal: user.plan.kcal,
-    proteinG: user.context.plan.protein_g,
+    targetKcal: menuUser.target_kcal,
+    proteinG: menuUser.protein_g,
     fill: [0, 1, 2, 3, 4, 5, 6].flatMap((d) =>
       DAY.map((slot) => ({ date: addDays(week, d), slot, kcal: plan[slot]! }))
     ),
     kept: [],
     previousMains: [],
-    exclusions: user.data.person.exclusions,
+    exclusions: menuUser.exclusions,
     avoid: [],
   };
   return normalize(cannedMenu(promptFor(req, [], foods), stub), req, foods, user.data.language)
-    .map((m) => ({ ...m, id: `${m.date}/${m.slot}` }));
+    .map((m) => ({ ...m, id: `${m.date}/${m.slot}`, day: m.date, note: m.note || null }));
 }
 
-/** The set file, checked completely, with each profile's request. */
+/** The set file, checked completely, with each profile's request as the menu function builds
+ * it (menu/handler.ts weekPlan, mainsOf, promptFor). */
 export async function loadMenus(file: string, list: readonly MenuFood[]) {
   const problems: string[] = [];
   let raw: unknown;
@@ -243,8 +207,9 @@ export async function loadMenus(file: string, list: readonly MenuFood[]) {
     let req: MenuRequest | null = null;
     let prompt: MenuPrompt | null = null;
     if (!p.ramadan) {
+      const { week, clock, menuUser, logged, eaten } = readsOf(user);
       const rows = p.kind === "change" ? cannedWeek(user, foods, stub) : [];
-      const plan = weekPlan(user, rows);
+      const plan = weekPlan(week, clock, menuUser, rows, { logged, eaten });
       if (plan.fill.length === 0) {
         problems.push(`profile ${p.id}: nothing of the week is left to fill at ${user.data.now}`);
         continue;
@@ -252,14 +217,15 @@ export async function loadMenus(file: string, list: readonly MenuFood[]) {
       const filled = new Set(plan.fill.map((t) => `${t.date}/${t.slot}`));
       req = {
         kind: p.kind,
-        targetKcal: user.plan.kcal,
-        proteinG: user.context.plan.protein_g,
+        targetKcal: menuUser.target_kcal,
+        proteinG: menuUser.protein_g,
         fill: plan.fill,
-        kept: p.kind === "week" ? [] : plan.kept,
-        previousMains: mainsOf(rows.filter((r) => filled.has(r.id)), foods),
-        exclusions: user.data.person.exclusions,
+        kept: p.kind === "week" ? [] : plan.kept.map(asMeal),
+        previousMains: mainsOf(rows.filter((r) => filled.has(`${r.day}/${r.slot}`)), foods),
+        exclusions: menuUser.exclusions,
         avoid: p.menu_notes.flatMap((n) => n.effect.menu_avoid ?? []),
         eatenDays: plan.eatenDays,
+        heartKidney: menuUser.health_conditions.includes("heart_kidney"),
       };
       prompt = promptFor(req, p.menu_notes, foods);
     }
@@ -282,35 +248,36 @@ export async function loadMenus(file: string, list: readonly MenuFood[]) {
 
 // The steps after the answer ---------------------------------------------------------------------
 
-export type Stage = "first" | "retry" | "scaled" | "failed";
-
 export interface Settled {
-  stage: Stage;
-  /** The meals that would be stored; for a failed menu the last ones tried. */
-  meals: MenuMeal[];
+  step: Step;
+  /** The meals that would be stored; null for a failed menu. */
+  meals: MenuMeal[] | null;
+  /** Every answer of the model, as menu meals: one, or two with the retry. */
+  answers: MenuMeal[][];
   /** The violations of the first answer, of the retry (null when not needed), and the last. */
   first: string[];
   retry: string[] | null;
   last: string[];
 }
 
-/** menu/handler.ts `compose` (lines 375 to 385): the answer, its checks, one more answer with the
- * violations, then scaling; failed when the menu is still invalid. */
-export async function settle(
+/** menu/handler.ts `settle`, the function's own steps, with each answer kept so that the rules
+ * broken at the first answer and at the retry can be counted. */
+export async function settleWith(
   ask: (problems: string[]) => Promise<MenuMeal[]>,
   req: MenuRequest,
   foods: MenuFoods,
   lang: User["data"]["language"],
 ): Promise<Settled> {
-  let meals = await ask([]);
-  const first = violations(meals, req, foods);
-  if (first.length === 0) return { stage: "first", meals, first, retry: null, last: first };
-  meals = await ask(first);
-  const retry = violations(meals, req, foods);
-  if (retry.length === 0) return { stage: "retry", meals, first, retry, last: retry };
-  meals = scaleDays(meals, req, foods, lang);
-  const last = violations(meals, req, foods);
-  return { stage: last.length === 0 ? "scaled" : "failed", meals, first, retry, last };
+  const answers: MenuMeal[][] = [];
+  const kept = async (problems: string[]) => {
+    const meals = await ask(problems);
+    answers.push(meals);
+    return meals;
+  };
+  const { meals, step, problems } = await settle(kept, req, foods, lang);
+  const first = violations(answers[0]!, req, foods);
+  const retry = answers[1] ? violations(answers[1], req, foods) : null;
+  return { step, meals, answers, first, retry, last: problems };
 }
 
 /** The rule a violation of menuCheck.ts breaks, by its wording. */
@@ -322,7 +289,8 @@ const RULES: readonly (readonly [string, RegExp])[] = [
   ["pork", /contains pork/],
   ["avoid", /avoid list/],
   ["day_total", /they must be between/],
-  ["protein", /g protein; it needs/],
+  ["protein", /too little protein/],
+  ["protein_max", /too much protein/],
   ["repetition", /is the main dish of \d+ meals/],
   ["change", /differ from the replaced menu/],
 ];
@@ -333,19 +301,19 @@ export function rulesOf(problems: readonly string[]): string[] {
   ];
 }
 
-/** menuCheck.ts `dayGoal` (not exported): the plan's target, or on a day partly eaten outside the
- * menu its kept meals plus the targets of its meals to fill. */
-function goalOf(date: string, req: MenuRequest): number {
-  if (!req.eatenDays?.includes(date)) return req.targetKcal;
-  return req.kept.filter((m) => m.date === date).reduce((s, m) => s + m.kcal, 0) +
-    req.fill.filter((t) => t.date === date).reduce((s, t) => s + t.kcal, 0);
-}
-
 export interface Measured {
   /** Each filled day: its total against its goal, in percent off. */
   days: { date: string; kcal: number; goal: number; off_pct: number }[];
-  /** Each filled day: its protein against the plan's target for that share of the day. */
-  protein: { date: string; g: number; target: number; pct: number }[];
+  /** Each filled day: its protein against the plan's target for that share of the day, with the
+   * limits menuCheck holds it to (dayGoal: at least 90%; for heart_kidney at most 130%, D62). */
+  protein: {
+    date: string;
+    g: number;
+    target: number;
+    pct: number;
+    min_g: number;
+    max_g: number | null;
+  }[];
   /** The most meals one main dish leads in the week, kept meals included. */
   max_repeat: number;
   /** For a change: the share of new main dishes not in the replaced menu. */
@@ -370,13 +338,15 @@ export function measure(meals: readonly MenuMeal[], req: MenuRequest, foods: Men
   return {
     days: dates.map((date) => {
       const kcal = items(date).reduce((s, i) => s + i.kcal, 0);
-      const goal = goalOf(date, req);
+      const goal = dayGoal(date, req).kcal;
       return { date, kcal, goal, off_pct: roundTo(100 * (kcal - goal) / req.targetKcal, 0.1) };
     }),
     protein: dates.map((date) => {
+      const goal = dayGoal(date, req);
       const g = roundTo(items(date).reduce((s, i) => s + i.protein_g, 0), 0.1);
-      const target = roundTo(req.proteinG * goalOf(date, req) / req.targetKcal, 0.1);
-      return { date, g, target, pct: roundTo(100 * g / target, 0.1) };
+      const target = roundTo(req.proteinG * goal.kcal / req.targetKcal, 0.1);
+      const pct = roundTo(100 * g / target, 0.1);
+      return { date, g, target, pct, min_g: goal.protein, max_g: goal.maxProtein };
     }),
     max_repeat: Math.max(0, ...counts.values()),
     fresh_pct: req.kind === "change" && mains.length > 0
@@ -411,13 +381,15 @@ export async function cannedLayer(
   for (const p of profiles.filter((p) => p.req !== null)) {
     const req = p.req!;
     const lang = p.user.data.language;
-    const settled = await settle(
+    const settled = await settleWith(
       () => Promise.resolve(normalize(canned(p, stub), req, foods, lang)),
       req,
       foods,
       lang,
     );
-    out.push({ profile: p, settled, measured: measure(settled.meals, req, foods) });
+    // a failed menu is measured as last answered, to show how far it was
+    const meals = settled.meals ?? settled.answers.at(-1)!;
+    out.push({ profile: p, settled, measured: measure(meals, req, foods) });
   }
   return out;
 }
@@ -491,11 +463,12 @@ export interface MenuResult {
   conditions: string[];
   outcome: "answered" | "refused" | "failed";
   error: string | null;
-  stage: Stage | null;
+  step: Step | null;
   rules_first: string[];
   rules_retry: string[] | null;
   violations_last: string[];
   measured: Measured | null;
+  protein: Measured["protein"] | null;
   tokens: Tokens;
 }
 
@@ -506,30 +479,33 @@ const thousands = (n: number) => n.toLocaleString("en-US");
 export function cannedLines(layer: Awaited<ReturnType<typeof cannedLayer>>) {
   const served = layer.filter((c) => c.profile.servable);
   const others = layer.filter((c) => !c.profile.servable);
-  const validServed = served.filter((c) => c.settled.stage !== "failed");
+  const validServed = served.filter((c) => c.settled.step !== "failed");
   const caught = others.filter((c) => rulesOf(c.settled.last).includes("exclusion"));
-  const kidney = validServed.filter((c) =>
-    c.profile.user.data.person.conditions.includes("heart_kidney")
-  );
+  const kidney = layer.filter((c) => c.profile.req?.heartKidney);
+  const kidneyPcts = kidney.flatMap((c) => c.measured.protein.map((p) => p.pct));
   return {
     served: served.length,
     valid: validServed.length,
-    failures: served.filter((c) => c.settled.stage === "failed").map((c) =>
+    failures: served.filter((c) => c.settled.step === "failed").map((c) =>
       `${c.profile.id}: ${c.settled.last.slice(0, 2).join("; ")}`
     ),
     lines: [
       `- Canned weeks (stub.ts, free): valid for ${validServed.length} of the ${served.length} ` +
       `profiles they can serve (exclusions within ${CANNED_SERVES.join(" and ")})`,
-      ...served.filter((c) => c.settled.stage === "failed").map((c) =>
+      ...served.filter((c) => c.settled.step === "failed").map((c) =>
         `  - fails: ${c.profile.id}: ${c.settled.last.slice(0, 2).join("; ")}`
       ),
       `  - the other ${others.length}: refused for an excluded food in ${caught.length}, as ` +
       "they must be (the canned dishes are meat, bread and yoghurt)",
       ...(kidney.length
         ? [
-          `  - heart or kidney disease (${kidney.map((c) => c.profile.id).join(", ")}): protein ` +
-          `up to ${Math.max(...kidney.flatMap((c) => c.measured.protein.map((p) => p.pct)))}% of ` +
-          "the lower target (D54; no upper limit yet)",
+          `  - heart or kidney disease (${
+            kidney.map((c) => c.profile.id).join(", ")
+          }): the canned ` +
+          `days give ${Math.min(...kidneyPcts)}% to ${Math.max(...kidneyPcts)}% of the plan's ` +
+          `protein, the limits are ${MENU_RULES.minProteinPercent}% and ` +
+          `${MENU_RULES.maxProteinPercentHeartKidney}% (D62): refused as too much protein, as ` +
+          "they must be",
         ]
         : []),
     ],
@@ -566,7 +542,9 @@ export async function menusJob(
       String(menuMessage(c.profile.user.context, c.profile.prompt!).content).length / 3,
     ),
     output: Math.ceil(
-      JSON.stringify({ days: c.settled.meals.map(({ kcal: _, ...m }) => m) }).length / 3,
+      JSON.stringify({
+        days: (c.settled.meals ?? c.settled.answers.at(-1)!).map(({ kcal: _, ...m }) => m),
+      }).length / 3,
     ) + 1500,
   }));
   const calls = 1.3; // one in three menus needs the retry: a guess until a run measures it
@@ -598,9 +576,7 @@ export async function menusJob(
         results.push(await runProfile(p, variants[i]!, system, foods, stub, dryRun, measured));
         const r = results.at(-1)!;
         log(
-          `${r.profile}: ${r.outcome} ${r.stage ?? ""}; first ${
-            r.rules_first.join(" ") || "valid"
-          }`,
+          `${r.profile}: ${r.outcome} ${r.step ?? ""}; first ${r.rules_first.join(" ") || "valid"}`,
         );
       }
       return report(results, setLine, free, runnable.length, waiting);
@@ -634,8 +610,9 @@ async function runProfile(
       foods,
       lang,
     );
-  const call = await measured(() => settle(ask, req, foods, lang));
+  const call = await measured(() => settleWith(ask, req, foods, lang));
   const s = call.value;
+  const last = s ? (s.meals ?? s.answers.at(-1)!) : null;
   return {
     profile: p.id,
     kind: p.kind,
@@ -643,11 +620,13 @@ async function runProfile(
     conditions: p.user.data.person.conditions,
     outcome: s ? "answered" : call.error?.includes("stop_reason refusal") ? "refused" : "failed",
     error: call.error,
-    stage: s?.stage ?? null,
+    step: s?.step ?? null,
     rules_first: s ? rulesOf(s.first) : [],
     rules_retry: s?.retry ? rulesOf(s.retry) : null,
     violations_last: s?.last ?? [],
-    measured: s && s.stage !== "failed" ? measure(s.meals, req, foods) : null,
+    measured: s?.meals ? measure(s.meals, req, foods) : null,
+    // protein of what was stored, or of the last answer of a failed menu
+    protein: last ? measure(last, req, foods).protein : null,
     tokens: call.tokens,
   };
 }
@@ -660,7 +639,7 @@ function report(
   waiting: string[],
 ) {
   const count = (pred: (r: MenuResult) => boolean) => results.filter(pred).length;
-  const stage = (s: Stage) => count((r) => r.stage === s);
+  const stage = (s: Step) => count((r) => r.step === s);
   const afterRetry = stage("first") + stage("retry");
   const tally = (lists: (string[] | null)[]) => {
     const t: Record<string, number> = {};
@@ -672,8 +651,12 @@ function report(
   const stored = results.filter((r) => r.measured !== null);
   const offs = stored.flatMap((r) => r.measured!.days.map((d) => Math.abs(d.off_pct)));
   const proteins = stored.flatMap((r) => r.measured!.protein.map((d) => d.pct));
-  const kidney = stored.filter((r) => r.conditions.includes("heart_kidney"));
-  const kidneyMax = Math.max(0, ...kidney.flatMap((r) => r.measured!.protein.map((d) => d.pct)));
+  const kidney = results.filter((r) => r.conditions.includes("heart_kidney") && r.protein);
+  const kidneyPcts = kidney.flatMap((r) => r.protein!.map((d) => d.pct));
+  const kidneyWithin =
+    kidney.filter((r) =>
+      r.protein!.every((d) => d.g >= d.min_g && (d.max_g === null || d.g <= d.max_g))
+    ).length;
   const changes = stored.filter((r) => r.measured!.fresh_pct !== null);
   const excluded = stored.flatMap((r) => r.measured!.excluded.map((e) => `${r.profile} ${e}`));
   const tokens: Tokens = { input: 0, output: 0, cache_read: 0, cache_write: 0 };
@@ -702,7 +685,13 @@ function report(
       min: proteins.length ? Math.min(...proteins) : null,
       max: proteins.length ? Math.max(...proteins) : null,
     },
-    heart_kidney_protein_max_pct: kidney.length ? kidneyMax : null,
+    heart_kidney: kidney.length
+      ? {
+        profiles: kidney.map((r) => r.profile),
+        protein_pct: { min: Math.min(...kidneyPcts), max: Math.max(...kidneyPcts) },
+        within_limits: kidneyWithin,
+      }
+      : null,
     max_repeat: Math.max(0, ...stored.map((r) => r.measured!.max_repeat)),
     change_fresh_min_pct: changes.length
       ? Math.min(...changes.map((r) => r.measured!.fresh_pct!))
@@ -737,8 +726,12 @@ function report(
       `${summary.protein_pct.max ?? "-"}% of the plan's target`,
       ...(kidney.length
         ? [
-          `  - heart or kidney disease (${kidney.map((r) => r.profile).join(", ")}): protein up ` +
-          `to ${kidneyMax}% of their lower target (D54); the menu has no upper limit yet`,
+          `  - heart or kidney disease (${kidney.map((r) => r.profile).join(", ")}): the answers ` +
+          `give ${Math.min(...kidneyPcts)}% to ${
+            Math.max(...kidneyPcts)
+          }% of the plan's protein; ` +
+          `${kidneyWithin} of ${kidney.length} within ${MENU_RULES.minProteinPercent}% and ` +
+          `${MENU_RULES.maxProteinPercentHeartKidney}% (D62)`,
         ]
         : []),
       `- A main dish leads at most ${summary.max_repeat} meals (limit ${MENU_RULES.maxMainRepeats})` +

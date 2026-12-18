@@ -14,14 +14,12 @@ import {
   MEAL_COLUMNS,
   mealKcal,
   type MealRow,
-  type MealTimes,
-  minutesOf,
-  openSlots,
   summarize,
   type UserContext,
+  waterOf,
 } from "./context.ts";
 import { admin } from "./guard.ts";
-import { daysBetween, mondayOf } from "./rules.ts";
+import { daysBetween, type MealTimes, minutesOf, mondayOf, openSlots } from "./rules.ts";
 import { DaySlot } from "./schemas.ts";
 import type { Language } from "./templates.ts";
 
@@ -138,12 +136,12 @@ export function chatTools(userId: string, localTime: string, context: UserContex
     {
       definition: definition(
         "get_day",
-        "The meals, totals and calorie target of one day of this user, up to today.",
+        "The meals, totals, water and calorie target of one day of this user, up to today.",
         { date: DATE("The day, YYYY-MM-DD, not after today.") },
       ),
       run: async (input) => {
         const { date } = parse(z.strictObject({ date: Day }), input);
-        const [mealsQ, totalsQ, targetQ] = await Promise.all([
+        const [mealsQ, totalsQ, targetQ, water] = await Promise.all([
           admin().from("meals").select(
             "slot, title, ate_as_advised, meal_items(name, kcal, eaten_fraction)",
           )
@@ -160,6 +158,7 @@ export function chatTools(userId: string, localTime: string, context: UserContex
           >(),
           admin().rpc("day_target", { p_date: date, p_user_id: userId })
             .maybeSingle<{ target_kcal: number; adjustment_kcal: number }>(),
+          waterOf(userId, date),
         ]);
         for (const q of [mealsQ, totalsQ, targetQ]) if (q.error) throw q.error;
         const eaten = totalsQ.data?.kcal ?? 0;
@@ -173,6 +172,7 @@ export function chatTools(userId: string, localTime: string, context: UserContex
           protein_g: Math.round(Number(totalsQ.data?.protein_g ?? 0)),
           carbs_g: Math.round(Number(totalsQ.data?.carbs_g ?? 0)),
           fat_g: Math.round(Number(totalsQ.data?.fat_g ?? 0)),
+          water_ml: water,
           meals: mealsQ.data!.map((m) => ({
             slot: m.slot,
             title: m.title,
