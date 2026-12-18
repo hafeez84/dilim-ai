@@ -6,7 +6,7 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 `specs/001-ai-dietitian-app/tasks.md`. Unfinished files are on the branch `wip/snapshot`
 (`scripts/snapshot.sh`); each running builder keeps its own notes in `build-state/<package>.md`.
 
-**Updated**: 18 December 2026, 16:21: the harness is stopped at the owner's word; story 12's screens are half built and wait on the snapshot branch.
+**Updated**: 19 December 2026, 00:09: the harness runs again (D83), week at 66%, full stop at 70%.
 
 ## Done and committed (main)
 
@@ -40,11 +40,11 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 
 ## In progress
 
-**The harness is stopped, at the owner's word (18 December 2026, 16:21: "stop when current in
-progress tasks finishes").** No builder is running. The rule in force when work resumes is D82:
-Fable is the harness master and writes no code, all code goes through opencode's free models
-(`scripts/free-builder.sh <package> [model]`), pause at 80% of the five-hour session, full stop
-at 80% of the week (`python3 scripts/usage.py`).
+**The harness runs again since 19 December 2026, 00:09 (D83):** Fable orchestrates and decides
+and writes no code; all code goes through opencode's free models (`scripts/free-builder.sh
+<package> [model]`), and through `freebuff` if those run out; pause at 80% of the five-hour
+session; **full stop when the week reaches 70%** (`python3 scripts/usage.py`), and then the demo
+app is brought up to date and opened for the owner.
 
 **Unfinished and not on `main`** (it is on the branch `wip/snapshot`; `git restore --source
 origin/wip/snapshot --worktree -- .` brings it back):

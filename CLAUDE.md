@@ -100,8 +100,10 @@ reference only.
   ordered: code is written through `opencode` with its free models, whose providers then
   receive the code and documents they work on.
 - **Usage rule** (18 December 2026, evening, replacing the earlier ones): Fable is the harness
-  master and writes no code; all code is written through opencode's free models; work pauses when
-  the five-hour session reaches 80% and stops when the week reaches 80%. `python3 scripts/usage.py`
+  master (orchestration and decisions only) and writes no code; all code is written through
+  opencode's free models, and through `freebuff` if those run out; work pauses when the five-hour
+  session reaches 80% and stops when the week reaches 70% (19 December 2026), after which the app
+  is opened for the owner. `python3 scripts/usage.py`
   says which applies; `HARNESS.md` has the procedure.
 - `hafeez84` is the owner's personal GitHub account. This machine's default `gh` account is a
   work account and must not be used for this project. Pushing works over SSH (the default key
