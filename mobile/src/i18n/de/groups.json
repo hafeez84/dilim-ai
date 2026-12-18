@@ -1,0 +1,15 @@
+{
+  "title": "Gruppen",
+  "subtitle": "Geh gemeinsam mit anderen, die dasselbe Ziel verfolgen.",
+  "join": "Beitreten",
+  "member": "Mitglied",
+  "create": "Private Gruppe mit deinen Freunden starten",
+  "blockedLink": "Blockierte Personen",
+  "blocked": {
+    "title": "Blockierte Personen",
+    "subtitle": "Du siehst keine Beiträge und Kommentare von Personen, die du blockiert hast.",
+    "unblock": "Blockierung aufheben",
+    "empty": "Du hast niemanden blockiert.",
+    "noName": "Ohne Namen"
+  }
+}

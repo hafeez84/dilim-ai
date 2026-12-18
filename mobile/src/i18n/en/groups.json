@@ -1,0 +1,15 @@
+{
+  "title": "Groups",
+  "subtitle": "Walk alongside others heading for the same goal.",
+  "join": "Join",
+  "member": "Member",
+  "create": "Start a private group with your friends",
+  "blockedLink": "Blocked users",
+  "blocked": {
+    "title": "Blocked users",
+    "subtitle": "You won't see posts or comments from people you've blocked.",
+    "unblock": "Unblock",
+    "empty": "You haven't blocked anyone.",
+    "noName": "Unnamed"
+  }
+}
