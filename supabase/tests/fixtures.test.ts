@@ -3,7 +3,8 @@
 // dinner budget of 650 kcal from them; the history gives the streak of 11 days through `streak`,
 // as rules.ts counts it, and the badges of board 37; the review option is board 36 with the
 // numbers rules.ts computes from the history; the menu option is boards 32 and 33 and meets the
-// limits of the menu contract (contracts/agent.md, WeekMenu).
+// limits of the menu contract (contracts/agent.md, WeekMenu); the groups option is boards 67, 68 and
+// 82 read through the views the screens use.
 //
 //   supabase db reset && deno test -A --config supabase/functions/deno.json supabase/tests/
 
@@ -26,6 +27,11 @@ import {
 import {
   admin,
   createReference,
+  GROUP,
+  GROUP_COMMENTS,
+  GROUP_MEMBERS,
+  GROUP_POSTS,
+  groupMemberEmail,
   type GuaranteeState,
   MENU_WEEK,
   RAMADAN_DATE,
@@ -480,5 +486,78 @@ Deno.test("reference fixture: Ramadan mode on a day inside Ramadan 2027 (D78)", 
     assertEquals(mealBudget(2050, 800, open, "iftar", true), 900);
   } finally {
     await removeUser(email);
+  }
+});
+
+Deno.test("reference fixture: the group of boards 67, 68 and 82, read as the user", async () => {
+  const email = `fixture-${crypto.randomUUID()}@example.com`;
+  const members = GROUP_MEMBERS.map((_, n) => groupMemberEmail(email, n));
+  try {
+    await createReference(email, { groups: true, storyDay: false });
+    const user = await asUser(email);
+    // Board 67: the four public groups in its order, "Üyesin" on the last.
+    const list = await user.from("group_list").select("id, name, is_member, member_count")
+      .eq("is_private", false).order("created_at");
+    assertEquals(list.data?.map((g) => [g.name, g.is_member]), [
+      ["Yeni başlayanlar", false],
+      ["Hafif Türk mutfağı", false],
+      ["Ramazan'da dengeli beslenme", false],
+      [GROUP, true],
+    ]);
+    const group = list.data![3]!;
+    assert(group.member_count >= 13, "Deniz and the twelve others");
+
+    // The group is shared with every user of the stack: this fixture's posts are its members'.
+    const users = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
+    if (users.error) throw users.error;
+    const ours = new Set(
+      users.data.users.filter((u) => members.includes(u.email ?? "")).map((u) => u.id),
+    );
+    assertEquals(ours.size, GROUP_MEMBERS.length);
+
+    // Board 68: Elif's post two hours ago with 12 likes, Deniz's among them, and 3 comments;
+    // Murat's yesterday.
+    const feed = await user.from("group_feed")
+      .select("id, user_id, author_name, body, created_at, like_count, liked, comment_count")
+      .eq("group_id", group.id).order("created_at", { ascending: false });
+    const posts = feed.data!.filter((p) => ours.has(p.user_id));
+    assertEquals(
+      posts.map(({ author_name, body, like_count, liked, comment_count }) => ({
+        author_name,
+        body,
+        like_count,
+        liked,
+        comment_count,
+      })),
+      [
+        {
+          author_name: "Elif",
+          body: GROUP_POSTS[0]!.body,
+          like_count: 12,
+          liked: true,
+          comment_count: 3,
+        },
+        {
+          author_name: "Murat",
+          body: GROUP_POSTS[1]!.body,
+          like_count: 0,
+          liked: false,
+          comment_count: 0,
+        },
+      ],
+    );
+    const hoursAgo = (at: string) => (Date.now() - Date.parse(at)) / 3_600_000;
+    assert(Math.abs(hoursAgo(posts[0]!.created_at) - 2) < 0.1, "2 saat önce");
+    assert(hoursAgo(posts[1]!.created_at) > 24 && hoursAgo(posts[1]!.created_at) < 48, "Dün");
+
+    // Board 82: the three comments on Elif's post, oldest first.
+    const comments = await user.from("post_comments").select("author_name, body")
+      .eq("post_id", posts[0]!.id).order("created_at");
+    assertEquals(
+      comments.data,
+      GROUP_COMMENTS.map((c) => ({ author_name: c.author, body: c.body })),
+    );
+  } finally {
+    for (const address of [email, ...members]) await removeUser(address);
   }
 });
