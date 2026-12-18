@@ -49,3 +49,14 @@ up`, no reset: every user and row was kept). Later changes are applied without a
   cases: `label` (default: Fındıklı gofret 50 g, 270 kcal), `no_label`.
 - Both kinds need consent and a trial or subscription (402 otherwise; the free first advice is a
   plate's) and have daily caps: text 30, label 20.
+
+## Food search (D65; applied without a reset, answering)
+
+`rpc('food_search', { p_query, p_lang?: 'tr' | 'en' | 'de' (default 'tr'), p_limit?: int (default
+30) })` returns `foods` rows with every column (`id`, `created_at`, `owner_id`, `slug`,
+`barcode`, `name_tr`, `name_en`, `name_de`, `category`, `contains`, `portion_label_tr`,
+`portion_label_en`, `portion_label_de`, `portion_g`, `kcal`, `protein_g`, `carbs_g`, `fat_g`,
+`fiber_g`, `sugar_g`, `sodium_mg`, `in_season`, `recognised_as`, `menu_slots`, `brand`). It
+matches the folded query (İ, I, ı, i alike; ş ç ğ ö ü; â î û; case and spaces) in `name_tr` and in
+the language's column; own foods first, then names starting with the query, then the shortest;
+under 2 folded characters it returns nothing. The chat tool `search_foods` uses it.
