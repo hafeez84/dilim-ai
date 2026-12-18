@@ -2,8 +2,10 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   Animated,
   Easing,
+  KeyboardAvoidingView,
   Modal,
   PanResponder,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -88,8 +90,9 @@ function SheetBody({ onClose, children, title, message: text, closeLabel, gap = 
 
   const translateY = Animated.add(open.interpolate({ inputRange: [0, 1], outputRange: [height ?? windowHeight, 0] }), drag);
 
+  // A sheet with a text field (board 51's typed sentence) rises above the keyboard.
   return (
-    <View style={styles.root}>
+    <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Pressable style={[StyleSheet.absoluteFill, styles.backdrop]} onPress={onClose} accessible={false} />
       <Animated.View
         {...pan.panHandlers}
@@ -129,11 +132,11 @@ function SheetBody({ onClose, children, title, message: text, closeLabel, gap = 
             )}
           </View>
         )}
-        <ScrollView style={styles.scroll} contentContainerStyle={{ gap }} bounces={false} showsVerticalScrollIndicator={false}>
+        <ScrollView style={styles.scroll} contentContainerStyle={{ gap }} bounces={false} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
           {children}
         </ScrollView>
       </Animated.View>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 

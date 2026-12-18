@@ -1,4 +1,11 @@
-# s3-evals: T078 + follow-up A/B (accepted, committed); now T090 menus set
+# s3-evals: T078 + follow-up A/B + T090 (accepted, committed); now T090 follow-up
+
+## T090 follow-up (in progress), evals/** only
+- 1 DONE: menus.ts uses weekPlan, mainsOf, promptFor, settle (wrapped to keep answers for rule counts), Clock/User/MealRow, dayGoal; copies removed
+- 2 DONE: req.heartKidney; canned m14/m25 fail protein_max (m15 exclusion+protein_max); protein reported vs min/max; README updated; rule names follow new wording ("too little protein")
+- 3 DONE: user.ts and menus.ts import openSlots/minutesOf/DaySlot from rules.ts; context.ts re-export unused by evals now
+- checks: evals 34 tests green; check.sh fails in another builder's file: supabase/functions/_shared/foods.test.ts imports per100Problems not exported by foods.ts (story 6, half-written)
+
 
 ## T090 (in progress): evals/menus/, owner evals/** only; server exports -> tell coordinator exact lines
 - read menuCheck.ts, prompts/menu.ts, menu/handler.ts, stub.ts (STUB_WEEKS, cannedMenu, stubFoods), agent.md menu route, api.md POST menu

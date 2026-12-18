@@ -19,6 +19,9 @@ export const MENU_RULES = {
   dayTolerancePercent: 5,
   /** A day's protein at least this share of the target (FR-051). */
   minProteinPercent: 90,
+  /** For a user with heart_kidney, a day's protein at most this share of the (lowered, D54)
+   * target (D62); other users have no upper limit. */
+  maxProteinPercentHeartKidney: 130,
   /** No main dish more often than this in a week (FR-051). */
   maxMainRepeats: 2,
   /** After a change, at least this share of the new main dishes is not in the replaced menu. */
@@ -81,16 +84,30 @@ export interface MenuRequest {
    * answers only for the rest of such a day, so it is held to its kept meals plus the targets of
    * the meals to fill (rules.ts mealBudget gives those), with the protein of that share. */
   eatenDays?: readonly string[];
+  /** The user has the health condition heart_kidney: a day's protein also has an upper limit
+   * (D62). */
+  heartKidney?: boolean;
 }
 
 /** What a day of the menu must reach: the plan's target, or on a day partly eaten outside the
- * menu, the kept meals plus the targets of its meals to fill. Protein follows the same share. */
-function dayGoal(date: string, req: MenuRequest): { kcal: number; protein: number } {
-  const minProtein = req.proteinG * MENU_RULES.minProteinPercent / 100;
-  if (!req.eatenDays?.includes(date)) return { kcal: req.targetKcal, protein: minProtein };
-  const kcal = kcalOf(req.kept.filter((m) => m.date === date).flatMap((m) => m.items)) +
-    req.fill.filter((t) => t.date === date).reduce((s, t) => s + t.kcal, 0);
-  return { kcal, protein: minProtein * kcal / req.targetKcal };
+ * menu, the kept meals plus the targets of its meals to fill. Protein follows the same share:
+ * at least `protein` grams, and for heart_kidney at most `maxProtein` (D62; null otherwise). */
+export function dayGoal(
+  date: string,
+  req: MenuRequest,
+): { kcal: number; protein: number; maxProtein: number | null } {
+  const eaten = req.eatenDays?.includes(date) ?? false;
+  const kcal = eaten
+    ? kcalOf(req.kept.filter((m) => m.date === date).flatMap((m) => m.items)) +
+      req.fill.filter((t) => t.date === date).reduce((s, t) => s + t.kcal, 0)
+    : req.targetKcal;
+  const share = (percent: number) =>
+    roundTo(req.proteinG * percent / 100 * (eaten ? kcal / req.targetKcal : 1), 0.1);
+  return {
+    kcal,
+    protein: share(MENU_RULES.minProteinPercent),
+    maxProtein: req.heartKidney ? share(MENU_RULES.maxProteinPercentHeartKidney) : null,
+  };
 }
 
 // Words ----------------------------------------------------------------------------------------
@@ -283,14 +300,21 @@ export function violations(
     const kcal = kcalOf(day.flatMap((m) => m.items));
     if (Math.abs(kcal - goal.kcal) > tolerance) {
       problems.push(
-        `${date}: the menu's meals of the day total ${kcal} kcal; they must be between ` +
-          `${Math.ceil(goal.kcal - tolerance)} and ${Math.floor(goal.kcal + tolerance)} kcal`,
+        `${date}: ${kcal > goal.kcal ? "too many" : "too few"} kcal: the menu's meals of the ` +
+          `day total ${kcal} kcal; they must be between ${Math.ceil(goal.kcal - tolerance)} and ` +
+          `${Math.floor(goal.kcal + tolerance)} kcal`,
       );
     }
     const protein = roundTo(day.flatMap((m) => m.items).reduce((s, i) => s + i.protein_g, 0), 0.1);
-    const minProtein = roundTo(goal.protein, 0.1);
-    if (protein < minProtein) {
-      problems.push(`${date}: the day has ${protein} g protein; it needs at least ${minProtein} g`);
+    if (protein < goal.protein) {
+      problems.push(
+        `${date}: too little protein: the day has ${protein} g; it needs at least ${goal.protein} g`,
+      );
+    } else if (goal.maxProtein !== null && protein > goal.maxProtein) {
+      problems.push(
+        `${date}: too much protein: the day has ${protein} g; at most ${goal.maxProtein} g for ` +
+          `this user's plan (heart or kidney condition)`,
+      );
     }
   }
 

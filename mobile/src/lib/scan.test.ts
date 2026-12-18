@@ -70,7 +70,13 @@ Deno.test('ate it all: every item whole, 850 kcal, not as advised (quickstart US
 Deno.test('the title and the advice text fit their columns (80 and 300 characters)', () => {
   const long = { ...reference, explanation: 'x'.repeat(400), items: reference.items.map((i) => ({ ...i, name: i.name.repeat(5) })) };
   equal(mealRecord(long, 'all').title.length, 80);
-  equal(mealRecord(long, 'all').advice_text.length, 300);
+  equal(mealRecord(long, 'all').advice_text?.length, 300);
+});
+
+Deno.test('only a plate photo is advice: a spoken meal has null advice columns', () => {
+  const meal = mealRecord({ ...reference, verdict: 'eat_all' }, 'all', 'voice');
+  deepEqual([meal.source, meal.budget_kcal, meal.advised_kcal, meal.verdict, meal.advice_text, meal.ate_as_advised], ['voice', null, null, null, null, null]);
+  equal(meal.title, 'Adana kebap, Bulgur pilavı, Lavaş, Ayran, Közlenmiş domates, biber');
 });
 
 Deno.test('splitPortion reads the count and unit at the start of a portion label', () => {

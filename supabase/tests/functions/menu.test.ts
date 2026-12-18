@@ -11,6 +11,7 @@ import { assert, assertEquals, assertNotEquals } from "jsr:@std/assert@1.0.19";
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import {
   mainDish,
+  MENU_RULES,
   type MenuFoods,
   menuFoods,
   type MenuMeal,
@@ -19,11 +20,11 @@ import {
   violations,
 } from "../../functions/_shared/menuCheck.ts";
 import { type MenuPrompt, promptOf } from "../../functions/_shared/prompts/menu.ts";
-import { addDays, dayPlan, type MealSlot, PARAMS } from "../../functions/_shared/rules.ts";
+import { addDays, dayPlan, macros, type MealSlot, PARAMS } from "../../functions/_shared/rules.ts";
 import type { WeekMenu } from "../../functions/_shared/schemas.ts";
 import { cannedMenu, fakeClient, type Sent, stubFoods } from "../../functions/_shared/stub.ts";
 import { localDateOf } from "../../functions/_shared/guard.ts";
-import { createHandler, menuFoodList } from "../../functions/menu/handler.ts";
+import { createHandler, menuFoodList, promptFor, settle } from "../../functions/menu/handler.ts";
 import { admin, createReference, removeUser, signIn } from "../fixtures/reference.ts";
 
 const SECRET = "cron-secret-for-tests";
@@ -291,6 +292,39 @@ Deno.test("menu", async (t) => {
         );
         assert(asked.every((t) => t.kcal > 0), "no meal is asked for when nothing is left for it");
         assertEquals(sent.length, 1, "valid at the first answer");
+      },
+    );
+
+    await t.step(
+      "heart_kidney (D62): the prompt states the protein range; a week above it is refused",
+      async () => {
+        const deniz = await reference();
+        const protein = macros(2050, 80, ["heart_kidney"]).protein;
+        throwIf(
+          (await admin.from("profiles").update({ health_conditions: ["heart_kidney"] })
+            .eq("id", deniz.id)).error,
+        );
+        throwIf(
+          (await admin.from("plans").update({ protein_g: protein }).eq("user_id", deniz.id))
+            .error,
+        );
+        const { fn, settle, sent } = withModel(); // the canned week: about 140 g a day
+        assertEquals((await post(fn, deniz.token, { action: "generate" })).status, 202);
+        await settle();
+        const prompt = promptIn(sent[0]!);
+        assertEquals(prompt.protein_g, protein);
+        assertEquals(prompt.protein_max_g, protein * MENU_RULES.maxProteinPercentHeartKidney / 100);
+        assertEquals(sent.length, 2, "one retry");
+        const retry = String(sent[1]!.messages[0]!.content);
+        assert(retry.includes("too much protein"), "the violations say which way");
+        const menu = (await menuOf(deniz.id, "2026-12-28"))!;
+        assertEquals([menu.status, menu.meals.length], ["failed", 0]);
+        // A user without the condition gets no upper limit in the prompt.
+        const other = await reference();
+        const plain = withModel();
+        assertEquals((await post(plain.fn, other.token, { action: "generate" })).status, 202);
+        await plain.settle();
+        assertEquals(promptIn(plain.sent[0]!).protein_max_g, undefined);
       },
     );
 
@@ -634,6 +668,43 @@ Deno.test("menu", async (t) => {
       const menu = (await menuOf(deniz.id))!;
       assertEquals([menu.status, menu.changes_used], ["ready", 1]);
       assert(Date.now() - Date.parse(menu.updated_at) < 60_000, "updated_at is set on every write");
+    });
+
+    await t.step("settle reports the step it ended at: first, retry, scaled, failed", async () => {
+      const plan = dayPlan(2050, false);
+      const fill = SLOTS.map((slot) => ({ date: WEEK, slot, kcal: plan[slot]! }));
+      const req: MenuRequest = {
+        kind: "week",
+        targetKcal: 2050,
+        proteinG: 140,
+        fill,
+        kept: [],
+        previousMains: [],
+        exclusions: ["seafood"],
+        avoid: [],
+      };
+      const prompt = promptFor(req, [], foods);
+      const week = (grams = 1, fish = false): MenuMeal[] => {
+        const menu = cannedMenu(prompt);
+        for (const meal of menu.days[0]!.meals) {
+          meal.items = meal.items.map((i, n) => ({
+            ...i,
+            food_id: fish && n === 0 && meal.slot === "dinner" ? "izgara_levrek" : i.food_id,
+            grams: Math.round(i.grams * grams),
+          }));
+        }
+        return normalize(menu, req, foods, "tr");
+      };
+      const answers = (...list: MenuMeal[][]) => () => Promise.resolve(list.shift()!);
+      const steps = [
+        await settle(answers(week()), req, foods, "tr"),
+        await settle(answers(week(0.5), week()), req, foods, "tr"),
+        await settle(answers(week(0.88), week(0.88)), req, foods, "tr"),
+        await settle(answers(week(1, true), week(1, true)), req, foods, "tr"),
+      ];
+      assertEquals(steps.map((r) => r.step), ["first", "retry", "scaled", "failed"]);
+      assertEquals(steps.map((r) => r.meals === null), [false, false, false, true]);
+      assert(steps[3]!.problems.some((p) => p.includes("seafood")));
     });
 
     await t.step(

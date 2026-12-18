@@ -368,7 +368,12 @@ Deno.test("chat", async (t) => {
           "Mercimek çorbası, ızgara tavuk",
           "Yoğurt, ceviz",
         ]);
-        assertObjectMatch(day, { target_kcal: 2050, eaten_kcal: 1280, left_kcal: 770 });
+        assertObjectMatch(day, {
+          target_kcal: 2050,
+          eaten_kcal: 1280,
+          left_kcal: 770,
+          water_ml: 1250, // agent.md: get_day returns the day's water
+        });
         const summary = JSON.parse(results.get("t_sum")!.content);
         assertObjectMatch(summary, { logged_days: 1, target_kcal: 2050 });
         assertEquals(summary.weigh_ins.map((w: { date: string }) => w.date), [

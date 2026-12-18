@@ -460,7 +460,9 @@ Deno.test("a dry run of menus: every step of the menu function is walked once", 
   assertEquals(s.refused, 1);
   assert(s.rules_first.pork === 1 && s.rules_first.day_total >= 2 && s.rules_first.exclusion > 0);
   assertEquals(s.excluded_in_stored, []);
-  assert(s.heart_kidney_protein_max_pct > 100, "protein over the lower target is measured");
+  // D62: the canned days are above 130% of a heart or kidney user's protein, and refused
+  assert(s.heart_kidney.protein_pct.max > 130, "protein against the upper limit is measured");
+  assertEquals(s.heart_kidney.within_limits, 0);
   assertEquals(s.change_fresh_min_pct, 100);
   assertStringIncludes(report, "  - 4 Ramadan profiles wait for story 10");
 });

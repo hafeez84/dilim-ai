@@ -1,0 +1,60 @@
+{
+  "back": "Back",
+  "error": {
+    "offline": "No connection. Check your internet and try again.",
+    "unknown": "Something went wrong. Try again."
+  },
+  "manual": {
+    "title": "Add by hand",
+    "name": "Food name",
+    "portion": "Portion (optional)",
+    "kcal": "Calories (kcal)",
+    "hint": "A name and calories are enough. Fill in the rest if you know it, otherwise leave it empty.",
+    "protein": "Protein (g)",
+    "carbs": "Carbs (g)",
+    "fat": "Fat (g)",
+    "keep": "Save to my foods",
+    "add": "Add to meal",
+    "onePortion": "1 portion"
+  },
+  "voice": {
+    "listening": "Listening",
+    "typing": "Add by typing",
+    "unavailable": "Voice logging isn't available on this phone. Type what you ate and I'll add it.",
+    "placeholder": "I had a bowl of lentil soup for lunch",
+    "finish": "Finish and add",
+    "cancel": "Cancel",
+    "manual": "Add by hand"
+  },
+  "exercise": {
+    "title": "Add exercise",
+    "kind": "What did you do?",
+    "kinds": {
+      "walk": "Walking",
+      "run": "Running",
+      "weights": "Weights",
+      "other": "Something else"
+    },
+    "duration": "Duration",
+    "minutes": "{{count}} min",
+    "intensity": "Pace",
+    "intensities": {
+      "light": "Easy",
+      "moderate": "Moderate",
+      "intense": "Hard"
+    },
+    "burned": "Roughly burned",
+    "kcal": "kcal",
+    "notAdded": "Not added to your daily target. We take it into account when we adjust your weekly plan.",
+    "save": "Save"
+  },
+  "water": {
+    "title": "Add water",
+    "goal": " / {{goal}} ml",
+    "glassesLabel": "Drunk: {{count}} of {{goal}} glasses",
+    "glass": "1 glass",
+    "bottle": "1 bottle",
+    "ml": "{{ml}} ml",
+    "cancel": "Cancel"
+  }
+}

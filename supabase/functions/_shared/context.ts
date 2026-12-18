@@ -2,19 +2,23 @@
 // dietitian knows about the user at one moment, in one compact JSON block for the user message.
 // It holds no name, e-mail address, user id or device identifier (Constitution III). Every number
 // in it comes from the rules module or from stored rows. Fields whose data arrives with a later
-// story are added by that story: water_ml (story 6), weather (story 9); Ramadan slots arrive with
-// story 10, so the day here is the normal four-meal day.
+// story are added by that story: weather (story 9); Ramadan slots arrive with story 10, so the
+// day here is the normal four-meal day.
 
 import { admin } from "./guard.ts";
 import {
   addDays,
   adherence,
   aheadKg,
+  chooseSlot,
   type DayLog,
   dayPlan,
   daysBetween,
   mealBudget,
   type MealSlot,
+  type MealTimes,
+  minutesOf,
+  openSlots,
   type Pace,
   paceForDeficit,
   PARAMS,
@@ -26,55 +30,7 @@ import {
 import type { DaySlot } from "./schemas.ts";
 import type { Language } from "./templates.ts";
 
-/** profiles.meal_times. */
-export interface MealTimes {
-  breakfast: string;
-  lunch: string;
-  snack: string;
-  dinner: string;
-}
-
-/** The slots of the day in their order; the evening snack has no time of its own. */
-const DAY: readonly DaySlot[] = ["breakfast", "lunch", "snack", "dinner", "evening_snack"];
-const WINDOW = PARAMS.slotOpenMinutes;
 const WEEKDAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
-
-/** Minutes after midnight of "HH:MM". */
-export const minutesOf = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3, 5));
-
-function timeOf(slot: DaySlot, times: MealTimes): number | null {
-  return slot === "evening_snack" ? null : minutesOf(times[slot]);
-}
-
-/** The slots that share what is left of the day (rules.md, mealBudget): no meal logged and not
- * more than 120 minutes past their time. The evening snack stays open until it is logged. */
-export function openSlots(
-  now: number,
-  times: MealTimes,
-  logged: ReadonlySet<MealSlot>,
-): DaySlot[] {
-  return DAY.filter((slot) => {
-    const time = timeOf(slot, times);
-    return !logged.has(slot) && (time === null || now <= time + WINDOW);
-  });
-}
-
-/** FR-030: the open planned meal nearest in time when one is within 120 minutes of now;
- * otherwise a snack: the afternoon snack before dinner time while it has no meal, else the
- * evening snack. `now` is minutes after midnight. */
-export function chooseSlot(now: number, times: MealTimes, logged: ReadonlySet<MealSlot>): DaySlot {
-  let nearest: { slot: DaySlot; distance: number } | null = null;
-  for (const slot of openSlots(now, times, logged)) {
-    const time = timeOf(slot, times);
-    if (time === null) continue;
-    const distance = Math.abs(now - time);
-    if (distance <= WINDOW && (nearest === null || distance < nearest.distance)) {
-      nearest = { slot, distance };
-    }
-  }
-  if (nearest) return nearest.slot;
-  return !logged.has("snack") && now < minutesOf(times.dinner) ? "snack" : "evening_snack";
-}
 
 export interface UserContext {
   now: { local_time: string; weekday: string; language: Language; season: string };
@@ -111,6 +67,8 @@ export interface UserContext {
     fat_g: number;
     meals: { slot: MealSlot; title: string; kcal: number; as_advised: boolean | null }[];
     next_meal: { slot: DaySlot; time: string | null; budget_kcal: number };
+    /** The day's water_logs, summed. */
+    water_ml: number;
   };
   last_7_days: {
     avg_kcal: number | null;
@@ -296,6 +254,8 @@ export interface ContextRows {
   /** The advice texts of earlier meals, newest first. */
   explained: { slot: MealSlot; advice_text: string }[];
   notes: UserContext["notes"];
+  /** The water_logs of the date, summed (0 when the rows carry none). */
+  waterMl?: number;
 }
 
 /**
@@ -312,7 +272,7 @@ export async function buildUserContext(
   const weekAgo = addDays(date, -7);
   const db = admin();
 
-  const [profileQ, plansQ, weighInsQ, mealsQ, totalsQ, targetQ, foodsQ, explainedQ, notesQ] =
+  const [profileQ, plansQ, weighInsQ, mealsQ, totalsQ, targetQ, foodsQ, explainedQ, notesQ, water] =
     await Promise.all([
       db.from("profiles").select(
         "sex, birth_date, height_cm, workouts, goal, target_weight_kg, health_conditions, " +
@@ -340,6 +300,7 @@ export async function buildUserContext(
       db.from("dietitian_notes").select("kind, key, text").eq("user_id", userId)
         .is("deleted_at", null).order("created_at")
         .overrideTypes<UserContext["notes"], { merge: false }>(),
+      waterOf(userId, date),
     ]);
   for (
     const q of [profileQ, plansQ, weighInsQ, mealsQ, totalsQ, targetQ, foodsQ, explainedQ, notesQ]
@@ -357,10 +318,19 @@ export async function buildUserContext(
       ownFoods: foodsQ.data!,
       explained: explainedQ.data!,
       notes: notesQ.data!,
+      waterMl: water,
     },
     localTime,
     slot,
   );
+}
+
+/** The ml of water the user logged on `date` (water_logs, summed). */
+export async function waterOf(userId: string, date: string): Promise<number> {
+  const { data, error } = await admin().from("water_logs").select("ml").eq("user_id", userId)
+    .eq("local_date", date).overrideTypes<{ ml: number }[], { merge: false }>();
+  throwIf(error);
+  return data!.reduce((sum, w) => sum + w.ml, 0);
 }
 
 /** The context of buildUserContext, made of its rows; pure, so it can be built without the
@@ -475,6 +445,7 @@ export function contextFrom(
         time: chosen === "evening_snack" ? null : times[chosen],
         budget_kcal: mealBudget(dayTarget, eaten, openSlots(now, times, logged), chosen),
       },
+      water_ml: rows.waterMl ?? 0,
     },
     last_7_days: {
       ...week,
