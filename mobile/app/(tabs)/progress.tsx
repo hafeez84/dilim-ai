@@ -8,11 +8,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Line, Path, Text as SvgText } from 'react-native-svg';
 
 import { Icon } from '@/components/Icon';
-import { formatShortDate, type Lang } from '@/lib/format';
+import { formatNumber, formatShortDate, formatWeight, shownWeight, weightNumber, weightUnit, type Lang, type Units } from '@/lib/format';
 import { inCase } from '@/lib/onboardingFlow';
 import { useLang } from '@/lib/onboardingStore';
-import { dayMonth, journeyFigures, kgText, kgTrimmed, loadJourney, loadStreak, useFocusLoad, type Journey } from '@/lib/progress';
-import { BOX, chart } from '@/lib/progressView';
+import { dayMonth, journeyFigures, loadJourney, loadStreak, useFocusLoad, type Journey } from '@/lib/progress';
+import { BOX, chart, type Point } from '@/lib/progressView';
 import { daysBetween } from '@/lib/rules';
 import { colors, fontFamily, radius, space, typography } from '@/theme/tokens';
 
@@ -23,7 +23,7 @@ const BAR = 8;
 const AXIS_Y = 125;
 const LABEL_Y = 143;
 const weightFigure = { fontFamily: fontFamily[700], fontSize: 36, lineHeight: 36, letterSpacing: -1.08 };
-const weightUnit = { fontFamily: fontFamily[600], fontSize: 18, letterSpacing: 0 };
+const unitText = { fontFamily: fontFamily[600], fontSize: 18, letterSpacing: 0 };
 const tileFigure = { fontFamily: fontFamily[700], fontSize: 22, lineHeight: 26.4, letterSpacing: -0.44 };
 
 async function loadTab(userId: string) {
@@ -49,6 +49,9 @@ function Progress({ journey, streak }: { journey: Journey; streak: number }) {
   const gaining = journey.active.deficitKcal < 0;
   const share = target === null || target === start.weightKg10 ? 1 : Math.min(1, Math.max(0, change / (start.weightKg10 - target)));
   const keeping = journey.active.deficitKcal === 0;
+  const units = journey.units;
+  const weight = (kg10: number) => formatWeight(kg10, units, lang);
+  const number = (kg10: number) => weightNumber(kg10, units, lang);
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={[styles.content, { paddingTop: insets.top + TOP }]} showsVerticalScrollIndicator={false}>
@@ -61,7 +64,7 @@ function Progress({ journey, streak }: { journey: Journey; streak: number }) {
           <View style={styles.now}>
             <Text style={styles.label}>{t('tab.current')}</Text>
             <Text style={styles.weight}>
-              {kgText(latest.weightKg10, lang)} <Text style={styles.weightUnit}>{t('unit')}</Text>
+              {number(latest.weightKg10)} <Text style={styles.weightUnit}>{weightUnit(units)}</Text>
             </Text>
           </View>
           <Pressable onPress={() => router.push('/weigh-in')} accessibilityRole="button" style={({ pressed }) => [styles.weighIn, pressed && styles.pressed]}>
@@ -73,10 +76,10 @@ function Progress({ journey, streak }: { journey: Journey; streak: number }) {
         </View>
         <View style={styles.wayRow}>
           <Text style={[styles.way, styles.lost, (gaining ? change > 0 : change < 0) && styles.plain]}>
-            {t(change >= 0 ? 'tab.lost' : 'tab.gained', { kg: kgText(Math.abs(change), lang) })}
+            {t(change >= 0 ? 'tab.lost' : 'tab.gained', { kg: weight(Math.abs(change)) })}
           </Text>
           {target !== null && (
-            <Text style={styles.way}>{t('tab.target', { target: kgText(target, lang), left: kgText(Math.abs(latest.weightKg10 - target), lang) })}</Text>
+            <Text style={styles.way}>{t('tab.target', { target: weight(target), left: weight(Math.abs(latest.weightKg10 - target)) })}</Text>
           )}
         </View>
       </View>
@@ -105,12 +108,13 @@ function Progress({ journey, streak }: { journey: Journey; streak: number }) {
         <WeightChart
           journey={journey}
           segments={segments}
+          units={units}
           lang={lang}
           label={t(latest.weightKg10 <= start.weightKg10 ? 'tab.chart.down' : 'tab.chart.up', {
             days: daysBetween(start.date, latest.date) + 1,
-            from: inCase(kgText(start.weightKg10, lang), 'ablative', lang),
-            to: inCase(kgText(latest.weightKg10, lang), 'dative', lang),
-            plan: kgText(expectedKg10, lang),
+            from: inCase(number(start.weightKg10), 'ablative', lang),
+            to: inCase(number(latest.weightKg10), 'dative', lang),
+            plan: number(expectedKg10),
           })}
         />
         {!keeping && (
@@ -118,7 +122,7 @@ function Progress({ journey, streak }: { journey: Journey; streak: number }) {
             <Trans
               t={t}
               i18nKey={ahead > 0 ? 'tab.ahead' : ahead < 0 ? 'tab.behind' : 'tab.onPlan'}
-              values={{ kg: kgText(Math.round(Math.abs(ahead) * 10), lang) }}
+              values={{ kg: weight(Math.round(Math.abs(ahead) * 10)) }}
               components={{ hl: <Text style={ahead < 0 ? styles.behind : styles.accentStrong} /> }}
             />
           </Text>
@@ -139,11 +143,13 @@ function Progress({ journey, streak }: { journey: Journey; streak: number }) {
   );
 }
 
-type ChartProps = { journey: Journey; segments: ReturnType<typeof journeyFigures>['segments']; lang: Lang; label: string };
+type ChartProps = { journey: Journey; segments: ReturnType<typeof journeyFigures>['segments']; units: Units; lang: Lang; label: string };
 
-/** Board 34's chart: grid, axis, the dashed plan line, the weigh-ins with the latest filled. */
-function WeightChart({ journey, segments, lang, label }: ChartProps) {
-  const c = chart(journey.weighIns, segments);
+/** Board 34's chart: grid, axis, the dashed plan line, the weigh-ins with the latest filled. It is
+ * drawn in tenths of the user's unit (kg or lb), so the grid falls on round numbers of that unit. */
+function WeightChart({ journey, segments, units, lang, label }: ChartProps) {
+  const shown = (p: Point): Point => ({ date: p.date, weightKg10: Math.round(shownWeight(p.weightKg10, units) * 10) });
+  const c = chart(journey.weighIns.map(shown), segments.map((s) => ({ ...s, from: shown(s.from), to: shown(s.to) })));
   const points = c.weights;
   const latest = points[points.length - 1];
   const text = { fill: colors.textMuted, fontFamily: fontFamily[400], fontSize: 12 };
@@ -172,7 +178,7 @@ function WeightChart({ journey, segments, lang, label }: ChartProps) {
       {latest && <Circle cx={latest.x} cy={latest.y} r={5.5} fill={colors.accent} />}
       {c.grid.map((g) => (
         <SvgText key={g.kg10} x={4} y={g.y + 4} {...text}>
-          {kgTrimmed(g.kg10, lang)}
+          {formatNumber(g.kg10 / 10, lang, g.kg10 % 10 === 0 ? 0 : 1)}
         </SvgText>
       ))}
       <SvgText x={BOX.left} y={LABEL_Y} {...text}>
@@ -197,7 +203,7 @@ const styles = StyleSheet.create({
   now: { flexShrink: 1, gap: space.xs },
   label: { ...typography.caption, fontSize: 13, lineHeight: 16.9, color: colors.textMuted },
   weight: { ...weightFigure, color: colors.text },
-  weightUnit: { ...weightUnit, color: colors.textMuted },
+  weightUnit: { ...unitText, color: colors.textMuted },
   weighIn: { height: 44, justifyContent: 'center', paddingHorizontal: CARD_PADDING, borderRadius: radius.controlSmall, backgroundColor: colors.accent },
   weighInText: { ...typography.itemTitle, color: colors.onAccent },
   pressed: { opacity: 0.8 },

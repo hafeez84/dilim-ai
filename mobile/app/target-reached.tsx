@@ -7,9 +7,9 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
-import { formatNumber } from '@/lib/format';
+import { formatNumber, formatWeight } from '@/lib/format';
 import { useLang } from '@/lib/onboardingStore';
-import { kgText, kgTrimmed, loadJourney, onDay, useFocusLoad, type Journey } from '@/lib/progress';
+import { loadJourney, onDay, useFocusLoad, type Journey } from '@/lib/progress';
 import { daysBetween } from '@/lib/rules';
 import { colors, fontFamily, radius, space, typography } from '@/theme/tokens';
 
@@ -36,6 +36,7 @@ function TargetReached({ journey }: { journey: Journey }) {
   const latest = journey.weighIns[journey.weighIns.length - 1];
   if (!start || !latest) return <Screen>{null}</Screen>;
   const plan = journey.active;
+  const units = journey.units;
   const macros = [
     { key: 'protein', grams: plan.protein, color: colors.protein },
     { key: 'carbs', grams: plan.carbs, color: colors.carbs },
@@ -47,9 +48,8 @@ function TargetReached({ journey }: { journey: Journey }) {
       footer={
         <View style={styles.actions}>
           <Button label={t('target.keep')} onPress={() => router.dismissTo('/')} />
-          {/* A new target goes through plan-update and the profile's target question (T130, T132,
-              story 8); drawn and inert until then (D33). */}
-          <Button label={t('target.newGoal')} variant="secondary" onPress={() => {}} />
+          {/* Board 08's question from the profile, saved through plan-update; Today opens after it. */}
+          <Button label={t('target.newGoal')} variant="secondary" onPress={() => router.push('/profile/personal?edit=target&from=target-reached')} />
         </View>
       }
     >
@@ -62,12 +62,12 @@ function TargetReached({ journey }: { journey: Journey }) {
             <Trans
               t={t}
               i18nKey={latest.weightKg10 <= start.weightKg10 ? 'target.lost' : 'target.gained'}
-              values={{ kg: kgText(latest.weightKg10, lang), change: kgTrimmed(Math.abs(start.weightKg10 - latest.weightKg10), lang) }}
+              values={{ kg: formatWeight(latest.weightKg10, units, lang), change: formatWeight(Math.abs(start.weightKg10 - latest.weightKg10), units, lang, true) }}
               components={{ hl: <Text style={styles.accent} /> }}
             />
           </Text>
           <Text style={styles.started}>
-            {t('target.started', { date: onDay(start.date, lang), kg: kgText(start.weightKg10, lang), days: daysBetween(start.date, latest.date) })}
+            {t('target.started', { date: onDay(start.date, lang), kg: formatWeight(start.weightKg10, units, lang), days: daysBetween(start.date, latest.date) })}
           </Text>
         </View>
 

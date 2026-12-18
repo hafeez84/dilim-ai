@@ -5,7 +5,8 @@
 // a number of the plan changes, the new plan are written in one transaction by the SQL function
 // weigh_in (0005_progress.sql). A weight at or past the target switches the plan to keeping the
 // weight (`target_reached`, board 93). A changed daily target rebuilds the menu; the first
-// weigh-in of a week starts the review of the week before.
+// weigh-in of a week starts the review of the week before. Without health-data consent nothing is
+// stored (403 `consent_required`, US8 scenario 7).
 
 import { z } from "zod";
 import { env } from "../_shared/config.ts";
@@ -83,10 +84,9 @@ function inBackground(task: Promise<void>) {
 }
 
 /** Whether the review may call the model for this user (api.md, the checks before an AI call;
- * the review has no daily cap). */
+ * consent is checked before anything else, and the review has no daily cap). */
 async function mayReview(userId: string): Promise<boolean> {
   try {
-    await checkConsent(userId);
     await checkSubscription(userId);
     return true;
   } catch (err) {
@@ -117,6 +117,7 @@ function throwIf(error: unknown) {
 /** The function with `call` starting the other functions; tests pass their own. */
 export function createHandler({ call = callFunction }: { call?: Call } = {}) {
   return handle({ auth: "user", body: Body }, async ({ body, userId }) => {
+    await checkConsent(userId); // US8 scenario 7: no health data is processed after withdrawal
     const db = admin();
     const date = body.local_date; // the phone's date, so the story day can be replayed
     const [profileQ, planQ, firstQ, weighInsQ] = await Promise.all([

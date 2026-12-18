@@ -9,7 +9,8 @@
 // views day_totals and badges, the functions day_target, streak, menus_due, weigh_in,
 // frequent_foods and frequent_meals, the shared foods, the bucket plates, meal_times as a setting
 // (D40), deleting a dietitian note, the templated chat messages and a logged meal whose menu meal
-// is replaced have their own steps after the rules.
+// is replaced have their own steps after the rules, as have plan_update, export_user,
+// expired_exports, subscription_access and the bucket exports.
 
 import { assert, assertEquals } from "jsr:@std/assert@1.0.19";
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.120.0";
@@ -363,6 +364,29 @@ const TABLES: Table[] = [
     row: (user_id) => ({ user_id, local_date: "2026-12-28", steps: 6240, exercise_minutes: 35 }),
     change: { steps: 7000 },
   },
+  {
+    // A rejected claim, so that it does not end the user's access in the later steps
+    // (subscription_access); the step of that function covers a requested one.
+    name: "guarantee_claims",
+    owner: "user_id",
+    user: ["select"],
+    row: (user_id) => ({
+      user_id,
+      started_on: "2026-12-17",
+      amount: 849.99,
+      currency: "TRY",
+      status: "rejected",
+      resolved_at: "2027-01-20T10:00:00+00:00",
+    }),
+    change: { status: "paid_directly" },
+  },
+  {
+    name: "support_messages",
+    owner: "user_id",
+    user: ["select", "insert"],
+    row: (user_id) => ({ user_id, body: "Aboneliğimi göremiyorum." }),
+    change: { body: "Değişti" },
+  },
 ];
 
 const CHECK = "23514"; // check_violation
@@ -655,6 +679,66 @@ Deno.test("row-level security and checks of the core tables", async (t) => {
         () => insertB("subscriptions"),
       ],
       [
+        "subscriptions.first_amount above 0",
+        CHECK,
+        () => updateB("subscriptions", { first_amount: 0, currency: "TRY" }),
+      ],
+      [
+        "subscriptions.currency an ISO code",
+        CHECK,
+        () => updateB("subscriptions", { first_amount: 849.99, currency: "TL" }),
+      ],
+      [
+        "subscriptions.first_amount and currency together",
+        CHECK,
+        () => updateB("subscriptions", { first_amount: 849.99, currency: null }),
+      ],
+      [
+        "guarantee_claims one per person",
+        UNIQUE,
+        () => insertB("guarantee_claims"),
+      ],
+      [
+        "guarantee_claims.status requested, refunded_by_store, paid_directly or rejected",
+        CHECK,
+        () => updateB("guarantee_claims", { status: "approved" }),
+      ],
+      [
+        "guarantee_claims.resolved_at set exactly when the claim is resolved",
+        CHECK,
+        () => updateB("guarantee_claims", { resolved_at: null }),
+      ],
+      [
+        "guarantee_claims.amount above 0",
+        CHECK,
+        () => updateB("guarantee_claims", { amount: 0 }),
+      ],
+      [
+        "guarantee_claims.currency an ISO code",
+        CHECK,
+        () => updateB("guarantee_claims", { currency: "TL" }),
+      ],
+      [
+        "support_messages.body at least 1 character",
+        CHECK,
+        () => insertB("support_messages", { body: "" }),
+      ],
+      [
+        "support_messages.body at most 2,000 characters",
+        CHECK,
+        () => insertB("support_messages", { body: text(2001) }),
+      ],
+      [
+        "support_messages.answered_at set by support, not by a session",
+        DENIED,
+        () =>
+          a.db.from("support_messages").insert({
+            user_id: a.id,
+            body: "Merhaba",
+            answered_at: "2027-01-20T10:00:00+00:00",
+          }),
+      ],
+      [
         "ai_calls.route one of the six routes",
         CHECK,
         () => insertB("ai_calls", { route: "vision" }),
@@ -839,7 +923,7 @@ Deno.test("row-level security and checks of the core tables", async (t) => {
         () => updateB("chat_messages", { content: text(2001) }),
       ],
       [
-        "chat_messages.template one of the five templated messages",
+        "chat_messages.template one of the six templated messages",
         CHECK,
         () => insertB("chat_messages", { template: "lunch_tip", slot: null }),
       ],
@@ -1530,6 +1614,103 @@ Deno.test("row-level security and checks of the core tables", async (t) => {
       await plates(admin).remove([theirs]);
     });
 
+    await t.step("plan_update, export_user, expired_exports: the service role only", async () => {
+      const anon = createClient(env.url, env.anonKey, options);
+      for (const db of [a.db, anon]) {
+        const plan = await db.rpc("plan_update", { p_user_id: b.id, p_profile: {}, p_plan: null });
+        assertEquals(plan.error?.message, "permission denied for function plan_update");
+        const exported = await db.rpc("export_user", { p_user_id: b.id });
+        assertEquals(exported.error?.message, "permission denied for function export_user");
+        const expired = await db.rpc("expired_exports", { p_before: "2030-01-01T00:00:00Z" });
+        assertEquals(expired.error?.message, "permission denied for function expired_exports");
+      }
+    });
+
+    await t.step("subscription_access: the user's own state only; claimed, grace", async () => {
+      const p_now = "2027-01-10T12:00:00+00:00";
+      const access = async (db: SupabaseClient, p_user_id?: string) => {
+        const { data, error } = await db.rpc(
+          "subscription_access",
+          p_user_id ? { p_user_id, p_now } : { p_now },
+        );
+        if (error) throw error;
+        return data;
+      };
+      const set = async (table: string, change: Row) => {
+        const { error } = await updateB(table, change);
+        if (error) throw error;
+      };
+      const subscription = (change: Row) =>
+        set("subscriptions", {
+          status: "active",
+          cancelled: false,
+          verified_at: null,
+          expires_at: null,
+          ...change,
+        });
+      const anon = createClient(env.url, env.anonKey, options);
+      assertEquals(
+        (await anon.rpc("subscription_access", { p_user_id: b.id, p_now })).error?.message,
+        "permission denied for function subscription_access",
+      );
+
+      await subscription({ expires_at: "2027-01-11T00:00:00+00:00" });
+      assertEquals(await access(b.db), "active", "B's own, from its session");
+      assertEquals(await access(admin, b.id), "active", "B's, for the service role");
+      assertEquals(await access(a.db, b.id), "none", "B's, asked by A");
+      assertEquals(await access(a.db), "none", "A's own: a trial row without a period");
+
+      // Renewal on, the period over, the store silent: 72 hours from the period's end, or from
+      // a later confirmation.
+      await subscription({ expires_at: "2027-01-07T12:00:01+00:00" });
+      assertEquals(await access(admin, b.id), "grace", "one second inside the 72 hours");
+      await subscription({ expires_at: "2027-01-07T12:00:00+00:00" });
+      assertEquals(await access(admin, b.id), "none", "exactly 72 hours");
+      await subscription({
+        expires_at: "2027-01-01T00:00:00+00:00",
+        verified_at: "2027-01-09T00:00:00+00:00",
+      });
+      assertEquals(await access(admin, b.id), "grace", "confirmed after the period's end");
+      await subscription({ verified_at: "2027-01-08T00:00:00+00:00" });
+      assertEquals(await access(admin, b.id), "grace", "no period end known: from verified_at");
+      await subscription({ expires_at: "2027-01-09T12:00:00+00:00", cancelled: true });
+      assertEquals(await access(admin, b.id), "none", "renewal off: no grace");
+      await subscription({ status: "expired", expires_at: "2027-01-11T00:00:00+00:00" });
+      assertEquals(await access(admin, b.id), "none", "the store reported the end");
+
+      await subscription({ expires_at: "2027-01-11T00:00:00+00:00" });
+      await set("guarantee_claims", { status: "requested", resolved_at: null });
+      assertEquals(await access(b.db), "claimed", "a claim ends the paid features (FR-185)");
+      await set("guarantee_claims", {
+        status: "rejected",
+        resolved_at: "2027-01-20T10:00:00+00:00",
+      });
+      assertEquals(await access(b.db), "active", "a rejected claim does not");
+    });
+
+    await t.step("exports: private, no session reaches a file, its own included", async () => {
+      const bucket = await admin.storage.getBucket("exports");
+      assertEquals(bucket.data?.public, false);
+      const file = () => new Blob(['{"profiles":[]}'], { type: "application/json" });
+      const exports = (db: SupabaseClient) => db.storage.from("exports");
+      const own = `${a.id}/export.json`;
+      const theirs = `${b.id}/export.json`;
+      for (const path of [own, theirs]) {
+        assertEquals((await exports(admin).upload(path, file())).error, null);
+      }
+      for (const path of [own, theirs]) {
+        assert((await exports(a.db).download(path)).error, `A downloads ${path}`);
+        await exports(a.db).remove([path]);
+        assertEquals((await exports(admin).download(path)).error, null, `${path} still there`);
+      }
+      assertEquals((await exports(a.db).list(a.id)).data, [], "A lists its own folder");
+      assertEquals((await exports(a.db).list(b.id)).data, [], "A lists B's folder");
+      assert((await exports(a.db).upload(`${a.id}/mine.json`, file())).error, "A uploads");
+      const expired = await admin.rpc("expired_exports", { p_before: "2999-01-01T00:00:00Z" });
+      assert((expired.data as string[]).includes(theirs), "expired_exports lists the file");
+      await exports(admin).remove([own, theirs]);
+    });
+
     await t.step("deleting a user deletes all of their rows", async () => {
       for (const user of [a, b]) {
         const { error } = await admin.auth.admin.deleteUser(user.id);
@@ -1545,5 +1726,6 @@ Deno.test("row-level security and checks of the core tables", async (t) => {
     await admin.auth.admin.deleteUser(b.id);
     await admin.from("foods").delete().eq("slug", SHARED.slug);
     await admin.storage.from("plates").remove([`${a.id}/plate.jpg`, `${b.id}/plate.jpg`]);
+    await admin.storage.from("exports").remove([`${a.id}/export.json`, `${b.id}/export.json`]);
   }
 });

@@ -1,0 +1,124 @@
+{
+  "error": {
+    "offline": "Bağlantı yok. İnternetini kontrol edip tekrar dene.",
+    "unknown": "Bir sorun oldu. Tekrar dene.",
+    "unavailable": "Bu sürümde satın alma yapılamıyor."
+  },
+  "restored": "Aboneliğin geri yüklendi",
+  "nothingToRestore": "Geri yüklenecek bir abonelik bulunamadı",
+  "paywall": {
+    "badge": "İlk önerini aldın",
+    "notNow": "Şimdi değil",
+    "title": "Diyetisyenin",
+    "titleAccent": "seninle kalsın",
+    "features": {
+      "portions": "Her öğünde tabağına göre porsiyon önerisi",
+      "menu": "Her hafta sana özel Türk mutfağı menüsü",
+      "reminders": "Hatırlatmalar, tartı takibi ve haftalık plan güncellemesi"
+    },
+    "why": "Ücretsiz sohbet robotundan farkı ne?",
+    "plans": {
+      "yearly": "Yıllık",
+      "yearlyNote": "Yılda bir kez ödenir",
+      "monthly": "Aylık",
+      "monthlyNote": "Her ay ödenir"
+    },
+    "today": "Bugün",
+    "todayNote": "Ödeme yok, denemen başlar.",
+    "reminderNote": "Deneme bitmeden {{days}} gün önce haber veririm.",
+    "chargeNote": "{{price}} çekilir. Öncesinde iptal edersen ücret alınmaz.",
+    "todayCharge": "{{price}} bugün çekilir.",
+    "guarantee": "{{days}} gün sonuç garantisi: etkisini görmezsen paran iade",
+    "start": "{{days}} gün ücretsiz dene",
+    "subscribe": "Abone ol",
+    "fine": "Tek abonelik, her şey dahil, reklam yok. İstediğin an iptal edersin.",
+    "restore": "Satın alımı geri yükle",
+    "unavailable": "Planlar şu an yüklenemedi. Biraz sonra tekrar dene."
+  },
+  "why": {
+    "title": "Sohbet robotu cevap verir.",
+    "titleAccent": "Dilim AI takip eder.",
+    "rows": {
+      "plan": {
+        "bot": "Sorarsan kalori hesaplar, sonra unutur",
+        "us": "Planını kurar, her hafta kilona göre günceller"
+      },
+      "menu": {
+        "bot": "İstersen bir liste yazar",
+        "us": "Her hafta kalorine göre Türk mutfağı menüsü hazırlar"
+      },
+      "memory": {
+        "bot": "Dün ne yediğini bilmez",
+        "us": "Öğünlerini, suyunu ve kilonu kaydeder"
+      },
+      "reminders": {
+        "bot": "Sen yazmadan konuşmaz",
+        "us": "Öğünden {{minutes}} dakika önce kendisi hatırlatır"
+      },
+      "plate": {
+        "bot": "Tabağın kalorisini tahmin eder",
+        "us": "Bugün kalan hakkına göre ne kadarını yiyeceğini söyler"
+      }
+    },
+    "back": "Ücretsiz denemeye dön"
+  },
+  "locked": {
+    "title": "Tabak önerisi denemeyle açılır",
+    "body": "Yediklerini elle kaydetmeye devam edebilirsin. Porsiyon önerisi, menü ve hatırlatmalar için ücretsiz denemeni başlat.",
+    "start": "Ücretsiz denemeyi başlat"
+  },
+  "renew": {
+    "title": "Tabak önerisi abonelikle açılır",
+    "body": "Yediklerini elle kaydetmeye devam edebilirsin. Porsiyon önerisi, menü ve hatırlatmalar için yeniden abone ol: yılda {{price}}.",
+    "start": "Abone ol"
+  },
+  "screen": {
+    "title": "Abonelik",
+    "status": {
+      "trial": "Ücretsiz deneme",
+      "active": "Aktif",
+      "cancelled": "İptal edildi"
+    },
+    "plan": {
+      "yearly": "Yıllık plan · {{price}}",
+      "monthly": "Aylık plan · {{price}}"
+    },
+    "trialText": "Denemen {{date}} tarihinde biter ve o gün {{price}} çekilir. Öncesinde iptal edersen ücret alınmaz.",
+    "activeText": "Bir sonraki ödeme {{date}} tarihinde: {{price}} çekilir. Öncesinde iptal edersen yeniden ücret alınmaz.",
+    "cancelledTitle": "{{date}} tarihine kadar açık",
+    "cancelledText": "Yeniden ücret alınmaz. O güne kadar her şeyi kullanırsın; planın ve kayıtların silinmez.",
+    "change": "Planı değiştir",
+    "restore": "Satın alımı geri yükle",
+    "guarantee": "Sonuç garantisi",
+    "guaranteeDay": "{{day}}. gün",
+    "refund": "İade nasıl istenir?",
+    "cancel": "Aboneliği iptal et",
+    "cancelNote": "İptal işlemi App Store aboneliklerinde tamamlanır. Tek dokunuşla oraya götürürüz.",
+    "resume": "Aboneliği sürdür"
+  },
+  "cancel": {
+    "title": "Aboneliğini iptal et",
+    "text": "İptal edersen {{date}} tarihine kadar kullanmaya devam edersin ve ücret alınmaz. Planın ve kayıtların silinmez.",
+    "store": "İptal işlemi App Store'daki abonelik sayfasında tamamlanır.",
+    "confirm": "App Store'da iptal et",
+    "keep": "Vazgeç"
+  },
+  "refund": {
+    "title": "İade nasıl istenir?",
+    "text": "Sonuç garantisi kapsamındaysan iadeni Abonelik ekranındaki “Sonuç garantisi”nden iste. Diğer iadelere Apple karar verir; yolu şöyle:",
+    "steps": {
+      "one": "reportaproblem.apple.com adresini aç",
+      "two": "Dilim AI aboneliğini seç",
+      "three": "“İade talep et”e dokun, nedenini yaz"
+    },
+    "open": "Apple'ın iade sayfasını aç",
+    "close": "Kapat"
+  },
+  "unverified": {
+    "title": "Aboneliğini şu an doğrulayamıyoruz",
+    "text": "Sorun bizde ya da mağazada olabilir. Sen kullanmaya devam et, biz arka planda yeniden deniyoruz. Bu yüzden senden ücret alınmaz.",
+    "ok": "Tamam, devam et",
+    "restore": "Satın alımı geri yükle",
+    "support": "Destek'e yaz"
+  }
+}

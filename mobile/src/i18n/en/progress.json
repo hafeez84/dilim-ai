@@ -7,9 +7,9 @@
     "title": "Progress",
     "current": "Your weight now",
     "weighIn": "Weigh in",
-    "lost": "{{kg}} kg lost",
-    "gained": "{{kg}} kg gained",
-    "target": "Target {{target}} kg · {{left}} kg to go",
+    "lost": "{{kg}} lost",
+    "gained": "{{kg}} gained",
+    "target": "Target {{target}} · {{left}} to go",
     "progressBar": "{{percent}} percent of the way to your target",
     "chart": {
       "title": "Weight trend",
@@ -18,8 +18,8 @@
       "down": "In {{days}} days your weight went down from {{from}} to {{to}}. The plan line shows {{plan}} for the same day.",
       "up": "In {{days}} days your weight went up from {{from}} to {{to}}. The plan line shows {{plan}} for the same day."
     },
-    "ahead": "You are <hl>{{kg}} kg ahead</hl> of plan.",
-    "behind": "You are <hl>{{kg}} kg behind</hl> plan.",
+    "ahead": "You are <hl>{{kg}} ahead</hl> of plan.",
+    "behind": "You are <hl>{{kg}} behind</hl> plan.",
     "onPlan": "You are <hl>right on plan</hl>.",
     "streak": "Streak and badges",
     "days": {
@@ -34,8 +34,10 @@
     "label": "Weight",
     "decrease": "0.1 kg less",
     "increase": "0.1 kg more",
-    "less": "{{kg}} kg less than last week",
-    "more": "{{kg}} kg more than last week",
+    "decreaseLb": "0.2 lb less",
+    "increaseLb": "0.2 lb more",
+    "less": "{{kg}} less than last week",
+    "more": "{{kg}} more than last week",
     "same": "Same as last week",
     "ahead": "You have been ahead of plan for two weeks. How shall we go on?",
     "ask": "How shall we go on?",
@@ -48,11 +50,11 @@
     "option": "{{kcal}} kcal · arrival {{date}}",
     "save": "Save",
     "confirm": {
-      "title": "Is {{kg}} kg right?",
-      "lessWeek": "That is {{kg}} kg less than last week's weigh-in. If it was a typo, fix it.",
-      "moreWeek": "That is {{kg}} kg more than last week's weigh-in. If it was a typo, fix it.",
-      "lessLast": "That is {{kg}} kg less than your last weigh-in. If it was a typo, fix it.",
-      "moreLast": "That is {{kg}} kg more than your last weigh-in. If it was a typo, fix it.",
+      "title": "Is {{kg}} right?",
+      "lessWeek": "That is {{kg}} less than last week's weigh-in. If it was a typo, fix it.",
+      "moreWeek": "That is {{kg}} more than last week's weigh-in. If it was a typo, fix it.",
+      "lessLast": "That is {{kg}} less than your last weigh-in. If it was a typo, fix it.",
+      "moreLast": "That is {{kg}} more than your last weigh-in. If it was a typo, fix it.",
       "fix": "Fix",
       "save": "Yes, save"
     },
@@ -63,9 +65,9 @@
   },
   "target": {
     "badge": "Target reached",
-    "lost": "{{kg}} kg! You lost <hl>{{change}} kg</hl>",
-    "gained": "{{kg}} kg! You gained <hl>{{change}} kg</hl>",
-    "started": "You started at {{kg}} kg on {{date}} and reached your target in {{days}} days.",
+    "lost": "{{kg}}! You lost <hl>{{change}}</hl>",
+    "gained": "{{kg}}! You gained <hl>{{change}}</hl>",
+    "started": "You started at {{kg}} on {{date}} and reached your target in {{days}} days.",
     "newTarget": "Your new daily target",
     "kcal": "kcal",
     "grams": "{{value}} g",
@@ -145,7 +147,7 @@
     "deleteHint": "Tap to delete",
     "delete": {
       "title": "Delete this weigh-in?",
-      "message": "The {{date}} · {{kg}} kg entry will be deleted. Your chart and progress update to match.",
+      "message": "The {{date}} · {{kg}} entry will be deleted. Your chart and progress update to match.",
       "confirm": "Delete",
       "cancel": "Cancel"
     }

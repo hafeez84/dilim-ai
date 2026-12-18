@@ -3,6 +3,7 @@ import { config } from './config';
 import type { Food } from './foodList';
 import type { Lang } from './format';
 import type { OnboardingAnswers } from './onboardingStore';
+import { noteRefusal, refusalRoutes } from './refusal';
 import type { Goal, HealthCondition, IsoDate, MealSlot, Pace, Sex, Workouts } from './rules';
 import type { MealAdviceRequest, MealAdviceResponse } from './scan';
 import { supabase } from './supabase';
@@ -39,8 +40,7 @@ export const errorRoute: Partial<Record<ApiErrorCode, string>> = {
   unreadable: '/scan/failed', // 41
   ai_unavailable: '/scan/failed', // 41, with the typing option
   daily_limit: '/scan/limit', // 90
-  subscription_required: '/paywall', // 20 (Today shows board 102)
-  consent_required: '/profile/privacy', // 64
+  ...refusalRoutes, // subscription_required: 20 (Today shows board 102); consent_required: 64
   no_changes_left: '/menu', // 32, change button unavailable
   unauthorized: '/sign-in', // 70
 };
@@ -71,6 +71,7 @@ export async function callFunction<T>(name: string, body: object | null, headers
 export function errorOf(status: number, json: unknown, fallback: string): ApiError {
   const { code, message, ...data } = isRecord(json) && isRecord(json.error) ? json.error : {};
   if (!isServerCode(code)) return { code: 'unknown', message: fallback, status, data: {} };
+  noteRefusal(code); // the trial screen or board 64 opens over Today (refusal.ts)
   return { code, message: typeof message === 'string' ? message : '', status, data };
 }
 

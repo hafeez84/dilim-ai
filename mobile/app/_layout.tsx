@@ -7,16 +7,20 @@ import { useFonts } from 'expo-font';
 import { router, Stack, useGlobalSearchParams, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useCallback, useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { AppState, StyleSheet, View } from 'react-native';
 
+import { Button } from '@/components/Button';
 import { OfflineScreen } from '@/components/OfflineScreen';
+import { Sheet } from '@/components/Sheet';
 import '@/lib/i18n';
 import { useReminders } from '@/lib/notifications';
 import { showOffline, useOfflineGate, useQueuedPhotos, type QueuedPhoto } from '@/lib/offlineQueue';
+import { firstGraceNotice, identify, refreshSubscription, restore, useSubscription } from '@/lib/purchases';
 import { backToToday, overrideScanNow, resumeQueued } from '@/lib/scanFlow';
 import { SessionProvider, useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
-import { colors, fontFamily } from '@/theme/tokens';
+import { colors, fontFamily, space } from '@/theme/tokens';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -73,6 +77,18 @@ function Routes() {
     if (ready) SplashScreen.hide();
   }, [ready]);
 
+  // The store knows the user by our id (D66); the subscription is read again whenever the app
+  // comes back to the foreground, so a lapsed or unconfirmed subscription shows at once.
+  const userId = planSaved ? (session?.user.id ?? null) : null;
+  useEffect(() => {
+    if (!ready) return;
+    void identify(userId);
+    if (!userId) return;
+    void refreshSubscription();
+    const listener = AppState.addEventListener('change', (next) => next === 'active' && void refreshSubscription());
+    return () => listener.remove();
+  }, [ready, userId]);
+
   // The splash stays until the fonts, the stored session and, when signed in, whether the plan is
   // saved are all known.
   if (!ready) return null;
@@ -124,14 +140,60 @@ function Routes() {
           <Stack.Screen name="exercise" />
           <Stack.Screen name="water" options={sheet} />
           <Stack.Screen name="day/[date]" />
+          {/* Story 7: the trial screen (board 20) with its two explanations (103, 109), the
+              subscription (62, 104) and the guarantee's standing (110 to 115). */}
+          <Stack.Screen name="paywall" />
+          <Stack.Screen name="why" />
+          <Stack.Screen name="guarantee" />
+          <Stack.Screen name="profile/subscription" />
+          <Stack.Screen name="profile/guarantee" />
+          {/* Story 8: profile, personal details, nutrition goals, preferences, language, privacy,
+              the privacy notice and support (boards 55 to 57, 59, 60, 64, 65, 107). */}
+          <Stack.Screen name="profile/index" />
+          <Stack.Screen name="profile/personal" />
+          <Stack.Screen name="profile/nutrition-goals" />
+          <Stack.Screen name="profile/preferences" />
+          <Stack.Screen name="profile/language" />
+          <Stack.Screen name="profile/privacy" />
+          <Stack.Screen name="profile/privacy-notice" />
+          <Stack.Screen name="profile/support" />
         </Stack.Protected>
       </Stack>
+      {planSaved && <GraceNotice />}
       {(queued || storedSession.offline) && (
         <View style={StyleSheet.absoluteFill} accessibilityViewIsModal>
           <OfflineScreen onRetry={retry} />
         </View>
       )}
     </View>
+  );
+}
+
+/** Board 106, once for each period the store has not confirmed yet (`grace`, FR-166): access
+ * continues for 72 hours, and nobody is asked to pay. */
+function GraceNotice() {
+  const { t } = useTranslation('subscription');
+  const { loaded, access, row } = useSubscription();
+  const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
+  useEffect(() => {
+    if (loaded && access === 'grace') void firstGraceNotice(row).then((first) => first && setOpen(true));
+  }, [loaded, access, row]);
+  return (
+    <Sheet visible={open} onClose={close} title={t('unverified.title')} message={t('unverified.text')}>
+      <View style={styles.graceButtons}>
+        <Button label={t('unverified.ok')} onPress={close} />
+        <Button variant="quiet" label={t('unverified.restore')} onPress={() => void restore().then(close)} />
+        <Button
+          variant="text"
+          label={t('unverified.support')}
+          onPress={() => {
+            close();
+            router.push('/profile/support');
+          }}
+        />
+      </View>
+    </Sheet>
   );
 }
 
@@ -151,4 +213,4 @@ function useStoredSessionOffline(signedOut: boolean) {
 /** A sheet slides up over the screen it was opened from, which stays visible behind it (boards 39, 51, 53). */
 const sheet = { presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } } as const;
 
-const styles = StyleSheet.create({ root: { flex: 1, backgroundColor: colors.canvas } });
+const styles = StyleSheet.create({ root: { flex: 1, backgroundColor: colors.canvas }, graceButtons: { gap: space.xs } });

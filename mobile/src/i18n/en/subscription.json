@@ -1,0 +1,124 @@
+{
+  "error": {
+    "offline": "No connection. Check your internet and try again.",
+    "unknown": "Something went wrong. Try again.",
+    "unavailable": "Purchases aren't available in this version."
+  },
+  "restored": "Your subscription has been restored",
+  "nothingToRestore": "No subscription found to restore",
+  "paywall": {
+    "badge": "You got your first advice",
+    "notNow": "Not now",
+    "title": "Keep your",
+    "titleAccent": "dietitian with you",
+    "features": {
+      "portions": "Portion advice for your plate at every meal",
+      "menu": "A Turkish menu made for you every week",
+      "reminders": "Reminders, weight tracking and a weekly plan update"
+    },
+    "why": "How is this different from a free chatbot?",
+    "plans": {
+      "yearly": "Yearly",
+      "yearlyNote": "Paid once a year",
+      "monthly": "Monthly",
+      "monthlyNote": "Paid every month"
+    },
+    "today": "Today",
+    "todayNote": "No payment, your trial starts.",
+    "reminderNote": "I'll let you know {{days}} days before the trial ends.",
+    "chargeNote": "{{price}} is charged. Cancel before then and you pay nothing.",
+    "todayCharge": "{{price}} is charged today.",
+    "guarantee": "{{days}}-day results guarantee: no effect, money back",
+    "start": "Try {{days}} days free",
+    "subscribe": "Subscribe",
+    "fine": "One subscription, everything included, no ads. Cancel any time.",
+    "restore": "Restore purchase",
+    "unavailable": "The plans couldn't be loaded right now. Try again in a moment."
+  },
+  "why": {
+    "title": "A chatbot answers.",
+    "titleAccent": "Dilim AI follows up.",
+    "rows": {
+      "plan": {
+        "bot": "Works out calories if you ask, then forgets",
+        "us": "Sets up your plan and updates it to your weight every week"
+      },
+      "menu": {
+        "bot": "Writes a list if you want one",
+        "us": "Prepares a Turkish menu for your calories every week"
+      },
+      "memory": {
+        "bot": "Doesn't know what you ate yesterday",
+        "us": "Logs your meals, your water and your weight"
+      },
+      "reminders": {
+        "bot": "Says nothing until you write",
+        "us": "Reminds you by itself {{minutes}} minutes before a meal"
+      },
+      "plate": {
+        "bot": "Estimates the calories on your plate",
+        "us": "Tells you how much of it to eat based on what's left for today"
+      }
+    },
+    "back": "Back to the free trial"
+  },
+  "locked": {
+    "title": "Plate advice opens with the trial",
+    "body": "You can keep logging what you eat by hand. Start your free trial for portion advice, menus and reminders.",
+    "start": "Start the free trial"
+  },
+  "renew": {
+    "title": "Plate advice opens with a subscription",
+    "body": "You can keep logging what you eat by hand. For portion advice, menus and reminders, subscribe again: {{price}} a year.",
+    "start": "Subscribe"
+  },
+  "screen": {
+    "title": "Subscription",
+    "status": {
+      "trial": "Free trial",
+      "active": "Active",
+      "cancelled": "Cancelled"
+    },
+    "plan": {
+      "yearly": "Yearly plan · {{price}}",
+      "monthly": "Monthly plan · {{price}}"
+    },
+    "trialText": "Your trial ends on {{date}} and {{price}} is charged that day. Cancel before then and you pay nothing.",
+    "activeText": "Next payment on {{date}}: {{price}} is charged. Cancel before then and you won't be charged again.",
+    "cancelledTitle": "Open until {{date}}",
+    "cancelledText": "You won't be charged again. Until then you can use everything; your plan and your logs are not deleted.",
+    "change": "Change plan",
+    "restore": "Restore purchase",
+    "guarantee": "Results guarantee",
+    "guaranteeDay": "Day {{day}}",
+    "refund": "How do I get a refund?",
+    "cancel": "Cancel subscription",
+    "cancelNote": "Cancelling is done in your App Store subscriptions. We take you there in one tap.",
+    "resume": "Keep my subscription"
+  },
+  "cancel": {
+    "title": "Cancel your subscription",
+    "text": "If you cancel, you can keep using everything until {{date}} and you won't be charged. Your plan and your logs are not deleted.",
+    "store": "Cancelling is completed on the App Store's subscription page.",
+    "confirm": "Cancel in the App Store",
+    "keep": "Never mind"
+  },
+  "refund": {
+    "title": "How do I get a refund?",
+    "text": "If the results guarantee covers you, ask for your refund under “Results guarantee” on the Subscription screen. Apple decides on other refunds; here's how:",
+    "steps": {
+      "one": "Open reportaproblem.apple.com",
+      "two": "Choose your Dilim AI subscription",
+      "three": "Tap “Request a refund” and give your reason"
+    },
+    "open": "Open Apple's refund page",
+    "close": "Close"
+  },
+  "unverified": {
+    "title": "We can't verify your subscription right now",
+    "text": "The problem may be on our side or the store's. Keep using the app; we keep trying in the background. You won't be charged for this.",
+    "ok": "OK, carry on",
+    "restore": "Restore purchase",
+    "support": "Write to support"
+  }
+}

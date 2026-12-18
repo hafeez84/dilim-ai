@@ -192,8 +192,8 @@ function screenFor({ code, data }: ApiError): Next {
       return { screen: 'failed', code };
     case 'daily_limit':
       return { screen: 'limit', limit: typeof data.limit === 'number' ? data.limit : null };
-    // D31: the trial screen comes with story 7. Board 64 (consent) comes with story 8, and a
-    // lost session is taken to sign-in by the session guard.
+    // Back to Today, which opens the trial screen (board 20) or the privacy screen (board 64) over
+    // itself (refusal.ts); a lost session is taken to sign-in by the session guard.
     case 'subscription_required':
     case 'consent_required':
     case 'unauthorized':

@@ -95,8 +95,8 @@ export default function DietitianTab() {
     setDraft((typed) => typed || text); // nothing typed is lost
     const { code } = result.error;
     if (code === 'daily_limit') setProblem({ kind: 'limit' });
-    // D31: the trial screen (story 7) and board 64 (story 8) do not exist yet; Today stands in, and
-    // a lost session is taken to sign-in by the session guard.
+    // To Today, which opens the trial screen (board 20) or the privacy screen (board 64) over itself
+    // (refusal.ts); a lost session is taken to sign-in by the session guard.
     else if (code === 'subscription_required' || code === 'consent_required' || code === 'unauthorized') router.navigate('/');
     else setProblem({ kind: code === 'offline' ? 'offline' : 'unavailable' });
   };

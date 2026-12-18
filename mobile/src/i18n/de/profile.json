@@ -1,0 +1,200 @@
+{
+  "title": "Profil",
+  "summary": "{{age}} Jahre · {{height}} · {{weight}}",
+  "sections": {
+    "plan": "Mein Plan",
+    "tracking": "Fortschritt",
+    "app": "App",
+    "account": "Konto"
+  },
+  "rows": {
+    "goals": "Ernährungsziele",
+    "target": "Zielgewicht",
+    "pace": "Tempo",
+    "mealTimes": "Essenszeiten",
+    "exclusions": "Nicht in meinem Menü",
+    "ramadan": "Ramadan-Modus",
+    "reminders": "Erinnerungen",
+    "health": "Gesundheitsdaten",
+    "history": "Gewichtsverlauf",
+    "badges": "Serie und Abzeichen",
+    "groups": "Gruppen",
+    "widgets": "Widgets",
+    "theme": "Design",
+    "preferences": "Einstellungen",
+    "language": "Sprache",
+    "subscription": "Abo",
+    "invite": "Freunde einladen",
+    "support": "Hilfe und Support",
+    "privacy": "Datenschutz und meine Daten"
+  },
+  "values": {
+    "kcal": "{{kcal}} kcal",
+    "meals": "{{count}} Mahlzeiten",
+    "on": "An",
+    "off": "Aus",
+    "days": "{{count}} Tage",
+    "daysOne": "{{count}} Tag",
+    "keep": "Gewicht halten",
+    "keepPace": "Halten",
+    "themeAuto": "Automatisch · {{season}}",
+    "seasons": {
+      "spring": "Frühling",
+      "summer": "Sommer",
+      "autumn": "Herbst",
+      "winter": "Winter"
+    },
+    "themes": {
+      "spring": "Frühling",
+      "summer": "Sommer",
+      "autumn": "Herbst",
+      "winter": "Winter"
+    },
+    "units": {
+      "metric": "kg, cm",
+      "imperial": "lb, ft"
+    },
+    "subscription": {
+      "trial": "Kostenloser Test",
+      "yearly": "Jahresabo",
+      "monthly": "Monatsabo",
+      "cancelled": "Gekündigt"
+    }
+  },
+  "languages": {
+    "tr": "Türkçe",
+    "en": "English",
+    "de": "Deutsch"
+  },
+  "disclaimer": "{{product}} ersetzt keine ärztliche Beratung.",
+  "save": "Speichern",
+  "error": "Etwas ist schiefgelaufen. Versuch es noch einmal.",
+  "personal": {
+    "title": "Persönliche Daten",
+    "name": "Name",
+    "email": "E-Mail",
+    "sex": "Geschlecht",
+    "birthDate": "Geburtsdatum",
+    "height": "Größe",
+    "weight": "Gewicht",
+    "workouts": "Sport",
+    "workoutsValue": {
+      "0-2": "0-2 Tage pro Woche",
+      "3-5": "3-5 Tage pro Woche",
+      "6+": "6 Tage oder mehr pro Woche"
+    },
+    "note": "Wenn du Größe, Gewicht oder Sport änderst, wird dein tägliches Kalorienziel neu berechnet.",
+    "overrideNote": "Selbst gesetzte Ziele gehen dann auch auf den Vorschlag deines Ernährungsberaters zurück.",
+    "newTarget": "Dein tägliches Kalorienziel ist jetzt {{kcal}} kcal",
+    "saved": "Gespeichert"
+  },
+  "goals": {
+    "title": "Ernährungsziele",
+    "daily": "Kalorien pro Tag",
+    "kcal": "kcal",
+    "grams": "{{value}} g",
+    "decreaseKcal": "50 kcal weniger",
+    "increaseKcal": "50 kcal mehr",
+    "protein": "Eiweiß",
+    "carbs": "Kohlenhydrate",
+    "fat": "Fett",
+    "decrease": {
+      "protein": "Weniger Eiweiß",
+      "carbs": "Weniger Kohlenhydrate",
+      "fat": "Weniger Fett"
+    },
+    "increase": {
+      "protein": "Mehr Eiweiß",
+      "carbs": "Mehr Kohlenhydrate",
+      "fat": "Mehr Fett"
+    },
+    "safety": "Sicherheitsgrenze: Die Kalorien pro Tag können nicht unter {{kcal}} kcal gesenkt werden.",
+    "reset": "Zurück zum Vorschlag deines Ernährungsberaters"
+  },
+  "preferences": {
+    "title": "Einstellungen",
+    "units": "Einheiten",
+    "toneTitle": "Wie soll dein Ernährungsberater mit dir sprechen?",
+    "gentle": "Sanft",
+    "direct": "Direkt",
+    "addBurned": "Verbrannte Kalorien zum Ziel addieren",
+    "addBurnedDetail": "Nicht empfohlen, der Plan kann aus dem Takt geraten",
+    "keepPhotos": "Tellerfotos behalten",
+    "keepPhotosDetail": "Im Mahlzeitenverlauf sichtbar",
+    "healthScore": "Gesundheitswert anzeigen",
+    "healthScoreDetail": "In den Tagesdetails"
+  },
+  "privacy": {
+    "title": "Datenschutz und meine Daten",
+    "consents": "Meine Einwilligungen",
+    "healthConsent": "Ausdrückliche Einwilligung für Gesundheitsdaten",
+    "healthConsentDetail": "Nötig für Plan und Empfehlungen",
+    "marketing": "Angebote und Neuigkeiten",
+    "marketingDetail": "E-Mail und Mitteilungen",
+    "data": "Meine Daten",
+    "notice": "Datenschutzhinweis",
+    "export": "Meine Daten herunterladen",
+    "delete": "Mein Konto und meine Daten löschen",
+    "signOut": "Abmelden",
+    "withdraw": {
+      "title": "Möchtest du deine Einwilligung für Gesundheitsdaten widerrufen?",
+      "text": "Ohne sie können wir weder deinen Plan erstellen noch deinen Teller ansehen. Wenn du sie widerrufst, enden die Empfehlungen; deine Einträge werden nicht gelöscht.",
+      "confirm": "Einwilligung widerrufen",
+      "delete": "Mein Konto und meine Daten löschen",
+      "cancel": "Abbrechen"
+    },
+    "deleteDialog": {
+      "title": "Konto löschen?",
+      "text": "Dein Plan, deine Mahlzeiten und deine Tellerfotos werden endgültig gelöscht. Das lässt sich nicht rückgängig machen.",
+      "warning": "Das Löschen des Kontos beendet dein Abo nicht. Wenn du eins hast, kündige es zuerst.",
+      "subscription": "Zuerst das Abo kündigen",
+      "confirm": "Konto löschen",
+      "cancel": "Abbrechen"
+    },
+    "exportDialog": {
+      "title": "Deine Daten werden vorbereitet",
+      "text": "Wir schicken einen Link zu einer Datei mit deinem Plan, deinen Mahlzeiten und deinem Gewichtsverlauf an {{email}}.",
+      "ok": "OK",
+      "expires": "Der Link ist bis zum {{date}} gültig."
+    }
+  },
+  "notice": {
+    "title": "Datenschutzhinweis",
+    "controller": "Verantwortlicher",
+    "controllerText": "[VOR- UND NACHNAME], [ADRESSE], [KONTAKT-E-MAIL]",
+    "what": "Welche Daten verarbeiten wir?",
+    "whatText": "Deinen Namen und deine E-Mail-Adresse. Größe, Gewicht, Ziel und die Gesundheitszustände, die du angegeben hast. Deine Mahlzeiten und Tellerfotos. Wenn du es erlaubst, deine Schritt- und Trainingsdaten.",
+    "why": "Warum verarbeiten wir sie?",
+    "whyText": "Um einen Plan für dich zu erstellen, Portionen zu empfehlen und dein Wochenmenü zusammenzustellen.",
+    "rights": "Deine Rechte",
+    "rightsText": "Du kannst deine Daten einsehen, berichtigen, herunterladen und löschen. Deine Einwilligung kannst du jederzeit widerrufen.",
+    "full": "[VON EINEM ANWALT GEPRÜFTER VOLLSTÄNDIGER DATENSCHUTZHINWEIS FOLGT HIER]",
+    "manage": "Einwilligungen verwalten"
+  },
+  "support": {
+    "title": "Hilfe und Support",
+    "subtitle": "Schreib uns, wir antworten innerhalb von [ANTWORTZEIT] per E-Mail.",
+    "label": "Dein Anliegen",
+    "placeholder": "Z. B. Ich habe bezahlt, kann aber keinen Teller fotografieren",
+    "subscription": "Abo, Zahlung und Erstattung",
+    "dietitian": "Eine Ernährungsfrage? Frag deinen Ernährungsberater",
+    "send": "Senden",
+    "sent": "Deine Nachricht wurde gesendet",
+    "cantSignIn": "Ich kann mich nicht anmelden"
+  },
+  "imperial": {
+    "weightNow": "Du wiegst gerade {{weight}}.",
+    "lose": "<hl>{{weight}}</hl> abnehmen beginnt mit einem Plan",
+    "gain": "<hl>{{weight}}</hl> zunehmen beginnt mit einem Plan",
+    "near": "Der Unterschied ist kleiner als {{weight}}, deshalb erstellen wir einen Plan, der dein Gewicht hält.",
+    "tooLow": "Bei diesem Gewicht wäre dein Body-Mass-Index {{bmi}}; er sollte mindestens {{low}} sein. Bei deiner Größe ist das niedrigste Ziel {{min}}.",
+    "ways1": "Du wiegst {{from}}, dein Ziel ist {{to}}. Es gibt einen Weg dorthin.",
+    "ways2": "Du wiegst {{from}}, dein Ziel ist {{to}}. Es gibt zwei Wege dorthin.",
+    "ways3": "Du wiegst {{from}}, dein Ziel ist {{to}}. Es gibt drei Wege dorthin.",
+    "perDay": "{{kcal}} kcal am Tag · etwa {{weight}} pro Woche",
+    "decreaseLb": "1 lb weniger",
+    "increaseLb": "1 lb mehr",
+    "decreaseInch": "1 Zoll weniger",
+    "increaseInch": "1 Zoll mehr"
+  }
+}

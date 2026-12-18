@@ -7,9 +7,9 @@
     "title": "İlerleme",
     "current": "Şu anki kilon",
     "weighIn": "Tartıl",
-    "lost": "{{kg}} kg verdin",
-    "gained": "{{kg}} kg aldın",
-    "target": "Hedef {{target}} kg · {{left}} kg kaldı",
+    "lost": "{{kg}} verdin",
+    "gained": "{{kg}} aldın",
+    "target": "Hedef {{target}} · {{left}} kaldı",
     "progressBar": "Hedefe giden yolun yüzde {{percent}} kadarı",
     "chart": {
       "title": "Kilo takibi",
@@ -18,8 +18,8 @@
       "down": "{{days}} günde kilo {{from}} {{to}} indi. Plan çizgisi aynı gün için {{plan}} gösteriyor.",
       "up": "{{days}} günde kilo {{from}} {{to}} çıktı. Plan çizgisi aynı gün için {{plan}} gösteriyor."
     },
-    "ahead": "Plana göre <hl>{{kg}} kg öndesin</hl>.",
-    "behind": "Plana göre <hl>{{kg}} kg geridesin</hl>.",
+    "ahead": "Plana göre <hl>{{kg}} öndesin</hl>.",
+    "behind": "Plana göre <hl>{{kg}} geridesin</hl>.",
     "onPlan": "Plana göre <hl>tam yoldasın</hl>.",
     "streak": "Seri ve rozetler",
     "days": {
@@ -34,8 +34,10 @@
     "label": "Kilo",
     "decrease": "0,1 kg azalt",
     "increase": "0,1 kg artır",
-    "less": "Geçen haftadan {{kg}} kg az",
-    "more": "Geçen haftadan {{kg}} kg fazla",
+    "decreaseLb": "0,2 lb azalt",
+    "increaseLb": "0,2 lb artır",
+    "less": "Geçen haftadan {{kg}} az",
+    "more": "Geçen haftadan {{kg}} fazla",
     "same": "Geçen haftayla aynı",
     "ahead": "İki haftadır planın önündesin. Nasıl devam edelim?",
     "ask": "Nasıl devam edelim?",
@@ -48,11 +50,11 @@
     "option": "{{kcal}} kcal · varış {{date}}",
     "save": "Kaydet",
     "confirm": {
-      "title": "{{kg}} kg doğru mu?",
-      "lessWeek": "Geçen haftaki tartından {{kg}} kg az. Yanlış yazdıysan düzelt.",
-      "moreWeek": "Geçen haftaki tartından {{kg}} kg fazla. Yanlış yazdıysan düzelt.",
-      "lessLast": "Son tartından {{kg}} kg az. Yanlış yazdıysan düzelt.",
-      "moreLast": "Son tartından {{kg}} kg fazla. Yanlış yazdıysan düzelt.",
+      "title": "{{kg}} doğru mu?",
+      "lessWeek": "Geçen haftaki tartından {{kg}} az. Yanlış yazdıysan düzelt.",
+      "moreWeek": "Geçen haftaki tartından {{kg}} fazla. Yanlış yazdıysan düzelt.",
+      "lessLast": "Son tartından {{kg}} az. Yanlış yazdıysan düzelt.",
+      "moreLast": "Son tartından {{kg}} fazla. Yanlış yazdıysan düzelt.",
       "fix": "Düzelt",
       "save": "Doğru, kaydet"
     },
@@ -63,9 +65,9 @@
   },
   "target": {
     "badge": "Hedefine ulaştın",
-    "lost": "{{kg}} kg! <hl>{{change}} kg</hl> verdin",
-    "gained": "{{kg}} kg! <hl>{{change}} kg</hl> aldın",
-    "started": "{{date}} {{kg}} kg ile başladın, {{days}} günde hedefine ulaştın.",
+    "lost": "{{kg}}! <hl>{{change}}</hl> verdin",
+    "gained": "{{kg}}! <hl>{{change}}</hl> aldın",
+    "started": "{{date}} {{kg}} ile başladın, {{days}} günde hedefine ulaştın.",
     "newTarget": "Yeni günlük hedefin",
     "kcal": "kcal",
     "grams": "{{value}} g",
@@ -145,7 +147,7 @@
     "deleteHint": "Silmek için dokun",
     "delete": {
       "title": "Bu tartı silinsin mi?",
-      "message": "{{date}} · {{kg}} kg kaydı silinecek. Grafiğin ve ilerlemen buna göre güncellenir.",
+      "message": "{{date}} · {{kg}} kaydı silinecek. Grafiğin ve ilerlemen buna göre güncellenir.",
       "confirm": "Sil",
       "cancel": "Vazgeç"
     }

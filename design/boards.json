@@ -1222,6 +1222,16 @@
    "h": 844,
    "route": "app/food/voice.tsx (typing, after an error)",
    "story": "US6"
+  },
+  {
+   "no": "123",
+   "file": "BugunAbonelikBitti",
+   "title": "Today, trial or subscription ended",
+   "row": 9,
+   "w": 390,
+   "h": 844,
+   "route": "app/(tabs)/index.tsx (no trial or subscription; one has run before)",
+   "story": "US7"
   }
  ]
 }

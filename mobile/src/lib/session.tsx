@@ -1,7 +1,9 @@
 import type { Session } from '@supabase/supabase-js';
-import { getCalendars, useCalendars } from 'expo-localization';
+import { getCalendars, getLocales, useCalendars } from 'expo-localization';
 import { createContext, use, useEffect, useState, type ReactNode } from 'react';
 
+import { appLanguage } from './format';
+import { changeLanguage } from './i18n';
 import { supabase } from './supabase';
 
 type SessionState = {
@@ -45,24 +47,28 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     // stored session here if that matters before the offline screen (board 83) is built.
     const { data } = supabase.auth.onAuthStateChange((_event, next) => {
       setSession(next);
-      if (!next) setBooted(true); // signed out: nothing else to wait for
+      if (next) return;
+      void changeLanguage(appLanguage(null, getLocales()[0]?.languageCode)); // signed out: the phone's language
+      setBooted(true); // nothing else to wait for
     });
     return () => data.subscription.unsubscribe();
   }, []);
 
   // Read outside the auth callback: the client must not wait on itself inside it. The time zone is
-  // followed before the app opens, so the first screens already count days by the phone's zone.
+  // followed, and the profile's language applied, before the app opens, so the first screens
+  // already count days by the phone's zone and speak the language chosen on board 60.
   useEffect(() => {
     if (!userId) return;
     let current = true;
     void supabase
       .from('profiles')
-      .select('timezone')
+      .select('timezone, language')
       .eq('id', userId)
       .maybeSingle()
-      .overrideTypes<{ timezone: string } | null, { merge: false }>()
+      .overrideTypes<{ timezone: string; language: string } | null, { merge: false }>()
       .then(async ({ data, error }) => {
         const timeZone = data ? await followPhone(userId, data.timezone, getCalendars()[0]?.timeZone) : null;
+        if (data) await changeLanguage(appLanguage(data.language, getLocales()[0]?.languageCode));
         if (!current) return;
         // ponytail: a failed read (no connection) counts as a saved plan, so a returning user is not
         // sent back to sign-up; a user without one meets the tabs' own error state until the next launch.
