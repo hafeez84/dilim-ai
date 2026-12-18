@@ -2,6 +2,7 @@
   "ios": {
     "NSCameraUsageDescription": "We need the camera so that we can recognise the food on your plate and suggest portions.",
     "NSMicrophoneUsageDescription": "We need the microphone so that we can write down the food you say. Your voice stays on your phone.",
-    "NSSpeechRecognitionUsageDescription": "Your phone's own speech recognition turns what you say into text. Your voice stays on your phone."
+    "NSSpeechRecognitionUsageDescription": "Your phone's own speech recognition turns what you say into text. Your voice stays on your phone.",
+    "NSLocationWhenInUseUsageDescription": "Your approximate location is used to set the theme and your water suggestion to the weather in your city."
   }
 }

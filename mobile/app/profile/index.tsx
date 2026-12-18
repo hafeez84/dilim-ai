@@ -117,11 +117,11 @@ function Profile({ data: { profile: p, account, streak }, back }: { data: Data; 
         </ListGroup>
 
         <ListGroup heading={t('sections.app')} cornerRadius={radius.panel}>
-          {/* Board 31 belongs to story 9 (T142), D33. */}
           <ListRow
             label={t('rows.theme')}
             value={p.theme === 'auto' ? t('values.themeAuto', { season: t(`values.seasons.${season(p.today)}`) }) : t(`values.themes.${p.theme}`)}
             height={ROW_HEIGHT_PROFILE}
+            onPress={go('/profile/theme')}
           />
           <ListRow label={t('rows.preferences')} value={t(`values.units.${p.units}`)} height={ROW_HEIGHT_PROFILE} onPress={go('/profile/preferences')} />
           <ListRow label={t('rows.language')} value={t(`languages.${p.language}`)} height={ROW_HEIGHT_PROFILE} onPress={go('/profile/language')} />

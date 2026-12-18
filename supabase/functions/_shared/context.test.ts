@@ -6,7 +6,7 @@
 
 import { assert, assertEquals, assertObjectMatch } from "@std/assert";
 import { ageOn, contextFrom, type ContextRows, type MealRow, summarize } from "./context.ts";
-import { macros, openSlots } from "./rules.ts";
+import { macros, openSlots, PARAMS } from "./rules.ts";
 
 const TIMES = { breakfast: "08:00", lunch: "13:00", snack: "16:30", dinner: "19:30" };
 const at = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3));
@@ -71,6 +71,17 @@ Deno.test("contextFrom: the context from rows, without the database", () => {
   assertEquals(context.today.next_meal, { slot: "dinner", time: "19:30", budget_kcal: 650 });
   assertEquals([context.today.eaten_kcal, context.today.left_kcal], [1280, 770]);
   assertEquals(context.today.water_ml, 0, "rows without water");
+  assertEquals(context.weather, null, "rows without weather");
+  // D74: a row fetched six hours ago is the weather; one older counts as none.
+  const snow = { temp_c: 2, condition: "snow" } as const;
+  const fetched = (at: string) =>
+    contextFrom({ ...rows, weather: { ...snow, fetched_at: at } }, "2026-12-28T19:34:00+03:00")
+      .weather;
+  assertEquals(PARAMS.weatherMaxAgeHours, 6);
+  assertEquals(fetched("2026-12-28T13:34:00+03:00"), snow, "six hours old");
+  assertEquals(fetched("2026-12-28T10:34:00Z"), snow, "the same moment in UTC");
+  assertEquals(fetched("2026-12-28T13:33:59+03:00"), null, "a second older");
+  assertEquals(fetched("2026-12-28T19:40:00+03:00"), snow, "fetched after the phone's clock");
   assertEquals(
     contextFrom({ ...rows, waterMl: 1250 }, "2026-12-28T19:34:00+03:00").today.water_ml,
     1250,
@@ -187,6 +198,7 @@ Deno.test("user context of the reference user on the story day, without identity
     assertEquals(context.my_foods, []);
     assertEquals(context.notes, []);
     assertEquals(context.last_7_days.under_eating, false);
+    assertEquals(context.weather, null, "no city chosen");
 
     // Active notes are in the context with their kind and key (FR-046), a deleted one is not.
     const { admin } = await import("../../tests/fixtures/reference.ts");
@@ -317,6 +329,20 @@ Deno.test("after a plan change at a weigh-in, the week and the day number carry 
       ahead_kg: 0,
     });
     assertEquals(before.plan.day, 12);
+  } finally {
+    await removeUser(email);
+  }
+});
+
+Deno.test("the weather of the user's city, as agent.md's context carries it (story 9)", async () => {
+  const { createReference, removeUser } = await import("../../tests/fixtures/reference.ts");
+  const { buildUserContext } = await import("./context.ts");
+  const email = `context-${crypto.randomUUID()}@example.com`;
+  try {
+    // İstanbul, 2° and snow on the story day (board 21: "2° karlı").
+    const id = await createReference(email, { weather: true });
+    const context = await buildUserContext(id, "2026-12-28T19:34:00+03:00");
+    assertEquals(context.weather, { temp_c: 2, condition: "snow" });
   } finally {
     await removeUser(email);
   }

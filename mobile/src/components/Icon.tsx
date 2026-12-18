@@ -38,8 +38,10 @@ const paths = {
   bowl: 'M3 11h18a9 9 0 0 1-18 0zM8 7c0-1.5 1-1.5 1-3M12 7c0-1.5 1-1.5 1-3M16 7c0-1.5 1-1.5 1-3',
   /** Streak pill (boards 21, 27). */
   flame: 'M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 1-9z',
-  /** Winter date line (board 21). */
+  /** The weather in Today's date line: snow (board 21), rain (28), clouds (30); sun is `sun`. */
   snowflake:'M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9',
+  cloudRain: 'M7 15a4 4 0 0 1 .5-8 5 5 0 0 1 9.6 1.3A3.5 3.5 0 0 1 17 15zM9 18l-1 3M13 18l-1 3M17 18l-1 3',
+  cloud: 'M7 18a4 4 0 0 1 .5-8 5 5 0 0 1 9.6 1.3A3.5 3.5 0 0 1 17 18z',
   /** Notices and the under-18 stop (boards 84, 86, 88). */
   info: 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 11v5M12 8h.01',
   /** No weight-loss plan (boards 85, 86). */
