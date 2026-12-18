@@ -143,6 +143,23 @@ the remainder.
 Reference: 2,050 → breakfast 480, lunch 620, snack 180, dinner 650, evening snack 120.
 Ramadan, 2,050 → iftar 900, evening snack 350, sahur 800.
 
+### The fasting day (Ramadan mode, D78 to D80)
+
+`RAMADAN_DAY` is the order of the day: sahur, iftar, evening snack; all three belong to the
+calendar day and add up to the target with the shares of `dayPlan(target, true)`.
+`ramadanMealTimes(times)` gives the meals' times: sahur at imsak − 45 minutes, iftar at the city's
+iftar time, the evening snack at iftar + 120 minutes. `chooseRamadanSlot(now, times, logged)`
+gives the slot of a new entry: sahur until imsak + 30 minutes (also when a sahur is logged), then
+iftar while it is not logged and the time is not later than iftar + 120 minutes, otherwise the
+evening snack. `openRamadanSlots(now, times, logged)` lists the slots still open, for
+`mealBudget(…, ramadan = true)`. With `times` null (no city, or a day outside the table) the
+stand-ins 05:30 and 18:30 choose slots and budgets; they are never shown and never schedule a
+reminder. `servedIn(menuSlots, slot, ramadan)`: sahur takes breakfast or lunch foods, iftar lunch
+or dinner foods and the extras of `PARAMS.ramadanIftarExtras` (dates), the evening snack snack or
+evening-snack foods.
+
+Reference: 2,050 kcal with an 800 kcal sahur logged → iftar budget 900.
+
 ### `mealBudget(targetKcal, eatenKcal, openSlots, slot) → kcal`
 
 `remaining = targetKcal − eatenKcal`. The budget of `slot` is
@@ -251,7 +268,9 @@ The Monday of the date's week (the date itself on a Monday). `weekly_menus.week_
 
 The inputs of `guarantee`, shared by the `guarantee-claim` action and the guarantee screen (D70).
 `dayLogs` turns the meals into days: a day counts as logged with two or more of breakfast, lunch,
-snack and dinner (the evening snack does not count; a slot logged twice counts once).
+snack and dinner (the evening snack does not count; a slot logged twice counts once). A day that
+has a sahur or an iftar is a fasting day and counts with two or more of sahur, iftar and the
+evening snack (D80).
 `guaranteeStart` picks the plan and the start weight of the guarantee period: the latest plan
 started on or before day 1 (on a shared start date the later one), otherwise the plan that starts
 first; the last weigh-in on or before day 1, otherwise that plan's start weight; null without a
