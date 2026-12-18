@@ -247,6 +247,17 @@ day 30 the claim stays open for 15 more days.
 The Monday of the date's week (the date itself on a Monday). `weekly_menus.week_start` and
 `weekly_reviews.week_start` are always this value; the app and every function take it from here.
 
+### `dayLogs(meals, kcalByDate) → DayLog[]` and `guaranteeStart(plans, weighIns, startedOn)`
+
+The inputs of `guarantee`, shared by the `guarantee-claim` action and the guarantee screen (D70).
+`dayLogs` turns the meals into days: a day counts as logged with two or more of breakfast, lunch,
+snack and dinner (the evening snack does not count; a slot logged twice counts once).
+`guaranteeStart` picks the plan and the start weight of the guarantee period: the latest plan
+started on or before day 1 (on a shared start date the later one), otherwise the plan that starts
+first; the last weigh-in on or before day 1, otherwise that plan's start weight; null without a
+plan. The status is then `guarantee({ deficitKcal }, startedOn, startKg10, dayLogs(meals, …),
+weighIns, today)`.
+
 ### `streak(loggedDates, today) → days`
 
 Consecutive days with at least one logged meal, ending today if today has a meal, otherwise
