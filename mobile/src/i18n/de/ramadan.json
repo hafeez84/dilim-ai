@@ -1,0 +1,37 @@
+{
+  "title": "Ramadan-Modus",
+  "fasting": "Ich faste",
+  "fastingNote": "Deine Mahlzeiten richten sich nach Iftar und Sahur",
+  "city": "Stadt",
+  "cityPick": "Wähl deine Stadt",
+  "cityNote": "Die Iftar- und Imsak-Zeiten werden jeden Tag automatisch für deine Stadt aktualisiert.",
+  "todayTimes": "Heute: Imsak {{imsak}}, Iftar {{iftar}}.",
+  "noTimes": "Die heutigen Imsak- und Iftar-Zeiten für diese Stadt gibt es noch nicht. Sobald sie da sind, starten auch die Erinnerungen.",
+  "split": "So teilen sich deine {{kcal}} kcal am Tag auf",
+  "rows": {
+    "iftar": { "name": "Iftar", "note": "Suppe, Hauptgericht, Salat" },
+    "evening_snack": { "name": "Snack", "note": "2 Stunden nach dem Iftar" },
+    "sahur": { "name": "Sahur", "note": "Sättigend und eiweißreich" }
+  },
+  "kcal": "{{value}} kcal",
+  "save": "Speichern",
+  "close": "Schließen",
+  "slots": { "evening_snack": "Snack" },
+  "next": {
+    "sahur": "Zeit für Sahur",
+    "iftar": "Zeit für Iftar",
+    "evening_snack": "Zeit für einen Snack"
+  },
+  "notification": {
+    "pre_meal": {
+      "sahur": "In {{minutes}} Minuten ist Sahur. Denk daran, deinen Teller vor dem Essen zu fotografieren.",
+      "iftar": "In {{minutes}} Minuten ist Iftar. Denk daran, deinen Teller vor dem Essen zu fotografieren.",
+      "evening_snack": "In {{minutes}} Minuten ist Zeit für deinen Snack. Denk daran, deinen Teller vor dem Essen zu fotografieren."
+    },
+    "missed_meal": {
+      "sahur": "Hattest du schon Sahur? Dann trag es jetzt ein, damit dein Tag stimmt.",
+      "iftar": "Hattest du schon Iftar? Dann trag es jetzt ein, damit dein Tag stimmt.",
+      "evening_snack": "Hattest du schon deinen Snack? Dann trag ihn jetzt ein, damit dein Tag stimmt."
+    }
+  }
+}

@@ -4,8 +4,9 @@
 //
 //   deno test -A _shared/context.test.ts
 
-import { assert, assertEquals, assertObjectMatch } from "@std/assert";
+import { assert, assertEquals, assertObjectMatch, assertThrows } from "@std/assert";
 import { ageOn, contextFrom, type ContextRows, type MealRow, summarize } from "./context.ts";
+import { HttpError } from "./guard.ts";
 import { macros, openSlots, PARAMS } from "./rules.ts";
 
 const TIMES = { breakfast: "08:00", lunch: "13:00", snack: "16:30", dinner: "19:30" };
@@ -96,6 +97,99 @@ Deno.test("contextFrom: the context from rows, without the database", () => {
     budget_kcal: 120,
   });
   assertEquals(ageOn("1996-03-14", "2026-03-13"), 29);
+});
+
+Deno.test("contextFrom in Ramadan mode: the fasting day's meal, time and budget (D78)", () => {
+  const grams = macros(2050, 80);
+  const meal = (local_date: string, slot: MealRow["slot"], kcal: number) => ({
+    local_date,
+    slot,
+    title: slot,
+    budget_kcal: null,
+    advised_kcal: null,
+    ate_as_advised: true,
+    meal_items: [{ kcal, eaten_fraction: 1 }],
+  });
+  const rows: ContextRows = {
+    profile: {
+      sex: "male",
+      birth_date: "1996-03-14",
+      height_cm: 178,
+      workouts: "0-2",
+      goal: "lose",
+      target_weight_kg: 80,
+      health_conditions: [],
+      obstacles: [],
+      exclusions: [],
+      meal_times: TIMES,
+      language: "tr",
+      ramadan_mode: true,
+      tone: "gentle",
+    },
+    plans: [{
+      active: true,
+      start_date: "2026-12-17",
+      start_weight_kg: 92,
+      deficit_kcal: 550,
+      target_kcal: 2050,
+      target_date: "2027-06-03",
+      protein_g: grams.protein,
+      carbs_g: grams.carbs,
+      fat_g: grams.fat,
+    }],
+    weighIns: [],
+    meals: [meal("2027-02-14", "iftar", 900), meal("2027-02-15", "sahur", 800)],
+    totals: [
+      { local_date: "2027-02-14", kcal: 900, protein_g: 40, carbs_g: 90, fat_g: 30 },
+      { local_date: "2027-02-15", kcal: 800, protein_g: 40, carbs_g: 80, fat_g: 30 },
+    ],
+    dayTarget: 2050,
+    ownFoods: [],
+    explained: [],
+    notes: [],
+    // test values, not the official times
+    ramadanTimes: { imsak: "06:14:00", iftar: "18:16:00" },
+  };
+  const at = (time: string, r: ContextRows = rows, slot: MealRow["slot"] | null = null) =>
+    contextFrom(r, `2027-02-15T${time}:00+03:00`, slot);
+  assertEquals(at("18:20").profile.ramadan, true);
+  // the spec's split (US10): after an 800 kcal sahur, iftar gets its 900
+  assertEquals(at("18:20").today.next_meal, { slot: "iftar", time: "18:16", budget_kcal: 900 });
+  assertEquals(at("11:00").today.next_meal.slot, "iftar", "not fasting today: daytime is iftar");
+  const fresh = { ...rows, meals: [], totals: [] };
+  assertEquals(at("04:50", fresh).today.next_meal, {
+    slot: "sahur",
+    time: "05:29", // imsak − 45
+    budget_kcal: 800,
+  });
+  const iftarDone = {
+    ...rows,
+    meals: [...rows.meals, meal("2027-02-15", "iftar", 900)],
+    totals: [rows.totals[0]!, { ...rows.totals[1]!, kcal: 1700 }],
+  };
+  assertEquals(at("21:00", iftarDone).today.next_meal, {
+    slot: "evening_snack",
+    time: "20:16", // iftar + 120
+    budget_kcal: 350,
+  });
+  // iftar missed: the snack takes what is left, up to 1.5 × its 350 (D53)
+  assertEquals(at("21:00").today.next_meal.budget_kcal, 530);
+  // No times (no city, a day outside the table): the stand-ins choose, no time is told.
+  assertEquals(at("18:20", { ...rows, ramadanTimes: null }).today.next_meal, {
+    slot: "iftar",
+    time: null,
+    budget_kcal: 900,
+  });
+  assertEquals(at("18:20", { ...rows, ramadanTimes: undefined }).today.next_meal.time, null);
+  // A slot of the other day plan is refused.
+  assertThrows(() => at("18:20", rows, "dinner"), HttpError, "not a meal of the Ramadan day");
+  const normal = { ...rows, profile: { ...rows.profile, ramadan_mode: false } };
+  assertThrows(() => at("18:20", normal, "iftar"), HttpError, "not a meal of the normal day");
+  // The seven days before are fasting days: three planned meals each (rules.md adherence), and
+  // yesterday's iftar was on plan.
+  assertObjectMatch(at("18:20").last_7_days, { logged_days: 1, on_plan: 1, planned: 21 });
+  // A day with an iftar or a sahur is a fasting day also after the mode is switched off.
+  assertObjectMatch(at("18:20", normal).last_7_days, { on_plan: 1, planned: 6 * 4 + 3 });
 });
 
 Deno.test("summarize: today's meals still to come are not planned yet (finding 6)", () => {

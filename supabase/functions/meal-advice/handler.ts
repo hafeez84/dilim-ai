@@ -33,9 +33,9 @@ import {
   validateAdvice,
 } from "../_shared/rules.ts";
 import {
-  DaySlot,
   FoodCategory,
   LabelReading,
+  MealSlot,
   PlateAnalysis,
   TextAnalysis,
 } from "../_shared/schemas.ts";
@@ -52,7 +52,9 @@ import {
 const MAX_IMAGE_BASE64 = 7_000_000;
 
 const Common = {
-  slot: DaySlot.nullable().default(null), // null: chosen from local_time (FR-030)
+  // null: chosen from local_time (FR-030; D78 in Ramadan mode). A slot of the other day plan (iftar
+  // for a normal day, breakfast for a fasting one) is refused by buildUserContext: 400 invalid.
+  slot: MealSlot.nullable().default(null),
   local_time: z.iso.datetime({ offset: true }),
 };
 
@@ -206,7 +208,7 @@ function respond(
 
   return {
     slot,
-    title: slotTitle(slot, context.now.language),
+    title: slotTitle(slot, context.now.language, context.profile.ramadan),
     budget_kcal: budget,
     plate_kcal: kept.reduce((total, k) => total + k.nutrition.kcal, 0),
     advised_kcal: Math.round(advised),
@@ -381,8 +383,9 @@ export function createHandler(
         }, clientFor(req, "text"));
         const { kept, dropped } = resolve(analysis.items, index, language);
         if (kept.length === 0) throw new HttpError("unreadable", "no food in the words");
-        // D60: the request's slot, else the meal the words name, else the clock's.
-        if (body.slot === null && analysis.slot !== null) {
+        // D60: the request's slot, else the meal the words name, else the clock's. The words can
+        // name only the normal day's meals (TextAnalysis), so in Ramadan mode the clock decides.
+        if (body.slot === null && analysis.slot !== null && !context.profile.ramadan) {
           if (analysis.slot !== context.today.next_meal.slot) {
             context = await buildUserContext(userId, body.local_time, analysis.slot);
           }

@@ -7,7 +7,7 @@
 // reads the rows and the reply and writes what passes.
 
 import { type Food, inRange, nameIn, scaled } from "./foods.ts";
-import { type MealSlot, PARAMS, roundTo } from "./rules.ts";
+import { type MealSlot, PARAMS, roundTo, servedIn } from "./rules.ts";
 import type { Exclusion as ExclusionSchema, WeekMenu } from "./schemas.ts";
 import { type Language, usableExplanation } from "./templates.ts";
 
@@ -87,6 +87,9 @@ export interface MenuRequest {
   /** The user has the health condition heart_kidney: a day's protein also has an upper limit
    * (D62). */
   heartKidney?: boolean;
+  /** Ramadan mode (D78): the days are sahur, iftar and the evening snack, and a food is served at
+   * them by rules.ts servedIn. */
+  ramadan?: boolean;
 }
 
 /** What a day of the menu must reach: the plan's target, or on a day partly eaten outside the
@@ -251,10 +254,8 @@ function itemProblems(
   const food = item.food_id === null ? undefined : foods.get(item.food_id);
   const problems: string[] = [];
   if (!inRange(item.grams, item.kcal)) problems.push(`${where} has an impossible amount`);
-  // The Ramadan slots arrive with story 10; the list names only the slots of the normal day.
-  if (
-    food && !food.menu_slots.includes(meal.slot) && meal.slot !== "iftar" && meal.slot !== "sahur"
-  ) {
+  // The list names only the normal day's slots; on a fasting day servedIn maps them (D78).
+  if (food && !servedIn(food.menu_slots, meal.slot, req.ramadan ?? false)) {
     problems.push(`${where} is not served at ${meal.slot} (food list, slots)`);
   }
   for (const exclusion of req.exclusions) {

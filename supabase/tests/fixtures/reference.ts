@@ -8,7 +8,9 @@
 // menu of 28 December to 3 January of boards 32 and 33. On request (`subscription`) another
 // subscription state than the trial, and (`guarantee`) a result guarantee period that reaches
 // day 30 today, in one of its states (boards 112 to 115). On request (`weather`) the city
-// İstanbul with 2° and snow in weather_cache (board 21). Written into the local stack with the
+// İstanbul with 2° and snow in weather_cache (board 21). On request (`ramadan`) Ramadan mode on a
+// day inside Ramadan 2027 (D78): the city İstanbul, test rows of ramadan_times for that week, and
+// a sahur logged on RAMADAN_DATE. Written into the local stack with the
 // service role; every plan number and meal budget comes from rules.ts, every menu item's
 // nutrition from the food list.
 //
@@ -36,6 +38,7 @@ import {
   PARAMS,
   type PlannedMeal,
   type Profile,
+  RAMADAN_DAY,
 } from "../../functions/_shared/rules.ts";
 
 const NEEDED = ["SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY"];
@@ -376,12 +379,13 @@ const DAY_SLOTS: readonly MealSlot[] = ["breakfast", "lunch", "snack", "dinner",
 
 /** A day's meals, each with the budget rules.ts gives it at the time and, when it does not fit,
  * fitPlate's advice. */
-function planDay(meals: readonly Meal[], targetKcal: number) {
+function planDay(meals: readonly Meal[], targetKcal: number, ramadan = false) {
   let eaten = 0;
+  const slots = ramadan ? RAMADAN_DAY : DAY_SLOTS;
   return meals.map((meal) => {
     const kcal = meal.items.reduce((sum, i) => sum + i.kcal, 0);
-    const open = DAY_SLOTS.slice(DAY_SLOTS.indexOf(meal.slot));
-    const budget = mealBudget(targetKcal, eaten, open, meal.slot);
+    const open = slots.slice(slots.indexOf(meal.slot));
+    const budget = mealBudget(targetKcal, eaten, open, meal.slot, ramadan);
     const fit = kcal > budget ? fitPlate(meal.items, budget) : null;
     eaten += kcal;
     return { meal, kcal, budget, fit, advisedKcal: fit ? Math.round(fit.advisedKcal) : kcal };
@@ -867,8 +871,14 @@ export async function removeUser(email: string): Promise<void> {
 
 /** Writes the meals of a day, each with the budget rules.ts gives it at the time. A meal within
  * its budget was eaten as advised; one over it got fitPlate's advice and was eaten whole anyway. */
-async function insertDay(userId: string, date: string, meals: readonly Meal[], targetKcal: number) {
-  for (const { meal, budget, fit, advisedKcal } of planDay(meals, targetKcal)) {
+async function insertDay(
+  userId: string,
+  date: string,
+  meals: readonly Meal[],
+  targetKcal: number,
+  ramadan = false,
+) {
+  for (const { meal, budget, fit, advisedKcal } of planDay(meals, targetKcal, ramadan)) {
     const { data, error } = await admin.from("meals").insert({
       user_id: userId,
       local_date: date,
@@ -900,6 +910,38 @@ async function insertDay(userId: string, date: string, meals: readonly Meal[], t
  * weather-refresh gives the same (weather-refresh.test.ts checks it). */
 export const STORY_WEATHER = { temp_c: 2, high_c: 4, condition: "snow" } as const;
 
+/** The `ramadan` option's day: Monday 15 February 2027, inside Ramadan 2027 (8 February to 8 March
+ * by Diyanet's calendar as the press reported it; not read at the source, T144). */
+export const RAMADAN_DATE = "2027-02-15";
+
+const hhmm = (minutes: number) =>
+  `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+
+/** İstanbul's ramadan_times rows for the week of RAMADAN_DATE. TEST VALUES, NOT DIYANET'S TIMES
+ * (the official table is not loaded, T144): imsak 06:14 a minute earlier each day, iftar 18:16 a
+ * minute later. Tests read these, never the seed, so they do not depend on it. */
+export const RAMADAN_TIMES = [0, 1, 2, 3, 4, 5, 6].map((i) => ({
+  city: "İstanbul",
+  day: addDays(RAMADAN_DATE, i),
+  imsak: hhmm(6 * 60 + 14 - i),
+  iftar: hhmm(18 * 60 + 16 + i),
+}));
+
+/** The sahur of RAMADAN_DATE at 05:10, 800 kcal (its budget, dayPlan(2050, true)), so that iftar's
+ * budget is 900 (spec US10). The model's estimates, without a match in the food list. */
+export const RAMADAN_SAHUR: Meal = meal(
+  "sahur",
+  "05:10",
+  "Menemen, peynir, zeytin, hurma",
+  STORY_DAY.meals[0].items[0], // menemen
+  STORY_DAY.meals[0].items[1], // beyaz peynir
+  H.yumurta.items[3]!, // tam buğday ekmeği, 2 dilim
+  H.yumurta.items[2]!, // zeytin
+  STORY_DAY.meals[2].items[0], // yoğurt
+  STORY_DAY.meals[2].items[1], // ceviz
+  item("Hurma", "3 adet", 28, "fruit", 80, 0.7, 21, 0.1, 2, 18, 1),
+);
+
 export interface ReferenceOptions {
   /** The three meals, the water, the walk and the steps of the story day (default true); false for
    * a user who has logged nothing yet. */
@@ -928,6 +970,11 @@ export interface ReferenceOptions {
   /** The city İstanbul with its weather on the story day, STORY_WEATHER (default false: no
    * city). weather_cache is shared, so this writes İstanbul's row for every user of the stack. */
   weather?: boolean;
+  /** Ramadan mode on a day inside Ramadan 2027 (default false): ramadan_mode on, the city
+   * İstanbul, RAMADAN_TIMES upserted into ramadan_times (shared like weather_cache: they replace
+   * İstanbul's rows of that week for every user of the stack until a db reset), and RAMADAN_SAHUR
+   * on RAMADAN_DATE. */
+  ramadan?: boolean;
 }
 
 export type SubscriptionState = "none" | "trial" | "active" | "cancelled" | "expired" | "grace";
@@ -1010,6 +1057,7 @@ export async function createReference(
     guarantee,
     subscription = guarantee ? "active" : "trial",
     weather = false,
+    ramadan = false,
   }: ReferenceOptions = {},
 ): Promise<string> {
   if (review && !history) throw new Error("the review option needs the history option");
@@ -1020,7 +1068,18 @@ export async function createReference(
   const created = await admin.auth.admin.createUser({ email, email_confirm: true });
   if (created.error) throw created.error;
   const id = created.data.user.id;
-  await insert("profiles", { id, ...REFERENCE.profile, ...(weather ? { city: "İstanbul" } : {}) });
+  await insert("profiles", {
+    id,
+    ...REFERENCE.profile,
+    ...(weather || ramadan ? { city: "İstanbul" } : {}),
+    ...(ramadan ? { ramadan_mode: true } : {}),
+  });
+  if (ramadan) {
+    const { error } = await admin.from("ramadan_times").upsert(RAMADAN_TIMES, {
+      onConflict: "city,day",
+    });
+    if (error) throw error;
+  }
   if (weather) {
     // Fetched at 19:00 on the story day: fresh at its dinner (D74) and ahead of the real clock
     // before it; the next weather-refresh run replaces it.
@@ -1093,6 +1152,7 @@ export async function createReference(
     await insert("weekly_reviews", { user_id: id, ...referenceReview(plan.target_kcal) });
   }
   if (menu) await insertMenu(id, plan.target_kcal);
+  if (ramadan) await insertDay(id, RAMADAN_DATE, [RAMADAN_SAHUR], plan.target_kcal, true);
   return id;
 }
 
@@ -1118,7 +1178,7 @@ export async function signIn(email: string): Promise<string> {
 // From the command line, with options as `--name=value` (or `--name` for true):
 //   deno run -A supabase/tests/fixtures/reference.ts --email=deniz-a@example.com \
 //     --subscription=grace --guarantee=claimable --history --review --menu --storyDay=false \
-//     --weather
+//     --weather --ramadan
 if (import.meta.main) {
   const args = Object.fromEntries(Deno.args.map((arg) => {
     const [name = "", value = "true"] = arg.replace(/^--/, "").split("=");

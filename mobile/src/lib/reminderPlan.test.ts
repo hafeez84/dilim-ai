@@ -1,6 +1,7 @@
 // Run from the project root: deno test -A mobile/src/
 import { deepEqual, equal, ok } from 'node:assert/strict';
 
+import { ramadanMealTimes } from '../../../supabase/functions/_shared/rules.ts';
 import { DEFAULT_MEAL_TIMES, reminderPlan, shiftTime, type Reminders } from './reminderPlan.ts';
 
 const allOn: Reminders = { pre_meal: true, missed_meal: true, weigh_in: true, evening: true, water: true };
@@ -95,4 +96,82 @@ Deno.test('everything on stays under the 64 pending notifications iOS keeps', ()
   const plan = reminderPlan({ ...base, now: '00:00', loggedToday: [], reminders: allOn });
   ok(plan.length <= 64, `${plan.length} reminders`);
   equal(new Set(plan.map((r) => r.id)).size, plan.length, 'identifiers are unique');
+});
+
+// Ramadan mode (FR-110, D78): a day in the second half of Ramadan 2027, development times for
+// İstanbul that move a minute a day, and one day the table does not have.
+const RAMADAN_TODAY = '2027-02-20';
+const fastOn = (day: number) => ({ imsak: shiftTime('06:10', -day).time, iftar: shiftTime('18:40', day).time });
+const ramadanDays = Array.from({ length: 7 }, (_, day) => {
+  const date = new Date(Date.UTC(2027, 1, 20 + day)).toISOString().slice(0, 10);
+  return { date, times: day === 6 ? null : ramadanMealTimes(fastOn(day)) };
+});
+const ramadan = { ...base, today: RAMADAN_TODAY, now: '12:00', loggedToday: ['sahur'], ramadan: ramadanDays };
+
+Deno.test('Ramadan: 15 minutes before sahur, iftar and the evening snack, each day at that day\'s time', () => {
+  const plan = reminderPlan({ ...ramadan, reminders: { ...allOff, pre_meal: true } });
+  // Today: sahur is logged and past; iftar 18:40 and the evening snack 20:40 are still to come.
+  deepEqual(
+    plan.slice(0, 2).map((r) => [r.id, r.slot, r.trigger]),
+    [
+      ['pre_meal:iftar:2027-02-20', 'iftar', { repeat: 'once', date: '2027-02-20', time: '18:25' }],
+      ['pre_meal:evening_snack:2027-02-20', 'evening_snack', { repeat: 'once', date: '2027-02-20', time: '20:25' }],
+    ],
+  );
+  // Tomorrow: imsak 06:09, so sahur at 05:24 and its reminder at imsak − 60; iftar 18:41.
+  deepEqual(
+    plan.slice(2, 5).map((r) => [r.id, r.trigger]),
+    [
+      ['pre_meal:sahur:2027-02-21', { repeat: 'once', date: '2027-02-21', time: '05:09' }],
+      ['pre_meal:iftar:2027-02-21', { repeat: 'once', date: '2027-02-21', time: '18:26' }],
+      ['pre_meal:evening_snack:2027-02-21', { repeat: 'once', date: '2027-02-21', time: '20:26' }],
+    ],
+  );
+  // The last day has no times in the table: nothing is scheduled for it (D78, amended).
+  equal(plan.length, 2 + 5 * 3);
+  ok(!plan.some((r) => r.id.endsWith(':2027-02-26')));
+});
+
+Deno.test('Ramadan: missed-meal questions 30 minutes after sahur, iftar and the evening snack; a logged meal is not asked about', () => {
+  const plan = reminderPlan({ ...ramadan, reminders: { ...allOff, missed_meal: true } });
+  deepEqual(
+    plan.slice(0, 2).map((r) => [r.id, r.trigger]),
+    [
+      ['missed_meal:iftar:2027-02-20', { repeat: 'once', date: '2027-02-20', time: '19:10' }],
+      ['missed_meal:evening_snack:2027-02-20', { repeat: 'once', date: '2027-02-20', time: '21:10' }],
+    ],
+  );
+  deepEqual(plan[2]?.trigger, { repeat: 'once', date: '2027-02-21', time: '05:54' }); // sahur 05:24 + 30, before imsak 06:09
+  ok(!plan.some((r) => r.id === 'missed_meal:sahur:2027-02-20'), 'today\'s sahur is logged');
+  const afterIftar = reminderPlan({ ...ramadan, loggedToday: ['sahur', 'iftar'], reminders: { ...allOff, missed_meal: true } });
+  ok(!afterIftar.some((r) => r.id === 'missed_meal:iftar:2027-02-20'));
+});
+
+Deno.test('Ramadan: no meal or water reminder between imsak and iftar; water only after iftar; weigh-in and the evening summary stay', () => {
+  const plan = reminderPlan({ ...ramadan, now: '00:00', loggedToday: [], reminders: allOn });
+  ok(!plan.some((r) => ['breakfast', 'lunch', 'snack', 'dinner'].includes(r.slot ?? '')), 'no daytime meal');
+  const fastOf = (date: string) => fastOn(ramadanDays.findIndex((d) => d.date === date));
+  for (const r of plan.filter((r) => r.kind === 'pre_meal' || r.kind === 'missed_meal' || r.kind === 'water')) {
+    const { imsak, iftar } = fastOf(r.trigger.repeat === 'once' ? r.trigger.date : RAMADAN_TODAY);
+    const t = r.trigger.time;
+    // D78 puts iftar's own reminder 15 minutes before it; nothing else falls in the fast.
+    ok(t < imsak || t >= iftar || r.id.startsWith('pre_meal:iftar:'), `${r.id} at ${t} falls in the fast`);
+  }
+  // Water every two hours from today's iftar, not after 23:00.
+  deepEqual(plan.filter((r) => r.kind === 'water').map((r) => [r.id, r.trigger]), [
+    ['water:20:40', { repeat: 'daily', time: '20:40' }],
+    ['water:22:40', { repeat: 'daily', time: '22:40' }],
+  ]);
+  ok(plan.some((r) => r.id === 'weigh_in') && plan.some((r) => r.id === 'evening'));
+  ok(plan.length <= 64, `${plan.length} reminders`);
+  equal(new Set(plan.map((r) => r.id)).size, plan.length, 'identifiers are unique');
+});
+
+Deno.test('Ramadan without the city\'s times: no meal or water reminder at all, only the weigh-in and the evening summary', () => {
+  const days = ramadanDays.map((d) => ({ ...d, times: null }));
+  deepEqual(reminderPlan({ ...ramadan, ramadan: days, reminders: allOn }).map((r) => r.id), ['weigh_in', 'evening']);
+});
+
+Deno.test('out of Ramadan mode nothing changes', () => {
+  deepEqual(reminderPlan({ ...base, reminders: allOn }), reminderPlan({ ...base, reminders: allOn, ramadan: undefined }));
 });

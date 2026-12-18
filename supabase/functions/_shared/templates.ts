@@ -5,6 +5,7 @@
 // pre-meal message, missed-meal question, evening summary, the nudge; boards 25 and 26). Every
 // number comes from the caller, which takes it from rules.ts or stored rows.
 
+import type { MealSlot } from "./rules.ts";
 import type { DaySlot } from "./schemas.ts";
 
 export const LANGUAGES = ["tr", "en", "de"] as const;
@@ -25,7 +26,7 @@ interface Numbers {
 }
 
 interface Texts {
-  slots: Record<DaySlot, string>;
+  slots: Record<MealSlot, string>;
   headline: Record<"eat_all" | "eat_part", string>;
   /** Labels of the action sentence, "Bırak: Lavaş; yarısını ye: Bulgur pilavı". */
   leave: string;
@@ -46,6 +47,8 @@ const TEXTS: Record<Language, Texts> = {
       snack: "Ara öğün",
       dinner: "Akşam yemeği",
       evening_snack: "Gece ara öğünü",
+      iftar: "İftar",
+      sahur: "Sahur",
     },
     headline: { eat_all: "Hepsini yiyebilirsin", eat_part: "Hepsini bitirme" },
     leave: "bırak",
@@ -67,6 +70,8 @@ const TEXTS: Record<Language, Texts> = {
       snack: "Snack",
       dinner: "Dinner",
       evening_snack: "Evening snack",
+      iftar: "Iftar",
+      sahur: "Suhoor",
     },
     headline: { eat_all: "You can eat it all", eat_part: "Don't finish it all" },
     leave: "leave",
@@ -88,6 +93,8 @@ const TEXTS: Record<Language, Texts> = {
       snack: "Zwischenmahlzeit",
       dinner: "Abendessen",
       evening_snack: "Spätmahlzeit",
+      iftar: "Iftar",
+      sahur: "Sahur",
     },
     headline: { eat_all: "Du kannst alles essen", eat_part: "Iss nicht alles auf" },
     leave: "lass liegen",
@@ -110,8 +117,10 @@ function format(kcal: number, lang: Language): string {
   return String(Math.round(kcal)).replace(/\B(?=(\d{3})+(?!\d))/g, TEXTS[lang].thousands);
 }
 
-export function slotTitle(slot: DaySlot, lang: Language): string {
-  return TEXTS[lang].slots[slot];
+/** A meal's title; in Ramadan mode the evening snack after iftar is the day's one snack, "Ara
+ * öğün" (board 61). */
+export function slotTitle(slot: MealSlot, lang: Language, ramadan = false): string {
+  return TEXTS[lang].slots[ramadan && slot === "evening_snack" ? "snack" : slot];
 }
 
 export function headline(verdict: "eat_all" | "eat_part", lang: Language): string {

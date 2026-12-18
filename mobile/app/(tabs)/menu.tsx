@@ -19,6 +19,7 @@ import { formatLongDate, formatNumber, type Lang } from '@/lib/format';
 import { askMenu, errorShown, loadWeek, menuToday, useMenuDone, type Week } from '@/lib/menu';
 import { CHANGES_PER_WEEK, changesLeft, mealsOf, renewsOn, weekDays, type MenuMeal, type WeekMenu } from '@/lib/menuWeek';
 import { useLang } from '@/lib/onboardingStore';
+import { slotName } from '@/lib/ramadan';
 import { mondayOf } from '@/lib/rules';
 import { useSession } from '@/lib/session';
 import { colors, fontFamily, radius, size, space, typography } from '@/theme/tokens';
@@ -176,6 +177,8 @@ function MenuScreen({ weekStart, today, week, failed, renews, problem, onChange,
   const left = menu ? changesLeft(menu.changes_used) : 0;
   const preparing = menu?.status === 'preparing' || (!menu && !failed);
   const meals = menu ? mealsOf(menu.meals, day) : [];
+  // A day the server built in Ramadan mode has sahur and iftar; its evening snack is "Ara öğün".
+  const fasting = meals.some((m) => m.slot === 'iftar' || m.slot === 'sahur');
 
   const confirm = async () => {
     setBusy(true);
@@ -233,6 +236,7 @@ function MenuScreen({ weekStart, today, week, failed, renews, problem, onChange,
                   week={week}
                   lang={lang}
                   last={i === meals.length - 1}
+                  fasting={fasting}
                   onPress={() => openMeal(meal)}
                 />
               ))}
@@ -259,7 +263,7 @@ function MenuScreen({ weekStart, today, week, failed, renews, problem, onChange,
   );
 }
 
-function MealLine({ meal, week, lang, last, onPress }: { meal: MenuMeal; week: Week; lang: Lang; last: boolean; onPress: () => void }) {
+function MealLine({ meal, week, lang, last, fasting, onPress }: { meal: MenuMeal; week: Week; lang: Lang; last: boolean; fasting: boolean; onPress: () => void }) {
   const { t } = useTranslation('menu');
   const logged = week.logged.has(meal.id);
   return (
@@ -269,7 +273,7 @@ function MealLine({ meal, week, lang, last, onPress }: { meal: MenuMeal; week: W
         <Icon name="bowl" color={colors.textMuted} size={size.icon} />
       </View>
       <View style={styles.rowText}>
-        <Text style={styles.rowTitle}>{t(`slots.${meal.slot}`)}</Text>
+        <Text style={styles.rowTitle}>{slotName(t, `slots.${meal.slot}`, meal.slot, fasting)}</Text>
         {/* The menu meal's title is the short list of its dishes (the server writes it in the
             user's language); it is also the title the meal gets when it is logged. */}
         <Text style={styles.rowDishes} numberOfLines={1}>

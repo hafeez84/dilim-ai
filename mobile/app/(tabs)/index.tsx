@@ -1,7 +1,8 @@
 // Board 21 Bugun2 (Today), board 27 BugunBos (the first day) and board 102 BugunKilitli (no trial or
 // subscription after the free first advice), under the theme of the day (T141): the season's
 // drawing over the top and inside the calorie card (boards 21, 28 to 30), the city's weather in the
-// date line, and a first sentence for the weather or the season on the next-meal card.
+// date line, and a first sentence for the weather or the season on the next-meal card. In Ramadan
+// mode (story 10, D78) the day is sahur, iftar and the evening snack, under their Ramadan names.
 import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { useEffect, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -17,6 +18,7 @@ import { useToday, type Today } from '@/lib/day';
 import { formatNumber, formatWeekdayDate } from '@/lib/format';
 import { GLASS_ML } from '@/lib/logView';
 import { useLang } from '@/lib/onboardingStore';
+import { slotName } from '@/lib/ramadan';
 import { firstPaywall, refreshSubscription, useLocked, useSubscription, useYearlyPrice } from '@/lib/purchases';
 import { refusal } from '@/lib/refusal';
 import { PARAMS, season as seasonOf, themeFor, waterGoal } from '@/lib/rules';
@@ -191,7 +193,7 @@ function TodayView({ today, lock }: { today: Today; lock: Lock }) {
       ) : (
         today.next && (
           <NextCard
-            title={t(`next.${today.next.slot}`)}
+            title={t(today.ramadan ? `ramadan:next.${today.next.slot}` : `next.${today.next.slot}`)}
             time={today.next.time}
             body={nextBody(today.next.slot, today.next.budget)}
             snapLabel={t('snap')}
@@ -209,7 +211,7 @@ function TodayView({ today, lock }: { today: Today; lock: Lock }) {
             <MealRow
               key={meal.id}
               title={meal.title}
-              subtitle={t('mealSubtitle', { slot: t(`slots.${meal.slot}`), time: meal.time })}
+              subtitle={t('mealSubtitle', { slot: slotName(t, `slots.${meal.slot}`, meal.slot, today.ramadan), time: meal.time })}
               trailing={t('kcal', { value: number(meal.kcal) })}
               onPress={() => router.push({ pathname: '/meal/[id]', params: { id: meal.id } })}
             />
