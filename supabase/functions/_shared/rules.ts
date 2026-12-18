@@ -109,7 +109,8 @@ export type AdviceCheck =
   | "not_a_step"
   | "over_budget"
   | "below_lowest_step"
-  | "out_of_order";
+  | "out_of_order"
+  | "below_fit";
 
 /** `tomorrowDelta` holds the change of each of the next days' targets (negative); `none` is the
  * "do nothing" option, always offered. */
@@ -199,6 +200,8 @@ export const PARAMS = deepFreeze(
     minAge: 18,
     activityFactor: { "0-2": 1.375, "3-5": 1.55, "6+": 1.725 },
     proteinGPerKg: 1.75,
+    // D54, provisional until a registered dietitian signs the parameters off
+    proteinGPerKgHeartKidney: 0.8,
     proteinMaxPercent: 35,
     fatShare: 0.3,
     macroStepG: 5,
@@ -287,6 +290,12 @@ export function daysBetween(from: IsoDate, to: IsoDate): number {
 
 export function addDays(date: IsoDate, days: number): IsoDate {
   return new Date((dayNumber(date) + days) * DAY_MS).toISOString().slice(0, 10);
+}
+
+/** The Monday of the week of `date`, the date itself on a Monday (a week is Monday to Sunday).
+ * Day 0 of dayNumber, 1 January 1970, was a Thursday. */
+export function mondayOf(date: IsoDate): IsoDate {
+  return addDays(date, -((dayNumber(date) % 7 + 10) % 7));
 }
 
 /** Rounds half up to a multiple of `step`; a decimal step gives a clean decimal (0.9, not
@@ -454,11 +463,19 @@ export function weighInOptions(
   return result;
 }
 
-/** Daily grams. The reference weight is the target weight, or the current one when keeping. */
-export function macros(kcal: number, referenceKg: number): Macros {
+/** Daily grams. The reference weight is the target weight, or the current one when keeping. With
+ * heart or kidney disease protein is 0.8 g per kg instead of 1.75 (D54). */
+export function macros(
+  kcal: number,
+  referenceKg: number,
+  conditions: readonly HealthCondition[] = [],
+): Macros {
   const step = PARAMS.macroStepG;
   const cap = Math.floor(kcal * PARAMS.proteinMaxPercent / (100 * 4 * step)) * step;
-  const protein = Math.min(roundTo(PARAMS.proteinGPerKg * referenceKg, step), cap);
+  const perKg = conditions.includes("heart_kidney")
+    ? PARAMS.proteinGPerKgHeartKidney
+    : PARAMS.proteinGPerKg;
+  const protein = Math.min(roundTo(perKg * referenceKg, step), cap);
   const fat = roundTo(PARAMS.fatShare * kcal / 9, 1);
   return { protein, carbs: roundTo((kcal - 4 * protein - 9 * fat) / 4, step), fat };
 }
@@ -494,8 +511,8 @@ export function dayPlan(targetKcal: number, ramadan: boolean): Partial<Record<Me
 }
 
 /** The budget of `slot`: what is left of the day over the open slots (`slot` and the later ones
- * still open, chosen by the caller), between the smallest main meal and 1.5 × its planned share.
- * `targetKcal` already includes any day adjustment. */
+ * still open, chosen by the caller), between the smallest main meal and 1.5 × its planned share
+ * rounded to 10. `targetKcal` already includes any day adjustment. */
 export function mealBudget(
   targetKcal: number,
   eatenKcal: number,
@@ -511,7 +528,10 @@ export function mealBudget(
   };
   const total = [...new Set([slot, ...openSlots])].reduce((sum, s) => sum + share(s), 0);
   const budget = roundTo((targetKcal - eatenKcal) * share(slot) / total, PARAMS.mealStepKcal);
-  const largest = PARAMS.maxMealBudgetFactor * (dayPlan(targetKcal, ramadan)[slot] ?? 0);
+  const largest = roundTo(
+    PARAMS.maxMealBudgetFactor * (dayPlan(targetKcal, ramadan)[slot] ?? 0),
+    PARAMS.mealStepKcal,
+  );
   const smallest = PARAMS.mainMeals.includes(slot) ? PARAMS.minMainMealKcal : 0;
   return Math.max(smallest, Math.min(largest, budget));
 }
@@ -538,7 +558,8 @@ export function fitPlate(items: readonly PlateItem[], budgetKcal: number): Plate
   };
 }
 
-/** Checks fractions proposed by the model; anything but "ok" means: use `fitPlate`. */
+/** Checks fractions proposed by the model; anything but "ok" means: use `fitPlate`. A proposal
+ * that advises less than `fitPlate` would is refused too (`below_fit`, D53). */
 export function validateAdvice(
   items: readonly PlateItem[],
   fractions: readonly number[],
@@ -559,6 +580,8 @@ export function validateAdvice(
   const kept = plate.filter((p) => p.fraction === 1 && rank(p) >= 0);
   const left = plate.filter((p) => p.fraction === 0 && rank(p) >= 0);
   if (kept.some((k) => left.some((l) => rank(k) < rank(l)))) return "out_of_order";
+  // D53: never less than the rule advises for the same plate and budget
+  if (total < fitPlate(items, budgetKcal).advisedKcal) return "below_fit";
   return "ok";
 }
 

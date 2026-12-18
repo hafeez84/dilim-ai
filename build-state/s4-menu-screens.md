@@ -1,0 +1,33 @@
+# s4-menu-screens (T087, T088, T089)
+
+Simulator "iPhone 17e", user deniz-a@example.com. Pictures: scratchpad verify/us4-menu/.
+
+## Done (all; report handed back)
+- menuWeek.ts (pure) + menuWeek.test.ts (6 pass); mondayOf from rules.ts (D51); PREPARING_STALE_MINUTES = 10 (menu handler's STALE_MINUTES)
+- menu.ts (I/O: loadWeek, hasMenu, loadMenuMeal, askMenu, errorShown, useMenuDone polling, eatAsMenu)
+- i18n tr/en/de menu.json; Icon `refresh`; dietitian open_menu -> router.navigate('/menu')
+- (tabs)/menu.tsx boards 32/78/91/92 (+ undrawn failed and logged states); presets board|used|preparing|sheet|failed|logged
+- menu/[mealId].tsx board 33; presets board|logged
+- setup/exclusions.tsx board 12; preset board
+- compared all six boards (presets) and 32/33 with fixture rows ({ menu: true }); D49 values differ by design
+- walked against the stub: question -> generate -> menu; nuts exclusion -> failed (stub week has ceviz) -> retry; skip via back; log breakfast; change x3 (3,2,1,0, logged meal kept); 4th change 409 renews_on 2026-12-21; dislike -> replaced, note on notes screen; chat open_menu; stale preparing (11 min) -> menu shown
+- checks: tsc 0, lint 0, deno test mobile/src 54 pass
+
+## Decisions
+- "asked" = user has any weekly_menus row; tab pushes the question once per mount, else calls generate itself
+- exclusions back button = skip (generate without exclusions) when no menu this week; with a menu: save goes to plan-update (story 8, T130)
+- thumbnails/hero: bowl placeholder like Today/meal detail
+- row subtitle and logged meal title = menu_meals.title; item names in 33 from food list (user language)
+- logged: lime check in row, pill on detail, actions hidden (undrawn)
+- eatAsMenu: now (dev clock aware), menu meal's slot, fiber/sugar/sodium scaled from foods
+- after logging: backToToday() + router.navigate('/')
+
+## Open (outside my files)
+- root layout: <Stack.Screen name="setup/exclusions" /> and <Stack.Screen name="menu/[mealId]" /> inside the planSaved guard
+- "Yerken tabağı çek" opens /scan without linking the photo meal to the menu meal (scanFlow.ts)
+
+## Commands
+- deno test -A mobile/src/
+- switch app to Turkish: node scripts/app-eval.mjs 'mod("src/lib/i18n.ts").changeLanguage("tr").then(() => "ok")'
+- user: (pass env if `supabase status` exits non-zero) deno eval --config supabase/functions/deno.json "import {createReference, signInCode} from './supabase/tests/fixtures/reference.ts'; await createReference('deniz-a@example.com', { menu: true }); console.log(await signInCode('deniz-a@example.com'))"
+- python3 scripts/shot.py --signin deniz-a@example.com CODE; fixture week: /menu?now=2026-12-28T12:00

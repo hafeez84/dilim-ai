@@ -1,17 +1,31 @@
-// The reference fixture's story day (fixtures/reference.ts): read as the user, the way the app
-// reads it, `day_totals` and `day_target` give the numbers of board 21, and rules.ts gives the
-// dinner budget of 650 kcal from them.
+// The reference fixture (fixtures/reference.ts), read as the user, the way the app reads it: the
+// story day gives the numbers of board 21 through `day_totals` and `day_target`, and rules.ts the
+// dinner budget of 650 kcal from them; the history gives the streak of 11 days through `streak`,
+// as rules.ts counts it, and the badges of board 37; the review option is board 36 with the
+// numbers rules.ts computes from the history; the menu option is boards 32 and 33 and meets the
+// limits of the menu contract (contracts/agent.md, WeekMenu).
 //
 //   supabase db reset && deno test -A --config supabase/functions/deno.json supabase/tests/
 
-import { assert, assertEquals } from "jsr:@std/assert@1.0.19";
+import { assert, assertEquals, assertRejects } from "jsr:@std/assert@1.0.19";
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
-import { daysBetween, mealBudget, streak } from "../functions/_shared/rules.ts";
+import {
+  addDays,
+  adherence,
+  dayPlan,
+  daysBetween,
+  mealBudget,
+  PARAMS,
+  type PlannedMeal,
+  streak,
+} from "../functions/_shared/rules.ts";
 import {
   admin,
   createReference,
+  MENU_WEEK,
   REFERENCE,
   removeUser,
+  REVIEW_WEEK,
   signIn,
   STORY_DAY,
 } from "./fixtures/reference.ts";
@@ -144,6 +158,206 @@ Deno.test("reference fixture: with the ten days before the story day (D39)", asy
 
     const totals = await db.from("day_totals").select().eq("local_date", STORY_DAY.date).single();
     assertEquals(totals.data, { user_id: id, ...STORY_TOTALS }, "the story day is unchanged");
+
+    // The database's streak agrees with rules.ts on the same days.
+    for (const today of [STORY_DAY.date, "2026-12-29", "2026-12-30", "2026-12-20"]) {
+      const counted = await db.rpc("streak", { p_today: today });
+      assertEquals(counted.data, streak(dates, today), `streak on ${today}`);
+    }
+    const badges = await db.from("badges").select().single();
+    assertEquals(badges.data, {
+      user_id: id,
+      first_plate: true,
+      streak_7: true,
+      first_kg: true, // 92.0 to 90.9 kg
+      streak_30: false,
+      lost_5kg: false,
+      portion_master: false, // no advice to eat less was followed
+    }, "board 37: 3 of 6");
+  } finally {
+    await removeUser(email);
+  }
+});
+
+Deno.test("reference fixture: the weekly review of board 36, as rules.ts computes it", async () => {
+  const email = `review-${crypto.randomUUID()}@example.com`;
+  try {
+    await createReference(email, { history: true, review: true });
+    const db = await asUser(email);
+    const review = await db.from("weekly_reviews").select().single();
+    if (review.error) throw review.error;
+    const end = addDays(REVIEW_WEEK, 6);
+
+    const meals = await db.from("meals")
+      .select("local_date, slot, budget_kcal, advised_kcal, meal_items(kcal, eaten_fraction)")
+      .gte("local_date", REVIEW_WEEK).lte("local_date", end)
+      .overrideTypes<{
+        local_date: string;
+        slot: string;
+        budget_kcal: number;
+        advised_kcal: number;
+        meal_items: { kcal: number; eaten_fraction: number }[];
+      }[], { merge: false }>();
+    if (meals.error) throw meals.error;
+    const eaten = (m: (typeof meals.data)[number]) =>
+      m.meal_items.reduce((sum, i) => sum + i.kcal * i.eaten_fraction, 0);
+    const slots = dayPlan(2050, false);
+    const planned: PlannedMeal[] = [];
+    for (let date = REVIEW_WEEK; date <= end; date = addDays(date, 1)) {
+      for (const slot of PARAMS.plannedMeals.normal) {
+        const m = meals.data.find((m) => m.local_date === date && m.slot === slot);
+        planned.push(
+          m
+            ? { eatenKcal: eaten(m), advisedKcal: m.advised_kcal, budgetKcal: m.budget_kcal }
+            : { eatenKcal: null, advisedKcal: null, budgetKcal: slots[slot]! },
+        );
+      }
+    }
+    const week = adherence(planned);
+    assertEquals([review.data.meals_on_plan, review.data.meals_planned], [23, 28]);
+    assertEquals([week.onPlan, week.planned], [23, 28], "adherence of rules.ts");
+    assertEquals(Math.round(week.percent), 82, "board 36: %82");
+
+    const days = await db.from("day_totals").select("kcal")
+      .gte("local_date", REVIEW_WEEK).lte("local_date", end);
+    assertEquals(days.data?.length, 7);
+    const average = Math.round(days.data!.reduce((sum, d) => sum + d.kcal, 0) / 7);
+    assertEquals([review.data.avg_kcal, average], [2010, 2010], "board 36: 2.010 kcal");
+
+    const weights = await db.from("weigh_ins").select("local_date, weight_kg")
+      .in("local_date", [REVIEW_WEEK, addDays(REVIEW_WEEK, 7)]).order("local_date");
+    const [monday, next] = weights.data!.map((w) => w.weight_kg as number);
+    assertEquals(review.data.weight_change_kg, Math.round((next! - monday!) * 10) / 10);
+    assertEquals(review.data.weight_change_kg, -0.6, "board 36: -0,6 kg");
+
+    // The texts are board 36's; what they say is what the week holds.
+    const dinners = meals.data.filter((m) => m.slot === "dinner");
+    assertEquals(dinners.filter((m) => eaten(m) > m.budget_kcal).length, 3, "3 kez bütçeyi aştın");
+    const breakfasts = new Set(
+      meals.data.filter((m) => m.slot === "breakfast").map((m) => m.local_date),
+    );
+    assertEquals(breakfasts.size, 7, "kahvaltıyı hiç atlamadın");
+    assertEquals(review.data.went_well, [
+      "Kahvaltıyı hiç atlamadın.",
+      `${week.planned} öğünün ${week.onPlan}'ünde önerilen kadar yedin.`,
+    ]);
+    assertEquals(review.data.struggled, ["Akşam yemeklerinde 3 kez bütçeyi aştın."]);
+    assertEquals(review.data.goal, "Akşam tabağını çekmeden yemeğe başlama.");
+  } finally {
+    await removeUser(email);
+  }
+});
+
+Deno.test("reference fixture: the review option needs the history", async () => {
+  await assertRejects(() => createReference("never@example.com", { review: true }));
+});
+
+interface MenuRow {
+  day: string;
+  slot: string;
+  title: string;
+  note: string | null;
+  kcal: number;
+  items: {
+    food_id: string | null;
+    name: string;
+    portion_label: string;
+    grams: number;
+    kcal: number;
+    protein_g: number;
+    carbs_g: number;
+    fat_g: number;
+  }[];
+}
+
+Deno.test("reference fixture: the menu of boards 32 and 33 meets the menu contract", async () => {
+  const email = `menu-${crypto.randomUUID()}@example.com`;
+  try {
+    await createReference(email, { menu: true });
+    const db = await asUser(email);
+    const menu = await db.from("weekly_menus").select(
+      "week_start, status, changes_used, target_kcal",
+    )
+      .single();
+    assertEquals(menu.data, {
+      week_start: MENU_WEEK,
+      status: "ready",
+      changes_used: 1, // board 32: "Bu hafta 2 hak kaldı"
+      target_kcal: 2050,
+    });
+    const target = await db.rpc("day_target", { p_date: MENU_WEEK }).single<{
+      target_kcal: number;
+      protein_g: number;
+    }>();
+    const { target_kcal, protein_g } = target.data!;
+    const rows = await db.from("menu_meals").select("day, slot, title, note, kcal, items")
+      .order("day").overrideTypes<MenuRow[], { merge: false }>();
+    if (rows.error) throw rows.error;
+    const ids = [...new Set(rows.data.flatMap((m) => m.items.map((i) => i.food_id!)))];
+    const foods = await db.from("foods")
+      .select("id, slug, portion_g, kcal, protein_g, carbs_g, fat_g, contains").in("id", ids);
+    const food = new Map(foods.data!.map((f) => [f.id as string, f]));
+    const profile = await db.from("profiles").select("exclusions").single();
+    const excluded: string[] = profile.data!.exclusions;
+    assertEquals(excluded, ["seafood"]);
+
+    const slots = ["breakfast", "lunch", "snack", "dinner", "evening_snack"];
+    const mains = new Map<string, number>();
+    for (let n = 0; n < 7; n++) {
+      const date = addDays(MENU_WEEK, n);
+      const day = rows.data.filter((m) => m.day === date);
+      // the four planned meals and the evening snack (FR-050)
+      assertEquals(day.map((m) => m.slot).toSorted(), slots.toSorted(), date);
+      for (const meal of day) {
+        for (const i of meal.items) {
+          // every item is a food of the list, with the list's nutrition for its weight
+          const f = food.get(i.food_id!);
+          assert(f, `${date} ${meal.slot}: ${i.name} is in the food list`);
+          const scale = i.grams / f.portion_g;
+          assertEquals(i.kcal, Math.round(f.kcal * scale), `${date} ${i.name} kcal`);
+          assertEquals(i.protein_g, Math.round(f.protein_g * scale * 10) / 10, i.name);
+          const breaks = (f.contains as string[]).filter((c) => excluded.includes(c));
+          assertEquals(breaks, [], `${date} ${i.name}: no excluded food`);
+        }
+        assertEquals(meal.kcal, meal.items.reduce((sum, i) => sum + i.kcal, 0), "meal = items");
+        assert(meal.note && meal.note.length <= 200, "a cooking note");
+        if (["breakfast", "lunch", "dinner"].includes(meal.slot)) {
+          const main = meal.items.toSorted((a, b) => b.kcal - a.kcal)[0]!.food_id!;
+          mains.set(main, (mains.get(main) ?? 0) + 1);
+          const first = meal.items[0]!.food_id!;
+          if (first !== main) mains.set(first, (mains.get(first) ?? 0) + 1);
+        }
+      }
+      const kcal = day.reduce((sum, m) => sum + m.kcal, 0);
+      const protein = day.flatMap((m) => m.items).reduce((sum, i) => sum + i.protein_g, 0);
+      assert(Math.abs(kcal - target_kcal) <= target_kcal * 0.05, `${date}: ${kcal} kcal within 5%`);
+      assert(protein >= protein_g * 0.9, `${date}: ${protein} g protein, at least 90%`);
+    }
+    for (const [id, times] of mains) {
+      assert(times <= 2, `${food.get(id)!.slug} is a main dish ${times} times`);
+    }
+
+    // Monday: the titles of board 32, the dinner and note of board 33.
+    const monday = rows.data.filter((m) => m.day === MENU_WEEK);
+    const bySlot = (slot: string) => monday.find((m) => m.slot === slot)!;
+    assertEquals(slots.map((slot) => bySlot(slot).title), [
+      "Menemen, beyaz peynir, ekmek",
+      "Mercimek çorbası, ızgara tavuk, bulgur",
+      "Yoğurt, ceviz",
+      "Izgara köfte, taze fasulye, cacık",
+      "Yarım simit, çay",
+    ]);
+    const dinner = bySlot("dinner");
+    assertEquals(dinner.items.map((i) => `${i.name}, ${i.portion_label}`), [
+      "Izgara köfte, 4 adet (120 g)",
+      "Zeytinyağlı taze fasulye, 200 g",
+      "Cacık, 1 kase",
+      "Tam buğday ekmeği, 1 ince dilim",
+    ]);
+    assertEquals(
+      dinner.note,
+      "Köfteyi yağsız tavada ya da ızgarada pişir. Fasulyeye bir yemek kaşığından fazla zeytinyağı koyma.",
+    );
   } finally {
     await removeUser(email);
   }

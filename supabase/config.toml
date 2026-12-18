@@ -436,6 +436,16 @@ import_map = "./functions/deno.json"
 verify_jwt = false
 import_map = "./functions/deno.json"
 
+# Called by the app (generate, change, dislike) with the session, and by cron and other functions
+# (generate of a coming week, rebuild) with the secret; guard.ts checks either.
+[functions.menu]
+verify_jwt = false
+import_map = "./functions/deno.json"
+
+[functions.weigh-in]
+verify_jwt = true
+import_map = "./functions/deno.json"
+
 [analytics]
 enabled = true
 port = 54327

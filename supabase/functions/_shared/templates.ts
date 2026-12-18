@@ -306,8 +306,20 @@ export function nudgeMessage(lang: Language, name: string | null): string {
   return DAY[lang].nudge(name);
 }
 
+/** The preference note a menu dislike writes (FR-178, board 33): the user reads it among the
+ * notes and can delete it. `dish` is the dish's name in the user's language. */
+export function dislikeNote(lang: Language, dish: string): string {
+  const text = {
+    // The dish is the subject, so it needs no case ending in Turkish.
+    tr: `${dish} menüne bir daha gelmeyecek; sevmediğini söyledin.`,
+    en: `${dish} won't be on your menu again; you said you don't like it.`,
+    de: `${dish} kommt nicht mehr in dein Menü; du hast gesagt, dass du es nicht magst.`,
+  }[lang];
+  return text.length <= 160 ? text : `${text.slice(0, 159)}…`;
+}
+
 /** The grading words agent.md forbids, in the three languages. */
-const GRADING =
+export const GRADING =
   /kötü|kaçamak|ceza|hak ettin|\bbad\b|\bcheat|\bpunish|\bdeserv|\bguilt|schlecht|sünde|\bstraf|verdien/i;
 
 /** The sentences of a text, lower case with single spaces, for comparing. */
