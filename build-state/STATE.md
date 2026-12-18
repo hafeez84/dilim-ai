@@ -30,7 +30,7 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 
 ## In progress
 
-Started 18 December 2026, about 05:40 (decision D57). The gate passed on `main` before the start.
+Started 18 December 2026, shortly before 04:28 by this machine's clock (decision D57). The gate passed on `main` before the start.
 
 | Package | Tasks | Notes file | State |
 |---|---|---|---|
@@ -67,6 +67,7 @@ the builders: not the files, not the database, not the simulator.
 | Backend | its own local Supabase stack: API `http://127.0.0.1:55321`, sign-in mail at `http://127.0.0.1:55324`; functions served with the model stub (`supabase functions serve --env-file /tmp/dilim-demo.env` from that folder) |
 | App | simulators "Dilim AI demo" and "iPhone 17" (the one DeviceHub booted; the app's own language set to Turkish there), a debug build whose Metro runs on port 8082 (`RCT_METRO_PORT=8082 npx expo run:ios --device "Dilim AI demo" --port 8082` in `~/apps/dilim-ai-demo/mobile`) |
 | To see it | Xcode's DeviceHub (`open -a /Applications/Xcode.app/Contents/Applications/DeviceHub.app`); this Xcode has no separate Simulator app |
+| State | brought up to commit `63ed95e` (stories 1 to 5) on 18 December 2026: migrations applied with `supabase migration up` (keeps the owner's test account), app rebuilt with the rating module and installed on both demo simulators |
 | To bring it up to date | `git -C ~/apps/dilim-ai-demo checkout --detach main`, `supabase db reset` in that folder, `npm ci` in `mobile/` if packages changed, and a rebuild if a native module was added |
 | To remove it | stop Metro on 8082 and the serve process, `supabase stop` in that folder, `git worktree remove ~/apps/dilim-ai-demo`, `xcrun simctl delete "Dilim AI demo"` |
 
