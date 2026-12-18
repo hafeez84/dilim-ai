@@ -24,14 +24,21 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 
 ## In progress
 
-| Package | Tasks | Notes file | Files | State |
-|---|---|---|---|---|
-| Evaluation sets for advice, safety and chat | T078 | `build-state/s3-evals.md` | `evals/**` only | Running since 17 December 2026, 23:40. No real model call; a dry run with canned replies must pass. Then: architect runs `scripts/check.sh`, reads the safety cases, commits, ticks T078 |
-| Stories 4 and 5, database | T082, T093, fixture options for a menu and a weekly review | `build-state/s45-database.md` | `supabase/migrations/0004_menu.sql`, `0005_progress.sql`, `supabase/tests/rls.test.ts`, fixtures | Started 18 December 2026, 00:10. The only builder that may reset the database in this wave |
-| Menu on the server | T080, T081, T083 to T086, menu stub (D48), `get_menu` and the morning greeting's breakfast | `build-state/s4-menu-server.md` | `supabase/functions/menu/**`, `_shared/menuCheck.ts`, `prompts/menu.ts`, `stub.ts`, `chatTools.ts`, `templates.ts` | Started 18 December 2026, 00:10 |
-| Weigh-in and weekly review on the server | T092, T094, T095 | `build-state/s5-weighin-server.md` | `supabase/functions/weigh-in/**`, `review/**`, `_shared/reviewNotes.ts` | Started 18 December 2026, 00:10 |
-| Menu screens | T087, T088, T089 | `build-state/s4-menu-screens.md` | `mobile/app/(tabs)/menu.tsx`, `mobile/app/menu/**`, `mobile/app/setup/exclusions.tsx`, `mobile/src/lib/menu.ts` | Started 18 December 2026, 00:10; simulator "iPhone 17e", user deniz-a |
-| Weigh-in, review and progress screens | T096 to T101, native module for the rating request | `build-state/s5-progress-screens.md` | `mobile/app/weigh-in.tsx`, `weekly-review.tsx`, `(tabs)/progress.tsx`, `badges.tsx`, `weight-history.tsx`, `target-reached.tsx`, `mobile/app/_layout.tsx`, `mobile/package.json`, `mobile/app.config.ts` | Started 18 December 2026, 00:10; simulator "iPhone 17e B", user deniz-b; rebuilds the app once at the start |
+State on 18 December 2026, 04:20. Nothing of this wave is on `main` yet; it is committed after
+`bash scripts/check.sh --db` passes with no builder using the database.
+
+| Package | Tasks | Notes file | State |
+|---|---|---|---|
+| Evaluation sets | T078 | `build-state/s3-evals.md` | Reported done (400 advice cases, 44 safety, 30 chat; dry runs pass). Follow-up running: the rule corrections from its findings, part A (D53 advice never below `fitPlate`, D54 protein with `heart_kidney`, rounded upper limit of `mealBudget`, exports that remove its copies) and part B (`get_summary` must not count today's open meals, `search_foods` orders before it limits, the weigh-in's rebuild call treats 400 as nothing to rebuild) |
+| Stories 4 and 5, database | T082, T093, fixture options `menu` and `review` | `build-state/s45-database.md` | Reported done; architect ran `rls.test.ts` and `fixtures.test.ts`: 135 steps pass. `avg_kcal` nullable (D50) |
+| Menu on the server | T080, T081, T083 to T086 | `build-state/s4-menu-server.md` | Reported done; `menu` served with the stub; its tests (10 steps) and `menuCheck` (22 tests) pass by its report; architect's own run still to do |
+| Weigh-in and weekly review on the server | T092, T094, T095 | `build-state/s5-weighin-server.md` | Reported done with its follow-up (D50, D51, `mondayOf` in `rules.ts`); architect's own run still to do |
+| Menu screens | T087, T088, T089 | `build-state/s4-menu-screens.md` | Running; simulator "iPhone 17e", user deniz-a; has the function's contract and the fixture's menu; must switch `menuWeek.ts` to `mondayOf` and apply the 10-minute rule while polling |
+| Weigh-in, review and progress screens | T096 to T101 | `build-state/s5-progress-screens.md` | Reported done; architect compared boards 34, 35, 36, 37, 38 with the app (match). Follow-up running: rating request on leaving the review (D56), deleting a weigh-in with new board 118 and a delete policy (D55) |
+
+Still to do by the architect for this wave: read the menu screens' pictures, the pictures of
+boards 93, 94 and 118, run the gate with a reset, tick T078 and T080 to T102, commit, push, and
+bring the owner's demo copy up to date.
 
 ## Next
 
