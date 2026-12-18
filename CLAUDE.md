@@ -23,15 +23,18 @@ decision possible"). Read `HARNESS.md` for how the build runs and
 `specs/001-ai-dietitian-app/tasks.md` are built and verified; the first unticked task is where
 the work continues. Done so far: setup, foundation, user story 1 (sign-up to a saved plan), user
 story 2 (plate photo to logged meal), user story 3 (reminders, the dietitian's chat, notes), user
-story 4 (the weekly menu), user story 5 (weigh-in, weekly review, progress) and user story 6
-(barcode, label, search, saved foods, manual entry, voice, water, exercise, the day detail), and
-the evaluation sets for advice, safety, chat and menus (`evals/`, never run against a real model).
+story 4 (the weekly menu), user story 5 (weigh-in, weekly review, progress), user story 6
+(barcode, label, search, saved foods, manual entry, voice, water, exercise, the day detail), user
+story 7 (trial, subscription and the result guarantee; purchases run in a development mode
+because no store account exists yet, D66) and user story 8 (profile, settings, export, account
+deletion, support), and the evaluation sets for advice, safety, chat and menus (`evals/`, never
+run against a real model).
 Everything that calls the model was walked against a stub: no real plate has been analysed, no
 real menu built and no real answer judged yet. `build-state/STATE.md` is the live board of the build.
 
 | Where | What |
 |---|---|
-| `design/index.html` | Open in a browser: all 121 boards, clickable |
+| `design/index.html` | Open in a browser: all 122 boards, clickable |
 | `design/screens/<Board>.html` | One plain HTML file per board (inline styles, Turkish copy); the source of truth for the UI |
 | `design/boards.json` | The index: number, title, row, route, story |
 | `design/build.py` | Checks links, rebuilds `index.html` and `screens.md`; `--png` renders `design/png/` |
@@ -49,9 +52,11 @@ The owner approved 107 boards on 17 December 2026: the first 84, the states adde
 the spec (84 to 99), and the redesign after the competitor study (100 to 108 and edits to about
 twenty earlier boards; boards 16 and 17 retired). Boards 109 to 115 (the result guarantee) were
 drawn later that day on the owner's instruction, and boards 116 and 117 (editing and deleting a
-logged meal), 118 (deleting a weigh-in) and 119 to 122 (the permission popups, typing mode and
-error state of voice logging) during the build; these fourteen have not been reviewed by the
-owner yet. Board 54's health score was corrected from 7 to 8 during the build (D63).
+logged meal), 118 (deleting a weigh-in), 119 to 122 (the permission popups, typing mode and
+error state of voice logging) and 123 (Today for a user whose subscription has ended) during the
+build; these fifteen have not been reviewed by the owner yet. Two boards were corrected during
+the build: board 54's health score from 7 to 8 (D63) and board 57's calorie floor from 1.500 to
+1.600 (D68).
 `design/screens-before-redesign/` holds the 100 screens as they were before the redesign, for
 reference only.
 
@@ -128,10 +133,10 @@ reference only.
    result guarantee, and what publishing as a person means for tax, VERBİS and liability.
 6. **A registered dietitian's sign-off** of the safety parameters and of `data/foods/dishes/`.
 7. **Trademark search** for "Dilim AI" at TÜRKPATENT.
-8. **Review of boards 109 to 115** (the guarantee screens) **and 116 to 122** (editing and deleting a
-   logged meal, deleting a weigh-in, the voice popups and states; drawn during the build). The
-   notes at the end of `decisions.md` list inconsistencies in boards 32, 33, 46 and 48 for the
-   same review.
+8. **Review of boards 109 to 115** (the guarantee screens) **and 116 to 123** (editing and deleting a
+   logged meal, deleting a weigh-in, the voice popups and states, Today after a subscription
+   ended; drawn during the build). The notes at the end of `decisions.md` list inconsistencies in
+   boards 32, 33, 46, 48 and 102 and the placeholders that are still open for the same review.
 9. **Markets**: German and English are languages of the app; whether it is also sold outside
    Turkey (other currencies, EU data-protection law) is not decided.
 10. **Real food photographs** for the welcome screen and store pages, or the drawings.
@@ -139,8 +144,9 @@ reference only.
 ## Next steps
 
 Continue the build with the harness at the first unticked task of
-`specs/001-ai-dietitian-app/tasks.md` (story order: 7 subscription and the guarantee, 8 profile
-and privacy, then 9 to 13). Apple and
+`specs/001-ai-dietitian-app/tasks.md` (stories 9 to 13: themes and weather, Ramadan mode, health
+data, groups, widget and invitations; then the polish phase). T127 (story 7 in both stores' test
+environments) waits for the store accounts. Apple and
 Google developer accounts, a RevenueCat account and an Anthropic key are needed before the
 parts that depend on them can be tested for real.
 

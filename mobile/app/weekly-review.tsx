@@ -14,7 +14,7 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
-import { formatNumber } from '@/lib/format';
+import { formatNumber, formatWeight } from '@/lib/format';
 import { useLang } from '@/lib/onboardingStore';
 import { lastWeekStart, loadJourney, loadReview, markRatingPrompted, useFocusLoad, weekRange, type WeeklyReview } from '@/lib/progress';
 import { ratingDue } from '@/lib/progressView';
@@ -121,6 +121,7 @@ export default function WeeklyReviewScreen() {
   if (!weekStart) return <Screen back={close} headerGap={GAP} footer={footer}>{null}</Screen>;
 
   const change = review?.weight_change_kg ?? null;
+  const units = journey?.units ?? 'metric';
   const losing = (journey?.active.deficitKcal ?? 1) >= 0;
   const towardGoal = change !== null && (losing ? change < 0 : change > 0);
   // The percentage is rules.ts's adherence over the stored counts (23 of 28 → 82).
@@ -147,7 +148,7 @@ export default function WeeklyReviewScreen() {
           <>
             <View style={styles.stats}>
               <Stat
-                value={change === null ? '–' : t('kg', { kg: `${change > 0 ? '+' : ''}${formatNumber(change, lang, 1)}` })}
+                value={change === null ? '–' : `${change > 0 ? '+' : change < 0 ? '-' : ''}${formatWeight(Math.round(Math.abs(change) * 10), units, lang)}`}
                 label={t('review.weight')}
                 accent={towardGoal}
               />

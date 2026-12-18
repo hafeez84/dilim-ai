@@ -10,9 +10,9 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Screen } from '@/components/Screen';
-import { formatNumber } from '@/lib/format';
+import { formatNumber, formatWeight, shownWeight } from '@/lib/format';
 import { useLang } from '@/lib/onboardingStore';
-import { dayMonth, kgText, loadJourney, useFocusLoad } from '@/lib/progress';
+import { dayMonth, loadJourney, useFocusLoad } from '@/lib/progress';
 import type { Point } from '@/lib/progressView';
 import { supabase } from '@/lib/supabase';
 import { colors, fontFamily, radius, size, space, typography } from '@/theme/tokens';
@@ -34,8 +34,11 @@ export default function WeightHistoryScreen() {
   if (!journey) return <Screen back={back} title={t('history.title')} headerGap={HEADER_GAP} footer={footer}>{null}</Screen>;
 
   const losing = journey.active.deficitKcal >= 0;
+  const units = journey.units;
   const kept = journey.weighIns.filter((w) => !removed.includes(w.date));
-  const rows = kept.map((w, i) => ({ ...w, change: i === 0 ? null : w.weightKg10 - (kept[i - 1]?.weightKg10 ?? w.weightKg10) })).reverse();
+  // The change between the weights as shown (kg or lb), so each row adds up with the one before.
+  const shown = (w: Point | undefined) => shownWeight(w?.weightKg10 ?? 0, units);
+  const rows = kept.map((w, i) => ({ ...w, change: i === 0 ? null : Math.round((shown(w) - shown(kept[i - 1])) * 10) / 10 })).reverse();
   const remove = async (entry: Point) => {
     setAsking(null);
     setRemoved((r) => [...r, entry.date]);
@@ -60,10 +63,10 @@ export default function WeightHistoryScreen() {
                 <Text style={styles.start}>{t('history.start')}</Text>
               ) : (
                 <Text style={[styles.change, (losing ? row.change < 0 : row.change > 0) && styles.toward]}>
-                  {`${row.change > 0 ? '+' : ''}${formatNumber(row.change / 10, lang, 1)}`}
+                  {`${row.change > 0 ? '+' : ''}${formatNumber(row.change, lang, 1)}`}
                 </Text>
               )}
-              <Text style={styles.weight}>{t('kg', { kg: kgText(row.weightKg10, lang) })}</Text>
+              <Text style={styles.weight}>{formatWeight(row.weightKg10, units, lang)}</Text>
             </View>
           </Pressable>
         ))}
@@ -71,7 +74,7 @@ export default function WeightHistoryScreen() {
       <ConfirmDialog
         visible={asking !== null}
         title={t('history.delete.title')}
-        message={asking ? t('history.delete.message', { date: dayMonth(asking.date, lang), kg: kgText(asking.weightKg10, lang) }) : ''}
+        message={asking ? t('history.delete.message', { date: dayMonth(asking.date, lang), kg: formatWeight(asking.weightKg10, units, lang) }) : ''}
         actions={[
           { label: t('history.delete.cancel'), onPress: () => setAsking(null), preferred: true },
           { label: t('history.delete.confirm'), onPress: () => asking && void remove(asking), tone: 'destructive' },

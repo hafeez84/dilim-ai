@@ -267,21 +267,21 @@ route so it matches `design/screens/<Board>.html` and reproduces its links".
 
 ### Tests for User Story 7
 
-- [ ] T115 [P] [US7] Write `supabase/tests/functions/store-webhook.test.ts`: a wrong secret is refused; trial, renewal and expiry events map to `subscriptions.status`; the first event sets `started_at` and the first payment sets `first_amount` and `currency`
-- [ ] T116 [P] [US7] Add the `guarantee` cases of contracts/rules.md to `supabase/functions/_shared/rules.test.ts` and write `supabase/tests/functions/guarantee.test.ts`: a claim is written only when the status is `claimable`, a second claim returns the first, access to the paid features ends, and another user's claim cannot be read
+- [x] T115 [P] [US7] Write `supabase/tests/functions/store-webhook.test.ts`: a wrong secret is refused; trial, renewal and expiry events map to `subscriptions.status`; the first event sets `started_at` and the first payment sets `first_amount` and `currency`
+- [x] T116 [P] [US7] Add the `guarantee` cases of contracts/rules.md to `supabase/functions/_shared/rules.test.ts` and write `supabase/tests/functions/guarantee.test.ts`: a claim is written only when the status is `claimable`, a second claim returns the first, access to the paid features ends, and another user's claim cannot be read
 
 ### Implementation for User Story 7
 
-- [ ] T117 [US7] Implement `supabase/functions/store-webhook/index.ts` until T115 passes
-- [ ] T118 [US7] Implement `mobile/src/lib/purchases.ts`: offerings, purchase, restore, the user's identifier
-- [ ] T119 [US7] Build screen 20 in `mobile/app/paywall.tsx`, shown after the first logged advice, with each plan's full amount, period and first charge date read from the store's product data (FR-163), offering one subscription with everything in it (FR-164) and the guarantee row that opens screen 109 in `mobile/app/guarantee.tsx` (FR-184); screen 103 in `mobile/app/why.tsx`; and the subscription gate with the state of board 102 in `mobile/app/_layout.tsx` and `mobile/app/(tabs)/index.tsx` (FR-081)
-- [ ] T120 [P] [US7] Build screens 62, 81, 104 and 105 in `mobile/app/profile/subscription.tsx`: amount and date of the next charge, the cancelled state and the refund steps (FR-165, FR-167)
-- [ ] T121 [US7] Implement the 72-hour grace (FR-166) with data-model.md `subscriptions.verified_at` in `supabase/functions/_shared/guard.ts` and `mobile/src/lib/purchases.ts`, with the sheet of board 106
-- [ ] T122 [US7] Add the trial-ending reminder to `supabase/functions/push-jobs/index.ts`
-- [ ] T123 [US7] Create `supabase/migrations/0007_guarantee.sql`: `guarantee_claims` with its policy, and `subscriptions.started_at`, `first_amount` and `currency`, per data-model.md
-- [ ] T124 [US7] Implement `guarantee` in `supabase/functions/_shared/rules.ts` and the `guarantee-claim` action in `supabase/functions/account/index.ts` (the function is created here with this one action) until T116 passes (FR-183, FR-185)
-- [ ] T125 [P] [US7] Build screens 110 and 112 to 115 (the five states) with the popup of screen 111 in `mobile/app/profile/guarantee.tsx`, reading the status from `rules.ts` and the claim from `guarantee_claims` (FR-184)
-- [ ] T126 [P] [US7] Write `store/guarantee.md`, the publisher's procedure for a claim: how the store refund is asked for on each store, how the direct payment is made and recorded within 14 days, and the wording of the e-mail that asks for bank details (FR-185; needs the lawyer's review)
+- [x] T117 [US7] Implement `supabase/functions/store-webhook/index.ts` until T115 passes
+- [x] T118 [US7] Implement `mobile/src/lib/purchases.ts`: offerings, purchase, restore, the user's identifier
+- [x] T119 [US7] Build screen 20 in `mobile/app/paywall.tsx`, shown after the first logged advice, with each plan's full amount, period and first charge date read from the store's product data (FR-163), offering one subscription with everything in it (FR-164) and the guarantee row that opens screen 109 in `mobile/app/guarantee.tsx` (FR-184); screen 103 in `mobile/app/why.tsx`; and the subscription gate with the state of board 102 in `mobile/app/_layout.tsx` and `mobile/app/(tabs)/index.tsx` (FR-081)
+- [x] T120 [P] [US7] Build screens 62, 81, 104 and 105 in `mobile/app/profile/subscription.tsx`: amount and date of the next charge, the cancelled state and the refund steps (FR-165, FR-167)
+- [x] T121 [US7] Implement the 72-hour grace (FR-166) with data-model.md `subscriptions.verified_at` in `supabase/functions/_shared/guard.ts` and `mobile/src/lib/purchases.ts`, with the sheet of board 106
+- [x] T122 [US7] Add the trial-ending reminder to `supabase/functions/push-jobs/index.ts`
+- [x] T123 [US7] Create `supabase/migrations/0007_guarantee.sql`: `guarantee_claims` with its policy, and `subscriptions.started_at`, `first_amount` and `currency`, per data-model.md
+- [x] T124 [US7] Implement `guarantee` in `supabase/functions/_shared/rules.ts` and the `guarantee-claim` action in `supabase/functions/account/index.ts` (the function is created here with this one action) until T116 passes (FR-183, FR-185)
+- [x] T125 [P] [US7] Build screens 110 and 112 to 115 (the five states) with the popup of screen 111 in `mobile/app/profile/guarantee.tsx`, reading the status from `rules.ts` and the claim from `guarantee_claims` (FR-184)
+- [x] T126 [P] [US7] Write `store/guarantee.md`, the publisher's procedure for a claim: how the store refund is asked for on each store, how the direct payment is made and recorded within 14 days, and the wording of the e-mail that asks for bank details (FR-185; needs the lawyer's review)
 - [ ] T127 [US7] Compare boards 20, 62, 81, 102 to 106 and 109 to 115 with the running app and run the `specs/001-ai-dietitian-app/quickstart.md` scenario US7 in both stores' test environments
 
 **Checkpoint**: the app can earn money
@@ -296,19 +296,19 @@ route so it matches `design/screens/<Board>.html` and reproduces its links".
 
 ### Tests for User Story 8
 
-- [ ] T128 [P] [US8] Write `supabase/tests/functions/plan-update.test.ts`: a height change recalculates the plan; an override below the minimum intake returns `invalid`; `override: null` restores the calculated plan; a new health condition applies restricted mode
-- [ ] T129 [P] [US8] Write `supabase/tests/functions/account.test.ts`: export contains every table's rows of the user and nobody else's; delete removes the files and the user, and sign-in no longer works
+- [x] T128 [P] [US8] Write `supabase/tests/functions/plan-update.test.ts`: a height change recalculates the plan; an override below the minimum intake returns `invalid`; `override: null` restores the calculated plan; a new health condition applies restricted mode
+- [x] T129 [P] [US8] Write `supabase/tests/functions/account.test.ts`: export contains every table's rows of the user and nobody else's; delete removes the files and the user, and sign-in no longer works
 
 ### Implementation for User Story 8
 
-- [ ] T130 [US8] Implement `supabase/functions/plan-update/index.ts` until T128 passes
-- [ ] T131 [US8] Create `supabase/migrations/0008_privacy.sql` (private bucket `exports`, table `support_messages` with data-model.md `support_messages.body`) and extend `supabase/functions/account/index.ts` with export, delete and support until T129 passes
-- [ ] T132 [P] [US8] Build screen 55 in `mobile/app/profile/index.tsx`
-- [ ] T133 [P] [US8] Build screens 56 and 57 in `mobile/app/profile/personal.tsx` and `mobile/app/profile/nutrition-goals.tsx`
-- [ ] T134 [P] [US8] Build screens 59 and 60 in `mobile/app/profile/preferences.tsx` (including the dietitian's tone, `profiles.tone`) and `mobile/app/profile/language.tsx`
-- [ ] T135 [US8] Build screens 64, 65, 79, 80 and 99 in `mobile/app/profile/privacy.tsx` and `mobile/app/profile/privacy-notice.tsx`, including consent withdrawal (FR-094) and the subscription warning before deletion (FR-168)
-- [ ] T136 [P] [US8] Build screen 107 in `mobile/app/profile/support.tsx` (FR-180), sending through the `support` action of `account`, with a mail link to support on `mobile/app/(auth)/sign-in.tsx`
-- [ ] T137 [US8] Compare boards 55 to 57, 59, 60, 64, 65, 79, 80, 99 and 107 with the running app and run the `specs/001-ai-dietitian-app/quickstart.md` scenario US8
+- [x] T130 [US8] Implement `supabase/functions/plan-update/index.ts` until T128 passes
+- [x] T131 [US8] Create `supabase/migrations/0008_privacy.sql` (private bucket `exports`, table `support_messages` with data-model.md `support_messages.body`) and extend `supabase/functions/account/index.ts` with export, delete and support until T129 passes
+- [x] T132 [P] [US8] Build screen 55 in `mobile/app/profile/index.tsx`
+- [x] T133 [P] [US8] Build screens 56 and 57 in `mobile/app/profile/personal.tsx` and `mobile/app/profile/nutrition-goals.tsx`
+- [x] T134 [P] [US8] Build screens 59 and 60 in `mobile/app/profile/preferences.tsx` (including the dietitian's tone, `profiles.tone`) and `mobile/app/profile/language.tsx`
+- [x] T135 [US8] Build screens 64, 65, 79, 80 and 99 in `mobile/app/profile/privacy.tsx` and `mobile/app/profile/privacy-notice.tsx`, including consent withdrawal (FR-094) and the subscription warning before deletion (FR-168)
+- [x] T136 [P] [US8] Build screen 107 in `mobile/app/profile/support.tsx` (FR-180), sending through the `support` action of `account`, with a mail link to support on `mobile/app/(auth)/sign-in.tsx`
+- [x] T137 [US8] Compare boards 55 to 57, 59, 60, 64, 65, 79, 80, 99 and 107 with the running app and run the `specs/001-ai-dietitian-app/quickstart.md` scenario US8
 
 **Checkpoint**: steps 1 to 4 of the build order are complete; the app is ready for the launch gates
 

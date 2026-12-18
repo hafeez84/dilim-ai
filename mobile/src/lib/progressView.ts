@@ -67,7 +67,9 @@ export type Chart = {
   last: Iso;
 };
 
-/** Positions for the weigh-ins (oldest first, at least one) and the plan's stretches. */
+/** Positions for the weigh-ins (oldest first, at least one) and the plan's stretches. The weights
+ * may be tenths of a kilogram or of a pound (the screen converts them first, FR-092): the grid
+ * falls on round numbers of whichever unit it is given. */
 export function chart(weights: readonly Point[], plan: readonly Segment[]): Chart {
   const first = weights[0]?.date ?? '';
   const last = weights[weights.length - 1]?.date ?? first;

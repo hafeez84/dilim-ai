@@ -108,6 +108,27 @@ Deno.test("weigh-in", async (t) => {
       },
     );
 
+    await t.step("without health-data consent nothing is stored (US8 scenario 7)", async () => {
+      const me = await reference();
+      const { error } = await admin.from("consents").insert({
+        user_id: me.id,
+        kind: "health_data",
+        granted: false,
+        text_version: "withdrawn",
+      });
+      if (error) throw error;
+      const before = await rows(me.id);
+      const { calls, fn } = withCalls();
+      const reply = await post(fn, me.token, {
+        weight_kg: 90.9,
+        local_date: STORY_DAY,
+        choice: "same",
+      });
+      assertEquals([reply.status, reply.code], [403, "consent_required"]);
+      assertEquals(await rows(me.id), before);
+      assertEquals(calls, []);
+    });
+
     await t.step(
       "the reference weigh-in offers the three options of rules.md and stores the chosen one",
       async () => {

@@ -351,13 +351,30 @@ export function energyNeed(
   return roundTo(resting * PARAMS.activityFactor[profile.workouts], 50);
 }
 
-/** The largest deficit allowed, or 0 when the plan must keep the weight. */
-function maxDeficit(profile: Pick<Profile, "sex" | "healthConditions">, need: number): number {
+/** The largest daily deficit allowed at an energy need of `need`: 1,000 kcal, 550 in restricted
+ * mode, never below the minimum intake, and 0 (the plan keeps the weight) with a condition that
+ * allows no deficit or when less than 100 kcal would be left. */
+export function maxDeficit(
+  profile: Pick<Profile, "sex" | "healthConditions">,
+  need: number,
+): number {
   const conditions = profile.healthConditions;
   if (conditions.some((c) => PARAMS.noDeficitConditions.includes(c))) return 0;
   const cap = conditions.length > 0 ? PARAMS.restrictedMaxDeficitKcal : PARAMS.maxDeficitKcal;
   const largest = Math.min(cap, need - PARAMS.minIntakeKcal[profile.sex]);
   return largest < PARAMS.minDeficitKcal ? 0 : largest;
+}
+
+/** The lowest daily calories a user may set by hand (FR-091, board 57): the energy need minus the
+ * largest deficit. With a deficit it is never under the minimum intake; with none allowed it is the
+ * need itself, also when the need is under the minimum intake (which applies to deficits only). */
+export function overrideFloor(
+  profile: Omit<Profile, "goal">,
+  weightKg10: number,
+  onDate: IsoDate,
+): number {
+  const need = energyNeed(profile, weightKg10, onDate);
+  return need - maxDeficit(profile, need);
 }
 
 /** The pace of a daily deficit, with the boundaries paceOptions and weighInOptions use: 0 keeps
@@ -728,8 +745,49 @@ export function underEating(days: readonly DayLog[], targetKcal: number): boolea
     recent.every((d) => d.kcal * 100 < targetKcal * PARAMS.underEatingPercent);
 }
 
+/** One DayLog per date with a meal: its kcal (from `kcalByDate`, 0 when absent) and how many
+ * planned meals it has, the distinct breakfast, lunch, snack and dinner logged (underEating, and
+ * the logged days of `guarantee`). */
+export function dayLogs(
+  meals: readonly { local_date: IsoDate; slot: MealSlot }[],
+  kcalByDate: ReadonlyMap<IsoDate, number>,
+): DayLog[] {
+  const slots = new Map<IsoDate, Set<MealSlot>>();
+  for (const m of meals) {
+    if (!PARAMS.plannedMeals.normal.includes(m.slot)) continue;
+    slots.set(m.local_date, (slots.get(m.local_date) ?? new Set()).add(m.slot));
+  }
+  return [...new Set(meals.map((m) => m.local_date))].map((date) => ({
+    date,
+    plannedMeals: slots.get(date)?.size ?? 0,
+    kcal: kcalByDate.get(date) ?? 0,
+  }));
+}
+
+/** What `guarantee` needs from day 1 (`startedOn`): the deficit of the plan in force, the latest
+ * started on or before day 1 (on the same start date the later created; `plans` in the order they
+ * were created), else the first plan; and the start weight, the last weigh-in on or before day 1,
+ * else that plan's start weight. Null without a plan. */
+export function guaranteeStart(
+  plans: readonly Pick<Plan, "startDate" | "startWeightKg10" | "deficitKcal">[],
+  weighIns: readonly WeighIn[],
+  startedOn: IsoDate,
+): { deficitKcal: number; startKg10: number } | null {
+  let plan: (typeof plans)[number] | undefined;
+  for (const p of plans) {
+    if (p.startDate <= startedOn && (!plan || p.startDate >= plan.startDate)) plan = p;
+  }
+  plan ??= plans.reduce<(typeof plans)[number] | undefined>(
+    (first, p) => (first && first.startDate <= p.startDate ? first : p),
+    undefined,
+  );
+  if (!plan) return null;
+  const start = latest(weighIns.filter((w) => w.date <= startedOn));
+  return { deficitKcal: plan.deficitKcal, startKg10: start?.weightKg10 ?? plan.startWeightKg10 };
+}
+
 /** The result guarantee's standing (FR-183 to FR-185). `plan` is the plan in force on
- * `startedOn`, `startKg10` the last weigh-in on or before it. */
+ * `startedOn` and `startKg10` the start weight, both from `guaranteeStart`. */
 export function guarantee(
   plan: Pick<Plan, "deficitKcal">,
   startedOn: IsoDate,

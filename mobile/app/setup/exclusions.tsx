@@ -10,8 +10,9 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/Button';
 import { OptionGrid, OptionTile } from '@/components/OptionRow';
 import { Screen, ScreenTitle } from '@/components/Screen';
-import { callFunction, type Exclusion } from '@/lib/api';
+import type { Exclusion } from '@/lib/api';
 import { askMenu, errorShown, hasMenu, menuToday } from '@/lib/menu';
+import { planUpdate } from '@/lib/profile';
 import { mondayOf } from '@/lib/rules';
 import { useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
@@ -58,8 +59,7 @@ export default function ExclusionsScreen() {
     setBusy(true);
     const answer = first
       ? await askMenu({ action: 'generate', ...(list ? { exclusions: list } : {}) })
-      : // plan-update comes with story 8 (T130); until then this answer is an error and the screen stays.
-        await callFunction<unknown>('plan-update', { exclusions: list ?? [] });
+      : await planUpdate({ exclusions: list ?? [] });
     setBusy(false);
     if (answer.ok) leave();
     else errorShown(answer.error); // anything else: the screen stays, the user can try again

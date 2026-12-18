@@ -11,7 +11,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Icon } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
 import type { Obstacle } from '@/lib/api';
-import { formatNumber, type Lang } from '@/lib/format';
+import { formatNumber, formatWeight, type Units } from '@/lib/format';
 import { useLang } from '@/lib/onboardingStore';
 import { paceForDeficit, type HealthCondition } from '@/lib/rules';
 import { useSession } from '@/lib/session';
@@ -47,17 +47,19 @@ type Known = {
   health: HealthCondition[];
   obstacles: Obstacle[];
   notes: Note[];
+  /** profiles.units: the target in kg or lb (FR-092). */
+  units: Units;
 };
 
 type PlanRow = { target_kcal: number; deficit_kcal: number; target_weight_kg: number | null };
-type ProfileRow = { health_conditions: HealthCondition[]; obstacles: Obstacle[] };
+type ProfileRow = { health_conditions: HealthCondition[]; obstacles: Obstacle[]; units: Units };
 
 const kg10 = (kg: number) => Math.round(kg * 10);
 
 /** Row-level security limits every read to the user's own rows. */
 async function load(userId: string): Promise<Known> {
   const [profile, plan, weighIn, notes] = await Promise.all([
-    supabase.from('profiles').select('health_conditions, obstacles').eq('id', userId).single().overrideTypes<ProfileRow, { merge: false }>(),
+    supabase.from('profiles').select('health_conditions, obstacles, units').eq('id', userId).single().overrideTypes<ProfileRow, { merge: false }>(),
     supabase.from('plans').select('target_kcal, deficit_kcal, target_weight_kg').eq('active', true).single().overrideTypes<PlanRow, { merge: false }>(),
     supabase.from('weigh_ins').select('weight_kg').order('local_date', { ascending: false }).limit(1).maybeSingle().overrideTypes<{ weight_kg: number }, { merge: false }>(),
     supabase.from('dietitian_notes').select('id, kind, key, text, evidence').is('deleted_at', null).order('created_at').overrideTypes<Note[], { merge: false }>(),
@@ -74,11 +76,10 @@ async function load(userId: string): Promise<Known> {
     health: profile.data.health_conditions,
     obstacles: profile.data.obstacles,
     notes: notes.data,
+    units: profile.data.units,
   };
 }
 
-/** 80.0 → "80", 80.5 → "80,5": the board writes a whole target without its decimal. */
-const kg = (tenths: number, lang: Lang) => formatNumber(tenths / 10, lang, tenths % 10 === 0 ? 0 : 1);
 
 export default function DietitianNotesScreen() {
   const { t } = useTranslation('dietitian');
@@ -120,6 +121,8 @@ export default function DietitianNotesScreen() {
 
   const pace = paceForDeficit(known.deficitKcal);
   const left = known.targetKg10 !== null && known.weightKg10 !== null ? Math.max(0, (known.deficitKcal >= 0 ? 1 : -1) * (known.weightKg10 - known.targetKg10)) : null;
+  /** "80 kg": the board writes a whole target without its decimal. */
+  const target = (kg10: number) => formatWeight(kg10, known.units, lang, true);
   const noticed = [...known.notes.filter((n) => n.kind === 'pattern'), ...known.notes.filter((n) => n.kind === 'preference')];
   const done = known.notes.filter((n) => n.kind === 'action');
   const list = (items: string[]) => (items.length > 0 ? items.join(', ') : t('notes.none'));
@@ -133,7 +136,13 @@ export default function DietitianNotesScreen() {
           <View style={styles.planCard}>
             <Row
               label={t('notes.target')}
-              value={known.targetKg10 === null ? t('notes.targetKeep') : left === null ? kg(known.targetKg10, lang) : t('notes.targetValue', { target: kg(known.targetKg10, lang), left: formatNumber(left / 10, lang, 1) })}
+              value={
+                known.targetKg10 === null
+                  ? t('notes.targetKeep')
+                  : left === null
+                    ? target(known.targetKg10)
+                    : t('notes.targetValue', { target: target(known.targetKg10), left: formatWeight(left, known.units, lang) })
+              }
             />
             <Row
               label={t('notes.pace')}
@@ -142,8 +151,12 @@ export default function DietitianNotesScreen() {
                 kcal: formatNumber(known.targetKcal, lang),
               })}
             />
-            {/* Changing health conditions moves the plan: wired with plan-update (T130, story 8), D33. */}
-            <Row label={t('notes.health')} value={list(known.health.map((c) => t(`health.conditions.${c}`, { ns: 'onboarding' })))} onPress={() => {}} />
+            {/* Board 09's question from the profile, saved through plan-update (restricted mode). */}
+            <Row
+              label={t('notes.health')}
+              value={list(known.health.map((c) => t(`health.conditions.${c}`, { ns: 'onboarding' })))}
+              onPress={() => router.push('/profile/personal?edit=health&from=notes')}
+            />
             <Row label={t('notes.obstacles')} value={list(known.obstacles.map((o) => t(`notes.obstacle.${o}`)))} onPress={() => router.push('/setup/obstacles')} last />
           </View>
         </Section>
@@ -239,6 +252,7 @@ const board: Known | null = __DEV__
         { id: 'n4', kind: 'action', key: 'action_dinner_over_budget', text: 'Akşam yemeğinden 15 dakika önce hatırlatıyorum.', evidence: null },
         { id: 'n5', kind: 'action', key: 'action_prefers_chicken', text: 'Menüne haftada 4 gün tavuk koydum.', evidence: null },
       ],
+      units: 'metric',
     }
   : null;
 

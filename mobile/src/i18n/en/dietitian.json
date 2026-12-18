@@ -24,7 +24,7 @@
     "intro": "I base my advice on these. Delete anything that's wrong and I'll correct it right away.",
     "plan": "Your goal and plan",
     "target": "Goal",
-    "targetValue": "{{target}} kg · {{left}} kg to go",
+    "targetValue": "{{target}} · {{left}} to go",
     "targetKeep": "Keep your weight",
     "pace": "Pace",
     "paceValue": "{{pace}} · {{kcal}} kcal",

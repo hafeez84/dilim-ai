@@ -24,7 +24,7 @@
     "intro": "Danach richte ich meine Tipps. Lösch, was nicht stimmt, dann korrigiere ich es sofort.",
     "plan": "Dein Ziel und dein Plan",
     "target": "Ziel",
-    "targetValue": "{{target}} kg · noch {{left}} kg",
+    "targetValue": "{{target}} · noch {{left}}",
     "targetKeep": "Gewicht halten",
     "pace": "Tempo",
     "paceValue": "{{pace}} · {{kcal}} kcal",

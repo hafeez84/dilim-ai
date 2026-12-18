@@ -24,7 +24,7 @@
     "intro": "Önerilerimi bunlara göre veriyorum. Yanlış olanı sil, hemen düzeltirim.",
     "plan": "Hedefin ve planın",
     "target": "Hedef",
-    "targetValue": "{{target}} kg · {{left}} kg kaldı",
+    "targetValue": "{{target}} · {{left}} kaldı",
     "targetKeep": "Kilonu korumak",
     "pace": "Hız",
     "paceValue": "{{pace}} · {{kcal}} kcal",

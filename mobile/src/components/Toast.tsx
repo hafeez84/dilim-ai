@@ -16,13 +16,15 @@ type ToastProps = {
   message: string | null;
   /** Called after it has faded out; set the message back to null here. */
   onHide: () => void;
+  /** Without the check, for a message that confirms nothing ("Geri yüklenecek bir abonelik bulunamadı"). */
+  neutral?: boolean;
 };
 
 /**
  * The white pill with a check at the bottom of the screen (boards 00, 49). Render it as the last
  * child of a full-screen view; it does not block touches.
  */
-export function Toast({ message, onHide }: ToastProps) {
+export function Toast({ message, onHide, neutral = false }: ToastProps) {
   const insets = useSafeAreaInsets();
   const shown = useAnimatedValue(0);
   const hide = useEffectEvent(onHide);
@@ -52,7 +54,7 @@ export function Toast({ message, onHide }: ToastProps) {
         },
       ]}
     >
-      <Icon name="check" color={colors.onAccent} size={size.iconSmall} strokeWidth={2.5} />
+      {!neutral && <Icon name="check" color={colors.onAccent} size={size.iconSmall} strokeWidth={2.5} />}
       <Text style={styles.text}>{message}</Text>
     </Animated.View>
   );

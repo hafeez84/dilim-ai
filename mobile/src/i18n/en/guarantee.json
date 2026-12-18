@@ -1,0 +1,88 @@
+{
+  "changed": {
+    "lose": "You lost {{change}} in {{days}} days",
+    "gain": "You gained {{change}} in {{days}} days",
+    "keep": "Your weight changed by {{change}} in {{days}} days"
+  },
+  "terms": {
+    "badge": "Results guarantee",
+    "title": "Follow it for {{days}} days.",
+    "titleAccent": "No effect, money back.",
+    "yourPart": "Your part",
+    "logMeals": "Log your meals on at least {{logged}} of the {{days}} days",
+    "weighIn": "Weigh yourself at least once a week",
+    "ourPromise": "Our promise",
+    "promise": {
+      "lose": "Your plan predicts {{predicted}} in {{days}} days. If you don't lose half of that, {{threshold}}, we give back your whole first payment.",
+      "gain": "Your plan predicts you'll gain {{predicted}} in {{days}} days. If you don't gain half of that, {{threshold}}, we give back your whole first payment.",
+      "keep": "Your plan keeps your weight. If it changes by more than {{threshold}} in {{days}} days, we give back your whole first payment.",
+      "lose_imperial": "Your plan predicts {{predicted}} in {{days}} days. If you don't lose half of that, {{threshold}}, we give back your whole first payment.",
+      "gain_imperial": "Your plan predicts you'll gain {{predicted}} in {{days}} days. If you don't gain half of that, {{threshold}}, we give back your whole first payment.",
+      "keep_imperial": "Your plan keeps your weight. If it changes by more than {{threshold}} in {{days}} days, we give back your whole first payment."
+    },
+    "when": "You ask for your refund on the Subscription screen between day {{from}} and day {{until}}. We ask the store first; if the store doesn't approve it, we pay it into your bank account within 14 days.",
+    "ok": "Got it"
+  },
+  "status": {
+    "title": "Results guarantee",
+    "day": "Day {{day}}",
+    "ofDays": "of {{days}} days",
+    "progress": "Day {{day}} of {{days}}",
+    "logged": "Meals logged",
+    "loggedValue": "{{count}} / {{need}} days",
+    "weighed": "Weekly weigh-in",
+    "weighedValue": "{{count}} / {{need}} weeks",
+    "change": {
+      "lose": "Weight lost",
+      "gain": "Weight gained",
+      "keep": "Weight change"
+    },
+    "changeValue": "{{change}} · limit {{threshold}}",
+    "running": {
+      "note": "The plan is working. At this rate you won't need a refund.",
+      "behind": "You're still under the limit. Keep doing your part.",
+      "text": "If you're under the limit on day {{days}}, you ask for your refund here. Meeting the conditions is enough; we ask no other questions.",
+      "claimIn": "Ask for a refund · opens in {{count}} days"
+    },
+    "claimable": {
+      "note": "You stayed under the limit. You did your part; you can ask for your first payment back.",
+      "text": "You can ask for your refund until day {{until}}: {{count}} days left. We ask no other questions.",
+      "claim": "Ask for a refund",
+      "noPayment": "No first payment was made, so there is nothing to refund."
+    },
+    "met": {
+      "note": "{{changed}}. The plan worked.",
+      "text": "You passed the limit, so the guarantee is closed. Your subscription carries on as before.",
+      "progress": "See your progress"
+    },
+    "notEligible": {
+      "note": "The guarantee's conditions weren't met: {{missing}}.",
+      "loggedMissing": "{{count}} days logged instead of {{need}}",
+      "weighedMissing": "{{count}} weeks weighed instead of {{need}}",
+      "and": ", ",
+      "text": "The guarantee period is over. Your subscription continues; cancelling and the other ways to a refund are on the Subscription screen.",
+      "back": "Back to subscription"
+    },
+    "terms": "See the conditions"
+  },
+  "claim": {
+    "title": "Shall we ask for your refund?",
+    "text": "{{changed}}; the guarantee limit is {{threshold}}. Your first payment of {{price}} is refunded and your subscription ends.",
+    "store": "We ask the store first. If it doesn't approve, we pay it into your bank account within 14 days.",
+    "confirm": "Ask for a refund",
+    "keep": "I'll keep going with my plan"
+  },
+  "requested": {
+    "title": "Refund requested",
+    "amount": "{{price}} · your first payment",
+    "next": "What happens next",
+    "steps": {
+      "one": "We asked the store for a refund. The store will tell you the result.",
+      "two": "If the store doesn't approve it, we e-mail you within 14 days and pay it into your bank account.",
+      "three": "Turn off renewal in the store so you aren't charged again."
+    },
+    "locked": "Plate advice, menus and reminders are closed. You can keep logging what you eat by hand for free.",
+    "store": "Turn off renewal in the store",
+    "ok": "OK"
+  }
+}

@@ -6,7 +6,7 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 `specs/001-ai-dietitian-app/tasks.md`. Unfinished files are on the branch `wip/snapshot`
 (`scripts/snapshot.sh`); each running builder keeps its own notes in `build-state/<package>.md`.
 
-**Updated**: 18 December 2026, story 6 finished and committed; stories 7 and 8 start next (D66, D67).
+**Updated**: 18 December 2026, stories 7 and 8 finished and committed; stories 9 to 13 and the polish phase are next.
 
 ## Done and committed (main)
 
@@ -30,27 +30,17 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 | Story 6, server: `water_logs`, `exercise_logs`, `activity_days`, `frequent_foods`, `frequent_meals`, `food_search` with Turkish letters folded (D65), `barcode` (Open Food Facts, checked before storing), the `text` and `label` kinds of `meal-advice`, `waterGoal`, `healthChecks`, the slot rule in `rules.ts`, water in the dietitian's context | T103 to T107 | gate after a clean reset (267 database steps); HTTP runs with the stub |
 | Story 6, app: barcode, product, label mode, food search, food detail, saved foods, the estimate when nothing is found, the add sheet with frequent meals; manual entry, voice (logs at once, D60; typing mode where the phone cannot recognise on the device), exercise, water, the day detail with a templated tip (D61) | T108 to T114 | boards 39, 45 to 54, 101 and 119 to 122 compared with the app by the architect; every flow walked with real taps against the stub; real speech not tried (simulator) |
 | Menus evaluation set; the upper protein limit for `heart_kidney` menus (D62) | T090 | 34 tests in `evals/`; dry run of every set |
+| Stories 7 and 8, server: `store-webhook` (RevenueCat events in one table), `account` (export, delete, support, guarantee claim, development purchases behind `DEV_PURCHASES`, D66), `subscription_access` as the one source of access with the 72-hour grace (D69), the guarantee's rules on the server (D70), the trial-ending reminder, `plan-update` with every limit of a hand-set plan (D68), consent checked by `weigh-in` | T115 to T117, T121 to T124, T126, T128 to T131 | gate after a clean reset (333 database steps); every action seen over HTTP |
+| Story 7, app: the purchases module (RevenueCat's module, development mode without a key), paywall, why, guarantee terms, subscription with cancel and resume, the unverified-subscription sheet, Today locked and after a subscription ended (board 123), the five guarantee states | T118 to T121, T125 | boards 20, 62, 81, 102 to 106, 109 to 115 and 123 compared with the app by the architect; a new user walked from sign-up through trial, cancel, expiry and purchase with real taps; **the real store path has never run** |
+| Story 8, app: profile, personal details and nutrition goals through `plan-update`, preferences, language (the profile's language wins at start), privacy with export, consent withdrawal and account deletion, support; units (lb, ft) on every screen of the app | T132 to T137 | boards 55 to 57, 59, 60, 64, 65, 79, 80, 99 and 107 compared with the app by the architect; every flow walked with real taps |
 
 ## In progress
 
-Stories 7 and 8 (decisions D66, D67), started 18 December 2026 at 08:35 by this machine's clock.
-The gate passed on `main` before the start. **If builders were cut off by the session limit,
-resume each with SendMessage, or start a new one from its notes file.**
-
-| Package | Tasks | Notes file | State |
-|---|---|---|---|
-| Subscriptions, guarantee, account and privacy on the server | T115 to T117, T121 (server), T122 to T124, T126, T129, T131, the development purchase (D66) | `build-state/s78-server.md` | Running; the only builder who may reset the database, and only before its "migrations final" message |
-| `plan-update` | T128, T130 | `build-state/s8-plan-update.md` | Running; sends any SQL it needs to the architect, who passes it to the server builder |
-| Subscription and guarantee screens, the purchases module | T118 to T121 (app), T125 | `build-state/s7-screens.md` | Running; simulator "iPhone 17e", user deniz-a; owns `_layout.tsx`, `package.json`, `app.config.ts`, `(tabs)/index.tsx`; one rebuild for `react-native-purchases` |
-| Profile and privacy screens | T132 to T136 | `build-state/s8-screens.md` | Running; simulator "iPhone 17e B", user deniz-b |
-
-When they report: forward shapes between them, review, read the pictures (boards 20, 62, 81, 102
-to 106, 109 to 115; 55 to 57, 59, 60, 64, 65, 79, 80, 99, 107), run `bash scripts/check.sh --db`,
-tick the tasks (T127 stays open: it needs the store accounts), commit, push, update the demo copy.
+Nothing. The gate (`bash scripts/check.sh --db`) passed on 18 December 2026 after a clean reset, with stories 7 and 8 in.
 
 ## Next
 
-Stories 7 (subscription and the guarantee) and 8 (profile and privacy) side by side (D66, D67), then 9 to 13 and the polish phase. T127 (both stores' test environments) waits for the owner's store accounts. Open points for later packages are listed at
+Stories 9 (themes and weather), 10 (Ramadan mode), 11 (health data), 12 (groups) and 13 (widget and invitations), then the polish phase. T127 (both stores' test environments) waits for the owner's store accounts. Check `python3 scripts/usage.py` before every package: from 50% of the week the code is written through opencode's free models (`HARNESS.md`). Open points for later packages are listed at
 the end of `decisions.md`.
 
 ## What is running on this machine
