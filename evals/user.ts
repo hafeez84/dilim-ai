@@ -12,8 +12,6 @@ import {
   contextFrom,
   mealKcal,
   type MealRow,
-  minutesOf,
-  openSlots,
   summarize,
   type UserContext,
 } from "../supabase/functions/_shared/context.ts";
@@ -25,6 +23,8 @@ import {
   daysBetween,
   macros,
   mealBudget,
+  minutesOf,
+  openSlots,
   paceOptions,
   type PlanOption,
 } from "../supabase/functions/_shared/rules.ts";

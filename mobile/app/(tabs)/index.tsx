@@ -76,8 +76,12 @@ function TodayView({ today }: { today: Today }) {
         </View>
       </View>
 
-      {/* T113 opens the day's details (board 54, app/day/[date].tsx) from this card. */}
-      <Card style={styles.dayCard}>
+      {/* Board 21 links the whole card to the day's details (board 54). */}
+      <Card
+        style={styles.dayCard}
+        onPress={() => router.push({ pathname: '/day/[date]', params: { date: today.date } })}
+        accessibilityLabel={t('day:open')}
+      >
         <CalorieSummary
           eaten={today.eaten}
           left={today.left}

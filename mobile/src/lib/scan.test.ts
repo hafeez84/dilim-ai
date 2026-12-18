@@ -1,7 +1,7 @@
 // Run from the project root: deno test -A mobile/src/
 import { deepEqual, equal } from 'node:assert/strict';
 
-import { correctedItem, itemRecords, localTime, mealRecord, ownFoodRecord, splitPortion, type Advice, type AdviceItem } from './scan.ts';
+import { asCategory, correctedItem, itemRecords, localTime, mealRecord, ownFoodRecord, splitPortion, type Advice, type AdviceItem } from './scan.ts';
 
 const item = (name: string, kcal: number, category: AdviceItem['category'], advised_fraction: number, portion_label = '1 adet'): AdviceItem => ({
   name,
@@ -70,7 +70,13 @@ Deno.test('ate it all: every item whole, 850 kcal, not as advised (quickstart US
 Deno.test('the title and the advice text fit their columns (80 and 300 characters)', () => {
   const long = { ...reference, explanation: 'x'.repeat(400), items: reference.items.map((i) => ({ ...i, name: i.name.repeat(5) })) };
   equal(mealRecord(long, 'all').title.length, 80);
-  equal(mealRecord(long, 'all').advice_text.length, 300);
+  equal(mealRecord(long, 'all').advice_text?.length, 300);
+});
+
+Deno.test('only a plate photo is advice: a spoken meal has null advice columns', () => {
+  const meal = mealRecord({ ...reference, verdict: 'eat_all' }, 'all', 'voice');
+  deepEqual([meal.source, meal.budget_kcal, meal.advised_kcal, meal.verdict, meal.advice_text, meal.ate_as_advised], ['voice', null, null, null, null, null]);
+  equal(meal.title, 'Adana kebap, Bulgur pilavı, Lavaş, Ayran, Közlenmiş domates, biber');
 });
 
 Deno.test('splitPortion reads the count and unit at the start of a portion label', () => {
@@ -103,4 +109,9 @@ Deno.test('localTime gives the phone time with its offset', () => {
   const text = localTime(at);
   equal(text.slice(0, 19), '2026-12-28T19:34:05');
   equal(new Date(text).getTime(), at.getTime());
+});
+
+Deno.test('a category read from a row keeps its type; an unknown one counts as mixed', () => {
+  equal(asCategory('dairy'), 'dairy');
+  equal(asCategory('snack food'), 'mixed');
 });

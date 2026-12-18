@@ -554,6 +554,7 @@ export const NEUTRAL_CONTEXT: UserContext = {
         "lunch",
       ),
     },
+    water_ml: 0,
   },
   last_7_days: {
     avg_kcal: null,

@@ -6,5 +6,8 @@
   "barcode": "Scan barcode",
   "search": "Search food",
   "exercise": "Add exercise",
-  "water": "Add water"
+  "water": "Add water",
+  "frequent": "What you often eat at this time",
+  "frequentRow": "{{kcal}} kcal · add with one tap",
+  "frequentAdd": "Add {{title}}"
 }

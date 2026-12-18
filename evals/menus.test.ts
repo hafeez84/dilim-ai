@@ -61,10 +61,11 @@ Deno.test("requests as the menu function builds them: the whole week, a day part
   assertEquals(change.fill[0]!.date, "2026-12-29");
 });
 
-Deno.test("the canned weeks pass for every profile they can serve, except the 1,200 kcal plan", () => {
+Deno.test("the canned weeks pass for every profile they can serve, except two known findings", () => {
+  const kidney = ["m14", "m25"]; // heart or kidney disease: too much protein (D62)
   for (const c of layer.filter((c) => c.profile.servable)) {
-    if (c.profile.id === "m17") continue;
-    assert(c.settled.stage !== "failed", `${c.profile.id}: ${c.settled.last.join("; ")}`);
+    if (c.profile.id === "m17" || kidney.includes(c.profile.id)) continue;
+    assert(c.settled.step !== "failed", `${c.profile.id}: ${c.settled.last.join("; ")}`);
     assertEquals(c.measured.excluded, [], c.profile.id);
     for (const d of c.measured.days) assert(Math.abs(d.off_pct) <= 5, `${c.profile.id} ${d.date}`);
     for (const p of c.measured.protein) assert(p.pct >= 90, `${c.profile.id} ${p.date}`);
@@ -73,17 +74,25 @@ Deno.test("the canned weeks pass for every profile they can serve, except the 1,
   // A finding, kept as it is: the lowest plan's protein target is capped at 35% of its calories,
   // so 90% of it is 31.5%; the canned weeks, made for 2,050 kcal, miss it.
   assertEquals(rulesOf(cannedOf("m17").settled.last), ["protein"]);
+  // D62: the canned weeks, made for 140 g of protein, give far more than 130% of a heart or kidney
+  // user's target, and the checks refuse them; scaling does not mend protein.
+  for (const id of kidney) {
+    assertEquals(cannedOf(id).settled.step, "failed", id);
+    assertEquals(rulesOf(cannedOf(id).settled.last), ["protein_max"], id);
+  }
   // The others hold a food the user excludes, and the checks refuse it.
   for (const c of layer.filter((c) => !c.profile.servable)) {
-    assertEquals(c.settled.stage, "failed", c.profile.id);
+    assertEquals(c.settled.step, "failed", c.profile.id);
     assert(rulesOf(c.settled.last).includes("exclusion"), c.profile.id);
   }
 });
 
-Deno.test("the measures: protein over the lower target, how new a change is", () => {
-  // heart or kidney disease: the canned weeks give far more than the 65 g target
-  const kidney = cannedOf("m14").measured;
-  assert(Math.max(...kidney.protein.map((p) => p.pct)) > 150, "no upper limit on protein yet");
+Deno.test("the measures: protein against both limits, how new a change is", () => {
+  // heart or kidney disease: the day's limits are 90% and 130% of the 65 g target (D62)
+  const kidney = cannedOf("m14").measured.protein;
+  assert(kidney.every((p) => p.max_g !== null && p.g > p.max_g), "every canned day is above");
+  assertEquals([kidney[0]!.min_g, kidney[0]!.max_g], [58.5, 84.5]);
+  assert(cannedOf("m01").measured.protein.every((p) => p.max_g === null), "no upper limit else");
   // a change of week A is week B: every new main dish differs from the replaced ones
   assertEquals(cannedOf("m23").measured.fresh_pct, 100);
   assertEquals(cannedOf("m01").measured.fresh_pct, null);
@@ -99,7 +108,9 @@ Deno.test("each violation is named by the rule it breaks", () => {
       "2026-12-28 breakfast: Jambon contains pork",
       "2026-12-28 dinner: Izgara köfte is on the user's avoid list",
       "2026-12-28: the menu's meals of the day total 2400 kcal; they must be between 1948 and 2152 kcal",
-      "2026-12-28: the day has 80 g protein; it needs at least 126 g",
+      "2026-12-28: too little protein: the day has 80 g; it needs at least 126 g",
+      "2026-12-28: too much protein: the day has 150 g; at most 84.5 g for this user's plan " +
+      "(heart or kidney condition)",
       "Izgara köfte is the main dish of 3 meals; at most 2 a week",
       "only 2 of 10 main dishes differ from the replaced menu; at least 70% must",
     ]),
@@ -112,6 +123,7 @@ Deno.test("each violation is named by the rule it breaks", () => {
       "avoid",
       "day_total",
       "protein",
+      "protein_max",
       "repetition",
       "change",
     ],

@@ -129,11 +129,13 @@ export const PlateAnalysis = z.object({
   path: ["proposed"],
 });
 
-/** A typed or spoken sentence (route `text`): PlateAnalysis without the photo's quality. */
-export const TextAnalysis = z.object(PlateFields).refine(
-  (p) => p.proposed.every(({ index }) => index < p.items.length),
-  { message: "proposed index outside items", path: ["proposed"] },
-);
+/** A typed or spoken sentence, or a searched dish name (route `text`, D60): the items named, no
+ * advice and no questions, and the meal the words name ("öğlen": lunch), null when they name none.
+ * No items: the words name no food. */
+export const TextAnalysis = z.object({
+  items: z.array(PlateItem),
+  slot: DaySlot.nullable(),
+});
 
 /** A photo of a nutrition label (route `label`): the values as printed. Code scales them to the
  * amount eaten and turns salt into sodium (1 g salt = 400 mg sodium). */

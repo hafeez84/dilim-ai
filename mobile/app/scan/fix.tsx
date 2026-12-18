@@ -1,17 +1,21 @@
 // Board 42 Duzelt: the user renames an item (tap its name), changes its amount in half portions or
 // takes it to 0 to remove it, and gets the advice recomputed (kind `items`). A corrected item is
 // remembered as the user's own food when the meal is logged (FR-170, scanFlow.ts `logMeal`).
-import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+// "Eksik bir şey ekle" picks a food in the search (`/food/search?pick=1`); it joins the list here
+// at one portion, and is not a correction of the analysis.
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
+import { adviceItemOf } from '@/lib/foodList';
+import { amountText as portionText, takePicks } from '@/lib/foods';
 import { formatNumber, type Lang } from '@/lib/format';
 import { useLang } from '@/lib/onboardingStore';
-import { AMOUNT_STEP, correctedItem, MAX_AMOUNT, splitPortion, type AdviceItem } from '@/lib/scan';
+import { AMOUNT_STEP, asCategory, correctedItem, MAX_AMOUNT, splitPortion, type AdviceItem } from '@/lib/scan';
 import { correct, currentScan, go, presetScan } from '@/lib/scanFlow';
 import { colors, fontFamily, radius, size, space, typography } from '@/theme/tokens';
 
@@ -25,7 +29,8 @@ const amountText = { fontFamily: fontFamily[600], fontSize: 14, lineHeight: 18.2
 const add = { fontFamily: fontFamily[600], fontSize: 15, lineHeight: 19.5 };
 const note = { fontFamily: fontFamily[400], fontSize: 15 };
 
-type Row = { item: AdviceItem; name: string; amount: number };
+/** `added`: picked in the search, not recognised in the photo. */
+type Row = { item: AdviceItem; name: string; amount: number; added?: boolean };
 
 /** "1 şiş" → "1,5 şiş" at 1.5 portions; grams when the label starts without a number. */
 function amountLabel({ item, amount }: Row, lang: Lang): string {
@@ -43,6 +48,23 @@ export default function FixScreen() {
   const [rows, setRows] = useState<Row[]>(() => (scan?.advice?.items ?? []).map((item) => ({ item, name: item.name, amount: 1 })));
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
+
+  // Back from the search with a food (or a saved meal's foods): they join the list.
+  useFocusEffect(
+    useCallback(() => {
+      const picked = takePicks();
+      if (picked.length === 0) return;
+      setRows((all) => [
+        ...all,
+        ...picked.map(({ portion, amount }) => ({
+          item: { ...adviceItemOf({ ...portion, label: portionText(portion, 1, lang) }), category: asCategory(portion.category) },
+          name: portion.name,
+          amount,
+          added: true,
+        })),
+      ]);
+    }, [lang]),
+  );
   if (!scan) return null;
 
   const change = (i: number, next: Partial<Row>) => setRows((all) => all.map((row, n) => (n === i ? { ...row, ...next } : row)));
@@ -55,7 +77,8 @@ export default function FixScreen() {
     const items = kept.map((row) => {
       const renamed = row.name.trim() || row.item.name;
       const earlier = scan.recognisedAs[row.item.name];
-      if (earlier !== undefined || renamed !== row.item.name || row.amount !== 1) recognisedAs[renamed] = earlier ?? row.item.name;
+      const corrected = earlier !== undefined || renamed !== row.item.name || row.amount !== 1;
+      if (corrected && !row.added) recognisedAs[renamed] = earlier ?? row.item.name;
       return correctedItem(row.item, renamed, row.amount, amountLabel(row, lang));
     });
     const next = await correct(items, text, recognisedAs);
@@ -112,8 +135,11 @@ export default function FixScreen() {
           ))}
         </View>
 
-        {/* Wired with the food search (T109, D33). */}
-        <Pressable onPress={() => {}} accessibilityRole="button" style={({ pressed }) => [styles.add, pressed && styles.pressed]}>
+        <Pressable
+          onPress={() => router.push({ pathname: '/food/search', params: { pick: '1' } })}
+          accessibilityRole="button"
+          style={({ pressed }) => [styles.add, pressed && styles.pressed]}
+        >
           <Icon name="plus" color={colors.accent} size={size.iconSmall} strokeWidth={2.5} />
           <Text style={styles.addText}>{t('fix.add')}</Text>
         </Pressable>

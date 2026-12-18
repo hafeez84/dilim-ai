@@ -9,17 +9,21 @@ import {
   adherence,
   aheadKg,
   bmi,
+  chooseSlot,
   dayPlan,
   daysBetween,
   energyNeed,
   exerciseKcal,
   fitPlate,
   guarantee,
+  healthChecks,
   healthScore,
   macros,
   mealBudget,
   minimumTargetKg10,
+  minutesOf,
   mondayOf,
+  openSlots,
   paceForDeficit,
   paceOptions,
   PARAMS,
@@ -31,6 +35,7 @@ import {
   themeFor,
   underEating,
   validateAdvice,
+  waterGoal,
   weighInOptions,
 } from "./rules.ts";
 import type {
@@ -582,9 +587,11 @@ Deno.test("season and themeFor (boards 21, 28 to 31)", () => {
   assertEquals(themeFor(STORY, null, "auto"), { season: "winter", weather: null });
 });
 
-Deno.test("healthScore: five checks of two points (first version, board 54)", () => {
+Deno.test("healthChecks and healthScore: five checks of two points (first version)", () => {
   const plan = { targetKcal: 2050, proteinG: 140 };
-  const day54 = {
+  // A whole day eaten (2,050 kcal) with board 54's fibre, sugar and sodium: fibre 18 of 30 g is
+  // 60%, one point.
+  const full = {
     kcal: 2050,
     proteinG: 140,
     fiberG: 18,
@@ -592,12 +599,105 @@ Deno.test("healthScore: five checks of two points (first version, board 54)", ()
     sodiumMg: 1450,
     vegFruitItems: 1,
   };
-  assertEquals(healthScore(day54, plan), 7);
-  assertEquals(healthScore({ ...day54, fiberG: 30, vegFruitItems: 2 }, plan), 10);
-  assertEquals(healthScore({ ...day54, sugarG: 50, sodiumMg: 2300, proteinG: 80 }, plan), 1);
+  assertEquals(healthChecks(full, plan), {
+    protein: 2,
+    fibre: 1,
+    sugar: 2,
+    sodium: 2,
+    vegFruit: 0,
+  });
+  assertEquals(healthScore(full, plan), 7);
+  assertEquals(healthScore({ ...full, fiberG: 30, vegFruitItems: 2 }, plan), 10);
+  assertEquals(healthChecks({ ...full, sugarG: 50, sodiumMg: 2300, proteinG: 80 }, plan), {
+    protein: 0,
+    fibre: 1,
+    sugar: 0,
+    sodium: 0,
+    vegFruit: 0,
+  });
+  assertEquals(healthScore({ ...full, sugarG: 50, sodiumMg: 2300, proteinG: 80 }, plan), 1);
   // half the day eaten: goals are scaled by the share of calories (protein 59.5 g, fibre 9 g)
   const half = { kcal: 1025, proteinG: 60, fiberG: 9, sugarG: 20, sodiumMg: 900, vegFruitItems: 2 };
   assertEquals(healthScore(half, plan), 9);
+  // The story day before dinner, as day_totals gives it for the reference fixture (board 21 and
+  // board 54's figures): 1,280 of 2,050 kcal eaten, so protein 78 g meets 85% of 87.4 g and fibre
+  // 18 g meets 85% of 18.7 g. The rule gives 8; board 54 draws 7 (decisions.md, notes).
+  const story = {
+    kcal: 1280,
+    proteinG: 78,
+    fiberG: 18,
+    sugarG: 32,
+    sodiumMg: 1450,
+    vegFruitItems: 1,
+  };
+  assertEquals(healthChecks(story, plan), {
+    protein: 2,
+    fibre: 2,
+    sugar: 2,
+    sodium: 2,
+    vegFruit: 0,
+  });
+  assertEquals(healthScore(story, plan), 8);
+  // Nothing eaten yet: nothing to be short of.
+  const empty = { kcal: 0, proteinG: 0, fiberG: 0, sugarG: 0, sodiumMg: 0, vegFruitItems: 0 };
+  assertEquals(healthScore(empty, plan), 8);
+});
+
+Deno.test("waterGoal: 2,000 ml, 500 more when the day's high is 30 °C or more (boards 53, 54)", () => {
+  assertEquals(waterGoal(null), 2000, "no weather");
+  assertEquals(waterGoal(2), 2000, "the story day: 2° and snow");
+  assertEquals(waterGoal(29.9), 2000);
+  assertEquals(waterGoal(30), 2500);
+  assertEquals(waterGoal(38), 2500);
+  // Board 54: 5 of 8 glasses, 1,250 ml; spec US6 scenario 7: one more glass, 1,500 of 2,000.
+  assertEquals([waterGoal(2) / 250, 1250 / 250, 1250 + 250], [8, 5, 1500]);
+});
+
+const TIMES = { breakfast: "08:00", lunch: "13:00", snack: "16:30", dinner: "19:30" };
+const at = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3));
+const none = new Set<never>();
+
+Deno.test("chooseSlot: the open planned meal nearest in time, or a snack (FR-030)", () => {
+  const story = new Set(["breakfast", "lunch", "snack"] as const);
+  assertEquals(chooseSlot(at("19:34"), TIMES, story), "dinner", "the story day");
+  assertEquals(chooseSlot(at("06:30"), TIMES, none), "breakfast", "an hour and a half early");
+  assertEquals(chooseSlot(at("12:10"), TIMES, new Set(["breakfast"] as const)), "lunch");
+  assertEquals(chooseSlot(at("14:40"), TIMES, new Set(["breakfast"] as const)), "lunch", "late");
+  assertEquals(
+    chooseSlot(at("15:10"), TIMES, new Set(["breakfast"] as const)),
+    "snack",
+    "lunch closed 120 minutes after its time; the snack is nearer",
+  );
+  assertEquals(
+    chooseSlot(at("10:30"), TIMES, new Set(["breakfast"] as const)),
+    "snack",
+    "nothing within 120 minutes: a snack",
+  );
+  assertEquals(chooseSlot(at("22:45"), TIMES, new Set(["dinner"] as const)), "evening_snack");
+  assertEquals(chooseSlot(at("23:30"), TIMES, none), "evening_snack", "after dinner's window");
+  assertEquals(
+    chooseSlot(at("13:10"), TIMES, new Set(["breakfast", "lunch"] as const)),
+    "snack",
+    "lunch already logged",
+  );
+});
+
+Deno.test("openSlots: no meal logged and not past their window; the evening snack stays open", () => {
+  const story = new Set(["breakfast", "lunch", "snack"] as const);
+  assertEquals(openSlots(at("19:34"), TIMES, story), ["dinner", "evening_snack"]);
+  assertEquals(openSlots(at("10:30"), TIMES, new Set(["breakfast"] as const)), [
+    "lunch",
+    "snack",
+    "dinner",
+    "evening_snack",
+  ]);
+  assertEquals(openSlots(at("21:31"), TIMES, story), ["evening_snack"], "dinner closed at 21:30");
+  assertEquals(openSlots(at("21:30"), TIMES, story), ["dinner", "evening_snack"]);
+  assertEquals(openSlots(at("23:00"), TIMES, new Set(["evening_snack"] as const)), []);
+});
+
+Deno.test("minutesOf: minutes after midnight", () => {
+  assertEquals([minutesOf("00:00"), minutesOf("08:00"), minutesOf("19:34")], [0, 480, 1174]);
 });
 
 // ------------------------------------------------------------------- safety property tests

@@ -109,5 +109,17 @@
     "none": "Do nothing",
     "noneNote": "{{kcal}} kcal won't upset your weekly plan",
     "ok": "OK"
+  },
+  "barcode": {
+    "title": "Scan barcode",
+    "hint": "Line the barcode up in the frame",
+    "reading": "Reading the barcode",
+    "failed": "I couldn't read it just now. Try again.",
+    "search": "No barcode? Search the food"
+  },
+  "label": {
+    "hint": "Get the nutrition table in the frame",
+    "unknown": "I don't know this barcode. Take a photo of the label.",
+    "manual": "Add by hand"
   }
 }

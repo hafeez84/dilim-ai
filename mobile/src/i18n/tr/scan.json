@@ -109,5 +109,17 @@
     "none": "Bir şey yapma",
     "noneNote": "{{kcal}} kcal haftalık planını bozmaz",
     "ok": "Tamam"
+  },
+  "barcode": {
+    "title": "Barkod oku",
+    "hint": "Barkodu çerçeveye hizala",
+    "reading": "Barkod okunuyor",
+    "failed": "Şu an okuyamadım. Tekrar dene.",
+    "search": "Barkod yok mu? Yemeği ara"
+  },
+  "label": {
+    "hint": "Besin değerleri tablosu kadrajda olsun",
+    "unknown": "Bu barkodu tanımıyorum. Etiketin fotoğrafını çek.",
+    "manual": "Elle ekle"
   }
 }

@@ -30,6 +30,8 @@ const paths = {
   /** Add sheet tiles (board 39). */
   barcode: 'M5 6v12M8 6v12M11 6v12M14 6v12M17 6v12M19 6v12',
   search: 'M5 11a6 6 0 1 0 12 0a6 6 0 1 0-12 0M20 20l-4.5-4.5',
+  /** Voice logging (board 51). */
+  mic: 'M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM6 11a6 6 0 0 0 12 0M12 17v4',
   dumbbell: 'M4 9v6M7 6v12M17 6v12M20 9v6M7 12h10',
   drop: 'M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z',
   /** Food without a photo (board 49). */
