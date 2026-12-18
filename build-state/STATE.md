@@ -53,6 +53,8 @@ the internet for story 10 ("go ahead", 18 December 2026).**
 
 ## Next
 
+First, a small change left by the board review (D75): the fixture's Monday evening snack (half a simit) breaks the serving-slot rule of the menu; make it a snack the food list offers for the evening, in the fixture and on board 32, with the tests that name it.
+
 Stories 10 (Ramadan mode: T144 needs the official imsak and iftar times, which need the internet and a source the owner accepts), 11 (health data), 12 (groups) and 13 (widget and invitations), then the polish phase, through the free builders. T127 waits for the owner's store accounts. Open points for later packages are listed at
 the end of `decisions.md`.
 

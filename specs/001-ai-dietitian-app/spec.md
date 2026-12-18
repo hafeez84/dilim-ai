@@ -22,7 +22,7 @@ which is also what the logo shows).
 
 The design in `design/` is the visual contract for this specification: 122 boards. The owner approved 107 of them on 17 December 2026; boards 109 to 115
 (the result guarantee) were drawn afterwards on the owner's instruction, and boards 116 to 123
-during the build; these fifteen still await the owner's review. The approved set includes the states added while writing this specification
+during the build; these fifteen were reviewed by the architect on 18 December 2026 at the owner's request (decisions.md D75). The approved set includes the states added while writing this specification
 (boards 84 to 99) and the changes made after the competitor study (boards 100 to 108 and edits to
 earlier boards). All are listed, with the story each belongs to, in [screens.md](./screens.md). Numbers in this document are written in
 English notation (1,600 kcal, 92.0 kg); the app shows Turkish formats (1.600 kcal, 92,0 kg).

@@ -56,9 +56,11 @@ twenty earlier boards; boards 16 and 17 retired). Boards 109 to 115 (the result 
 drawn later that day on the owner's instruction, and boards 116 and 117 (editing and deleting a
 logged meal), 118 (deleting a weigh-in), 119 to 122 (the permission popups, typing mode and
 error state of voice logging) and 123 (Today for a user whose subscription has ended) during the
-build; these fifteen have not been reviewed by the owner yet. Two boards were corrected during
-the build: board 54's health score from 7 to 8 (D63) and board 57's calorie floor from 1.500 to
-1.600 (D68).
+build. The owner handed the review of these fifteen to the architect on 18 December 2026: all
+are kept (decisions.md D75; `design/review.html` shows them). Three approved boards were corrected
+during the build and one in that review: board 46 (the Open Food Facts line, D64), board 54
+(health score 8, D63), board 57 (calorie floor 1.600, D68) and board 48 (grams, and a second line
+a rule can compute, D75).
 `design/screens-before-redesign/` holds the 100 screens as they were before the redesign, for
 reference only.
 
@@ -135,10 +137,9 @@ reference only.
    result guarantee, and what publishing as a person means for tax, VERBİS and liability.
 6. **A registered dietitian's sign-off** of the safety parameters and of `data/foods/dishes/`.
 7. **Trademark search** for "Dilim AI" at TÜRKPATENT.
-8. **Review of boards 109 to 115** (the guarantee screens) **and 116 to 123** (editing and deleting a
-   logged meal, deleting a weigh-in, the voice popups and states, Today after a subscription
-   ended; drawn during the build). The notes at the end of `decisions.md` list inconsistencies in
-   boards 32, 33, 46, 48 and 102 and the placeholders that are still open for the same review.
+8. ~~Review of boards 109 to 123~~: decided by the architect at the owner's request on 18 December
+   2026 (D75). Still the owner's: the placeholders (the privacy notice's full text, the data
+   controller's name and address, the support address and answer time, the invite reward).
 9. **Markets**: German and English are languages of the app; whether it is also sold outside
    Turkey (other currencies, EU data-protection law) is not decided.
 10. **Real food photographs** for the welcome screen and store pages, or the drawings.
