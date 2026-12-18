@@ -30,23 +30,22 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 
 ## In progress
 
-Story 6 (decision D57), started 18 December 2026 at about 04:15. State at 04:52, with the
-five-hour session limit at 84% (it resets at 08:30): **if the builders were cut off, resume each
-with SendMessage, or start a new one from its notes file.** Uncommitted work is on `wip/snapshot`.
+Story 6 (decision D57). All three packages and the earlier follow-ups have reported done; two
+last follow-ups are running. Nothing of this wave is on `main` yet: uncommitted work is on
+`wip/snapshot`. **If the builders were cut off by the session limit, resume each with
+SendMessage, or start a new one from its notes file.**
 
-| Package | Tasks | Notes file | State |
-|---|---|---|---|
-| Story 6, database and server | T103 to T107, `waterGoal`, `healthChecks`, slot rules moved to `rules.ts` | `build-state/s6-server.md` | Running. Migration `0006_logging.sql` final and applied (shapes in `build-state/s6-shapes.md`); the rule functions are in; `barcode` is served. Still owed to the architect: the exact responses of `barcode`, `label` and `text` with the stub's cases, and its final report. Must remove the re-export left in `context.ts`. The gate stops at its `foods.test.ts` (test written first) until it is done |
-| Story 6, food screens | T108, T109, T110 | `build-state/s6-food-screens.md` | Running; simulator "iPhone 17e", user deniz-a. Has the table shapes; added the `text` and `label` request types and `mealRecord`'s source to `scan.ts`. Waits for the function responses and sample barcodes |
-| Story 6, manual, voice, exercise, water, day detail | T111, T112, T113 | `build-state/s6-log-screens.md` | Running; simulator "iPhone 17e B", user deniz-b. Rebuilt the app once with `expo-speech-recognition` (unsigned, installed on both simulators). Has the table shapes and the rule functions; knows D60 (voice logs at once) and D61 (templated tip; no score on a day without meals). Waits for the exact `text` response |
-| Menu protein limit for `heart_kidney` (D62) and exports | follow-up | `build-state/s4-menu-server.md` | Reported done; uncommitted until the gate is green |
-| Menus evaluation set on the server's own code | follow-up of T090 | `build-state/s3-evals.md` | Reported done (34 tests in `evals/`); uncommitted until the gate is green |
+| Package | Notes file | State |
+|---|---|---|
+| Story 6, database and server (T103 to T107) | `build-state/s6-server.md` | Reported done, with water in the dietitian's context. Follow-up running: `food_search` in the database, folding Turkish letters (D65), used by the app and by the chat tool; it sends one line with the signature when applied |
+| Story 6, food screens (T108 to T110) | `build-state/s6-food-screens.md` | Reported done; boards 39, 45 to 49 and 101 compared by the builder. Follow-up running: the last inert controls (`scan/failed`, `scan/limit`, `scan/fix`, `meal/[id]`), the Open Food Facts line on board 46 and the product screen (D64), and the switch to `food_search` once the server builder's line arrives (the architect forwards it) |
+| Story 6, manual, voice, exercise, water, day detail (T111 to T113) | `build-state/s6-log-screens.md` | Done with its follow-up: boards 119 to 122 (voice popups, typing mode, error state), board 54 corrected to 8 (D63), water reminder opens the water sheet. Architect compared boards 50 to 54 with the app and looked at the new boards |
+| Menu protein limit for `heart_kidney` (D62), exports; menus set on the server's own code | `build-state/s4-menu-server.md`, `build-state/s3-evals.md` | Done; uncommitted until the gate is green |
 
-When story 6's builders report: forward the responses to the screen builders, review, read the
-pictures (boards 45 to 54 and 101), run `bash scripts/check.sh --db`, update `contracts/api.md`,
-`contracts/agent.md` and `contracts/rules.md` (`healthChecks`, `waterGoal`, `chooseSlot`), tick
-T103 to T114, commit, push, and bring the owner's demo copy up to date (it needs a rebuild: a
-native module was added).
+Then, by the architect: read the food screens' pictures (`scratchpad/verify/us6-food/`), run
+`bash scripts/check.sh --db`, tick T103 to T114, update `CLAUDE.md` (121 boards; 109 to 122 await
+review), commit, push, and bring the owner's demo copy up to date (rebuild needed: the speech
+module).
 
 ## Next
 
