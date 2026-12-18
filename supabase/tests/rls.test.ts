@@ -1809,3 +1809,697 @@ Deno.test("row-level security and checks of the core tables", async (t) => {
     await admin.storage.from("exports").remove([`${a.id}/export.json`, `${b.id}/export.json`]);
   }
 });
+
+// Story 12, groups (0010_community) ------------------------------------------------------------
+// Three users: O owns a private group, M joins it through its invite token, X starts outside it
+// and joins a public group. The public groups are the migration's rows, shared with every other
+// user of the stack, so member counts are compared with what the service role reads at the time.
+
+/** Board 67, in its order. */
+const BOARD_67 = [
+  { name: "Yeni başlayanlar", description: "ilk haftalar, ilk sorular" },
+  { name: "Hafif Türk mutfağı", description: "ev yemekleri, hafif tarifler" },
+  { name: "Ramazan'da dengeli beslenme", description: "iftar ve sahur fikirleri" },
+  { name: "Haftada yarım kilo", description: "dengeli plan yapanlar" },
+];
+
+type Attempt = () => PromiseLike<{ error: { code: string } | null }>;
+
+Deno.test("groups: members, posts, comments, likes, blocks, reports, public_profiles", async (t) => {
+  const o = await signedInUser();
+  const m = await signedInUser();
+  const x = await signedInUser();
+  const anon = createClient(env.url, env.anonKey, options);
+  const rowOf = (name: string, id: string) => TABLES.find((table) => table.name === name)!.row(id);
+  const created: string[] = []; // private groups outlive their owner (owner_id set null)
+  const idsOf = (rows: Row[] | null) => (rows ?? []).map((r) => r.id);
+  /** The ids of `table` rows with `column` = `value` that `db` reads. */
+  const pick = async (db: SupabaseClient, table: string, column: string, value: string) =>
+    idsOf((await db.from(table).select("id").eq(column, value).order("created_at")).data);
+  const insertId = async (db: SupabaseClient, table: string, row: Row): Promise<string> => {
+    const { data, error } = await db.from(table).insert(row).select("id").single();
+    if (error) throw error;
+    return data.id;
+  };
+  const refuse = async (cases: [string, Attempt][], code = DENIED) => {
+    for (const [rule, attempt] of cases) assertEquals((await attempt()).error?.code, code, rule);
+  };
+  const istanbul = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" });
+  const today = istanbul.format(new Date());
+  const yesterday = istanbul.format(new Date(Date.now() - 86_400_000));
+  try {
+    await adminInsert("profiles", [
+      { ...rowOf("profiles", o.id), display_name: "Elif" },
+      { ...rowOf("profiles", m.id), display_name: "Murat" },
+      { ...rowOf("profiles", x.id), display_name: "Selin" },
+    ]);
+    const publicGroup: Record<string, string> = {};
+    let group = ""; // O's private group
+    let token = "";
+    const post: Record<string, string> = {}; // by author
+    const comment: Record<string, string> = {}; // o: O's on O's post, m: M's on O's post, om: O's on M's post
+
+    await t.step(
+      "groups: the public groups of board 67, read when signed in, written by no session",
+      async () => {
+        const read = await o.db.from("groups")
+          .select("id, name, description, owner_id, invite_token").eq("is_private", false)
+          .order("created_at");
+        assertEquals(read.error, null);
+        assertEquals(read.data!.map(({ name, description }) => ({ name, description })), BOARD_67);
+        assert(read.data!.every((g) => !g.owner_id && !g.invite_token), "no owner, no token");
+        for (const g of read.data!) publicGroup[g.name] = g.id;
+        assert(!(await anon.from("groups").select("id")).data?.length, "no row without a session");
+        const first = read.data![0]!.id;
+        await o.db.from("groups").update({ name: "Değişti" }).eq("id", first);
+        await o.db.from("groups").delete().eq("id", first);
+        const kept = await admin.from("groups").select("name").eq("id", first).single();
+        assertEquals(kept.data?.name, BOARD_67[0]!.name, "after O's update and delete");
+        await refuse([
+          ["O adds a public group", () =>
+            o.db.from("groups").insert({ name: "Benim", is_private: false, owner_id: null })],
+          ["O adds a group without owner", () => o.db.from("groups").insert({ name: "Sahipsiz" })],
+        ]);
+      },
+    );
+
+    await t.step(
+      "groups: a private group is created by its owner, who becomes its first member",
+      async () => {
+        const made = await o.db.from("groups").insert({ name: "Ofis arkadaşları", owner_id: o.id })
+          .select("id, is_private, invite_token").single();
+        assertEquals(made.error, null);
+        group = made.data!.id;
+        token = made.data!.invite_token;
+        created.push(group);
+        assertEquals(made.data!.is_private, true);
+        assert(/^[0-9a-f]{32}$/.test(token), "the invite token: 32 random hex characters");
+        const members = await admin.from("group_members").select("user_id").eq("group_id", group);
+        assertEquals(members.data, [{ user_id: o.id }]);
+        await refuse([
+          ["for someone else", () =>
+            o.db.from("groups").insert({ name: "Başkasının", owner_id: m.id })],
+          ["with a chosen token", () =>
+            o.db.from("groups").insert({
+              name: "Kolay davet",
+              owner_id: o.id,
+              invite_token: "0".repeat(32),
+            })],
+          ["public", () =>
+            o.db.from("groups").insert({ name: "Açık", owner_id: o.id, is_private: false })],
+        ]);
+      },
+    );
+
+    await t.step(
+      "groups: a non-member and no session read nothing of a private group",
+      async () => {
+        post.o = await insertId(o.db, "posts", {
+          group_id: group,
+          user_id: o.id,
+          body: "Bu sabah menemeni az yağla yaptım.",
+        });
+        comment.o = await insertId(o.db, "comments", {
+          post_id: post.o,
+          user_id: o.id,
+          body: "Tarifi yorumlarda.",
+        });
+        const like = await o.db.from("post_likes").insert({ post_id: post.o, user_id: o.id });
+        assertEquals(like.error, null);
+        for (const [who, db] of [["X", x.db], ["no session", anon]] as const) {
+          assertEquals(await pick(db, "groups", "id", group), [], `${who}: the group`);
+          assertEquals(await pick(db, "group_members", "group_id", group), [], `${who}: members`);
+          assertEquals(await pick(db, "posts", "group_id", group), [], `${who}: posts`);
+          assertEquals(await pick(db, "comments", "post_id", post.o), [], `${who}: comments`);
+          assertEquals(await pick(db, "post_likes", "post_id", post.o), [], `${who}: likes`);
+        }
+        await refuse([[
+          "X joins without the token",
+          () => x.db.from("group_members").insert({ group_id: group, user_id: x.id }),
+        ]]);
+      },
+    );
+
+    await t.step(
+      "join_group: the right token joins once, a wrong one does nothing and reveals nothing",
+      async () => {
+        for (const wrong of ["0".repeat(32), token.toUpperCase(), "", "x' or true --"]) {
+          const { data, error } = await x.db.rpc("join_group", { p_token: wrong });
+          assertEquals([data, error], [null, null], `token "${wrong}"`);
+        }
+        assertEquals(await pick(x.db, "groups", "id", group), [], "X after the wrong tokens");
+        assertEquals(await pick(x.db, "group_members", "group_id", group), [], "X's membership");
+        assertEquals((await m.db.rpc("join_group", { p_token: token })).data, group, "M joins");
+        assertEquals((await m.db.rpc("join_group", { p_token: token })).data, group, "again");
+        const rows = await admin.from("group_members").select("user_id").eq("group_id", group)
+          .order("created_at");
+        assertEquals(rows.data, [{ user_id: o.id }, { user_id: m.id }], "one membership for M");
+        const seen = await m.db.from("groups").select("invite_token").eq("id", group).single();
+        assertEquals(seen.data?.invite_token, token, "a member reads the token to share it");
+        assertEquals(await pick(m.db, "posts", "group_id", group), [post.o], "M reads posts");
+        assertEquals(await pick(m.db, "comments", "post_id", post.o), [comment.o], "comments");
+        assertEquals((await pick(m.db, "post_likes", "post_id", post.o)).length, 1, "likes");
+        assertEquals(
+          (await anon.rpc("join_group", { p_token: token })).error?.message,
+          "permission denied for function join_group",
+        );
+      },
+    );
+
+    await t.step(
+      "posts, comments, post_likes: members write their own, nobody as someone else or outside",
+      async () => {
+        post.m = await insertId(m.db, "posts", {
+          group_id: group,
+          user_id: m.id,
+          body: "Üçüncü haftam bitti, 1,6 kg verdim.",
+        });
+        comment.m = await insertId(m.db, "comments", {
+          post_id: post.o,
+          user_id: m.id,
+          body: "Az yağla nasıl yaptın?",
+        });
+        const like = { post_id: post.o, user_id: m.id };
+        assertEquals((await m.db.from("post_likes").insert(like)).error, null, "M likes");
+        const back = await m.db.from("post_likes").delete().match(like).select();
+        assertEquals(back.data?.length, 1, "M takes the like back");
+        assertEquals((await m.db.from("post_likes").insert(like)).error, null, "and likes again");
+        const newcomers = publicGroup["Yeni başlayanlar"]!;
+        await refuse([
+          ["M posts as O", () =>
+            m.db.from("posts").insert({ group_id: group, user_id: o.id, body: "Sahte" })],
+          ["X posts in the private group", () =>
+            x.db.from("posts").insert({ group_id: group, user_id: x.id, body: "Merhaba" })],
+          ["X posts in a public group before joining it", () =>
+            x.db.from("posts").insert({ group_id: newcomers, user_id: x.id, body: "Merhaba" })],
+          ["M comments as O", () =>
+            m.db.from("comments").insert({ post_id: post.o, user_id: o.id, body: "Sahte" })],
+          ["X comments in the private group", () =>
+            x.db.from("comments").insert({ post_id: post.o, user_id: x.id, body: "Merhaba" })],
+          ["M likes as O", () =>
+            m.db.from("post_likes").insert({ post_id: post.m, user_id: o.id })],
+          ["X likes in the private group", () =>
+            x.db.from("post_likes").insert({ post_id: post.o, user_id: x.id })],
+          ["X adds M to a public group", () =>
+            x.db.from("group_members").insert({ group_id: newcomers, user_id: m.id })],
+          ["M dates a post", () =>
+            m.db.from("posts").insert({
+              group_id: group,
+              user_id: m.id,
+              body: "Hep en üstte",
+              created_at: "2030-01-01T00:00:00Z",
+            })],
+        ]);
+        // Scenario 1: "Katıl", then read and write in the feed.
+        const join = await x.db.from("group_members").insert({ group_id: newcomers, user_id: x.id });
+        assertEquals(join.error, null, "X joins a public group");
+        post.x = await insertId(x.db, "posts", {
+          group_id: newcomers,
+          user_id: x.id,
+          body: "İlk haftam, merhaba.",
+        });
+
+        await m.db.from("posts").update({ body: "Değişti" }).eq("id", post.m);
+        await m.db.from("comments").update({ body: "Değişti" }).eq("id", comment.m);
+        await m.db.from("posts").delete().eq("id", post.o);
+        await m.db.from("comments").delete().eq("id", comment.o);
+        await m.db.from("post_likes").delete().eq("user_id", o.id);
+        const bodies = async (table: string, ids: string[]) =>
+          (await admin.from(table).select("body").in("id", ids).order("created_at")).data
+            ?.map((r) => r.body);
+        assertEquals(
+          await bodies("posts", [post.o, post.m]),
+          ["Bu sabah menemeni az yağla yaptım.", "Üçüncü haftam bitti, 1,6 kg verdim."],
+          "posts after M's edits and deletes",
+        );
+        assertEquals(
+          await bodies("comments", [comment.o, comment.m]),
+          ["Tarifi yorumlarda.", "Az yağla nasıl yaptın?"],
+          "comments after M's edits and deletes",
+        );
+        assertEquals(await pick(admin, "post_likes", "user_id", o.id), [
+          (await admin.from("post_likes").select("id").eq("user_id", o.id).single()).data?.id,
+        ], "O's like after M's delete");
+
+        const extra = await insertId(m.db, "posts", { group_id: group, user_id: m.id, body: "Sil" });
+        const note = await insertId(m.db, "comments", { post_id: extra, user_id: m.id, body: "Sil" });
+        await m.db.from("comments").delete().eq("id", note);
+        assertEquals(await pick(admin, "comments", "id", note), [], "M deletes own comment");
+        await m.db.from("posts").delete().eq("id", extra);
+        assertEquals(await pick(admin, "posts", "id", extra), [], "M deletes own post");
+      },
+    );
+
+    const text = (length: number) => "a".repeat(length);
+    const privateGroup = (change: Row) =>
+      admin.from("groups").insert({ name: "Grup", owner_id: o.id, ...change });
+    const REJECTS: [string, string, Attempt][] = [
+      ["posts.body 1 to 500 characters: none", CHECK, () =>
+        admin.from("posts").insert({ group_id: group, user_id: o.id, body: "" })],
+      ["posts.body 1 to 500 characters: 501", CHECK, () =>
+        admin.from("posts").insert({ group_id: group, user_id: o.id, body: text(501) })],
+      ["comments.body 1 to 300 characters: none", CHECK, () =>
+        admin.from("comments").insert({ post_id: post.o, user_id: o.id, body: "" })],
+      ["comments.body 1 to 300 characters: 301", CHECK, () =>
+        admin.from("comments").insert({ post_id: post.o, user_id: o.id, body: text(301) })],
+      ["groups.name 1 to 40 characters: none", CHECK, () => privateGroup({ name: "" })],
+      ["groups.name 1 to 40 characters: 41", CHECK, () => privateGroup({ name: text(41) })],
+      ["groups.description 1 to 100 characters: empty", CHECK, () =>
+        privateGroup({ description: "" })],
+      ["groups.description 1 to 100 characters: 101", CHECK, () =>
+        privateGroup({ description: text(101) })],
+      ["groups: a public group has no owner", CHECK, () =>
+        privateGroup({ is_private: false, invite_token: null })],
+      ["groups: a public group has no invite token", CHECK, () =>
+        admin.from("groups").insert({ name: "Açık", is_private: false })],
+      ["groups: a private group has an invite token", CHECK, () =>
+        privateGroup({ invite_token: null })],
+      ["groups.invite_token 32 hexadecimal characters", CHECK, () =>
+        privateGroup({ invite_token: "ABC" })],
+      ["groups.invite_token unique", UNIQUE, () => privateGroup({ invite_token: token })],
+      ["group_members: one row per group and user", UNIQUE, () =>
+        admin.from("group_members").insert({ group_id: group, user_id: m.id })],
+      ["post_likes: one row per post and user", UNIQUE, () =>
+        admin.from("post_likes").insert({ post_id: post.o, user_id: m.id })],
+      ["blocks: nobody blocks themselves", CHECK, () =>
+        admin.from("blocks").insert({ blocker_id: o.id, blocked_id: o.id })],
+      ["reports.reason one of board 96's five", CHECK, () =>
+        admin.from("reports").insert({ reporter_id: x.id, post_id: post.m, reason: "sıkıcı" })],
+      ["reports: a post or a comment, not both", CHECK, () =>
+        admin.from("reports").insert({
+          reporter_id: x.id,
+          post_id: post.m,
+          comment_id: comment.m,
+          reason: "spam",
+        })],
+      ["reports: a post or a comment, not neither", CHECK, () =>
+        admin.from("reports").insert({ reporter_id: x.id, reason: "spam" })],
+    ];
+    for (const [rule, code, attempt] of REJECTS) {
+      await t.step(`rejects: ${rule}`, async () => {
+        assertEquals((await attempt()).error?.code, code);
+      });
+    }
+
+    const readable = async (db: SupabaseClient) => ({
+      posts: await pick(db, "posts", "group_id", group),
+      onO: await pick(db, "comments", "post_id", post.o),
+      onM: await pick(db, "comments", "post_id", post.m),
+    });
+
+    await t.step(
+      "blocks: hide the blocked person's posts and comments, and the blocker's from them",
+      async () => {
+        const block = (db: SupabaseClient, blocker_id: string, blocked_id: string) =>
+          db.from("blocks").insert({ blocker_id, blocked_id });
+        await refuse([
+          ["O blocks X, who shares no group with O", () => block(o.db, o.id, x.id)],
+          ["O blocks as M", () => block(o.db, m.id, o.id)],
+        ]);
+        assertEquals((await x.db.rpc("join_group", { p_token: token })).data, group, "X joins");
+        const xLike = await x.db.from("post_likes").insert({ post_id: post.o, user_id: x.id });
+        assertEquals(xLike.error, null);
+        comment.om = await insertId(o.db, "comments", {
+          post_id: post.m,
+          user_id: o.id,
+          body: "Tebrikler!",
+        });
+        const all = { posts: [post.o, post.m], onO: [comment.o, comment.m], onM: [comment.om] };
+        assertEquals(await readable(o.db), all, "O before the block");
+
+        assertEquals((await block(o.db, o.id, m.id)).error, null, "O blocks M");
+        assertEquals(
+          (await block(admin, o.id, m.id)).error?.code,
+          UNIQUE,
+          "blocks: one row per pair",
+        );
+        assertEquals(
+          await readable(o.db),
+          { posts: [post.o], onO: [comment.o], onM: [] },
+          "O no longer sees M's post and comment",
+        );
+        assertEquals(
+          await readable(m.db),
+          { posts: [post.m], onO: [], onM: [] },
+          "M no longer sees O's post and comment (board 97)",
+        );
+        assertEquals(await readable(x.db), all, "X sees both");
+        assertEquals((await m.db.from("blocks").select()).data, [], "M does not see the block");
+        await m.db.from("blocks").delete().eq("blocker_id", o.id);
+        assertEquals((await pick(admin, "blocks", "blocker_id", o.id)).length, 1, "after M's delete");
+        await refuse([
+          ["M comments on O's post", () =>
+            m.db.from("comments").insert({ post_id: post.o, user_id: m.id, body: "Merhaba" })],
+          ["M likes O's comment's post", () =>
+            m.db.from("post_likes").insert({ post_id: post.o, user_id: m.id })],
+        ].slice(0, 1) as [string, Attempt][]);
+
+        await o.db.from("blocks").delete().eq("blocked_id", m.id);
+        assertEquals(await pick(admin, "blocks", "blocker_id", o.id), [], "O removes the block");
+        assertEquals(await readable(o.db), all, "O after the block is removed");
+        assertEquals(await readable(m.db), all, "M after the block is removed");
+      },
+    );
+
+    await t.step("reports: a session reports what it reads and never reads a report back", async () => {
+      const report = (db: SupabaseClient, row: Row) =>
+        db.from("reports").insert({ reporter_id: x.id, ...row });
+      assertEquals((await report(x.db, { post_id: post.m, reason: "spam" })).error, null);
+      assertEquals(
+        (await report(x.db, { comment_id: comment.m, reason: "harassment" })).error,
+        null,
+      );
+      assertEquals(
+        (await report(x.db, { post_id: post.m, reason: "other" })).error?.code,
+        UNIQUE,
+        "reports: once per user and post or comment",
+      );
+      assert(!(await x.db.from("reports").select()).data?.length, "X reads its reports");
+      await x.db.from("reports").update({ reason: "other" }).eq("reporter_id", x.id);
+      await x.db.from("reports").delete().eq("reporter_id", x.id);
+      await refuse([
+        ["X reports as O", () =>
+          o.db.from("reports").insert({ reporter_id: x.id, post_id: post.o, reason: "spam" })],
+        ["M reports a post of a group M is not in", () =>
+          m.db.from("reports").insert({ reporter_id: m.id, post_id: post.x, reason: "spam" })],
+      ]);
+      const stored = await admin.from("reports").select("post_id, comment_id, reason")
+        .eq("reporter_id", x.id).order("created_at");
+      assertEquals(stored.data, [
+        { post_id: post.m, comment_id: null, reason: "spam" },
+        { post_id: null, comment_id: comment.m, reason: "harassment" },
+      ], "the moderators read both, unchanged");
+    });
+
+    await t.step(
+      "group_members: a member leaves by deleting their own row, never another's",
+      async () => {
+        const all = { posts: [post.o, post.m], onO: [comment.o, comment.m], onM: [comment.om] };
+        await m.db.from("group_members").delete().eq("user_id", o.id);
+        assertEquals((await pick(admin, "group_members", "group_id", group)).length, 3, "M's delete");
+        await m.db.from("group_members").delete().eq("group_id", group).eq("user_id", m.id);
+        assertEquals(
+          (await admin.from("group_members").select("user_id").eq("group_id", group)
+            .eq("user_id", m.id)).data,
+          [],
+          "M left",
+        );
+        assertEquals(await pick(m.db, "groups", "id", group), [], "M no longer reads the group");
+        assertEquals(await readable(m.db), { posts: [], onO: [], onM: [] }, "nor its posts");
+        // What M wrote is out of view while M is away, not deleted.
+        assertEquals(
+          await readable(x.db),
+          { posts: [post.o], onO: [comment.o], onM: [] },
+          "X without M's post and comment",
+        );
+        assertEquals((await pick(x.db, "post_likes", "post_id", post.o)).length, 2, "nor M's like");
+        assertEquals((await m.db.rpc("join_group", { p_token: token })).data, group, "M rejoins");
+        assertEquals(await readable(x.db), all, "M's post and comment are back");
+      },
+    );
+
+    await t.step(
+      "groups: only the owner renames and deletes, nobody changes the token or the owner",
+      async () => {
+        const stored = async () =>
+          (await admin.from("groups").select("name, description, is_private, owner_id")
+            .eq("id", group).single()).data;
+        const before = await stored();
+        await m.db.from("groups").update({ name: "Değişti" }).eq("id", group);
+        await m.db.from("groups").delete().eq("id", group);
+        assertEquals(await stored(), before, "after a member's update and delete");
+        const rename = { name: "Ofis", description: "Öğle yürüyüşü" };
+        assertEquals((await o.db.from("groups").update(rename).eq("id", group)).error, null);
+        assertEquals(await stored(), { ...before, ...rename }, "the owner renames");
+        await refuse([
+          ["the owner sets the token", () =>
+            o.db.from("groups").update({ invite_token: "1".repeat(32) }).eq("id", group)],
+          ["the owner gives the group away", () =>
+            o.db.from("groups").update({ owner_id: m.id }).eq("id", group)],
+          ["the owner makes it public", () =>
+            o.db.from("groups").update({ is_private: false }).eq("id", group)],
+        ]);
+      },
+    );
+
+    await t.step("groups: at most ten private groups per owner", async () => {
+      const more: string[] = [];
+      for (let n = 2; n <= 10; n++) {
+        more.push(await insertId(o.db, "groups", { name: `Grup ${n}`, owner_id: o.id }));
+        created.push(more.at(-1)!);
+      }
+      await refuse([["the eleventh", () =>
+        o.db.from("groups").insert({ name: "Grup 11", owner_id: o.id })]]);
+      await o.db.from("groups").delete().in("id", more);
+      assertEquals(
+        idsOf((await admin.from("groups").select("id").in("id", more)).data),
+        [],
+        "the owner deletes",
+      );
+      assertEquals(
+        (await admin.from("group_members").select("id").in("group_id", more)).data,
+        [],
+        "with their members",
+      );
+    });
+
+    await t.step("group_list: member counts and membership of the groups one sees (board 67)", async () => {
+      const list = async (db: SupabaseClient) =>
+        (await db.from("group_list").select("id, name, is_private, invite_token, member_count, is_member")
+          .order("created_at")).data ?? [];
+      const count = async (id: string) =>
+        (await admin.from("group_members").select("id", { count: "exact", head: true })
+          .eq("group_id", id)).count;
+      const rows = await list(o.db);
+      assertEquals(rows.map((r) => r.name), [...BOARD_67.map((g) => g.name), "Ofis"]);
+      for (const row of rows) {
+        assertEquals(row.member_count, await count(row.id), `${row.name}: members`);
+        assertEquals(row.is_member, row.id === group, `${row.name}: O a member`);
+        assertEquals(row.invite_token, row.id === group ? token : null, `${row.name}: token`);
+      }
+      const forX = await list(x.db);
+      assertEquals(
+        forX.filter((r) => r.is_member).map((r) => r.name),
+        ["Yeni başlayanlar", "Ofis"],
+        "X's groups",
+      );
+      // M's own private group: X does not see it, nor its count, nor who is in it.
+      const own = await insertId(m.db, "groups", { name: "Murat'ın grubu", owner_id: m.id });
+      created.push(own);
+      assert(!(await list(x.db)).some((r) => r.id === own), "X does not list M's group");
+      assertEquals((await list(m.db)).find((r) => r.id === own)?.member_count, 1, "M does");
+      assertEquals((await x.db.rpc("member_count", { p_group: own })).data, 0, "count asked by X");
+      assertEquals(
+        (await x.db.rpc("in_group", { p_group: own, p_user: m.id })).data,
+        false,
+        "membership asked by X",
+      );
+      await m.db.from("groups").delete().eq("id", own);
+      assert(!(await anon.from("group_list").select("id")).data?.length, "no session");
+    });
+
+    await t.step(
+      "group_feed, post_comments: names, counts and the caller's like, by the same rules",
+      async () => {
+        const feed = async (db: SupabaseClient) =>
+          (await db.from("group_feed")
+            .select("id, user_id, author_name, body, like_count, liked, comment_count")
+            .eq("group_id", group).order("created_at", { ascending: false })).data;
+        const ofM = {
+          id: post.m,
+          user_id: m.id,
+          author_name: "Murat",
+          body: "Üçüncü haftam bitti, 1,6 kg verdim.",
+          like_count: 0,
+          liked: false,
+          comment_count: 1,
+        };
+        const ofO = {
+          id: post.o,
+          user_id: o.id,
+          author_name: "Elif",
+          body: "Bu sabah menemeni az yağla yaptım.",
+          like_count: 3,
+          liked: true,
+          comment_count: 2,
+        };
+        assertEquals(await feed(o.db), [ofM, ofO], "O");
+        assertEquals(await feed(m.db), [ofM, ofO], "M, who liked O's post too");
+        const xFeed = await feed(x.db);
+        assertEquals(xFeed?.[1]?.liked, true, "X liked it");
+        assertEquals((await feed(admin))?.length, 2, "the service role");
+        assert(!(await anon.from("group_feed").select("id")).data?.length, "no session");
+        const comments = await o.db.from("post_comments").select("user_id, author_name, body")
+          .eq("post_id", post.o).order("created_at");
+        assertEquals(comments.data, [
+          { user_id: o.id, author_name: "Elif", body: "Tarifi yorumlarda." },
+          { user_id: m.id, author_name: "Murat", body: "Az yağla nasıl yaptın?" },
+        ]);
+
+        const blocked = await o.db.from("blocks").insert({ blocker_id: o.id, blocked_id: m.id });
+        assertEquals(blocked.error, null);
+        // Likes are counts, not content: a block hides posts and comments only.
+        assertEquals(await feed(o.db), [{ ...ofO, comment_count: 1 }], "O after blocking M");
+        assertEquals(
+          (await o.db.from("post_comments").select("user_id").eq("post_id", post.o)).data,
+          [{ user_id: o.id }],
+          "O's comments after blocking M",
+        );
+        await o.db.from("blocks").delete().eq("blocked_id", m.id);
+      },
+    );
+
+    await t.step(
+      "blocked_users: the caller's blocks with names, also after every shared group is gone",
+      async () => {
+        const blocked = await o.db.from("blocks").insert({ blocker_id: o.id, blocked_id: x.id });
+        assertEquals(blocked.error, null, "O blocks X");
+        await x.db.from("group_members").delete().eq("group_id", group).eq("user_id", x.id);
+        assertEquals(
+          (await o.db.from("blocked_users").select("user_id, display_name")).data,
+          [{ user_id: x.id, display_name: "Selin" }],
+          "O's list",
+        );
+        assertEquals((await m.db.from("blocked_users").select()).data, [], "M's list");
+        assertEquals((await x.db.from("blocked_users").select()).data, [], "X's list");
+        assertEquals(
+          (await x.db.from("group_feed").select("id").eq("group_id", group)).data,
+          [],
+          "X's feed of the group X left",
+        );
+        assertEquals(
+          (await o.db.rpc("group_profile", { p_user: x.id })).data,
+          [{ display_name: "Selin", streak: null, lost_kg: null }],
+          "the name only, without a shared group",
+        );
+        assertEquals((await m.db.rpc("group_profile", { p_user: x.id })).data, [], "M: nothing");
+        assert(!(await anon.from("blocked_users").select()).data?.length, "no session");
+      },
+    );
+
+    await t.step(
+      "public_profiles: members of a shared group only; weight lost when not hidden",
+      async () => {
+        await adminInsert("plans", rowOf("plans", m.id));
+        await adminInsert("weigh_ins", [
+          rowOf("weigh_ins", m.id),
+          { ...rowOf("weigh_ins", m.id), local_date: "2026-12-28", weight_kg: 90.4 },
+        ]);
+        await adminInsert("meals", [
+          { ...meal(m.id), local_date: yesterday },
+          { ...meal(m.id), local_date: today },
+        ]);
+        const streak = (await admin.rpc("streak", { p_user_id: m.id })).data;
+        assertEquals(streak, 2, "M's streak, as the service role counts it");
+        const profiles = async (db: SupabaseClient) =>
+          (await db.from("public_profiles").select("user_id, display_name, streak, lost_kg")
+            .order("display_name")).data;
+        const elif = { user_id: o.id, display_name: "Elif", streak: 0, lost_kg: null };
+        const murat = { user_id: m.id, display_name: "Murat", streak: 2, lost_kg: null };
+        assertEquals(await profiles(o.db), [elif, murat], "O: without the weight (default)");
+        const hide = await m.db.from("profiles").update({ hide_weight_in_groups: false })
+          .eq("id", m.id);
+        assertEquals(hide.error, null);
+        assertEquals(await profiles(o.db), [elif, { ...murat, lost_kg: 1.6 }], "M shows it");
+        assertEquals(
+          (await profiles(x.db))?.map((p) => p.display_name),
+          ["Selin"],
+          "X shares no group with O or M any more",
+        );
+        assertEquals((await o.db.from("profiles").select("id").eq("id", m.id)).data, [], "profiles");
+        assertEquals(
+          (await anon.from("public_profiles").select()).error?.code,
+          DENIED,
+          "no session",
+        );
+      },
+    );
+
+    await t.step(
+      "export_user: the user's groups, memberships, posts, comments, likes, reports and blocks",
+      async () => {
+        const exported = async (id: string) =>
+          (await admin.rpc("export_user", { p_user_id: id })).data as Record<string, Row[]>;
+        const forO = await exported(o.id);
+        assertEquals(idsOf(forO.groups), [group], "groups by owner");
+        assertEquals(forO.group_members?.map((r) => r.group_id), [group], "memberships");
+        assertEquals(idsOf(forO.posts), [post.o], "posts");
+        assertEquals(idsOf(forO.comments).sort(), [comment.o, comment.om].sort(), "comments");
+        assertEquals(forO.post_likes?.map((r) => r.post_id), [post.o], "likes");
+        assertEquals(forO.blocks?.map((r) => r.blocked_id), [x.id], "blocks by blocker");
+        assertEquals(forO.reports, [], "no report of O's");
+        const forX = await exported(x.id);
+        assertEquals(forX.reports?.map((r) => r.reason).sort(), ["harassment", "spam"], "X's");
+        assertEquals(forX.blocks, [], "X blocked nobody (O's block of X is O's)");
+      },
+    );
+
+    await t.step(
+      "functions and views of the groups: nothing without a session",
+      async () => {
+        for (const table of ["groups", "group_members", "posts", "comments", "post_likes", "reports", "blocks"]) {
+          assert(!(await anon.from(table).select()).data?.length, table);
+        }
+        for (const view of ["group_list", "group_feed", "post_comments", "blocked_users", "public_profiles"]) {
+          assertEquals((await anon.from(view).select()).error?.code, DENIED, view);
+        }
+        const calls: [string, Row][] = [
+          ["join_group", { p_token: token }],
+          ["member_count", { p_group: group }],
+          ["in_group", { p_group: group, p_user: o.id }],
+          ["blocked_between", { p_user: o.id }],
+          ["group_profile", { p_user: o.id }],
+        ];
+        for (const [name, args] of calls) {
+          assertEquals(
+            (await anon.rpc(name, args)).error?.message,
+            `permission denied for function ${name}`,
+          );
+        }
+      },
+    );
+
+    await t.step(
+      "deleting a user deletes their community rows; a private group they owned stays, ownerless",
+      async () => {
+        const report = await o.db.from("reports")
+          .insert({ reporter_id: o.id, post_id: post.m, reason: "other" });
+        assertEquals(report.error, null);
+        const { error } = await admin.auth.admin.deleteUser(o.id);
+        if (error) throw error;
+        const left = async (table: string, column: string, id: string) =>
+          (await pick(admin, table, column, id)).length;
+        for (
+          const [table, column] of [
+            ["group_members", "user_id"],
+            ["posts", "user_id"],
+            ["comments", "user_id"],
+            ["post_likes", "user_id"],
+            ["blocks", "blocker_id"],
+            ["blocks", "blocked_id"],
+            ["reports", "reporter_id"],
+          ]
+        ) assertEquals(await left(table!, column!, o.id), 0, `${table}.${column}`);
+        assertEquals(await pick(admin, "comments", "id", comment.m), [], "comments on O's post");
+        const kept = await admin.from("groups").select("owner_id, is_private").eq("id", group)
+          .single();
+        assertEquals(kept.data, { owner_id: null, is_private: true }, "the group stays");
+        assertEquals(await pick(m.db, "posts", "group_id", group), [post.m], "M still reads it");
+        await m.db.from("groups").update({ name: "Benim" }).eq("id", group);
+        await m.db.from("groups").delete().eq("id", group);
+        assertEquals(await pick(admin, "groups", "id", group), [group], "nobody renames it");
+
+        for (const user of [m, x]) {
+          const { error } = await admin.auth.admin.deleteUser(user.id);
+          if (error) throw error;
+          for (const table of ["group_members", "posts", "comments", "post_likes"]) {
+            assertEquals(await left(table, "user_id", user.id), 0, table);
+          }
+        }
+      },
+    );
+  } finally {
+    for (const user of [o, m, x]) await admin.auth.admin.deleteUser(user.id);
+    if (created.length) await admin.from("groups").delete().in("id", created);
+  }
+});
