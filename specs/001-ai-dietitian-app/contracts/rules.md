@@ -285,6 +285,14 @@ vegetable or fruit item) scores 8: protein 2, fibre 2, sugar 2, sodium 2, vegeta
 Board 54 draws 7, which no reading of the rule gives (it counts fibre against the whole day's
 30 g and protein against the scaled goal); the board is to be corrected.
 
+### Weather rows and their age
+
+`PARAMS.weatherMaxAgeHours` is 6: a row of `weather_cache` counts as the weather while the real
+clock minus its `fetched_at` is at most six hours (a row fetched slightly after the reader's clock
+counts too); an older row is no weather, so the theme follows the season alone, the date line has
+no weather and the water goal is `waterGoal(null)` (D74). The server's context and the app both
+use the constant.
+
 ### `waterGoal(highC) → ml`
 
 2,000 ml, or 2,500 ml when the day's high is 30 °C or more; `null` (no weather yet) gives 2,000.
