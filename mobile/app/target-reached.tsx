@@ -47,9 +47,8 @@ function TargetReached({ journey }: { journey: Journey }) {
       footer={
         <View style={styles.actions}>
           <Button label={t('target.keep')} onPress={() => router.dismissTo('/')} />
-          {/* A new target goes through plan-update and the profile's target question (T130, T132,
-              story 8); drawn and inert until then (D33). */}
-          <Button label={t('target.newGoal')} variant="secondary" onPress={() => {}} />
+          {/* Board 08's question from the profile, saved through plan-update; Today opens after it. */}
+          <Button label={t('target.newGoal')} variant="secondary" onPress={() => router.push('/profile/personal?edit=target&from=target-reached')} />
         </View>
       }
     >

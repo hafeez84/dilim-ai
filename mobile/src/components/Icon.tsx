@@ -58,6 +58,12 @@ const paths = {
   target: 'M4 12a8 8 0 1 0 16 0a8 8 0 1 0-16 0M8 12a4 4 0 1 0 8 0a4 4 0 1 0-8 0',
   /** "Değiştir" on the weekly menu (boards 32, 91). */
   refresh: 'M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5',
+  /** What a chatbot does not do (board 103). */
+  minusCircle: 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M8 12h8',
+  /** The result guarantee (boards 20, 109). */
+  shield: 'M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6zM9 12l2 2 4-4',
+  /** A guarantee condition below its target (boards 112, 115). */
+  alert: 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M12 8v5M12 16.5v.5',
 } as const;
 
 export type IconName = keyof typeof paths;

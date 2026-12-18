@@ -71,8 +71,29 @@ export async function callFunction<T>(name: string, body: object | null, headers
 export function errorOf(status: number, json: unknown, fallback: string): ApiError {
   const { code, message, ...data } = isRecord(json) && isRecord(json.error) ? json.error : {};
   if (!isServerCode(code)) return { code: 'unknown', message: fallback, status, data: {} };
+  if (code === 'subscription_required') setPaywallDue(true);
   return { code, message: typeof message === 'string' ? message : '', status, data };
 }
+
+// A refused AI call (`subscription_required`) leads to the trial screen (board 20). Every screen
+// that can be refused returns to Today with the error, so the refusal is noted here and Today,
+// once it is shown again, opens the trial screen over itself (board 102 stays underneath).
+let paywallDue = false;
+const paywallListeners = new Set<() => void>();
+const setPaywallDue = (due: boolean) => {
+  paywallDue = due;
+  paywallListeners.forEach((listener) => listener());
+};
+
+/** For Today: whether a refused call waits for the trial screen; `take` clears it. */
+export const paywallRequest = {
+  due: () => paywallDue,
+  take: () => setPaywallDue(false),
+  subscribe: (listener: () => void) => {
+    paywallListeners.add(listener);
+    return () => paywallListeners.delete(listener);
+  },
+};
 
 /** A code that arrived some other way (an error event in the chat's stream) as an ApiErrorCode. */
 export const apiCode = (code: string): ApiErrorCode => (isServerCode(code) || code === 'offline' ? code : 'unknown');

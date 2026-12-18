@@ -11,7 +11,7 @@ import {
   adherence,
   aheadKg,
   chooseSlot,
-  type DayLog,
+  dayLogs,
   dayPlan,
   daysBetween,
   mealBudget,
@@ -191,23 +191,6 @@ export function summarize(
   };
 }
 
-/** One DayLog per date with a meal: its kcal and how many planned meals it has (rules.ts
- * underEating). */
-export function dayLogs(
-  meals: readonly { local_date: string; slot: MealSlot }[],
-  kcalByDate: ReadonlyMap<string, number>,
-): DayLog[] {
-  const slots = new Map<string, Set<MealSlot>>();
-  for (const m of meals) {
-    if (!PARAMS.plannedMeals.normal.includes(m.slot)) continue;
-    slots.set(m.local_date, (slots.get(m.local_date) ?? new Set()).add(m.slot));
-  }
-  return [...new Set(meals.map((m) => m.local_date))].map((date) => ({
-    date,
-    plannedMeals: slots.get(date)?.size ?? 0,
-    kcal: kcalByDate.get(date) ?? 0,
-  }));
-}
 
 /** day_totals as the context reads it. */
 export interface TotalsRow {
