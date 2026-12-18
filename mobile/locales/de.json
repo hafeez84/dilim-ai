@@ -1,5 +1,7 @@
 {
   "ios": {
-    "NSCameraUsageDescription": "Wir brauchen die Kamera, damit wir die Speisen auf deinem Teller erkennen und Portionen vorschlagen können."
+    "NSCameraUsageDescription": "Wir brauchen die Kamera, damit wir die Speisen auf deinem Teller erkennen und Portionen vorschlagen können.",
+    "NSMicrophoneUsageDescription": "Wir brauchen das Mikrofon, damit wir die Speisen aufschreiben können, die du nennst. Deine Stimme bleibt auf deinem Handy.",
+    "NSSpeechRecognitionUsageDescription": "Die Spracherkennung deines Handys macht aus dem, was du sagst, Text. Deine Stimme bleibt auf deinem Handy."
   }
 }

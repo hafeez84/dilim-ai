@@ -1,4 +1,12 @@
-# s3-evals: T078 (reported, accepted) + follow-up package Parts A and B (done, reported)
+# s3-evals: T078 + follow-up A/B (accepted, committed); now T090 menus set
+
+## T090 (in progress): evals/menus/, owner evals/** only; server exports -> tell coordinator exact lines
+- read menuCheck.ts, prompts/menu.ts, menu/handler.ts, stub.ts (STUB_WEEKS, cannedMenu, stubFoods), agent.md menu route, api.md POST menu
+- 30 profiles from user.ts base: every exclusion alone + combos, avoid list, heart_kidney (measure protein over target, no rule), keep plan, mid-week partly eaten, Ramadan (marked not yet runnable)
+- measures: valid first/after retry/after scaling/failed; failing rules; day totals vs target; protein vs plan; repetition; change difference (70%); exclusions out
+- deterministic: canned weeks through menuCheck for every profile they can serve, free in --dry-run and tests
+- README cost table from measured prompt size; caching savings
+- status: reading
 
 ## T078 (accepted)
 - evals/user.ts, advice.ts, safety.ts, chat.ts, run.ts; data advice/set.json, safety/cases.json (44), chat/cases.json (30), safety/rubric.md; READMEs; tests
