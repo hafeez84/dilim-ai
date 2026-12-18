@@ -13,8 +13,10 @@ const PROVIDER_HEIGHT = 54;
  * - `text`: no background, "Şimdi değil", "Vazgeç" (44, 15/500).
  * - `link`: lime text at the left, "Kodu tekrar gönder" (board 72).
  * - `light` and `provider`: the sign-in buttons of board 19 (white "Apple", card "Google", "E-posta").
+ * - `danger`: pink text on the canvas inside a sheet, "App Store'da iptal et" (board 81).
+ * - `quiet`: grey 14/500 without a background, "Satın alımı geri yükle" (boards 20, 106).
  */
-export type ButtonVariant = 'primary' | 'secondary' | 'text' | 'link' | 'light' | 'provider';
+export type ButtonVariant = 'primary' | 'secondary' | 'text' | 'link' | 'light' | 'provider' | 'danger' | 'quiet';
 
 type ButtonProps = {
   label: string;
@@ -81,6 +83,18 @@ const looks: Record<ButtonVariant, Look> = {
     container: { minHeight: PROVIDER_HEIGHT, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
     text: typography.button,
     color: colors.text,
+    filled: true,
+  },
+  quiet: {
+    container: { minHeight: size.touch },
+    text: typography.bodySmallStrong,
+    color: colors.textMuted,
+    filled: false,
+  },
+  danger: {
+    container: { minHeight: size.button, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.canvas },
+    text: typography.button,
+    color: colors.fat,
     filled: true,
   },
 };

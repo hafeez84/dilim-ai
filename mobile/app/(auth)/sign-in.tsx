@@ -3,7 +3,7 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { BrandMark } from '@/components/BrandMark';
 import { Button } from '@/components/Button';
@@ -18,6 +18,7 @@ type Provider = 'apple' | 'google';
 export default function SignIn() {
   const { t } = useTranslation('auth');
   const { t: tc } = useTranslation();
+  const { t: tp } = useTranslation('profile');
   const [apple, setApple] = useState(false);
   const [busy, setBusy] = useState<Provider | null>(null);
   const [error, setError] = useState<AuthErrorCode | null>(null);
@@ -36,11 +37,25 @@ export default function SignIn() {
     if (result.code !== 'cancelled') setError(result.code);
   }
 
-  // ponytail: "Giriş yapamıyorum" (board 107, support) is left out until that screen exists (US8).
   return (
     <Screen
       back={{ label: tc('actions.back'), onPress: () => (router.canGoBack() ? router.back() : router.replace('/')) }}
-      footer={<Button variant="text" label={t('signIn.start')} onPress={() => router.push(hrefOf('sex'))} />}
+      footer={
+        <View>
+          <Button variant="text" label={t('signIn.start')} onPress={() => router.push(hrefOf('sex'))} />
+          {/* "Giriş yapamıyorum" (FR-180): the support screen needs a session, so someone who cannot
+              sign in writes by e-mail; shown once the support address is configured (D26's rule). */}
+          {config.supportEmail !== null && (
+            <Pressable
+              onPress={() => void Linking.openURL(`mailto:${config.supportEmail}`)}
+              accessibilityRole="link"
+              style={({ pressed }) => [styles.help, pressed && styles.pressed]}
+            >
+              <Text style={styles.helpText}>{tp('support.cantSignIn')}</Text>
+            </Pressable>
+          )}
+        </View>
+      }
     >
       <View>
         <View style={styles.lockup}>
@@ -72,4 +87,7 @@ const styles = StyleSheet.create({
   actions: { gap: space.ml },
   // Warnings are amber on the boards (board 79).
   error: { ...typography.noteStrong, color: colors.carbs },
+  help: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
+  helpText: { ...typography.bodySmallStrong, color: colors.textMuted },
+  pressed: { opacity: 0.8 },
 });

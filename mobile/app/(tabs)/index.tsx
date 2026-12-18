@@ -1,6 +1,8 @@
-// Board 21 Bugun2 (Today) and board 27 BugunBos (the first day), in the brand's base look: the
-// season themes, the snow and the weather in the date line come with story 9 (T141).
-import { router, useLocalSearchParams } from 'expo-router';
+// Board 21 Bugun2 (Today), board 27 BugunBos (the first day) and board 102 BugunKilitli (no trial or
+// subscription after the free first advice), in the brand's base look: the season themes, the snow
+// and the weather in the date line come with story 9 (T141).
+import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
+import { useEffect, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,9 +12,11 @@ import { Card } from '@/components/Card';
 import { Icon } from '@/components/Icon';
 import { MacroBars } from '@/components/MacroBars';
 import { MealRow } from '@/components/MealRow';
+import { paywallRequest } from '@/lib/api';
 import { useToday, type Today } from '@/lib/day';
 import { formatNumber, formatWeekdayDate } from '@/lib/format';
 import { useLang } from '@/lib/onboardingStore';
+import { firstPaywall, refreshSubscription, useLocked } from '@/lib/purchases';
 import { useSession } from '@/lib/session';
 import { colors, fontFamily, radius, size, space, typography } from '@/theme/tokens';
 
@@ -25,12 +29,43 @@ const PILL_PADDING_Y = 3;
 export default function TodayScreen() {
   const { now } = useLocalSearchParams<{ now?: string }>();
   const today = useToday(now);
+  const locked = usePaywall();
   // Until the stored copy or the database answers (well under a second) the canvas stays empty.
   if (!today) return <View style={styles.screen} />;
-  return <TodayView today={today} />;
+  return <TodayView today={today} locked={locked} />;
 }
 
-function TodayView({ today }: { today: Today }) {
+/**
+ * Whether the AI features are locked (board 102: the free first advice is used and no trial or
+ * subscription is open, FR-081), read again on every focus. Opens the trial screen (board 20) over
+ * Today after an AI call was refused (api.ts), and once by itself after the first advice; never
+ * again by itself (spec.md US7 scenario 6).
+ */
+function usePaywall() {
+  const focused = useIsFocused();
+  const userId = useSession().session?.user.id;
+  const locked = useLocked();
+  const due = useSyncExternalStore(paywallRequest.subscribe, paywallRequest.due);
+
+  useEffect(() => {
+    if (focused) void refreshSubscription();
+  }, [focused]);
+
+  useEffect(() => {
+    if (!focused || !userId) return;
+    if (due) {
+      paywallRequest.take();
+      void firstPaywall(userId); // the trial screen has been seen now
+      router.push('/paywall');
+    } else if (locked) {
+      void firstPaywall(userId).then((first) => first && router.push('/paywall'));
+    }
+  }, [focused, due, locked, userId]);
+
+  return locked;
+}
+
+function TodayView({ today, locked }: { today: Today; locked: boolean }) {
   const { t } = useTranslation('today');
   const lang = useLang();
   const insets = useSafeAreaInsets();
@@ -69,10 +104,9 @@ function TodayView({ today }: { today: Today }) {
               {t(today.streak === 1 ? 'streak.one' : 'streak.other', { count: today.streak })}
             </Text>
           </Pressable>
-          {/* T132 opens the profile (board 55, app/profile/index.tsx) from here. */}
-          <View style={styles.avatar} accessible accessibilityLabel={t('profile')}>
+          <Pressable onPress={() => router.push('/profile')} accessibilityRole="button" accessibilityLabel={t('profile')} style={styles.avatar}>
             <Text style={styles.avatarText}>{initial}</Text>
-          </View>
+          </Pressable>
         </View>
       </View>
 
@@ -99,7 +133,9 @@ function TodayView({ today }: { today: Today }) {
         />
       </Card>
 
-      {firstDay ? (
+      {locked ? (
+        <LockedCard />
+      ) : firstDay ? (
         <NextCard title={t('first.title')} body={t('first.body')} snapLabel={t('snap')} onSnap={snap} />
       ) : (
         today.next && (
@@ -162,6 +198,22 @@ function NextCard({ title, time, body, snapLabel, onSnap }: NextCardProps) {
   );
 }
 
+/** Board 102: the AI features wait for the trial; logging by hand stays free. */
+function LockedCard() {
+  const { t } = useTranslation('subscription');
+  return (
+    <View style={styles.locked}>
+      <View style={styles.nextText}>
+        <Text style={styles.lockedTitle}>{t('locked.title')}</Text>
+        <Text style={styles.lockedBody}>{t('locked.body')}</Text>
+      </View>
+      <Pressable onPress={() => router.push('/paywall')} accessibilityRole="button" style={({ pressed }) => [styles.lockedButton, pressed && styles.pressed]}>
+        <Text style={styles.lockedButtonText}>{t('locked.start')}</Text>
+      </Pressable>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.canvas },
   content: { gap: space.lg, paddingHorizontal: size.screenSide, paddingBottom: space.lg },
@@ -203,6 +255,18 @@ const styles = StyleSheet.create({
     backgroundColor: colors.canvas,
   },
   snapText: { ...typography.buttonSecondary, color: colors.text },
+  locked: {
+    gap: space.lg,
+    padding: space.xxl,
+    borderWidth: size.borderSelected,
+    borderColor: colors.accent,
+    borderRadius: radius.card,
+    backgroundColor: colors.selected,
+  },
+  lockedTitle: { ...typography.heading, letterSpacing: -0.18, color: colors.text },
+  lockedBody: { ...typography.bodySmall, color: colors.textSoft },
+  lockedButton: { alignItems: 'center', justifyContent: 'center', minHeight: size.touch, borderRadius: radius.controlSmall, backgroundColor: colors.accent },
+  lockedButtonText: { ...typography.buttonSecondary, color: colors.onAccent },
   pressed: { opacity: 0.8 },
   meals: { gap: space.xs },
   mealsEmpty: { gap: space.md },

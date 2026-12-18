@@ -1,4 +1,4 @@
-// push-jobs (contracts/api.md, Scheduled jobs; FR-047) against the local stack: the handler is
+// push-jobs (contracts/api.md, Scheduled jobs; FR-047, FR-083) against the local stack: the handler is
 // called directly (D24) with a recording push sender (D38: no real push) and a fixed clock, and is
 // restricted to the users made here, so it never touches the other rows of the shared database.
 // The users are deleted at the end, and their rows with them.
@@ -7,7 +7,7 @@
 
 import { assert, assertEquals } from "jsr:@std/assert@1.0.19";
 import { recordingSender } from "../../functions/_shared/push.ts";
-import { nudgeMessage } from "../../functions/_shared/templates.ts";
+import { nudgeMessage, trialEndingMessage } from "../../functions/_shared/templates.ts";
 import { createHandler, nudgeDue } from "../../functions/push-jobs/handler.ts";
 import { admin, createReference, removeUser } from "../fixtures/reference.ts";
 
@@ -128,7 +128,82 @@ Deno.test("push-jobs", async (t) => {
     const invalid = await user("invalid");
     await meal(invalid, "2027-01-07");
 
-    const only = [silent, yesterday, off, noToken, already, weekly, english, german, invalid];
+    // Withdrew health-data consent: no nudge (FR-094: no health data processed after it).
+    const withdrawn = await user("withdrawn");
+    await meal(withdrawn, "2027-01-06");
+    throwIf(
+      (await admin.from("consents").insert({
+        user_id: withdrawn,
+        kind: "health_data",
+        granted: false,
+        text_version: "2026-12-17",
+      })).error,
+    );
+
+    // Trials by the morning run's clock (FR-083), with the nudge switched off so that only the
+    // reminder concerns them.
+    const quiet = {
+      reminders: {
+        pre_meal: true,
+        missed_meal: false,
+        weigh_in: true,
+        evening: true,
+        water: false,
+      },
+    };
+    const trial = async (
+      name: string,
+      expires_at: string,
+      { profile = {}, subscription = {} }: { profile?: object; subscription?: object } = {},
+    ) => {
+      const id = await user(name, { ...quiet, ...profile });
+      throwIf(
+        (await admin.from("subscriptions").update({ expires_at, ...subscription })
+          .eq("user_id", id)).error,
+      );
+      return id;
+    };
+    const inTwoDays = await trial("in-two-days", "2027-01-12T09:00:00Z");
+    const endsToday = await trial("ends-today", "2027-01-10T15:00:00Z");
+    const monthly = await trial("monthly", "2027-01-11T20:00:00Z", {
+      profile: { language: "en" },
+      subscription: { product: "dilim_ai_monthly" },
+    });
+    const trialNoToken = await trial("trial-notoken", "2027-01-12T09:00:00Z", {
+      profile: { expo_push_token: null },
+    });
+    const later = await trial("later", "2027-01-13T10:00:00Z"); // three days: tomorrow
+    const cancelled = await trial("cancelled", "2027-01-11T09:00:00Z", {
+      subscription: { cancelled: true },
+    });
+    const paid = await trial("paid", "2027-01-11T09:00:00Z", {
+      subscription: { status: "active" },
+    });
+    const reminded = await trial("reminded", "2027-01-11T09:00:00Z");
+    throwIf(
+      (await admin.from("chat_messages").insert({
+        user_id: reminded,
+        role: "assistant",
+        content: "Önceki hatırlatma",
+        template: "trial_ending",
+        local_date: "2027-01-09",
+      })).error,
+    );
+
+    // Export files: one past its seven days in a folder of these users, one in another folder.
+    const file = () => new Blob(["{}"], { type: "application/json" });
+    const oldExport = `${silent}/2026-12-18.json`;
+    const elsewhere = `${crypto.randomUUID()}/2026-12-18.json`;
+    for (const path of [oldExport, elsewhere]) {
+      throwIf((await admin.storage.from("exports").upload(path, file())).error);
+    }
+
+    const trials = [inTwoDays, endsToday, monthly, trialNoToken, later, cancelled, paid, reminded];
+    const nudgeUsers = [silent, yesterday, off, noToken, already, weekly, english, german, invalid];
+    const only = [...nudgeUsers, withdrawn, ...trials];
+    const trialTokens = new Set(
+      ["in-two-days", "ends-today", "monthly"].map((name) => `ExponentPushToken[${name}]`),
+    );
     const push = recordingSender(["ExponentPushToken[invalid]"]);
     const fn = createHandler({ send: push.send, now: () => NOW, only });
 
@@ -145,10 +220,14 @@ Deno.test("push-jobs", async (t) => {
     await t.step("one nudge each for the silent users, in their language", async () => {
       const res = await call(fn, SECRET);
       assertEquals(res.status, 200);
-      assertEquals(await res.json(), { nudges: { nudged: 5, pushed: 3, cleared: 1 } });
+      assertEquals(await res.json(), {
+        nudges: { nudged: 5, pushed: 3, cleared: 1 },
+        trial_reminders: { reminded: 4, pushed: 3, cleared: 0 },
+        exports_removed: 1,
+      });
 
       assertEquals(
-        push.sent.map((m) => [m.to, m.body]).sort(),
+        push.sent.filter((m) => !trialTokens.has(m.to)).map((m) => [m.to, m.body]).sort(),
         [
           ["ExponentPushToken[english]", nudgeMessage("en", "Deniz")],
           ["ExponentPushToken[german]", nudgeMessage("de", null)],
@@ -159,6 +238,53 @@ Deno.test("push-jobs", async (t) => {
       assertEquals(await nudgesOf(silent), [
         { content: nudgeMessage("tr", "Deniz"), local_date: TODAY, action: "open_scan" },
       ]);
+    });
+
+    await t.step("the trial-ending reminder: once, before the first charge (FR-083)", async () => {
+      const remindersOf = async (id: string) => {
+        const { data, error } = await admin.from("chat_messages")
+          .select("content, local_date, action").eq("user_id", id).eq("template", "trial_ending");
+        throwIf(error);
+        return data!;
+      };
+      const yearly = (endsOn: string) =>
+        trialEndingMessage("tr", { endsOn, amount: 849.99, currency: "TRY" });
+      assertEquals(
+        yearly("2027-01-12"),
+        "Denemen 12 Ocak 2027 tarihinde biter ve o gün 849,99 TL çekilir. Öncesinde iptal " +
+          "edersen ücret alınmaz.",
+      );
+      assertEquals(await remindersOf(inTwoDays), [
+        { content: yearly("2027-01-12"), local_date: TODAY, action: null },
+      ]);
+      assertEquals((await remindersOf(endsToday)).map((r) => r.content), [yearly("2027-01-10")]);
+      const english = trialEndingMessage("en", {
+        endsOn: "2027-01-11",
+        amount: 149.99,
+        currency: "TRY",
+      });
+      assertEquals((await remindersOf(monthly)).map((r) => r.content), [english]);
+      assertEquals((await remindersOf(trialNoToken)).length, 1, "in the chat without a token");
+      for (const id of [later, cancelled, paid]) assertEquals(await remindersOf(id), []);
+      assertEquals((await remindersOf(reminded)).map((r) => r.local_date), ["2027-01-09"]);
+      assertEquals(
+        push.sent.filter((m) => trialTokens.has(m.to)).map((m) => [m.to, m.body]).sort(),
+        [
+          ["ExponentPushToken[ends-today]", yearly("2027-01-10")],
+          ["ExponentPushToken[in-two-days]", yearly("2027-01-12")],
+          ["ExponentPushToken[monthly]", english],
+        ],
+      );
+    });
+
+    await t.step("consent withdrawn: no nudge", async () => {
+      assertEquals(await nudgesOf(withdrawn), []);
+    });
+
+    await t.step("export files past their seven days are removed, only these users'", async () => {
+      assert((await admin.storage.from("exports").download(oldExport)).error, "removed");
+      assertEquals((await admin.storage.from("exports").download(elsewhere)).error, null);
+      await admin.storage.from("exports").remove([elsewhere]);
     });
 
     await t.step("no push token: the nudge is in the chat only (FR-041)", async () => {
@@ -184,7 +310,11 @@ Deno.test("push-jobs", async (t) => {
     await t.step("a second run the same day sends nothing more", async () => {
       const before = push.sent.length;
       const res = await call(fn, SECRET);
-      assertEquals(await res.json(), { nudges: { nudged: 0, pushed: 0, cleared: 0 } });
+      assertEquals(await res.json(), {
+        nudges: { nudged: 0, pushed: 0, cleared: 0 },
+        trial_reminders: { reminded: 0, pushed: 0, cleared: 0 },
+        exports_removed: 0,
+      });
       assertEquals(push.sent.length, before);
       assertEquals((await nudgesOf(silent)).length, 1);
     });
@@ -196,7 +326,7 @@ Deno.test("push-jobs", async (t) => {
         only: [silent],
       });
       const res = await call(later, SECRET);
-      assertEquals(await res.json(), { nudges: { nudged: 1, pushed: 1, cleared: 0 } });
+      assertEquals((await res.json()).nudges, { nudged: 1, pushed: 1, cleared: 0 });
       assertEquals((await nudgesOf(silent)).map((n) => n.local_date), [TODAY, "2027-01-12"]);
     });
   } finally {
