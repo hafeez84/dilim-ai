@@ -13,6 +13,7 @@ import { Notice } from '@/components/Notice';
 import { RoundButton } from '@/components/RoundButton';
 import { useToday } from '@/lib/day';
 import { formatNumber } from '@/lib/format';
+import { menuPhoto } from '@/lib/menuWeek';
 import { useLang } from '@/lib/onboardingStore';
 import { devNow, preparePhoto, startScan } from '@/lib/scanFlow';
 import { colors, fontFamily, radius, size, space, typography } from '@/theme/tokens';
@@ -50,8 +51,10 @@ export default function ScanScreen() {
   const lang = useLang();
   const insets = useSafeAreaInsets();
   const today = useToday(devNow());
-  const params = useLocalSearchParams<{ preset?: string }>();
+  const params = useLocalSearchParams<{ preset?: string; menuMealId?: string; slot?: string }>();
   const preset = __DEV__ ? params.preset : undefined; // ?preset=board, ?preset=denied
+  // From a menu meal (board 33): the photo is for that meal and its slot.
+  const menu = menuPhoto(params);
   const [permission, requestPermission] = useCameraPermissions();
   const camera = useRef<CameraView>(null);
   const [ready, setReady] = useState(false);
@@ -68,7 +71,7 @@ export default function ScanScreen() {
   const send = async (uri: string, width: number, height: number, stubCase?: string) => {
     setBusy(true);
     try {
-      startScan(await preparePhoto(uri, width, height), stubCase);
+      startScan(await preparePhoto(uri, width, height), stubCase, menu);
       router.push('/scan/analysing');
     } catch (error) {
       console.warn('photo not prepared', error);
@@ -101,14 +104,16 @@ export default function ScanScreen() {
     );
   }
 
-  const next = today?.next;
+  // The menu meal's slot, else Today's next meal; the budget is Today's, so only for its own slot.
+  const slot = menu?.slot ?? today?.next?.slot ?? 'snack';
+  const next = today?.next?.slot === slot ? today.next : undefined;
   return (
     <View style={[styles.screen, { paddingTop: insets.top + size.screenTop, paddingBottom: Math.max(insets.bottom, size.screenBottom) }]}>
       <View style={styles.header}>
         <RoundButton icon="close" {...close} />
         <View style={styles.heading}>
           <Text style={styles.title} accessibilityRole="header">
-            {t(`slots.${next?.slot ?? 'snack'}`)}
+            {t(`slots.${slot}`)}
           </Text>
           {next && <Text style={styles.subtitle}>{t('camera.budget', { kcal: formatNumber(next.budget, lang) })}</Text>}
         </View>

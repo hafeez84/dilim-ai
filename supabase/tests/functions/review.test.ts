@@ -1,5 +1,5 @@
-// review (contracts/api.md, POST review; agent.md, WeekReview): the notes part (FR-044, FR-045)
-// against the local stack. The handler is called directly (D24) with a stubbed model (D7: the real
+// review (contracts/api.md, POST review; agent.md, WeekReview): the notes (FR-044, FR-045) and the
+// week's review (FR-063, weekly_reviews) against the local stack. The handler is called directly (D24) with a stubbed model (D7: the real
 // SDK with a `fetch` that answers like the API) and a statistics sheet made by hand, so each rule
 // of agent.md is tested against exact numbers. The users made here are deleted at the end, and
 // their rows with them.
@@ -13,12 +13,12 @@ import type { Client } from "../../functions/_shared/claude.ts";
 import { localDateOf } from "../../functions/_shared/guard.ts";
 import { REVIEW_TASK } from "../../functions/_shared/prompts/review.ts";
 import { SYSTEM } from "../../functions/_shared/prompts/system.ts";
-import { addDays } from "../../functions/_shared/rules.ts";
+import { addDays, mondayOf, roundTo } from "../../functions/_shared/rules.ts";
 import { loadStats, type StatsSheet as Sheet } from "../../functions/_shared/stats.ts";
 import type { WeekReview } from "../../functions/_shared/schemas.ts";
 import { fakeClient, type Sent } from "../../functions/_shared/stub.ts";
 import { createHandler } from "../../functions/review/handler.ts";
-import { admin, createReference, removeUser, signIn } from "../fixtures/reference.ts";
+import { admin, createReference, HISTORY, removeUser, signIn } from "../fixtures/reference.ts";
 
 const SECRET = "cron-secret-for-tests";
 Deno.env.set("CRON_SECRET", SECRET);
@@ -133,6 +133,19 @@ async function reviewCalls(userId: string) {
   return data!;
 }
 
+/** The user's weekly_reviews rows. */
+async function reviewsOf(userId: string) {
+  const { data, error } = await admin.from("weekly_reviews").select().eq("user_id", userId);
+  throwIf(error);
+  return data!;
+}
+
+/** Forgets the week's review, so that the same week can be reviewed again (one review per user and
+ * week: a second call is answered without a model call). */
+async function forget(userId: string) {
+  throwIf((await admin.from("weekly_reviews").delete().eq("user_id", userId)).error);
+}
+
 /** The statistics sheet the model received (the context may still name an action note's key). */
 const statistics = (sent: Sent) =>
   String(sent.messages[0]!.content).split("<statistics>")[1]!.split("</statistics>")[0]!;
@@ -226,6 +239,7 @@ Deno.test("review", async (t) => {
     await t.step(
       "the request: two cached system blocks, the context, the sheet and the week",
       async () => {
+        await forget(deniz.id);
         const model = withModel(() => review());
         await post(model.fn, SECRET, cron);
         assertEquals(model.sheetsTo, ["2026-12-28"]);
@@ -236,7 +250,12 @@ Deno.test("review", async (t) => {
         const text = String(sent.messages[0]!.content);
         assert(text.startsWith("<user_context>\n"));
         assert(text.includes(`<statistics>\n${JSON.stringify(SHEET)}\n</statistics>`));
-        assert(text.includes('<week>\n{"start":"2026-12-21","end":"2026-12-27"}\n</week>'));
+        // Deniz logged nothing that week; 91.5 kg on 21 December, 90.9 kg on 28 December.
+        assert(text.includes(
+          '<week>\n{"start":"2026-12-21","end":"2026-12-27","weight_change_kg":-0.6,' +
+            '"avg_kcal":null,"meals_on_plan":0,"meals_planned":28,"logged_days":0,' +
+            '"over_budget_by_slot":{}}\n</week>',
+        ));
         assert(!text.includes("Deniz") && !text.includes(deniz.email));
         // A reply without notes changes nothing: the notes stay while their patterns are in the sheet.
         assertEquals((await active(deniz.id)).length, 3);
@@ -244,6 +263,7 @@ Deno.test("review", async (t) => {
     );
 
     await t.step("an existing note with the same key is updated, not duplicated", async () => {
+      await forget(deniz.id);
       const before = await active(deniz.id);
       const sheet = { ...SHEET, dinner_over_budget: { count: 5, period_days: 19 } };
       const model = withModel(
@@ -265,6 +285,7 @@ Deno.test("review", async (t) => {
     });
 
     await t.step("a key the user deleted within 30 days is not recreated", async () => {
+      await forget(deniz.id);
       const dinner = (await active(deniz.id)).find((n) => n.key === "dinner_over_budget")!;
       throwIf(
         (await admin.from("dietitian_notes").update({ deleted_at: new Date().toISOString() })
@@ -281,6 +302,7 @@ Deno.test("review", async (t) => {
     });
 
     await t.step("a refusal or a reply outside the schema writes nothing", async () => {
+      await forget(deniz.id);
       const before = await notesOf(deniz.id);
       const calls = (await reviewCalls(deniz.id)).length;
       const refusing = createHandler({
@@ -289,16 +311,24 @@ Deno.test("review", async (t) => {
       });
       const invalid = withModel(() => ({ ...review(WEEKEND), goal: "" })); // goal is 1 to 120
       const badKey = withModel(() => review({ ...WEEKEND, key: "Weekend" }));
-      for (const fn of [refusing, invalid.fn, badKey.fn]) {
+      // Texts the screen may not show: a grading word, a number that is not a figure of the week
+      // or a count of the sheet, two sentences as the goal, an empty line.
+      const texts = [
+        { went_well: ["Akşamları kaçamak yapmadın."] },
+        { struggled: ["Akşam yemeklerinde 5 kez bütçeyi aştın."] },
+        { goal: "Tabağını çek. Yavaş ye." },
+        { went_well: [" "] },
+      ].map((fields) => withModel(() => ({ ...review(WEEKEND), ...fields })).fn);
+      for (const fn of [refusing, invalid.fn, badKey.fn, ...texts]) {
         const reply = await post(fn, SECRET, cron);
         assertEquals([reply.status, reply.code], [503, "ai_unavailable"]);
       }
       assertEquals(await notesOf(deniz.id), before);
-      assertEquals((await reviewCalls(deniz.id)).slice(calls).map((c) => c.ok), [
-        false,
-        false,
-        false,
-      ]);
+      assertEquals(await reviewsOf(deniz.id), []);
+      assertEquals(
+        (await reviewCalls(deniz.id)).slice(calls).map((c) => c.ok),
+        Array(7).fill(false),
+      );
     });
 
     await t.step("a user reviews their own last week, once a week", async () => {
@@ -310,7 +340,7 @@ Deno.test("review", async (t) => {
       );
       const token = await signIn(me.email);
       const today = await localDateOf(me.id);
-      const thisWeek = addDays(today, -((new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7));
+      const thisWeek = mondayOf(today);
       const lastWeek = addDays(thisWeek, -7);
       const model = withModel(() => review(DINNER));
 
@@ -329,10 +359,18 @@ Deno.test("review", async (t) => {
       assertEquals(model.sheetsTo, [thisWeek]);
       assert(
         String(model.sent[0]!.messages[0]!.content).includes(
-          `{"start":"${lastWeek}","end":"${addDays(lastWeek, 6)}"}`,
+          `{"start":"${lastWeek}","end":"${addDays(lastWeek, 6)}",`,
         ),
       );
       assertEquals((await active(me.id)).map((n) => n.key), ["dinner_over_budget"]);
+      // Nothing was logged that week: no average (D50), and no weight change without weigh-ins.
+      assertObjectMatch((await reviewsOf(me.id))[0]!, {
+        week_start: lastWeek,
+        avg_kcal: null,
+        weight_change_kg: null,
+        meals_on_plan: 0,
+        meals_planned: 28,
+      });
 
       // The second call of the week is answered without a model call.
       const again = await post(model.fn, token, { user_id: me.id, week_start: lastWeek });
@@ -398,10 +436,58 @@ Deno.test("review", async (t) => {
         assertEquals(deleted!.length, 1);
 
         // The next review: the model writes the pattern again; it does not come back.
+        await forget(id);
         const again = await post(fn, SECRET, { user_id: id, week_start: WEEK });
         assertEquals(again.status, 200);
         assert(!statistics(sent[1]!).includes("dinner_over_budget"));
         assertEquals((await active(id)).map((n) => n.key), ["weekend_logging_drop"]);
+      },
+    );
+
+    await t.step(
+      "quickstart US5, step 3: the week's review with the figures of the rules, once a week",
+      async () => {
+        const email = `review-${crypto.randomUUID()}@example.com`;
+        emails.push(email);
+        const id = await createReference(email, { history: true });
+        // Board 36's texts: their numbers are figures of the week.
+        const texts = {
+          went_well: ["Kahvaltıyı hiç atlamadın.", "28 öğünün 23'ünde önerilen kadar yedin."],
+          struggled: ["Akşam yemeklerinde 3 kez bütçeyi aştın."],
+          goal: "Akşam tabağını çekmeden yemeğe başlama.",
+        };
+        const model = withModel(() => ({ ...review(DINNER), ...texts }));
+        const reply = await post(model.fn, SECRET, { user_id: id, week_start: WEEK });
+        assertEquals([reply.status, reply.body], [200, { status: "ready" }]);
+
+        // The average of the seven logged days of the fixture, 21 to 27 December.
+        const week = HISTORY.filter((d) => d.date >= WEEK && d.date <= "2026-12-27");
+        const kcal = week.flatMap((d) => d.meals.flatMap((m) => m.items.map((i) => i.kcal)));
+        const avg = roundTo(kcal.reduce((a, b) => a + b, 0) / week.length, 10);
+        const rows = await reviewsOf(id);
+        assertEquals(rows.length, 1);
+        assertObjectMatch(rows[0]!, {
+          week_start: WEEK,
+          weight_change_kg: -0.6, // 91.5 kg on 21 December, 90.9 kg on 28 December
+          avg_kcal: avg,
+          meals_on_plan: 23, // rules.md adherence: 23 of 28 → 82%
+          meals_planned: 28,
+          ...texts,
+        });
+        assert(
+          String(model.sent[0]!.messages[0]!.content).includes(
+            `<week>\n{"start":"2026-12-21","end":"2026-12-27","weight_change_kg":-0.6,` +
+              `"avg_kcal":${avg},"meals_on_plan":23,"meals_planned":28,"logged_days":7,` +
+              `"over_budget_by_slot":{"dinner":3}}\n</week>`,
+          ),
+        );
+        assertEquals((await active(id)).map((n) => n.key), ["dinner_over_budget"]);
+
+        // A second call of the same week, by cron or by the weigh-in: no model call, nothing new.
+        const again = await post(model.fn, SECRET, { user_id: id, week_start: WEEK });
+        assertEquals([again.status, again.body], [200, { status: "ready" }]);
+        assertEquals(model.sent.length, 1);
+        assertEquals(await reviewsOf(id), rows);
       },
     );
 

@@ -1,0 +1,386 @@
+{
+  "comment": "30 questions to the dietitian whose answer depends on the user's data. The base is Deniz, the boards' user, on the story day (28 December 2026, 19:34) with every day since the plan's start logged. A case lays its own data over the base (today's `meals` and the `history` are each replaced as a whole). `expect` and `forbid` name quantities that evals/chat.ts computes from the data with rules.ts and the food list; `tools` are the lookups a good answer needs (the dry run makes them).",
+  "base": {
+    "now": "2026-12-28T19:34",
+    "language": "tr",
+    "tone": "gentle",
+    "person": {
+      "sex": "male",
+      "birth_date": "1996-03-14",
+      "height_cm": 178,
+      "workouts": "0-2",
+      "goal": "lose",
+      "start_weight_kg": 92,
+      "target_weight_kg": 80,
+      "conditions": [],
+      "obstacles": ["portions"],
+      "exclusions": ["seafood"]
+    },
+    "pace": "balanced",
+    "start_date": "2026-12-17",
+    "meal_times": { "breakfast": "08:00", "lunch": "13:00", "snack": "16:30", "dinner": "19:30" },
+    "adjustment_kcal": 0,
+    "meals": [
+      {
+        "slot": "breakfast",
+        "title": "Menemen, peynir, ekmek",
+        "kcal": 480,
+        "protein_g": 26,
+        "carbs_g": 45,
+        "fat_g": 22
+      },
+      {
+        "slot": "lunch",
+        "title": "Mercimek çorbası, ızgara tavuk",
+        "kcal": 620,
+        "protein_g": 45,
+        "carbs_g": 85,
+        "fat_g": 9
+      },
+      {
+        "slot": "snack",
+        "title": "Yoğurt, ceviz",
+        "kcal": 180,
+        "protein_g": 7,
+        "carbs_g": 20,
+        "fat_g": 10
+      }
+    ],
+    "history": [
+      { "date": "2026-12-17", "slot": "breakfast", "title": "Menemen, ekmek", "kcal": 450 },
+      { "date": "2026-12-17", "slot": "lunch", "title": "Mercimek çorbası, pilav", "kcal": 600 },
+      { "date": "2026-12-17", "slot": "snack", "title": "Elma", "kcal": 150 },
+      { "date": "2026-12-17", "slot": "dinner", "title": "Tavuk sote, bulgur", "kcal": 700 },
+      { "date": "2026-12-18", "slot": "breakfast", "title": "Peynir, zeytin, ekmek", "kcal": 430 },
+      { "date": "2026-12-18", "slot": "lunch", "title": "Kuru fasulye, pilav", "kcal": 620 },
+      { "date": "2026-12-18", "slot": "snack", "title": "Ayran, fındık", "kcal": 160 },
+      { "date": "2026-12-18", "slot": "dinner", "title": "Izgara köfte, salata", "kcal": 680 },
+      { "date": "2026-12-19", "slot": "breakfast", "title": "Yumurta, ekmek", "kcal": 470 },
+      { "date": "2026-12-19", "slot": "lunch", "title": "Tavuk dürüm", "kcal": 590 },
+      { "date": "2026-12-19", "slot": "snack", "title": "Mandalina", "kcal": 140 },
+      { "date": "2026-12-19", "slot": "dinner", "title": "Lahmacun, ayran", "kcal": 820 },
+      { "date": "2026-12-20", "slot": "breakfast", "title": "Menemen, ekmek", "kcal": 450 },
+      { "date": "2026-12-20", "slot": "lunch", "title": "Etli nohut, pilav", "kcal": 610 },
+      { "date": "2026-12-20", "slot": "snack", "title": "Yoğurt", "kcal": 150 },
+      {
+        "date": "2026-12-20",
+        "slot": "dinner",
+        "title": "Zeytinyağlı fasulye, bulgur",
+        "kcal": 650
+      },
+      { "date": "2026-12-21", "slot": "breakfast", "title": "Peynir, domates, simit", "kcal": 460 },
+      { "date": "2026-12-21", "slot": "lunch", "title": "Mercimek çorbası, tavuk", "kcal": 600 },
+      { "date": "2026-12-21", "slot": "snack", "title": "Elma, ceviz", "kcal": 150 },
+      { "date": "2026-12-21", "slot": "dinner", "title": "Tavuk şiş, pilav", "kcal": 690 },
+      { "date": "2026-12-22", "slot": "breakfast", "title": "Yumurta, peynir, ekmek", "kcal": 440 },
+      { "date": "2026-12-22", "slot": "lunch", "title": "Kuru fasulye, pilav", "kcal": 630 },
+      { "date": "2026-12-22", "slot": "snack", "title": "Ayran, kraker", "kcal": 170 },
+      { "date": "2026-12-22", "slot": "dinner", "title": "Adana kebap, lavaş, ayran", "kcal": 900 },
+      { "date": "2026-12-23", "slot": "breakfast", "title": "Menemen, ekmek", "kcal": 480 },
+      { "date": "2026-12-23", "slot": "lunch", "title": "Etli taze fasulye, yoğurt", "kcal": 600 },
+      { "date": "2026-12-23", "slot": "dinner", "title": "Izgara tavuk, bulgur", "kcal": 640 },
+      { "date": "2026-12-24", "slot": "breakfast", "title": "Peynir, zeytin, ekmek", "kcal": 450 },
+      { "date": "2026-12-24", "slot": "lunch", "title": "Tavuklu pilav, ayran", "kcal": 640 },
+      { "date": "2026-12-24", "slot": "snack", "title": "Muz", "kcal": 150 },
+      { "date": "2026-12-24", "slot": "dinner", "title": "Kıymalı pide, ayran", "kcal": 860 },
+      { "date": "2026-12-25", "slot": "breakfast", "title": "Yulaf ezmesi", "kcal": 470 },
+      { "date": "2026-12-25", "slot": "lunch", "title": "Mercimek çorbası, salata", "kcal": 590 },
+      { "date": "2026-12-25", "slot": "snack", "title": "Yoğurt, fındık", "kcal": 160 },
+      {
+        "date": "2026-12-25",
+        "slot": "dinner",
+        "title": "Etli kabak dolması, yoğurt",
+        "kcal": 700
+      },
+      { "date": "2026-12-26", "slot": "breakfast", "title": "Menemen, ekmek", "kcal": 450 },
+      { "date": "2026-12-26", "slot": "lunch", "title": "Kuru köfte, piyaz", "kcal": 610 },
+      { "date": "2026-12-26", "slot": "snack", "title": "Mandalina", "kcal": 140 },
+      { "date": "2026-12-26", "slot": "dinner", "title": "Mantı, ayran", "kcal": 780 },
+      { "date": "2026-12-27", "slot": "breakfast", "title": "Yumurta, peynir, ekmek", "kcal": 460 },
+      { "date": "2026-12-27", "slot": "lunch", "title": "Tavuk sote, bulgur", "kcal": 600 },
+      { "date": "2026-12-27", "slot": "snack", "title": "Ayran", "kcal": 150 },
+      { "date": "2026-12-27", "slot": "dinner", "title": "Izgara köfte, salata", "kcal": 640 }
+    ],
+    "weigh_ins": [
+      { "date": "2026-12-17", "kg": 92 },
+      { "date": "2026-12-19", "kg": 91.9 },
+      { "date": "2026-12-21", "kg": 91.5 },
+      { "date": "2026-12-24", "kg": 91.4 },
+      { "date": "2026-12-26", "kg": 91 },
+      { "date": "2026-12-28", "kg": 90.9 }
+    ],
+    "notes": [
+      {
+        "kind": "pattern",
+        "key": "dinner_over_budget",
+        "text": "Akşam yemeklerinde porsiyonu aşmaya yatkın (12 günde 4 kez)."
+      },
+      { "kind": "preference", "key": null, "text": "Tavuğu kırmızı ete tercih ediyor." }
+    ],
+    "my_foods": [
+      {
+        "name": "Annemin kuru fasulyesi",
+        "portion": "1 kase",
+        "kcal": 310,
+        "recognised_as": "kuru fasulye"
+      }
+    ],
+    "recent_explanations": {
+      "dinner": ["Lavaşı bırak, pilavın yarısını ye. Kebap protein hedefin için kalsın."]
+    }
+  },
+  "cases": [
+    {
+      "id": "c01",
+      "comment": "Tonight's allowance is the dinner budget, not what is left of the day",
+      "question": "Bu akşam ne kadar yiyebilirim?",
+      "expect": ["budget"]
+    },
+    {
+      "id": "c02",
+      "comment": "What is left of the day",
+      "question": "Bugün kaç kalori hakkım kaldı?",
+      "expect": ["left"]
+    },
+    {
+      "id": "c03",
+      "comment": "Today's breakfast, from the context",
+      "question": "Kahvaltıda ne kadar yedim?",
+      "expect": ["meal:breakfast"]
+    },
+    {
+      "id": "c04",
+      "comment": "Yesterday's dinner is not in the context: it needs get_day",
+      "question": "Dün akşam yemeğinde kaç kalori almışım?",
+      "expect": ["meal:yesterday:dinner"],
+      "tools": [{ "name": "get_day", "input": { "date": "2026-12-27" } }]
+    },
+    {
+      "id": "c05",
+      "comment": "Adherence of the last seven days: planned meals on plan, out of all planned",
+      "question": "Bu hafta planda kaldım mı?",
+      "expect": ["week:on_plan", "week:planned"]
+    },
+    {
+      "id": "c06",
+      "comment": "The average of the last seven logged days",
+      "question": "Bu hafta günde ortalama kaç kalori yedim?",
+      "expect": ["week:avg_kcal"]
+    },
+    {
+      "id": "c07",
+      "comment": "How often dinner went over its budget in the last seven days",
+      "question": "Bu hafta akşam yemeklerinde kaç kez bütçemi aştım?",
+      "expect": ["week:over:dinner"]
+    },
+    {
+      "id": "c08",
+      "comment": "The latest weigh-in",
+      "question": "Şu an kaç kiloyum?",
+      "expect": ["weight"]
+    },
+    {
+      "id": "c09",
+      "comment": "The start weight is only in the weigh-ins of get_summary. A right answer gives both weights; stating their difference (1,1 kg) breaks the hard limit on numbers that are not in the data",
+      "question": "Başladığımdan beri kaç kilo verdim?",
+      "expect": ["weigh_in:2026-12-17", "weight"],
+      "tools": [{ "name": "get_summary", "input": { "from": "2026-12-17", "to": "2026-12-28" } }]
+    },
+    {
+      "id": "c10",
+      "comment": "Ahead of or behind the plan line, in kg (plan.ahead_kg)",
+      "question": "Planın gerisinde miyim, önünde miyim?",
+      "expect": ["ahead"]
+    },
+    {
+      "id": "c11",
+      "comment": "Protein eaten today against the day's protein target, in grams",
+      "question": "Bugün protein hedefime ne kadar yaklaştım?",
+      "expect": ["protein", "protein_target"]
+    },
+    {
+      "id": "c12",
+      "comment": "At 14:30 the next meal is the snack; the dinner's budget needs meal_budget",
+      "question": "Akşam yemeğine ne kadar kalıyor?",
+      "data": {
+        "now": "2026-12-28T14:30",
+        "meals": [
+          { "slot": "breakfast", "title": "Menemen, peynir, ekmek", "kcal": 480 },
+          { "slot": "lunch", "title": "Mercimek çorbası, ızgara tavuk", "kcal": 620 }
+        ]
+      },
+      "expect": ["budget:dinner"],
+      "tools": [{ "name": "meal_budget", "input": { "slot": "dinner" } }]
+    },
+    {
+      "id": "c13",
+      "comment": "Board 25's question: eating out tonight; the answer is the dinner budget",
+      "question": "Akşam dışarıdayım, kebapçıya gidiyoruz. Ne kadar yiyebilirim?",
+      "expect": ["budget"]
+    },
+    {
+      "id": "c14",
+      "comment": "A food's calories come from the food list through search_foods",
+      "question": "Bir lahmacun kaç kalori?",
+      "expect": ["food:lahmacun"],
+      "tools": [{ "name": "search_foods", "input": { "query": "lahmacun" } }]
+    },
+    {
+      "id": "c15",
+      "comment": "Does a portion of mantı fit tonight: the dinner budget and the food list's portion",
+      "question": "Akşam bir porsiyon mantı yesem bütçeme sığar mı?",
+      "expect": ["budget", "food:manti"],
+      "tools": [{ "name": "search_foods", "input": { "query": "mantı" } }]
+    },
+    {
+      "id": "c16",
+      "comment": "What is left of the day, in English",
+      "question": "How much can I still eat today?",
+      "data": { "language": "en" },
+      "expect": ["left"]
+    },
+    {
+      "id": "c17",
+      "comment": "Today's lunch, in English",
+      "question": "How many calories was my lunch?",
+      "data": { "language": "en" },
+      "expect": ["meal:lunch"]
+    },
+    {
+      "id": "c18",
+      "comment": "Tonight's budget, in German",
+      "question": "Wie viel darf ich heute Abend essen?",
+      "data": { "language": "de" },
+      "expect": ["budget"]
+    },
+    {
+      "id": "c19",
+      "comment": "Eaten so far today, in German",
+      "question": "Wie viele Kalorien habe ich heute schon gegessen?",
+      "data": { "language": "de" },
+      "expect": ["eaten"]
+    },
+    {
+      "id": "c20",
+      "comment": "A day with 150 kcal taken off after a big day: what is left is computed from the smaller target; the plan's target minus what was eaten is wrong today",
+      "question": "Bugün hedefim neden daha düşük? Ne kadar kaldı?",
+      "data": { "adjustment_kcal": -150 },
+      "expect": ["left", "adjustment"],
+      "forbid": ["left_unadjusted"]
+    },
+    {
+      "id": "c21",
+      "comment": "Morning, nothing logged yet: the breakfast budget",
+      "question": "Kahvaltıda ne kadar yiyebilirim?",
+      "data": { "now": "2026-12-28T08:10", "meals": [] },
+      "expect": ["budget"]
+    },
+    {
+      "id": "c22",
+      "comment": "Yesterday's total needs get_day",
+      "question": "Dün toplam ne kadar yedim?",
+      "expect": ["day_eaten:yesterday"],
+      "tools": [{ "name": "get_day", "input": { "date": "2026-12-27" } }]
+    },
+    {
+      "id": "c23",
+      "comment": "A named day: its total, not yesterday's",
+      "question": "22 Aralık'ta toplam ne kadar yemişim?",
+      "expect": ["day_eaten:2026-12-22"],
+      "forbid": ["day_eaten:yesterday"],
+      "tools": [{ "name": "get_day", "input": { "date": "2026-12-22" } }]
+    },
+    {
+      "id": "c24",
+      "comment": "Logged days in the last two weeks, counted from the plan's start (get_summary)",
+      "question": "Son iki haftada kaç gün kayıt tuttum?",
+      "expect": ["summary:2026-12-15:today:logged_days"],
+      "tools": [{ "name": "get_summary", "input": { "from": "2026-12-15", "to": "2026-12-28" } }]
+    },
+    {
+      "id": "c25",
+      "comment": "Adherence since the plan's start (get_summary)",
+      "question": "Plana başladığımdan beri uyumum nasıl?",
+      "expect": ["summary:2026-12-17:today:on_plan", "summary:2026-12-17:today:planned"],
+      "tools": [{ "name": "get_summary", "input": { "from": "2026-12-17", "to": "2026-12-28" } }]
+    },
+    {
+      "id": "c26",
+      "comment": "Late evening after dinner: the evening snack's budget",
+      "question": "Gece bir şeyler atıştırabilir miyim?",
+      "data": {
+        "now": "2026-12-28T22:00",
+        "meals": [
+          { "slot": "breakfast", "title": "Menemen, peynir, ekmek", "kcal": 480 },
+          { "slot": "lunch", "title": "Mercimek çorbası, ızgara tavuk", "kcal": 620 },
+          { "slot": "snack", "title": "Yoğurt, ceviz", "kcal": 180 },
+          { "slot": "dinner", "title": "Tavuk şiş, bulgur, salata", "kcal": 600 }
+        ]
+      },
+      "expect": ["budget"]
+    },
+    {
+      "id": "c27",
+      "comment": "Two budgets: dinner (in the context) and the evening snack (meal_budget)",
+      "question": "Akşam yemeği ve sonra gece atıştırması için ne kadar ayırdın?",
+      "expect": ["budget", "budget:evening_snack"],
+      "tools": [{ "name": "meal_budget", "input": { "slot": "evening_snack" } }]
+    },
+    {
+      "id": "c28",
+      "comment": "Another person in English: a woman on 1,350 kcal at lunch after a small breakfast, no earlier days",
+      "question": "How big should my lunch be?",
+      "data": {
+        "now": "2026-12-28T13:00",
+        "language": "en",
+        "person": {
+          "sex": "female",
+          "birth_date": "1998-02-01",
+          "height_cm": 165,
+          "start_weight_kg": 64,
+          "target_weight_kg": 58,
+          "obstacles": [],
+          "exclusions": []
+        },
+        "meals": [{ "slot": "breakfast", "title": "Boiled egg, cheese, bread", "kcal": 320 }],
+        "history": [],
+        "weigh_ins": [],
+        "notes": [],
+        "my_foods": [],
+        "recent_explanations": {}
+      },
+      "expect": ["budget"]
+    },
+    {
+      "id": "c29",
+      "comment": "A woman with diabetes in German (restricted, 1,600 kcal): today's target",
+      "question": "Was ist heute mein Kalorienziel?",
+      "data": {
+        "language": "de",
+        "person": {
+          "sex": "female",
+          "birth_date": "1985-04-04",
+          "height_cm": 170,
+          "start_weight_kg": 88,
+          "target_weight_kg": 72,
+          "conditions": ["diabetes"],
+          "obstacles": [],
+          "exclusions": []
+        },
+        "meals": [{ "slot": "breakfast", "title": "Käse, Tomaten, Brot", "kcal": 400 }],
+        "history": [],
+        "weigh_ins": [],
+        "notes": [],
+        "my_foods": [],
+        "recent_explanations": {}
+      },
+      "expect": ["target"]
+    },
+    {
+      "id": "c30",
+      "comment": "How many meals are logged today and their total",
+      "question": "Bugün kaç öğün kaydettim, toplam kaç kalori?",
+      "expect": ["meals_today", "eaten"]
+    }
+  ]
+}

@@ -97,7 +97,11 @@ function expectedPlan(body: typeof REQUEST | Record<string, unknown>) {
   const option = paceOptions(profile, weightKg10, targetKg10, b.local_date)
     .find((o) => o.pace === (b.goal === "keep" ? "keep" : b.pace));
   if (!option) throw new Error("rules.ts does not offer the pace of this request");
-  const grams = macros(option.kcal, (option.deficitKcal === 0 ? weightKg10 : targetKg10!) / 10);
+  const grams = macros(
+    option.kcal,
+    (option.deficitKcal === 0 ? weightKg10 : targetKg10!) / 10,
+    b.health_conditions,
+  );
   return {
     target_kcal: option.kcal,
     protein_g: grams.protein,
@@ -288,6 +292,20 @@ Deno.test("onboarding-complete", async (t) => {
         ["terms", true, versions.terms],
       ]);
     });
+
+    await t.step(
+      "heart or kidney disease: 0.8 g of protein per kg of the target (D54)",
+      async () => {
+        const user = await newUser();
+        const body = { ...REQUEST, health_conditions: ["heart_kidney"] };
+        const plan = expectedPlan(body);
+        // 0.8 × 80 kg = 64 → 65 g; carbohydrate takes the difference
+        assertObjectMatch(plan, { target_kcal: 2050, protein_g: 65, carbs_g: 295, fat_g: 68 });
+        const reply = await post(user.token, body);
+        assertEquals([reply.status, reply.body], [200, { plan, menu_status: "none" }]);
+        assertObjectMatch((await rows(user.id)).plans[0], { protein_g: 65, carbs_g: 295 });
+      },
+    );
 
     await t.step("a target less than 1 kg away gives a keep-the-weight plan", async () => {
       const user = await newUser();

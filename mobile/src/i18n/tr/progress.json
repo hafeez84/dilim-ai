@@ -1,0 +1,153 @@
+{
+  "kg": "{{kg}} kg",
+  "unit": "kg",
+  "back": "Geri",
+  "close": "Kapat",
+  "tab": {
+    "title": "İlerleme",
+    "current": "Şu anki kilon",
+    "weighIn": "Tartıl",
+    "lost": "{{kg}} kg verdin",
+    "gained": "{{kg}} kg aldın",
+    "target": "Hedef {{target}} kg · {{left}} kg kaldı",
+    "progressBar": "Hedefe giden yolun yüzde {{percent}} kadarı",
+    "chart": {
+      "title": "Kilo takibi",
+      "you": "Kilon",
+      "plan": "Plan",
+      "down": "{{days}} günde kilo {{from}} {{to}} indi. Plan çizgisi aynı gün için {{plan}} gösteriyor.",
+      "up": "{{days}} günde kilo {{from}} {{to}} çıktı. Plan çizgisi aynı gün için {{plan}} gösteriyor."
+    },
+    "ahead": "Plana göre <hl>{{kg}} kg öndesin</hl>.",
+    "behind": "Plana göre <hl>{{kg}} kg geridesin</hl>.",
+    "onPlan": "Plana göre <hl>tam yoldasın</hl>.",
+    "streak": "Seri ve rozetler",
+    "days": {
+      "one": "{{count}} gün",
+      "other": "{{count}} gün"
+    },
+    "arrival": "Tahmini varış"
+  },
+  "weighIn": {
+    "title": "Haftalık tartı",
+    "subtitle": "Her pazartesi sabahı, aç karnına tartıl.",
+    "label": "Kilo",
+    "decrease": "0,1 kg azalt",
+    "increase": "0,1 kg artır",
+    "less": "Geçen haftadan {{kg}} kg az",
+    "more": "Geçen haftadan {{kg}} kg fazla",
+    "same": "Geçen haftayla aynı",
+    "ahead": "İki haftadır planın önündesin. Nasıl devam edelim?",
+    "ask": "Nasıl devam edelim?",
+    "rapid": "İki haftadır her hafta kilonun %1'inden fazlasını verdin. Sağlığın için biraz yavaşlayalım.",
+    "options": {
+      "same": "Aynı hızda devam",
+      "faster": "Hızlan",
+      "slower": "Yavaşla"
+    },
+    "option": "{{kcal}} kcal · varış {{date}}",
+    "save": "Kaydet",
+    "confirm": {
+      "title": "{{kg}} kg doğru mu?",
+      "lessWeek": "Geçen haftaki tartından {{kg}} kg az. Yanlış yazdıysan düzelt.",
+      "moreWeek": "Geçen haftaki tartından {{kg}} kg fazla. Yanlış yazdıysan düzelt.",
+      "lessLast": "Son tartından {{kg}} kg az. Yanlış yazdıysan düzelt.",
+      "moreLast": "Son tartından {{kg}} kg fazla. Yanlış yazdıysan düzelt.",
+      "fix": "Düzelt",
+      "save": "Doğru, kaydet"
+    },
+    "error": {
+      "offline": "Bağlantı yok. İnternetini kontrol edip tekrar dene.",
+      "unknown": "Bir sorun oldu. Tekrar dene."
+    }
+  },
+  "target": {
+    "badge": "Hedefine ulaştın",
+    "lost": "{{kg}} kg! <hl>{{change}} kg</hl> verdin",
+    "gained": "{{kg}} kg! <hl>{{change}} kg</hl> aldın",
+    "started": "{{date}} {{kg}} kg ile başladın, {{days}} günde hedefine ulaştın.",
+    "newTarget": "Yeni günlük hedefin",
+    "kcal": "kcal",
+    "grams": "{{value}} g",
+    "protein": "Protein",
+    "carbs": "Karbonhidrat",
+    "fat": "Yağ",
+    "keepNote": "Kilonu korumak için. Artık kalori açığı yok.",
+    "next": {
+      "title": "Bundan sonra",
+      "advice": "Öğün öncesi tabak önerilerin sürer",
+      "menu": "Haftalık menün yeni hedefine göre hazırlanır",
+      "weigh": "Her pazartesi tartılmaya devam et"
+    },
+    "keep": "Koruma planına geç",
+    "newGoal": "Yeni bir hedef belirle"
+  },
+  "review": {
+    "title": "Geçen haftan nasıl geçti?",
+    "week": "{{range}} · diyetisyeninin değerlendirmesi",
+    "weight": "Kilo",
+    "avg": "Ortalama kcal",
+    "adherence": "Porsiyon uyumu",
+    "percent": "%{{value}}",
+    "wentWell": "İyi giden",
+    "struggled": "Zorlandığın",
+    "goal": "Bu haftanın tek hedefi",
+    "preparing": "Değerlendirmen hazırlanıyor",
+    "menu": "Yeni haftanın menüsünü gör",
+    "progress": "İlerlemeye dön"
+  },
+  "badges": {
+    "title": "Seri ve rozetler",
+    "inARow": "gün üst üste",
+    "hint": "Her gün en az bir öğününü kaydedersen serin devam eder.",
+    "week": "Bu hafta {{days}} kaydedildi",
+    "weekNone": "Bu hafta henüz kaydedilen gün yok",
+    "count": "Rozetler · {{count}} / {{total}}",
+    "earned": "{{name}}, kazanıldı",
+    "notEarned": "{{name}}, henüz kazanılmadı",
+    "short": {
+      "mon": "Pzt",
+      "tue": "Sal",
+      "wed": "Çar",
+      "thu": "Per",
+      "fri": "Cum",
+      "sat": "Cmt",
+      "sun": "Paz"
+    },
+    "long": {
+      "mon": "pazartesi",
+      "tue": "salı",
+      "wed": "çarşamba",
+      "thu": "perşembe",
+      "fri": "cuma",
+      "sat": "cumartesi",
+      "sun": "pazar"
+    },
+    "names": {
+      "first_plate": "İlk tabak",
+      "streak_7": "7 gün seri",
+      "first_kg": "İlk 1 kg",
+      "streak_30": "30 gün seri",
+      "lost_5kg": "5 kg verdin",
+      "portion_master": "Porsiyon ustası"
+    },
+    "marks": {
+      "streak_7": "7",
+      "first_kg": "1 kg",
+      "streak_30": "30",
+      "lost_5kg": "5 kg"
+    }
+  },
+  "history": {
+    "title": "Kilo geçmişi",
+    "start": "Başlangıç",
+    "add": "Yeni tartı ekle",
+    "deleteHint": "Silmek için dokun",
+    "delete": {
+      "title": "Bu tartı silinsin mi?",
+      "message": "{{date}} · {{kg}} kg kaydı silinecek. Grafiğin ve ilerlemen buna göre güncellenir.",
+      "confirm": "Sil",
+      "cancel": "Vazgeç"
+    }
+  }
+}

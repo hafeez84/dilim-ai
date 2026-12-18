@@ -19,7 +19,7 @@ Notifications.setNotificationHandler({
 const destination: Record<ReminderKind, Href> = {
   pre_meal: '/scan',
   missed_meal: '/scan',
-  weigh_in: '/', // the weigh-in screen comes with T096
+  weigh_in: '/weigh-in',
   evening: '/dietitian', // the evening summary is written into the chat (contracts/agent.md)
   water: '/', // the water screen comes with T112
 };

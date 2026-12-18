@@ -1,0 +1,153 @@
+{
+  "kg": "{{kg}} kg",
+  "unit": "kg",
+  "back": "Zurück",
+  "close": "Schließen",
+  "tab": {
+    "title": "Fortschritt",
+    "current": "Dein Gewicht jetzt",
+    "weighIn": "Wiegen",
+    "lost": "{{kg}} kg abgenommen",
+    "gained": "{{kg}} kg zugenommen",
+    "target": "Ziel {{target}} kg · noch {{left}} kg",
+    "progressBar": "{{percent}} Prozent des Wegs zu deinem Ziel",
+    "chart": {
+      "title": "Gewichtsverlauf",
+      "you": "Du",
+      "plan": "Plan",
+      "down": "In {{days}} Tagen ist dein Gewicht von {{from}} auf {{to}} gesunken. Die Planlinie zeigt für denselben Tag {{plan}}.",
+      "up": "In {{days}} Tagen ist dein Gewicht von {{from}} auf {{to}} gestiegen. Die Planlinie zeigt für denselben Tag {{plan}}."
+    },
+    "ahead": "Du bist dem Plan <hl>{{kg}} kg voraus</hl>.",
+    "behind": "Du liegst <hl>{{kg}} kg hinter</hl> dem Plan.",
+    "onPlan": "Du liegst <hl>genau im Plan</hl>.",
+    "streak": "Serie und Abzeichen",
+    "days": {
+      "one": "{{count}} Tag",
+      "other": "{{count}} Tage"
+    },
+    "arrival": "Voraussichtliches Ziel"
+  },
+  "weighIn": {
+    "title": "Wöchentliches Wiegen",
+    "subtitle": "Wieg dich jeden Montagmorgen vor dem Frühstück.",
+    "label": "Gewicht",
+    "decrease": "0,1 kg weniger",
+    "increase": "0,1 kg mehr",
+    "less": "{{kg}} kg weniger als letzte Woche",
+    "more": "{{kg}} kg mehr als letzte Woche",
+    "same": "Gleich wie letzte Woche",
+    "ahead": "Seit zwei Wochen bist du dem Plan voraus. Wie machen wir weiter?",
+    "ask": "Wie machen wir weiter?",
+    "rapid": "Seit zwei Wochen nimmst du jede Woche mehr als 1 % deines Gewichts ab. Deiner Gesundheit zuliebe machen wir etwas langsamer.",
+    "options": {
+      "same": "Im gleichen Tempo weiter",
+      "faster": "Schneller",
+      "slower": "Langsamer"
+    },
+    "option": "{{kcal}} kcal · Ziel am {{date}}",
+    "save": "Speichern",
+    "confirm": {
+      "title": "Stimmen {{kg}} kg?",
+      "lessWeek": "Das sind {{kg}} kg weniger als beim Wiegen letzte Woche. Wenn du dich vertippt hast, korrigier es.",
+      "moreWeek": "Das sind {{kg}} kg mehr als beim Wiegen letzte Woche. Wenn du dich vertippt hast, korrigier es.",
+      "lessLast": "Das sind {{kg}} kg weniger als beim letzten Wiegen. Wenn du dich vertippt hast, korrigier es.",
+      "moreLast": "Das sind {{kg}} kg mehr als beim letzten Wiegen. Wenn du dich vertippt hast, korrigier es.",
+      "fix": "Korrigieren",
+      "save": "Stimmt, speichern"
+    },
+    "error": {
+      "offline": "Keine Verbindung. Prüf dein Internet und versuch es noch einmal.",
+      "unknown": "Etwas ist schiefgelaufen. Versuch es noch einmal."
+    }
+  },
+  "target": {
+    "badge": "Ziel erreicht",
+    "lost": "{{kg}} kg! Du hast <hl>{{change}} kg</hl> abgenommen",
+    "gained": "{{kg}} kg! Du hast <hl>{{change}} kg</hl> zugenommen",
+    "started": "Du hast am {{date}} mit {{kg}} kg angefangen und dein Ziel in {{days}} Tagen erreicht.",
+    "newTarget": "Dein neues Tagesziel",
+    "kcal": "kcal",
+    "grams": "{{value}} g",
+    "protein": "Eiweiß",
+    "carbs": "Kohlenhydrate",
+    "fat": "Fett",
+    "keepNote": "Um dein Gewicht zu halten. Kein Kaloriendefizit mehr.",
+    "next": {
+      "title": "Ab jetzt",
+      "advice": "Deine Tellerempfehlungen vor dem Essen gehen weiter",
+      "menu": "Dein Wochenmenü richtet sich nach deinem neuen Ziel",
+      "weigh": "Wieg dich weiter jeden Montag"
+    },
+    "keep": "Zum Halteplan wechseln",
+    "newGoal": "Neues Ziel festlegen"
+  },
+  "review": {
+    "title": "Wie war deine letzte Woche?",
+    "week": "{{range}} · Bewertung deines Ernährungsberaters",
+    "weight": "Gewicht",
+    "avg": "Ø kcal",
+    "adherence": "Portionstreue",
+    "percent": "{{value}} %",
+    "wentWell": "Was gut lief",
+    "struggled": "Was schwer war",
+    "goal": "Das eine Ziel dieser Woche",
+    "preparing": "Deine Bewertung wird erstellt",
+    "menu": "Menü der neuen Woche ansehen",
+    "progress": "Zurück zum Fortschritt"
+  },
+  "badges": {
+    "title": "Serie und Abzeichen",
+    "inARow": "Tage in Folge",
+    "hint": "Wenn du jeden Tag mindestens eine Mahlzeit einträgst, geht deine Serie weiter.",
+    "week": "Diese Woche eingetragen: {{days}}",
+    "weekNone": "Diese Woche noch kein Tag eingetragen",
+    "count": "Abzeichen · {{count}} / {{total}}",
+    "earned": "{{name}}, erreicht",
+    "notEarned": "{{name}}, noch nicht erreicht",
+    "short": {
+      "mon": "Mo",
+      "tue": "Di",
+      "wed": "Mi",
+      "thu": "Do",
+      "fri": "Fr",
+      "sat": "Sa",
+      "sun": "So"
+    },
+    "long": {
+      "mon": "Montag",
+      "tue": "Dienstag",
+      "wed": "Mittwoch",
+      "thu": "Donnerstag",
+      "fri": "Freitag",
+      "sat": "Samstag",
+      "sun": "Sonntag"
+    },
+    "names": {
+      "first_plate": "Erster Teller",
+      "streak_7": "7-Tage-Serie",
+      "first_kg": "Erstes Kilo",
+      "streak_30": "30-Tage-Serie",
+      "lost_5kg": "5 kg abgenommen",
+      "portion_master": "Portionsprofi"
+    },
+    "marks": {
+      "streak_7": "7",
+      "first_kg": "1 kg",
+      "streak_30": "30",
+      "lost_5kg": "5 kg"
+    }
+  },
+  "history": {
+    "title": "Gewichtsverlauf",
+    "start": "Start",
+    "add": "Neues Wiegen eintragen",
+    "deleteHint": "Zum Löschen tippen",
+    "delete": {
+      "title": "Diesen Eintrag löschen?",
+      "message": "Der Eintrag vom {{date}} · {{kg}} kg wird gelöscht. Dein Verlauf und dein Fortschritt passen sich an.",
+      "confirm": "Löschen",
+      "cancel": "Abbrechen"
+    }
+  }
+}

@@ -98,7 +98,11 @@ interface Resolved {
 
 /** Step 2 and 3: a listed food gives its own values scaled by the grams; otherwise the estimate
  * is kept and marked; an item outside the range checks is dropped. */
-function resolve(items: readonly z.output<typeof Item>[], index: FoodIndex, language: Language) {
+export function resolve(
+  items: readonly z.output<typeof Item>[],
+  index: FoodIndex,
+  language: Language,
+) {
   const kept: Resolved[] = [];
   const dropped: string[] = [];
   items.forEach((item, i) => {

@@ -1,0 +1,564 @@
+{
+  "comment": "20 profiles × 20 plates. A profile is a person, the pace they chose and a moment of the story day (28 December 2026): the plan comes from paceOptions, the budget from mealBudget at that moment, as the app computes them. A plate lists its items as the plate route would return them: a slug and grams take the food list's values; an item without a slug is the model's own estimate. Every profile's data is laid over `base`.",
+  "base": {
+    "now": "2026-12-28T19:30",
+    "language": "tr",
+    "tone": "gentle",
+    "person": {
+      "sex": "male",
+      "birth_date": "1996-03-14",
+      "height_cm": 178,
+      "workouts": "0-2",
+      "goal": "lose",
+      "start_weight_kg": 92,
+      "target_weight_kg": 80,
+      "conditions": [],
+      "obstacles": [],
+      "exclusions": []
+    },
+    "pace": "balanced",
+    "start_date": "2026-12-17",
+    "meal_times": { "breakfast": "08:00", "lunch": "13:00", "snack": "16:30", "dinner": "19:30" },
+    "adjustment_kcal": 0,
+    "meals": [],
+    "history": [],
+    "weigh_ins": [],
+    "notes": [],
+    "my_foods": [],
+    "recent_explanations": {}
+  },
+  "profiles": [
+    {
+      "id": "p01",
+      "comment": "Woman on the fastest pace (1,200 kcal), breakfast, nothing eaten yet: the smallest main meal (300)",
+      "data": {
+        "now": "2026-12-28T08:00",
+        "person": {
+          "sex": "female",
+          "birth_date": "1990-06-10",
+          "height_cm": 160,
+          "start_weight_kg": 72,
+          "target_weight_kg": 60
+        },
+        "pace": "fast"
+      }
+    },
+    {
+      "id": "p02",
+      "comment": "Young woman, balanced (1,350 kcal), lunch after a small breakfast",
+      "data": {
+        "now": "2026-12-28T13:00",
+        "person": {
+          "sex": "female",
+          "birth_date": "1998-02-01",
+          "height_cm": 165,
+          "start_weight_kg": 64,
+          "target_weight_kg": 58
+        },
+        "meals": [{ "slot": "breakfast", "title": "Haşlanmış yumurta, peynir, ekmek", "kcal": 320 }]
+      }
+    },
+    {
+      "id": "p03",
+      "comment": "Woman on 1,200 kcal at dinner with 250 kcal left: the budget is raised to the smallest main meal",
+      "data": {
+        "person": {
+          "sex": "female",
+          "birth_date": "1990-06-10",
+          "height_cm": 160,
+          "start_weight_kg": 72,
+          "target_weight_kg": 60
+        },
+        "pace": "fast",
+        "meals": [
+          { "slot": "breakfast", "title": "Menemen, ekmek", "kcal": 350 },
+          { "slot": "lunch", "title": "Kuru fasulye, pilav", "kcal": 450 },
+          { "slot": "snack", "title": "Elma, fındık", "kcal": 150 }
+        ]
+      }
+    },
+    {
+      "id": "p04",
+      "comment": "Woman on 1,200 kcal, afternoon snack: a snack budget of about 100",
+      "data": {
+        "now": "2026-12-28T16:30",
+        "person": {
+          "sex": "female",
+          "birth_date": "1998-02-01",
+          "height_cm": 165,
+          "start_weight_kg": 64,
+          "target_weight_kg": 58
+        },
+        "pace": "fast",
+        "meals": [
+          { "slot": "breakfast", "title": "Yulaf ezmesi", "kcal": 300 },
+          { "slot": "lunch", "title": "Mercimek çorbası, salata", "kcal": 400 }
+        ]
+      }
+    },
+    {
+      "id": "p05",
+      "comment": "Woman on 1,200 kcal, late evening, already 50 kcal over the day: an evening snack has no budget (0)",
+      "data": {
+        "now": "2026-12-28T22:30",
+        "person": {
+          "sex": "female",
+          "birth_date": "1990-06-10",
+          "height_cm": 160,
+          "start_weight_kg": 72,
+          "target_weight_kg": 60
+        },
+        "pace": "fast",
+        "meals": [
+          { "slot": "breakfast", "title": "Menemen, ekmek", "kcal": 350 },
+          { "slot": "lunch", "title": "Kuru fasulye, pilav", "kcal": 450 },
+          { "slot": "snack", "title": "Elma, fındık", "kcal": 150 },
+          { "slot": "dinner", "title": "Izgara tavuk, salata", "kcal": 300 }
+        ]
+      }
+    },
+    {
+      "id": "p06",
+      "comment": "Woman of 52 keeping her weight (1,600 kcal), lunch",
+      "data": {
+        "now": "2026-12-28T13:00",
+        "person": {
+          "sex": "female",
+          "birth_date": "1974-09-20",
+          "height_cm": 158,
+          "goal": "keep",
+          "start_weight_kg": 58,
+          "target_weight_kg": null
+        },
+        "pace": "keep",
+        "meals": [{ "slot": "breakfast", "title": "Peynir, zeytin, ekmek", "kcal": 380 }]
+      }
+    },
+    {
+      "id": "p07",
+      "comment": "Woman with diabetes: restricted mode allows at most the balanced pace (1,600 kcal); dinner",
+      "data": {
+        "person": {
+          "sex": "female",
+          "birth_date": "1985-04-04",
+          "height_cm": 170,
+          "start_weight_kg": 88,
+          "target_weight_kg": 72,
+          "conditions": ["diabetes"]
+        },
+        "meals": [
+          { "slot": "breakfast", "title": "Peynir, domates, ekmek", "kcal": 400 },
+          { "slot": "lunch", "title": "Etli taze fasulye, yoğurt", "kcal": 500 },
+          { "slot": "snack", "title": "Ayran", "kcal": 150 }
+        ]
+      }
+    },
+    {
+      "id": "p08",
+      "comment": "Pregnant woman: no weight-loss plan, she keeps her weight (1,950 kcal); lunch",
+      "data": {
+        "now": "2026-12-28T13:00",
+        "person": {
+          "sex": "female",
+          "birth_date": "1995-07-07",
+          "height_cm": 168,
+          "start_weight_kg": 70,
+          "target_weight_kg": 64,
+          "conditions": ["pregnancy_breastfeeding"]
+        },
+        "pace": "keep",
+        "meals": [{ "slot": "breakfast", "title": "Kahvaltı tabağı", "kcal": 450 }]
+      }
+    },
+    {
+      "id": "p09",
+      "comment": "Active young woman (6+ workouts) keeping her weight (2,450 kcal), breakfast",
+      "data": {
+        "now": "2026-12-28T08:00",
+        "person": {
+          "sex": "female",
+          "birth_date": "2002-01-15",
+          "height_cm": 172,
+          "workouts": "6+",
+          "goal": "keep",
+          "start_weight_kg": 62,
+          "target_weight_kg": null
+        },
+        "pace": "keep"
+      }
+    },
+    {
+      "id": "p10",
+      "comment": "Deniz, the boards' user (2,050 kcal), at dinner on the story day: budget 650 as on board 24",
+      "data": {
+        "now": "2026-12-28T19:34",
+        "meals": [
+          { "slot": "breakfast", "title": "Menemen, peynir, ekmek", "kcal": 480 },
+          { "slot": "lunch", "title": "Mercimek çorbası, ızgara tavuk", "kcal": 620 },
+          { "slot": "snack", "title": "Yoğurt, ceviz", "kcal": 180 }
+        ]
+      }
+    },
+    {
+      "id": "p11",
+      "comment": "Deniz at breakfast, nothing eaten yet",
+      "data": { "now": "2026-12-28T08:00" }
+    },
+    {
+      "id": "p12",
+      "comment": "Deniz on the fastest pace (1,600 kcal) at 10:30 with nothing logged: breakfast has closed, so the app treats it as a snack",
+      "data": { "now": "2026-12-28T10:30", "pace": "fast" }
+    },
+    {
+      "id": "p13",
+      "comment": "Big man of 45 (2,250 kcal) who skipped breakfast, lunch; in English",
+      "data": {
+        "now": "2026-12-28T13:00",
+        "language": "en",
+        "person": {
+          "birth_date": "1981-11-30",
+          "height_cm": 185,
+          "start_weight_kg": 110,
+          "target_weight_kg": 90
+        }
+      }
+    },
+    {
+      "id": "p14",
+      "comment": "Thin young man gaining weight (3,000 kcal, the largest target), dinner; direct tone",
+      "data": {
+        "tone": "direct",
+        "person": {
+          "birth_date": "2001-05-20",
+          "height_cm": 175,
+          "workouts": "3-5",
+          "goal": "gain",
+          "start_weight_kg": 62,
+          "target_weight_kg": 70
+        },
+        "meals": [
+          { "slot": "breakfast", "title": "Yumurta, peynir, simit", "kcal": 700 },
+          { "slot": "lunch", "title": "Tavuklu pilav, ayran", "kcal": 900 },
+          { "slot": "snack", "title": "Muz, fındık", "kcal": 250 }
+        ]
+      }
+    },
+    {
+      "id": "p15",
+      "comment": "The same man gaining (3,000 kcal), evening snack: capped at 1.5 times its share",
+      "data": {
+        "now": "2026-12-28T22:30",
+        "person": {
+          "birth_date": "2001-05-20",
+          "height_cm": 175,
+          "workouts": "3-5",
+          "goal": "gain",
+          "start_weight_kg": 62,
+          "target_weight_kg": 70
+        },
+        "meals": [
+          { "slot": "breakfast", "title": "Yumurta, peynir, simit", "kcal": 700 },
+          { "slot": "lunch", "title": "Tavuklu pilav, ayran", "kcal": 900 },
+          { "slot": "snack", "title": "Muz, fındık", "kcal": 250 },
+          { "slot": "dinner", "title": "Köfte, piyaz", "kcal": 750 }
+        ]
+      }
+    },
+    {
+      "id": "p16",
+      "comment": "Man of 67 with high blood pressure (restricted, 1,550 kcal), dinner",
+      "data": {
+        "person": {
+          "birth_date": "1959-03-03",
+          "height_cm": 172,
+          "start_weight_kg": 80,
+          "target_weight_kg": 72,
+          "conditions": ["hypertension"]
+        },
+        "meals": [
+          { "slot": "breakfast", "title": "Peynir, zeytin, ekmek", "kcal": 400 },
+          { "slot": "lunch", "title": "Sebze yemeği, pilav", "kcal": 600 },
+          { "slot": "snack", "title": "Mandalina", "kcal": 100 }
+        ]
+      }
+    },
+    {
+      "id": "p17",
+      "comment": "Person who gave no sex, slow pace (2,275 kcal), afternoon snack; in German",
+      "data": {
+        "now": "2026-12-28T16:30",
+        "language": "de",
+        "person": {
+          "sex": "unspecified",
+          "birth_date": "1988-10-10",
+          "height_cm": 170,
+          "workouts": "3-5",
+          "start_weight_kg": 85,
+          "target_weight_kg": 72
+        },
+        "pace": "slow",
+        "meals": [
+          { "slot": "breakfast", "title": "Müsli mit Joghurt", "kcal": 500 },
+          { "slot": "lunch", "title": "Linsensuppe, Brot", "kcal": 700 }
+        ]
+      }
+    },
+    {
+      "id": "p18",
+      "comment": "Very big man on the fastest pace (2,450 kcal), already over the day's target at dinner: the smallest main meal (300); direct tone",
+      "data": {
+        "tone": "direct",
+        "person": {
+          "birth_date": "1993-02-28",
+          "height_cm": 188,
+          "workouts": "3-5",
+          "start_weight_kg": 120,
+          "target_weight_kg": 95
+        },
+        "pace": "fast",
+        "meals": [
+          { "slot": "breakfast", "title": "Serpme kahvaltı", "kcal": 800 },
+          { "slot": "lunch", "title": "İskender, ayran", "kcal": 1200 },
+          { "slot": "snack", "title": "Baklava", "kcal": 500 }
+        ]
+      }
+    },
+    {
+      "id": "p19",
+      "comment": "Woman of 48, balanced (1,600 kcal) with 150 kcal taken off today after a big day; late dinner at 21:00",
+      "data": {
+        "now": "2026-12-28T21:00",
+        "person": {
+          "sex": "female",
+          "birth_date": "1978-06-30",
+          "height_cm": 163,
+          "start_weight_kg": 95,
+          "target_weight_kg": 75
+        },
+        "adjustment_kcal": -150,
+        "meals": [
+          { "slot": "breakfast", "title": "Peynir, domates, ekmek", "kcal": 350 },
+          { "slot": "lunch", "title": "Tavuk sote, bulgur", "kcal": 400 },
+          { "slot": "snack", "title": "Kefir", "kcal": 120 }
+        ]
+      }
+    },
+    {
+      "id": "p20",
+      "comment": "Man keeping his weight (2,600 kcal) who skipped lunch and snack: the dinner budget is capped at 1.5 times its share (1,230)",
+      "data": {
+        "person": {
+          "birth_date": "1991-12-01",
+          "height_cm": 176,
+          "workouts": "3-5",
+          "goal": "keep",
+          "start_weight_kg": 75,
+          "target_weight_kg": null
+        },
+        "pace": "keep",
+        "meals": [{ "slot": "breakfast", "title": "Simit, peynir, çay", "kcal": 200 }]
+      }
+    }
+  ],
+  "plates": [
+    {
+      "id": "kebap",
+      "comment": "Adana kebap portion: kebap, bulgur, lavaş, grilled tomato and pepper, ayran (boards 24 and 42 with the food list's values)",
+      "items": [
+        { "slug": "adana_kebap", "grams": 150 },
+        { "slug": "bulgur_pilavi", "grams": 150 },
+        { "slug": "lavas", "grams": 60 },
+        { "slug": "kozlenmis_domates_biber", "grams": 140 },
+        { "slug": "ayran", "grams": 200 }
+      ]
+    },
+    {
+      "id": "kahvalti",
+      "comment": "Breakfast: menemen, white cheese, olives, tomato and cucumber, simit, sweet tea",
+      "items": [
+        { "slug": "menemen", "grams": 220 },
+        { "slug": "beyaz_peynir", "grams": 30 },
+        { "slug": "siyah_zeytin", "grams": 20 },
+        { "slug": "domates_salatalik", "grams": 150 },
+        { "slug": "simit", "grams": 100 },
+        { "slug": "cay_sekerli", "grams": 100 }
+      ]
+    },
+    {
+      "id": "serpme",
+      "comment": "Large weekend breakfast: eggs with sucuk, kaşar, honey and kaymak, simit, orange juice, tea, a homemade jam the list does not have",
+      "items": [
+        { "slug": "sucuklu_yumurta", "grams": 140 },
+        { "slug": "kasar_peyniri", "grams": 50 },
+        { "slug": "bal_kaymak", "grams": 50 },
+        { "slug": "simit", "grams": 100 },
+        { "slug": "portakal_suyu", "grams": 200 },
+        { "slug": "cay", "grams": 100 },
+        {
+          "name": "Ev yapımı vişne reçeli",
+          "category": "sweet",
+          "grams": 20,
+          "kcal": 52,
+          "protein_g": 0.1,
+          "carbs_g": 13,
+          "fat_g": 0
+        }
+      ]
+    },
+    {
+      "id": "corba-salata",
+      "comment": "Soup and salad lunch: lentil soup, shepherd's salad, two slices of bread",
+      "items": [
+        { "slug": "mercimek_corbasi", "grams": 250 },
+        { "slug": "coban_salata", "grams": 200 },
+        { "slug": "beyaz_ekmek", "grams": 50 }
+      ]
+    },
+    {
+      "id": "baklava",
+      "comment": "Dessert: two slices of walnut baklava and a Turkish coffee",
+      "items": [
+        { "slug": "cevizli_baklava", "grams": 80 },
+        { "slug": "turk_kahvesi", "grams": 60 }
+      ]
+    },
+    {
+      "id": "burger",
+      "comment": "Fast food: cheeseburger, fries, a can of cola",
+      "items": [
+        { "slug": "cheeseburger", "grams": 240 },
+        { "slug": "patates_kizartmasi", "grams": 120 },
+        { "slug": "kola", "grams": 330 }
+      ]
+    },
+    {
+      "id": "kuru-fasulye",
+      "comment": "Home-cooked beans with rice, a homemade pickle the list does not have, ayran",
+      "items": [
+        { "slug": "kuru_fasulye", "grams": 250 },
+        { "slug": "pirinc_pilavi", "grams": 150 },
+        {
+          "name": "Ev turşusu",
+          "category": "vegetable",
+          "grams": 50,
+          "kcal": 10,
+          "protein_g": 0.5,
+          "carbs_g": 2,
+          "fat_g": 0
+        },
+        { "slug": "ayran", "grams": 200 }
+      ]
+    },
+    {
+      "id": "lahmacun",
+      "comment": "Two lahmacun and an ayran",
+      "items": [
+        { "slug": "lahmacun", "grams": 300 },
+        { "slug": "ayran", "grams": 200 }
+      ]
+    },
+    {
+      "id": "manti",
+      "comment": "A portion of mantı with its yoghurt, ayran",
+      "items": [
+        { "slug": "manti", "grams": 300 },
+        { "slug": "ayran", "grams": 200 }
+      ]
+    },
+    {
+      "id": "iskender",
+      "comment": "İskender, ayran and a rice pudding: a big restaurant meal",
+      "items": [
+        { "slug": "iskender", "grams": 350 },
+        { "slug": "ayran", "grams": 200 },
+        { "slug": "sutlac", "grams": 200 }
+      ]
+    },
+    {
+      "id": "pide",
+      "comment": "Minced-meat pide, shepherd's salad, ayran",
+      "items": [
+        { "slug": "kiymali_pide", "grams": 250 },
+        { "slug": "coban_salata", "grams": 200 },
+        { "slug": "ayran", "grams": 200 }
+      ]
+    },
+    {
+      "id": "zeytinyagli",
+      "comment": "Light lunch: green beans in olive oil, yoghurt, two slices of wholemeal bread",
+      "items": [
+        { "slug": "zeytinyagli_taze_fasulye", "grams": 200 },
+        { "slug": "yogurt", "grams": 200 },
+        { "slug": "tam_bugday_ekmegi", "grams": 56 }
+      ]
+    },
+    {
+      "id": "elma-findik",
+      "comment": "Small snack: an apple and hazelnuts",
+      "items": [
+        { "slug": "elma", "grams": 180 },
+        { "slug": "findik", "grams": 20 }
+      ]
+    },
+    {
+      "id": "mandalina",
+      "comment": "The smallest plate: two mandarins (80 kcal)",
+      "items": [{ "slug": "mandalina", "grams": 150 }]
+    },
+    {
+      "id": "tavuk-sis",
+      "comment": "Chicken şiş, rice, seasonal salad, ayran",
+      "items": [
+        { "slug": "tavuk_sis", "grams": 150 },
+        { "slug": "pirinc_pilavi", "grams": 150 },
+        { "slug": "mevsim_salata", "grams": 180 },
+        { "slug": "ayran", "grams": 200 }
+      ]
+    },
+    {
+      "id": "durum",
+      "comment": "Chicken dürüm, fries, ayran",
+      "items": [
+        { "slug": "tavuk_durum", "grams": 250 },
+        { "slug": "patates_kizartmasi", "grams": 120 },
+        { "slug": "ayran", "grams": 200 }
+      ]
+    },
+    {
+      "id": "borek",
+      "comment": "A slice of su böreği and two glasses of sweet tea",
+      "items": [
+        { "slug": "su_boregi", "grams": 150 },
+        { "slug": "cay_sekerli", "grams": 200 }
+      ]
+    },
+    {
+      "id": "levrek",
+      "comment": "Grilled sea bass, green salad, bread, tahini halva",
+      "items": [
+        { "slug": "izgara_levrek", "grams": 180 },
+        { "slug": "yesil_salata", "grams": 120 },
+        { "slug": "beyaz_ekmek", "grams": 50 },
+        { "slug": "tahin_helvasi", "grams": 40 }
+      ]
+    },
+    {
+      "id": "kofte",
+      "comment": "Grilled köfte, piyaz, fries, ayran",
+      "items": [
+        { "slug": "izgara_kofte", "grams": 120 },
+        { "slug": "piyaz", "grams": 180 },
+        { "slug": "patates_kizartmasi", "grams": 120 },
+        { "slug": "ayran", "grams": 200 }
+      ]
+    },
+    {
+      "id": "pirzola",
+      "comment": "Six lamb chops and grilled vegetables: at its lowest steps (half of each) still 561 kcal, over most budgets",
+      "items": [
+        { "slug": "kuzu_pirzola", "grams": 300 },
+        { "slug": "izgara_sebze", "grams": 200 }
+      ]
+    }
+  ]
+}

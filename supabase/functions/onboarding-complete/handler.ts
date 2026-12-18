@@ -89,8 +89,13 @@ export const handler = handle({ auth: "user", body: Body }, async ({ body, userI
   }
   const keeping = chosen.deficitKcal === 0;
   const targetKg = targetKg10 === null ? null : targetKg10 / 10;
-  // The reference weight of macros: the target, or the current weight when keeping.
-  const grams = macros(chosen.kcal, keeping || targetKg === null ? weightKg10 / 10 : targetKg);
+  // The reference weight of macros: the target, or the current weight when keeping; heart or
+  // kidney disease lowers protein (D54).
+  const grams = macros(
+    chosen.kcal,
+    keeping || targetKg === null ? weightKg10 / 10 : targetKg,
+    body.health_conditions,
+  );
 
   const versions = config.consentTextVersions;
   const consents = [

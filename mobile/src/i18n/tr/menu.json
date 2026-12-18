@@ -1,0 +1,88 @@
+{
+  "title": "Haftalık menü",
+  "subtitle": "{{range}} · günde {{kcal}} kcal",
+  "range": "{{from}} - {{to}}",
+  "days": { "mon": "Pzt", "tue": "Sal", "wed": "Çar", "thu": "Per", "fri": "Cum", "sat": "Cmt", "sun": "Paz" },
+  "slots": {
+    "breakfast": "Kahvaltı",
+    "lunch": "Öğle yemeği",
+    "snack": "Ara öğün",
+    "dinner": "Akşam yemeği",
+    "evening_snack": "Gece",
+    "iftar": "İftar",
+    "sahur": "Sahur"
+  },
+  "kcal": "{{value}} kcal",
+  "logged": "Yendi",
+  "error": "Bir sorun oldu. Tekrar dene.",
+  "change": {
+    "title": "Menüden sıkıldın mı?",
+    "left": "Bu hafta {{count}} hak kaldı",
+    "leftOne": "Bu hafta {{count}} hak kaldı",
+    "button": "Değiştir",
+    "usedUp": "Bu haftaki hakların bitti",
+    "dots": {
+      "0": "{{total}} haktan hiçbiri kullanılmadı",
+      "1": "{{total}} haktan 1'i kullanıldı",
+      "2": "{{total}} haktan 2'si kullanıldı",
+      "3": "{{total}} haktan 3'ü kullanıldı"
+    },
+    "renews": {
+      "1": "{{day}} Ocak'ta yenilenir",
+      "2": "{{day}} Şubat'ta yenilenir",
+      "3": "{{day}} Mart'ta yenilenir",
+      "4": "{{day}} Nisan'da yenilenir",
+      "5": "{{day}} Mayıs'ta yenilenir",
+      "6": "{{day}} Haziran'da yenilenir",
+      "7": "{{day}} Temmuz'da yenilenir",
+      "8": "{{day}} Ağustos'ta yenilenir",
+      "9": "{{day}} Eylül'de yenilenir",
+      "10": "{{day}} Ekim'de yenilenir",
+      "11": "{{day}} Kasım'da yenilenir",
+      "12": "{{day}} Aralık'ta yenilenir"
+    }
+  },
+  "sheet": {
+    "title": "Bu haftanın menüsü değişsin mi?",
+    "message": "Kalan günler için aynı kaloride yeni bir menü hazırlarız. Bugün yediklerin değişmez.",
+    "left": "Bu hafta {{count}} hakkın var. Değiştirirsen {{after}} kalır.",
+    "leftLast": "Bu hafta {{count}} hakkın var. Değiştirirsen bu hafta hakkın kalmaz.",
+    "confirm": "Menüyü değiştir",
+    "cancel": "Vazgeç"
+  },
+  "preparing": {
+    "title": "Yeni menün hazırlanıyor",
+    "text": "Kalan günler için aynı kaloride yeni yemekler seçiyoruz. Yarım dakika kadar sürer.",
+    "pill": "Bugün yediklerin değişmez",
+    "label": "Hazırlanıyor"
+  },
+  "failed": {
+    "title": "Menün hazırlanamadı",
+    "text": "Bir sorun oldu. Biraz sonra tekrar dene.",
+    "retry": "Tekrar dene"
+  },
+  "meal": {
+    "back": "Geri",
+    "when": "{{day}} · {{slot}}",
+    "item": "{{name}}, {{portion}}",
+    "kcal": "kcal",
+    "note": "Diyetisyenin notu",
+    "snap": "Yerken tabağı çek",
+    "ate": "Menüdeki gibi yedim",
+    "dislike": "Bu yemeği sevmedim, bir daha önerme",
+    "logged": "Bu öğünü kaydettin"
+  },
+  "exclusions": {
+    "title": "Menünde ne olmasın?",
+    "subtitle": "Haftalık menünü buna göre hazırlarız. Birden fazla seçebilirsin.",
+    "options": {
+      "meat_poultry": "Et ve tavuk",
+      "seafood": "Deniz ürünü",
+      "gluten": "Glüten",
+      "lactose": "Laktoz",
+      "nuts": "Kuruyemiş"
+    },
+    "everything": "Her şeyi yerim",
+    "save": "Menümü hazırla"
+  }
+}
