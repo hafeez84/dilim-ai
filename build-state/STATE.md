@@ -36,14 +36,21 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 
 ## In progress
 
-Story 9 (decisions D72, D73), started 18 December 2026 at 10:06 with the week's usage at 46%.
-**From 50% of the week no new Opus builder is started: packages go through
-`scripts/free-builder.sh` (opencode's free models) and Claude only reviews and verifies.**
+**The week's usage reached 50% on 18 December 2026 (about 11:20): from here on no Opus builder is
+started. Code is written through `scripts/free-builder.sh` (opencode's free models); Claude
+reviews and verifies. Over 70% everything stops.**
 
-| Package | Tasks | Notes file | State |
-|---|---|---|---|
-| Story 9, reference data and weather on the server | T138, T139 | `build-state/s9-server.md` | Running; the only builder who may reset the database, and only before its "migration final" message |
-| Story 9, season themes, Today's weather line, theme screen | T140 to T142 | `build-state/s9-screens.md` | Running; simulator "iPhone 17e", user deniz-a; one rebuild for `expo-location` |
+Story 9 (decisions D72 to D74) is built and not yet committed (it is on `wip/snapshot`):
+
+| Package | Notes file | State |
+|---|---|---|
+| Story 9, reference data and weather on the server (T138, T139) | `build-state/s9-server.md` | Reported done with its follow-up (province list in `_shared/`, six-hour age limit). Checks pass by its report |
+| Story 9, season themes, Today's weather line, theme screen (T140 to T142) | `build-state/s9-screens.md` | Reported done; boards 21, 28 to 31, 76 and 123 compared by the builder. A last small follow-up was sent to this Opus builder just before the 50% reading: `list` on the two birth-date sheets, and the autumn sentence shown only when the week's menu really has such a dish. If it was cut off, finish those two points with a free builder from the notes file |
+
+Then, by the architect: read the pictures in `scratchpad/verify/us9/` (side-21, side-spring,
+side-summer, side-autumn, side-31, side-76, side-123), run `bash scripts/check.sh --db` (then the
+weather refresh once, see the services table), tick T138 to T143, commit, push, update the demo
+copy (rebuild needed: `expo-location`).
 
 ## Next
 
