@@ -110,12 +110,14 @@ applies. Days and dates are computed as in `paceOptions` from `onDate` and the r
 
 When `weightKg10 ≤ targetKg10` the result is a single keep-the-weight plan.
 
-### `macros(kcal, referenceKg) → { protein, carbs, fat }`
+### `macros(kcal, referenceKg, conditions) → { protein, carbs, fat }`
 
 `protein = roundTo(1.75 × referenceKg, 5)`, `fat = round(0.30 × kcal / 9)`,
 `carbs = roundTo((kcal − 4 × protein − 9 × fat) / 4, 5)`. The reference weight is the target
 weight for losing or gaining and the current weight for keeping. Protein is capped at 35% of
-calories.
+calories. With the health condition `heart_kidney` the factor is 0.8 g per kg instead of 1.75
+(D54, provisional until a registered dietitian signs the parameters off); `conditions` defaults
+to none.
 
 Reference: 2,050 kcal, 80 kg → protein 140, carbohydrate 220, fat 68.
 
@@ -138,7 +140,10 @@ Ramadan, 2,050 → iftar 900, evening snack 350, sahur 800.
 `roundTo(remaining × share(slot) / Σ share(openSlots), 10)`, where the open slots are `slot`
 itself and every later slot that has no meal logged and is not more than 120 minutes past its
 time. The result is clamped between the smallest budget of a main meal (for main meals) and 1.5
-times the slot's planned share. `targetKcal` already includes any day adjustment.
+times the slot's planned share, rounded to 10. `targetKcal` already includes any day adjustment.
+
+The upper limit is deliberate: a skipped meal is not made up in one sitting, so after skipped
+meals the day's target may not be reachable (the under-eating rule covers days far below it).
 
 Reference: target 2,050, eaten 1,280, open slots dinner and evening snack → dinner 650, leaving
 120 for the evening snack.
@@ -158,10 +163,11 @@ Reference: Adana kebap 380 (protein), bulgur pilavı 190 (grain), lavaş 170 (br
 ### `validateAdvice(items, fractions, budgetKcal) → ok | reason`
 
 Accepts fractions proposed by the model when every value is a portion step, the total is not
-above the budget (or equals the `fitPlate` minimum when that is unavoidable), no protein or
-vegetable item is below 0.5, and no item of an earlier reduction category is kept at 1 while an
-item of a later category is reduced to 0. Otherwise the caller uses `fitPlate` and a templated
-explanation.
+above the budget (or equals the `fitPlate` minimum when that is unavoidable), the total is not
+below what `fitPlate` advises for the same plate and budget (reason `below_fit`: the model may
+never advise eating less than the rule would), no protein or vegetable item is below 0.5, and no
+item of an earlier reduction category is kept at 1 while an item of a later category is reduced
+to 0. Otherwise the caller uses `fitPlate` and a templated explanation.
 
 ### `recovery(overKcal, targetKcal, weightKg10, minimumIntake) → { walkMinutes?, tomorrowDelta[], none }`
 
