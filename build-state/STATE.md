@@ -6,7 +6,7 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 `specs/001-ai-dietitian-app/tasks.md`. Unfinished files are on the branch `wip/snapshot`
 (`scripts/snapshot.sh`); each running builder keeps its own notes in `build-state/<package>.md`.
 
-**Updated**: 18 December 2026, the database of story 12 committed; the session's work is paused at the owner's line (60% of the five-hour session).
+**Updated**: 18 December 2026, 16:21: the harness is stopped at the owner's word; story 12's screens are half built and wait on the snapshot branch.
 
 ## Done and committed (main)
 
@@ -40,38 +40,59 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 
 ## In progress
 
-Two free-builder packages are running since 15:44 on 18 December 2026 (D82), on disjoint files:
+**The harness is stopped, at the owner's word (18 December 2026, 16:21: "stop when current in
+progress tasks finishes").** No builder is running. The rule in force when work resumes is D82:
+Fable is the harness master and writes no code, all code goes through opencode's free models
+(`scripts/free-builder.sh <package> [model]`), pause at 80% of the five-hour session, full stop
+at 80% of the week (`python3 scripts/usage.py`).
 
-| Package | Model | Brief, notes, log (all in `build-state/`) | State |
-|---|---|---|---|
-| Reports outlive their content (D81): the `reports` section of `0010_community.sql`, `export_user`, steps in the groups test | opencode `big-pickle` | `f4-reports.brief.md`, `f4-reports.md`, `f4-reports.log` | Running; it resets the database. Review every SQL line when it stops |
-| The data layer of the group screens: `mobile/src/lib/groups.ts`, `groupsView.ts` and its test | opencode `deepseek-v4.1-flash-free` | `f5-groups-lib.brief.md`, `f5-groups-lib.md`, `f5-groups-lib.log` | Running; three new files only |
+**Unfinished and not on `main`** (it is on the branch `wip/snapshot`; `git restore --source
+origin/wip/snapshot --worktree -- .` brings it back):
 
-Then the group screens, one package per screen (67 list, 69 new group, 68 feed with the options
-sheet and the block popup, 82 comments, 96 report, 98 blocked), each compared with its board by
-the architect on the simulator.
+| What | Files | State |
+|---|---|---|
+| Group screens of story 12 (T152, T153 in part) | `mobile/app/groups/index.tsx` (board 67), `blocked.tsx` (98), `new.tsx` (69), `join.tsx` (the invite link), `mobile/src/i18n/{tr,en,de}/groups.json`, routes in `mobile/app/_layout.tsx`, the Gruplar row in `mobile/app/profile/index.tsx` | Written by free models (briefs and notes: `build-state/f6-groups-list*`, `f6b-groups-list*`, `f7-group-new*`). Boards 67, 98 and 69 compared with the app by the architect: they match (a bowl placeholder where the boards draw a dish; board 69 shows no link before the group exists). **Not walked**: creating a group, sharing the link, joining by a link. **`npx tsc --noEmit` has three errors**, all for the route `/groups/<id>`, which does not exist until the feed is built; that is why this is not committed |
 
-The gate (`bash scripts/check.sh --db`) passed on 18 December 2026 after a clean reset, with
-story 12's database in. **The rule changed on 18 December 2026, evening (D82): Fable is
-the harness master, all code is written through opencode's free models
-(`scripts/free-builder.sh <package> [model]` with a brief in `build-state/<package>.brief.md`), no
-Opus builder is started; pause when the five-hour session reaches 80%, full stop when the week
-reaches 80%** (`python3 scripts/usage.py`). The build's servers, database and simulators are still up; the
-demo copy (stories 1 to 10) runs beside them.
+On `main` since the last gate: reports that outlive their content and the groups data layer
+(`dd51ba3`), verified by the architect after a database reset (rls, account and fixture tests,
+227 steps) but **the full gate `bash scripts/check.sh --db` was not run on that commit**; run it
+first when work resumes.
+
+**What was learned about opencode's free models on 18 December 2026**: they have their own usage
+quota. `deepseek-v4.1-flash-free` and `big-pickle` answered "Free usage limit reached" in the
+middle of packages; `hy4-flash-free`, `mimo-v2.6-flash-free`, `muse-ember-1.1-free` and
+`nemotron-3.5-super-vl-free` gave the same without ever being used here; `subq-savant-1.4-free`,
+`flint-v1.1-free`, `iceman-free` and `nemotron-3.5-lightning-free` still answered. Probe before a
+package: `opencode run -m opencode/<model> "Reply with the single word: ok"` in an empty folder.
+`subq-savant-1.4-free` finished two screen packages well. Builders are denied `supabase db
+reset` (`opencode.json`): the architect resets and runs the database tests for them. A package
+that is cut off is continued by another model from its notes file with a short second brief
+(`f6b-groups-list.brief.md` is the pattern). Never start a package with `&` inside a command:
+use the background mode of the tool, or it may run twice.
 
 ## Next
 
-In this order (the rule of D82: every package through `scripts/free-builder.sh`, cut small and specified almost to the line; the architect reviews, runs and looks):
-1. Story 12's follow-up in the database (Opus): a report keeps a copy of the reported text and its
-   author and outlives the content; say whether `blocked_between` can stop telling a blocked
-   person about the block. Then the group screens T152 to T155 (Opus, simulator; the shapes are in
-   `build-state/s12-shapes.md`; board 68 no longer draws a photo inside a post, D81).
-2. The evaluation package for Ramadan (Opus): Ramadan in `evals/user.ts`, the four Ramadan menu
-   profiles made runnable, the two safety cases in `build-state/s10-server.md`.
-3. Story 11 (health data, T148 to T150: a native module and a rebuild) and story 13 (widget and
-   invitations, T156 to T158).
-4. Polish: T159 accessibility, T160 placeholders, T164 translations, T165 (the store texts are
-   drafted in `store/listing.md`; screenshots and open points remain).
+In this order (D82: every package through `scripts/free-builder.sh`, cut small, with the files to
+copy the pattern from; the architect reviews every line, runs the checks and looks at each screen):
+1. Run `bash scripts/check.sh --db` on `main`, then restore the snapshot.
+2. Story 12, the feed: board 68 → `mobile/app/groups/[id].tsx` with the composer, like and unlike,
+   the options sheet of board 95 (report, block; for one's own post: delete, new copy) and the
+   block popup of board 97; a group that the user is not a member of sends back to the list. This
+   removes the three type errors.
+3. Story 12, comments (board 82, `groups/comments.tsx`) and the report screen (board 96,
+   `groups/report.tsx`).
+4. Story 12, what no board draws yet and a member needs: sharing a private group's invite link
+   again, leaving a group, the owner deleting it. Draw a group menu board and a delete
+   confirmation first (copy the markup of boards 95 and 97), then build. A post made only of
+   spaces must not be sendable (`validPost` lets it through).
+5. Walk story 12 with real taps, compare every board, gate, tick T152 to T155, commit, update the
+   demo copy (it is at story 10; it also needs migration 0010).
+6. The evaluation package for Ramadan (`evals/user.ts`, the four Ramadan menu profiles, the two
+   safety cases in `build-state/s10-server.md`).
+7. Story 13 (invite screen 63 and the invite code at sign-up; the widget's screen 66 and data; the
+   native widget and the reward need the owner's developer and RevenueCat accounts: build what can
+   be verified, list the rest). Story 11 (health data) the same way.
+8. Polish: T159 accessibility, T160 placeholders, T164 translations, T165 screenshots.
 Waiting for the owner: T144 (the official prayer times), T127 (the store accounts), T161 and T163
 (the Anthropic key), T166 (real phones). The gates before the stores are in
 `specs/001-ai-dietitian-app/checklists/launch.md`; open points are at the end of `decisions.md`.
