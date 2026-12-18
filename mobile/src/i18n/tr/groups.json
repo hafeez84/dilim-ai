@@ -1,0 +1,33 @@
+{
+  "title": "Gruplar",
+  "subtitle": "Aynı hedefe yürüyenlerle birlikte ol.",
+  "join": "Katıl",
+  "member": "Üyesin",
+  "create": "Arkadaşlarınla özel grup kur",
+  "blockedLink": "Engellediklerim",
+  "new": {
+    "title": "Özel grup kur",
+    "name": "Grup adı",
+    "description": "Açıklama (isteğe bağlı)",
+    "descriptionPlaceholder": "Örn. Mart sonuna kadar birlikte",
+    "hideWeight": "Kilomu grupta gösterme",
+    "hideWeightDetail": "Yalnızca serin ve paylaşımların görünür",
+    "inviteTitle": "Davet bağlantısı",
+    "inviteExplanation": "Grubu kurduktan sonra bu bağlantıyı arkadaşlarınla paylaşırsın. Yalnızca bağlantısı olanlar katılır.",
+    "create": "Grubu kur",
+    "goToGroup": "Gruba git",
+    "share": "Bağlantıyı paylaş"
+  },
+  "join": {
+    "title": "Gruplar",
+    "invalid": "Bu davet bağlantısı geçersiz ya da süresi dolmuş.",
+    "back": "Gruplara dön"
+  },
+  "blocked": {
+    "title": "Engellediklerim",
+    "subtitle": "Engellediğin kişilerin paylaşımlarını ve yorumlarını görmezsin.",
+    "unblock": "Engeli kaldır",
+    "empty": "Engellediğin kimse yok.",
+    "noName": "İsimsiz"
+  }
+}

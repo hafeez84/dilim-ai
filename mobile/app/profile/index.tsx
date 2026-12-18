@@ -110,8 +110,8 @@ function Profile({ data: { profile: p, account, streak }, back }: { data: Data; 
           <ListRow label={t('rows.health')} height={ROW_HEIGHT_PROFILE} />
           <ListRow label={t('rows.history')} height={ROW_HEIGHT_PROFILE} onPress={go('/weight-history')} />
           <ListRow label={t('rows.badges')} value={t(streak === 1 ? 'values.daysOne' : 'values.days', { count: streak })} height={ROW_HEIGHT_PROFILE} onPress={go('/badges')} />
-          {/* Boards 67 and 66 belong to stories 12 (T152) and 13 (T156), D33. */}
-          <ListRow label={t('rows.groups')} height={ROW_HEIGHT_PROFILE} />
+          <ListRow label={t('rows.groups')} height={ROW_HEIGHT_PROFILE} onPress={go('/groups')} />
+          {/* Board 66 belongs to story 13 (T156), D33. */}
           <ListRow label={t('rows.widgets')} height={ROW_HEIGHT_PROFILE} />
         </ListGroup>
 
