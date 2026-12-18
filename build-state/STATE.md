@@ -30,14 +30,23 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 
 ## In progress
 
-Started 18 December 2026, shortly before 04:28 by this machine's clock (decision D57). The gate passed on `main` before the start.
+Story 6 (decision D57), started 18 December 2026 at about 04:15. State at 04:52, with the
+five-hour session limit at 84% (it resets at 08:30): **if the builders were cut off, resume each
+with SendMessage, or start a new one from its notes file.** Uncommitted work is on `wip/snapshot`.
 
 | Package | Tasks | Notes file | State |
 |---|---|---|---|
-| Story 6, database and server | T103 to T107, `waterGoal`, what `healthScore` needs | `build-state/s6-server.md` | Running; the only builder who may reset the database, and only before its "migration final" message |
-| Story 6, food screens | T108, T109, T110 | `build-state/s6-food-screens.md` | Running; simulator "iPhone 17e", user deniz-a |
-| Story 6, manual, voice, exercise, water, day detail | T111, T112, T113, the speech module with one rebuild | `build-state/s6-log-screens.md` | Running; simulator "iPhone 17e B", user deniz-b; owns `_layout.tsx`, `package.json`, `app.config.ts` |
-| Menus evaluation set | T090 | `build-state/s3-evals.md` | Done and committed (30 profiles, 26 runnable; 34 tests in `evals/`). Follow-up: the upper protein limit for `heart_kidney` menus (D62) and exports from the menu handler that remove the set's copies, by the menu server builder (`build-state/s4-menu-server.md`), then the evaluation builder switches to them |
+| Story 6, database and server | T103 to T107, `waterGoal`, `healthChecks`, slot rules moved to `rules.ts` | `build-state/s6-server.md` | Running. Migration `0006_logging.sql` final and applied (shapes in `build-state/s6-shapes.md`); the rule functions are in; `barcode` is served. Still owed to the architect: the exact responses of `barcode`, `label` and `text` with the stub's cases, and its final report. Must remove the re-export left in `context.ts`. The gate stops at its `foods.test.ts` (test written first) until it is done |
+| Story 6, food screens | T108, T109, T110 | `build-state/s6-food-screens.md` | Running; simulator "iPhone 17e", user deniz-a. Has the table shapes; added the `text` and `label` request types and `mealRecord`'s source to `scan.ts`. Waits for the function responses and sample barcodes |
+| Story 6, manual, voice, exercise, water, day detail | T111, T112, T113 | `build-state/s6-log-screens.md` | Running; simulator "iPhone 17e B", user deniz-b. Rebuilt the app once with `expo-speech-recognition` (unsigned, installed on both simulators). Has the table shapes and the rule functions; knows D60 (voice logs at once) and D61 (templated tip; no score on a day without meals). Waits for the exact `text` response |
+| Menu protein limit for `heart_kidney` (D62) and exports | follow-up | `build-state/s4-menu-server.md` | Reported done; uncommitted until the gate is green |
+| Menus evaluation set on the server's own code | follow-up of T090 | `build-state/s3-evals.md` | Reported done (34 tests in `evals/`); uncommitted until the gate is green |
+
+When story 6's builders report: forward the responses to the screen builders, review, read the
+pictures (boards 45 to 54 and 101), run `bash scripts/check.sh --db`, update `contracts/api.md`,
+`contracts/agent.md` and `contracts/rules.md` (`healthChecks`, `waterGoal`, `chooseSlot`), tick
+T103 to T114, commit, push, and bring the owner's demo copy up to date (it needs a rebuild: a
+native module was added).
 
 ## Next
 
