@@ -387,7 +387,7 @@ function EditBirthDate({ profile, save, ...frame }: QuestionProps) {
             })}
           </Text>
         )}
-        <Sheet visible={open !== null} onClose={() => setOpen(null)} title={open ? t(`birthDate.${open}`) : undefined} closeLabel={t('birthDate.close')}>
+        <Sheet visible={open !== null} onClose={() => setOpen(null)} title={open ? t(`birthDate.${open}`) : undefined} closeLabel={t('birthDate.close')} list>
           {open && (
             <ScrollView
               style={styles.pickList}

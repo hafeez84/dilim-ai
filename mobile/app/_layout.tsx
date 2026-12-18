@@ -157,6 +157,8 @@ function Routes() {
           <Stack.Screen name="profile/privacy" />
           <Stack.Screen name="profile/privacy-notice" />
           <Stack.Screen name="profile/support" />
+          {/* Story 9: the theme, the city and the weather's motion (board 31). */}
+          <Stack.Screen name="profile/theme" />
         </Stack.Protected>
       </Stack>
       {planSaved && <GraceNotice />}

@@ -106,7 +106,7 @@ export default function BirthDateScreen() {
           </View>
         ))}
       </View>
-      <Sheet visible={open !== null} onClose={() => setOpen(null)} title={open ? t(`birthDate.${open}`) : undefined} closeLabel={t('birthDate.close')}>
+      <Sheet visible={open !== null} onClose={() => setOpen(null)} title={open ? t(`birthDate.${open}`) : undefined} closeLabel={t('birthDate.close')} list>
         {open && (
           <ScrollView
             style={styles.list}

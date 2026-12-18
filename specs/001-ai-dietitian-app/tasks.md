@@ -320,12 +320,12 @@ route so it matches `design/screens/<Board>.html` and reproduces its links".
 
 **Independent Test**: quickstart.md, scenario US9
 
-- [ ] T138 [US9] Create `supabase/migrations/0009_reference.sql`: `weather_cache`, `ramadan_times`, the cron job `weather`, and `supabase/seed/cities_tr.json` with the 81 provinces. Fields with a range, length, uniqueness or write rule, all defined in data-model.md: `weather_cache.city`, `weather_cache.condition`, `ramadan_times.city`, `ramadan_times.day`
-- [ ] T139 [US9] Implement `supabase/functions/weather-refresh/index.ts` for the provider chosen per research.md section 9
-- [ ] T140 [P] [US9] Build the four ambience layers in `mobile/src/theme/seasons/Spring.tsx`, `Summer.tsx`, `Autumn.tsx` and `Winter.tsx` from boards 21 and 28 to 30, honouring `profiles.weather_motion` and reduced motion
-- [ ] T141 [US9] Apply `themeFor`, the weather line and the weather-aware first sentence in `mobile/app/(tabs)/index.tsx`
-- [ ] T142 [US9] Build screen 31 in `mobile/app/profile/theme.tsx` with the system permission of board 76; keep only the city
-- [ ] T143 [US9] Compare boards 21, 28 to 31 and 76 with the running app and run the `specs/001-ai-dietitian-app/quickstart.md` scenario US9
+- [x] T138 [US9] Create `supabase/migrations/0009_reference.sql`: `weather_cache`, `ramadan_times`, the cron job `weather`, and `supabase/seed/cities_tr.json` with the 81 provinces. Fields with a range, length, uniqueness or write rule, all defined in data-model.md: `weather_cache.city`, `weather_cache.condition`, `ramadan_times.city`, `ramadan_times.day`
+- [x] T139 [US9] Implement `supabase/functions/weather-refresh/index.ts` for the provider chosen per research.md section 9
+- [x] T140 [P] [US9] Build the four ambience layers in `mobile/src/theme/seasons/Spring.tsx`, `Summer.tsx`, `Autumn.tsx` and `Winter.tsx` from boards 21 and 28 to 30, honouring `profiles.weather_motion` and reduced motion
+- [x] T141 [US9] Apply `themeFor`, the weather line and the weather-aware first sentence in `mobile/app/(tabs)/index.tsx`
+- [x] T142 [US9] Build screen 31 in `mobile/app/profile/theme.tsx` with the system permission of board 76; keep only the city
+- [x] T143 [US9] Compare boards 21, 28 to 31 and 76 with the running app and run the `specs/001-ai-dietitian-app/quickstart.md` scenario US9
 
 ---
 

@@ -26,8 +26,10 @@ story 2 (plate photo to logged meal), user story 3 (reminders, the dietitian's c
 story 4 (the weekly menu), user story 5 (weigh-in, weekly review, progress), user story 6
 (barcode, label, search, saved foods, manual entry, voice, water, exercise, the day detail), user
 story 7 (trial, subscription and the result guarantee; purchases run in a development mode
-because no store account exists yet, D66) and user story 8 (profile, settings, export, account
-deletion, support), and the evaluation sets for advice, safety, chat and menus (`evals/`, never
+because no store account exists yet, D66), user story 8 (profile, settings, export, account
+deletion, support) and user story 9 (the four season themes, the weather line, the theme screen;
+weather comes from a stub because the provider is the owner's open decision, D72), and the
+evaluation sets for advice, safety, chat and menus (`evals/`, never
 run against a real model).
 Everything that calls the model was walked against a stub: no real plate has been analysed, no
 real menu built and no real answer judged yet. `build-state/STATE.md` is the live board of the build.
@@ -144,8 +146,9 @@ reference only.
 ## Next steps
 
 Continue the build with the harness at the first unticked task of
-`specs/001-ai-dietitian-app/tasks.md` (stories 9 to 13: themes and weather, Ramadan mode, health
-data, groups, widget and invitations; then the polish phase). T127 (story 7 in both stores' test
+`specs/001-ai-dietitian-app/tasks.md` (stories 10 to 13: Ramadan mode, health data, groups, widget
+and invitations; then the polish phase). The week's usage passed 50% on 18 December 2026, so by
+the owner's rule the code is now written through opencode's free models and Claude reviews. T127 (story 7 in both stores' test
 environments) waits for the store accounts. Apple and
 Google developer accounts, a RevenueCat account and an Anthropic key are needed before the
 parts that depend on them can be tested for real.

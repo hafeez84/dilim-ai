@@ -44,8 +44,7 @@ function Preferences({ profile: p, back, change }: PreferencesProps) {
   return (
     <Screen back={back} title={t('preferences.title')} headerGap={GAP}>
       <View style={styles.blocks}>
-        {/* Board 31 belongs to story 9 (T142), D33. */}
-        <View style={styles.themeRow}>
+        <Pressable onPress={() => router.push('/profile/theme')} accessibilityRole="button" style={({ pressed }) => [styles.themeRow, pressed && styles.pressed]}>
           <Text style={styles.themeLabel}>{t('rows.theme')}</Text>
           <View style={styles.themeValue}>
             <Text style={styles.value}>
@@ -53,7 +52,7 @@ function Preferences({ profile: p, back, change }: PreferencesProps) {
             </Text>
             <Icon name="chevronRight" color={colors.textMuted} size={size.iconSmall} />
           </View>
-        </View>
+        </Pressable>
 
         <View style={styles.group}>
           <Text style={styles.heading}>{t('preferences.units')}</Text>
@@ -168,4 +167,5 @@ const styles = StyleSheet.create({
   segmentTextOn: { fontFamily: fontFamily[600], color: colors.canvas },
   switches: { paddingVertical: 0 },
   divider: { borderBottomWidth: 1, borderBottomColor: colors.line },
+  pressed: { opacity: 0.8 },
 });

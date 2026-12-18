@@ -6,7 +6,7 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 `specs/001-ai-dietitian-app/tasks.md`. Unfinished files are on the branch `wip/snapshot`
 (`scripts/snapshot.sh`); each running builder keeps its own notes in `build-state/<package>.md`.
 
-**Updated**: 18 December 2026, stories 7 and 8 finished and committed; stories 9 to 13 and the polish phase are next.
+**Updated**: 18 December 2026, story 9 finished and committed; the week's usage is past 50%, so the next packages go through opencode's free models.
 
 ## Done and committed (main)
 
@@ -33,28 +33,17 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 | Stories 7 and 8, server: `store-webhook` (RevenueCat events in one table), `account` (export, delete, support, guarantee claim, development purchases behind `DEV_PURCHASES`, D66), `subscription_access` as the one source of access with the 72-hour grace (D69), the guarantee's rules on the server (D70), the trial-ending reminder, `plan-update` with every limit of a hand-set plan (D68), consent checked by `weigh-in` | T115 to T117, T121 to T124, T126, T128 to T131 | gate after a clean reset (333 database steps); every action seen over HTTP |
 | Story 7, app: the purchases module (RevenueCat's module, development mode without a key), paywall, why, guarantee terms, subscription with cancel and resume, the unverified-subscription sheet, Today locked and after a subscription ended (board 123), the five guarantee states | T118 to T121, T125 | boards 20, 62, 81, 102 to 106, 109 to 115 and 123 compared with the app by the architect; a new user walked from sign-up through trial, cancel, expiry and purchase with real taps; **the real store path has never run** |
 | Story 8, app: profile, personal details and nutrition goals through `plan-update`, preferences, language (the profile's language wins at start), privacy with export, consent withdrawal and account deletion, support; units (lb, ft) on every screen of the app | T132 to T137 | boards 55 to 57, 59, 60, 64, 65, 79, 80, 99 and 107 compared with the app by the architect; every flow walked with real taps |
+| Story 9: `weather_cache`, `ramadan_times` (empty), the 81 provinces, `weather-refresh` behind a provider interface with a stub (D72), the weather in the dietitian's context with a six-hour age limit (D74); the four season layers, Today's theme, weather line and first sentence, the theme screen with a one-time location reading | T138 to T143 | gate after a clean reset (339 database steps); boards 21, 28 to 31, 76 and 123 compared with the app by the architect; the walk with real taps; 50 of the 81 coordinates cross-checked by the architect, none against an official source |
 
 ## In progress
 
-**The week's usage reached 50% on 18 December 2026 (about 11:20): from here on no Opus builder is
-started. Code is written through `scripts/free-builder.sh` (opencode's free models); Claude
-reviews and verifies. Over 70% everything stops.**
+Nothing. The gate (`bash scripts/check.sh --db`) passed on 18 December 2026 after a clean reset, with story 9 in.
 
-Story 9 (decisions D72 to D74) is built and not yet committed (it is on `wip/snapshot`):
-
-| Package | Notes file | State |
-|---|---|---|
-| Story 9, reference data and weather on the server (T138, T139) | `build-state/s9-server.md` | Reported done with its follow-up (province list in `_shared/`, six-hour age limit). Checks pass by its report |
-| Story 9, season themes, Today's weather line, theme screen (T140 to T142) | `build-state/s9-screens.md` | Reported done; boards 21, 28 to 31, 76 and 123 compared by the builder. A last small follow-up was sent to this Opus builder just before the 50% reading: `list` on the two birth-date sheets, and the autumn sentence shown only when the week's menu really has such a dish. If it was cut off, finish those two points with a free builder from the notes file |
-
-Then, by the architect: read the pictures in `scratchpad/verify/us9/` (side-21, side-spring,
-side-summer, side-autumn, side-31, side-76, side-123), run `bash scripts/check.sh --db` (then the
-weather refresh once, see the services table), tick T138 to T143, commit, push, update the demo
-copy (rebuild needed: `expo-location`).
+**The week's usage is past 50%: no Opus builder is started. Code is written through `scripts/free-builder.sh` (opencode's free models); Claude reviews and verifies. Over 70% everything stops.**
 
 ## Next
 
-Stories 9 (themes and weather), 10 (Ramadan mode), 11 (health data), 12 (groups) and 13 (widget and invitations), then the polish phase. T127 (both stores' test environments) waits for the owner's store accounts. Check `python3 scripts/usage.py` before every package: from 50% of the week the code is written through opencode's free models (`HARNESS.md`). Open points for later packages are listed at
+Stories 10 (Ramadan mode: T144 needs the official imsak and iftar times, which need the internet and a source the owner accepts), 11 (health data), 12 (groups) and 13 (widget and invitations), then the polish phase, through the free builders. T127 waits for the owner's store accounts. Open points for later packages are listed at
 the end of `decisions.md`.
 
 ## What is running on this machine
