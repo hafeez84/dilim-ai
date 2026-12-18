@@ -1,8 +1,10 @@
 // Board 44 OgunDetay: a logged meal with its items, macros and whether it was eaten as advised.
 // "Düzenle" opens the same route with `edit=1`: board 116 OgunDuzenle, where the amount of each
-// item is changed or set to nothing, and board 117 OgunSil before the meal is deleted.
-import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+// item is changed or set to nothing, and board 117 OgunSil before the meal is deleted. "Eksik bir
+// şey ekle" there picks foods in the search (`/food/search?pick=1`), which join the meal on "Kaydet".
+// "Öğünlerime kaydet" goes on to the saved list with its toast (board 49).
+import { router, useFocusEffect, useIsFocused, useLocalSearchParams } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,9 +13,10 @@ import { Button } from '@/components/Button';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Icon } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
-import { Toast } from '@/components/Toast';
+import { addedRow } from '@/lib/foodList';
+import { amountText, takePicks, type Picked } from '@/lib/foods';
 import { formatNumber, type Lang } from '@/lib/format';
-import { deleteMeal, eaten, loadMeal, saveFavourite, saveFractions, type Meal, type MealItem } from '@/lib/meals';
+import { addItems, deleteMeal, eaten, loadMeal, saveFavourite, saveFractions, type Meal, type MealItem } from '@/lib/meals';
 import { useLang } from '@/lib/onboardingStore';
 import { AMOUNT_STEP, MAX_AMOUNT, splitPortion } from '@/lib/scan';
 import { useSession } from '@/lib/session';
@@ -55,7 +58,7 @@ export default function MealScreen() {
       </View>
     );
   }
-  return edit === '1' ? <EditMeal meal={meal} /> : <MealDetail meal={meal} userId={userId} />;
+  return edit === '1' ? <EditMeal meal={meal} userId={userId} /> : <MealDetail meal={meal} userId={userId} />;
 }
 
 /** The plate photo's place (board 44) with the back button. Photos are kept only with
@@ -82,7 +85,6 @@ function MealDetail({ meal, userId }: { meal: Meal; userId: string }) {
   const { t } = useTranslation('meal');
   const lang = useLang();
   const insets = useSafeAreaInsets();
-  const [toast, setToast] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState(false);
   const number = (n: number) => formatNumber(n, lang);
@@ -97,8 +99,7 @@ function MealDetail({ meal, userId }: { meal: Meal; userId: string }) {
     setSaving(true);
     try {
       await saveFavourite(meal, userId);
-      // Board 49 shows this toast on the saved list; that list comes with T109.
-      setToast(t('saved', { name: meal.title }));
+      router.push({ pathname: '/food/search', params: { tab: 'saved', saved: meal.title.slice(0, 60) } });
     } catch {
       setError(true);
     }
@@ -157,26 +158,37 @@ function MealDetail({ meal, userId }: { meal: Meal; userId: string }) {
           </View>
         </View>
       </ScrollView>
-      <Toast message={toast} onHide={() => setToast(null)} />
       <ErrorDialog visible={error} onDismiss={() => setError(false)} />
     </View>
   );
 }
 
-function EditMeal({ meal }: { meal: Meal }) {
+function EditMeal({ meal, userId }: { meal: Meal; userId: string }) {
   const { t } = useTranslation('meal');
   const lang = useLang();
   const [fractions, setFractions] = useState(() => meal.items.map((item) => item.eaten_fraction));
+  /** Foods picked in the search, with what was eaten of them; stored on "Kaydet". */
+  const [added, setAdded] = useState<Picked[]>([]);
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [error, setError] = useState(false);
-  const step = (i: number, by: number) =>
-    setFractions((all) => all.map((f, j) => (j === i ? Math.min(MAX_AMOUNT, Math.max(0, f + by)) : f)));
+  const bounded = (f: number) => Math.min(MAX_AMOUNT, Math.max(0, f));
+  const step = (i: number, by: number) => setFractions((all) => all.map((f, j) => (j === i ? bounded(f + by) : f)));
+  const stepAdded = (i: number, by: number) => setAdded((all) => all.map((a, j) => (j === i ? { ...a, amount: bounded(a.amount + by) } : a)));
+
+  useFocusEffect(
+    useCallback(() => {
+      const picked = takePicks();
+      if (picked.length > 0) setAdded((all) => [...all, ...picked]);
+    }, []),
+  );
+  const rows = added.map(({ portion, amount }) => addedRow(portion, amount, amountText(portion, 1, lang)));
 
   const save = async () => {
     setBusy(true);
     try {
       await saveFractions(meal, fractions);
+      await addItems(meal, userId, rows.filter((row) => row.eaten_fraction > 0));
       router.back();
     } catch {
       setError(true);
@@ -232,12 +244,27 @@ function EditMeal({ meal }: { meal: Meal }) {
               </View>
             );
           })}
+          {rows.map((row, i) => (
+            <View key={`added-${i}`} style={[styles.editRow, styles.itemLineAbove]}>
+              <Text style={styles.editName}>{row.name}</Text>
+              <View style={styles.stepper}>
+                <StepButton icon="minus" label={t('fix.decrease', { name: row.name })} onPress={() => stepAdded(i, -AMOUNT_STEP)} disabled={row.eaten_fraction <= 0} />
+                <Text style={styles.amount} numberOfLines={1} adjustsFontSizeToFit>
+                  {amountLabel(row, row.eaten_fraction, lang)}
+                </Text>
+                <StepButton icon="plus" label={t('fix.increase', { name: row.name })} onPress={() => stepAdded(i, AMOUNT_STEP)} disabled={row.eaten_fraction >= MAX_AMOUNT} />
+              </View>
+            </View>
+          ))}
         </View>
-        {/* T109 opens the food search (board 47, app/food/search.tsx) from here, to add an item. */}
-        <View style={styles.addMissing} accessible accessibilityLabel={t('fix.addMissing')}>
+        <Pressable
+          onPress={() => router.push({ pathname: '/food/search', params: { pick: '1' } })}
+          accessibilityRole="button"
+          style={({ pressed }) => [styles.addMissing, pressed && styles.pressed]}
+        >
           <Icon name="plus" color={colors.accent} size={size.iconSmall} strokeWidth={2.5} />
           <Text style={styles.addMissingText}>{t('fix.addMissing')}</Text>
-        </View>
+        </Pressable>
       </View>
       <ConfirmDialog
         visible={confirm}
@@ -259,7 +286,7 @@ function EditMeal({ meal }: { meal: Meal }) {
 
 /** As on board 116 and the camera's fix screen: "1 porsiyon" → "1,5 porsiyon"; grams when the portion label
  * does not start with a number. */
-function amountLabel(item: MealItem, fraction: number, lang: Lang): string {
+function amountLabel(item: Pick<MealItem, 'portion_label' | 'grams'>, fraction: number, lang: Lang): string {
   const portion = item.portion_label ? splitPortion(item.portion_label) : null;
   const value = portion ? portion.count * fraction : item.grams * fraction;
   return `${formatNumber(value, lang, Number.isInteger(value) ? 0 : 1)} ${portion ? portion.unit : 'g'}`.trim();
@@ -364,6 +391,7 @@ const styles = StyleSheet.create({
   },
   item: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.lg, minHeight: ITEM_ROW },
   itemLine: { borderBottomWidth: 1, borderColor: colors.line },
+  itemLineAbove: { borderTopWidth: 1, borderColor: colors.line },
   itemName: { ...typography.bodySmallStrong, flexShrink: 1, color: colors.text },
   itemKcal: { ...typography.itemTitle, flexShrink: 0, color: colors.text },
   actions: { flexDirection: 'row', gap: space.ml },

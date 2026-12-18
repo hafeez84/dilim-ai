@@ -19,13 +19,14 @@
 import { z } from "zod";
 import { type Client, structured } from "../_shared/claude.ts";
 import { config } from "../_shared/config.ts";
-import { buildUserContext, type MealTimes, minutesOf, openSlots } from "../_shared/context.ts";
+import { buildUserContext } from "../_shared/context.ts";
 import { nameIn } from "../_shared/foods.ts";
 import { admin, checkBeforeAi, handle, HttpError, json, localDateOf } from "../_shared/guard.ts";
 import {
   type Exclusion,
   mainDish,
   type MealTarget,
+  MENU_RULES,
   type MenuFood,
   type MenuFoods,
   menuFoods,
@@ -38,7 +39,18 @@ import {
 } from "../_shared/menuCheck.ts";
 import { menuMessage, type MenuPrompt, menuSystem } from "../_shared/prompts/menu.ts";
 import { SYSTEM } from "../_shared/prompts/system.ts";
-import { addDays, dayPlan, mealBudget, type MealSlot, mondayOf, PARAMS } from "../_shared/rules.ts";
+import {
+  addDays,
+  dayPlan,
+  mealBudget,
+  type MealSlot,
+  type MealTimes,
+  minutesOf,
+  mondayOf,
+  openSlots,
+  PARAMS,
+  roundTo,
+} from "../_shared/rules.ts";
 import { type DaySlot, Exclusion as ExclusionSchema, WeekMenu } from "../_shared/schemas.ts";
 import { menuStubFor } from "../_shared/stub.ts";
 import { dislikeNote, type Language } from "../_shared/templates.ts";
@@ -73,7 +85,7 @@ const stamp = () => new Date().toISOString();
 // What is read -------------------------------------------------------------------------------
 
 /** The user's wall-clock time: "YYYY-MM-DDTHH:MM", its date and its minutes after midnight. */
-interface Clock {
+export interface Clock {
   iso: string;
   date: string;
   minutes: number;
@@ -102,8 +114,9 @@ function clockIn(timeZone: string, at: Date): Clock {
   return { iso, date: iso.slice(0, 10), minutes: minutesOf(iso.slice(11, 16)) };
 }
 
-interface User {
+export interface User {
   exclusions: Exclusion[];
+  health_conditions: string[];
   meal_times: MealTimes;
   language: Language;
   timezone: string;
@@ -111,9 +124,21 @@ interface User {
   protein_g: number;
 }
 
+/** The parts of a menu request that come from the user: the plan's numbers, the exclusions, and
+ * the protein ceiling of a heart or kidney condition (D62). */
+function forUser(user: User) {
+  return {
+    targetKcal: user.target_kcal,
+    proteinG: user.protein_g,
+    exclusions: user.exclusions,
+    heartKidney: user.health_conditions.includes("heart_kidney"),
+  };
+}
+
 async function userOf(userId: string): Promise<User> {
   const [profile, plan] = await Promise.all([
-    admin().from("profiles").select("exclusions, meal_times, language, timezone").eq("id", userId)
+    admin().from("profiles").select("exclusions, health_conditions, meal_times, language, timezone")
+      .eq("id", userId)
       .maybeSingle<Omit<User, "target_kcal" | "protein_g">>(),
     admin().from("plans").select("target_kcal, protein_g").eq("user_id", userId)
       .eq("active", true).maybeSingle<{ target_kcal: number; protein_g: number }>(),
@@ -147,7 +172,7 @@ function statusOf(menu: MenuRow): MenuRow["status"] {
   return menu.status === "preparing" && stale ? "failed" : menu.status;
 }
 
-interface MealRow {
+export interface MealRow {
   id: string;
   day: string;
   slot: MealSlot;
@@ -260,12 +285,12 @@ function systemFor(list: MenuFood[]): string {
 /**
  * The meals of a week a request writes and those that stay. A meal is written when its day has
  * not passed, nothing is logged in its slot (and no logged meal names it), and, today, its slot
- * is still open (context.ts openSlots: not more than 120 minutes past its time). A day on which
+ * is still open (rules.ts openSlots: not more than 120 minutes past its time). A day on which
  * something was logged that is not a kept menu meal is partly eaten (menuCheck eatenDays). The
  * calories of each meal to write: its share of the day (rules.ts dayPlan) on a day of which
  * nothing is fixed yet, otherwise what mealBudget leaves after what was eaten and kept.
  */
-function weekPlan(
+export function weekPlan(
   week: string,
   clock: Clock,
   user: User,
@@ -310,7 +335,7 @@ function weekPlan(
 }
 
 /** The main dishes of the main meals among `rows` (menuCheck mainDish). */
-function mainsOf(rows: readonly MealRow[], foods: MenuFoods): string[] {
+export function mainsOf(rows: readonly MealRow[], foods: MenuFoods): string[] {
   return [
     ...new Set(
       rows.filter((r) => PARAMS.mainMeals.includes(r.slot)).map((r) =>
@@ -336,14 +361,21 @@ interface Job {
   client: Client | undefined;
 }
 
-/** The meals to store, or null when the reply stays invalid: the model, the checks, one more try
- * with the violations, then scaling (agent.md, WeekMenu). */
-async function compose(job: Job, list: MenuFood[], foods: MenuFoods): Promise<MenuMeal[] | null> {
-  const { req, user } = job;
-  const prompt: MenuPrompt = {
+/** What the user message says about a request (prompts/menu.ts `<menu_request>`). */
+export function promptFor(
+  req: MenuRequest,
+  notes: MenuPrompt["notes"],
+  foods: MenuFoods,
+): MenuPrompt {
+  return {
     kind: req.kind,
     month: Number(req.fill[0]!.date.slice(5, 7)),
     protein_g: req.proteinG,
+    ...(req.heartKidney
+      ? {
+        protein_max_g: roundTo(req.proteinG * MENU_RULES.maxProteinPercentHeartKidney / 100, 0.1),
+      }
+      : {}),
     meals_to_fill: req.fill,
     kept: req.kept.map((m) => ({
       date: m.date,
@@ -355,8 +387,43 @@ async function compose(job: Job, list: MenuFood[], foods: MenuFoods): Promise<Me
     previous_main_dishes: req.previousMains,
     exclusions: req.exclusions,
     avoid: req.avoid,
-    notes: job.notes,
+    notes,
   };
+}
+
+/** Where `settle` ended: valid at the first answer, after the one retry, after scaling, or not. */
+export type Step = "first" | "retry" | "scaled" | "failed";
+
+/**
+ * The steps of agent.md (WeekMenu) after the model: `ask` gets the model's answer for a list of
+ * violations (empty the first time) as menu meals (menuCheck normalize); a valid answer is kept,
+ * otherwise the model is asked once more with what was wrong, then that answer is scaled, and if
+ * it is still invalid the result is null. `problems` are the violations of the last step.
+ */
+export async function settle(
+  ask: (violations: string[]) => Promise<MenuMeal[]>,
+  req: MenuRequest,
+  foods: MenuFoods,
+  lang: Language,
+): Promise<{ meals: MenuMeal[] | null; step: Step; problems: string[] }> {
+  let meals = await ask([]);
+  let problems = violations(meals, req, foods);
+  if (problems.length === 0) return { meals, step: "first", problems };
+  meals = await ask(problems);
+  problems = violations(meals, req, foods);
+  if (problems.length === 0) return { meals, step: "retry", problems };
+  // Scaling mends only a day's calories; a day whose calories fit and whose protein is out of
+  // range stays as it is, so it fails here.
+  meals = scaleDays(meals, req, foods, lang);
+  problems = violations(meals, req, foods);
+  if (problems.length === 0) return { meals, step: "scaled", problems };
+  return { meals: null, step: "failed", problems };
+}
+
+/** The meals to store, or null when the reply stays invalid. */
+async function compose(job: Job, list: MenuFood[], foods: MenuFoods): Promise<MenuMeal[] | null> {
+  const { req, user } = job;
+  const prompt = promptFor(req, job.notes, foods);
   const context = await buildUserContext(job.userId, job.clock.iso);
   const ask = async (problems: string[]) =>
     normalize(
@@ -372,17 +439,11 @@ async function compose(job: Job, list: MenuFood[], foods: MenuFoods): Promise<Me
       foods,
       user.language,
     );
-  let meals = await ask([]);
-  let problems = violations(meals, req, foods);
-  if (problems.length === 0) return meals;
-  meals = await ask(problems);
-  problems = violations(meals, req, foods);
-  if (problems.length === 0) return meals;
-  meals = scaleDays(meals, req, foods, user.language);
-  problems = violations(meals, req, foods);
-  if (problems.length === 0) return meals;
-  console.warn(`menu ${req.kind} stays invalid: ${problems.slice(0, 5).join("; ")}`);
-  return null;
+  const result = await settle(ask, req, foods, user.language);
+  if (result.meals === null) {
+    console.warn(`menu ${req.kind} stays invalid: ${result.problems.slice(0, 5).join("; ")}`);
+  }
+  return result.meals;
 }
 
 async function setMenu(id: string, fields: Record<string, unknown>): Promise<void> {
@@ -513,12 +574,10 @@ async function generate(
     client: env.client,
     req: {
       kind: "week",
-      targetKcal: user.target_kcal,
-      proteinG: user.protein_g,
+      ...forUser(user),
       fill: plan.fill,
       kept: [],
       previousMains: mainsOf(rows, foods),
-      exclusions: user.exclusions,
       avoid,
       eatenDays: plan.eatenDays,
     },
@@ -620,12 +679,10 @@ async function change(env: Env, userId: string, localDate: string) {
     client: env.client,
     req: {
       kind: "change",
-      targetKcal: user.target_kcal,
-      proteinG: user.protein_g,
+      ...forUser(user),
       fill: plan.fill,
       kept: plan.kept.map(asMeal),
       previousMains: mainsOf(rows.filter((r) => filled.has(`${r.day}/${r.slot}`)), foods),
-      exclusions: user.exclusions,
       avoid,
       eatenDays: plan.eatenDays,
     },
@@ -654,12 +711,10 @@ async function rebuild(env: Env, userId: string, localDate: string) {
     client: env.client,
     req: {
       kind: "rebuild",
-      targetKcal: user.target_kcal,
-      proteinG: user.protein_g,
+      ...forUser(user),
       fill: plan.fill,
       kept: plan.kept.map(asMeal),
       previousMains: [],
-      exclusions: user.exclusions,
       avoid,
       eatenDays: plan.eatenDays,
     },
@@ -733,12 +788,10 @@ async function dislike(env: Env, userId: string, localDate: string, mealId: stri
     client: env.client,
     req: {
       kind: "dislike",
-      targetKcal: user.target_kcal,
-      proteinG: user.protein_g,
+      ...forUser(user),
       fill: [{ date: meal.day, slot: meal.slot, kcal: meal.kcal }],
       kept: rows.filter((r) => r.id !== meal.id).map(asMeal),
       previousMains: [main.key],
-      exclusions: user.exclusions,
       avoid: [...new Set([...avoid, main.key])],
       eatenDays: plan.eatenDays.filter((d) => d === meal.day),
     },

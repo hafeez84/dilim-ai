@@ -23,14 +23,15 @@ decision possible"). Read `HARNESS.md` for how the build runs and
 `specs/001-ai-dietitian-app/tasks.md` are built and verified; the first unticked task is where
 the work continues. Done so far: setup, foundation, user story 1 (sign-up to a saved plan), user
 story 2 (plate photo to logged meal), user story 3 (reminders, the dietitian's chat, notes), user
-story 4 (the weekly menu) and user story 5 (weigh-in, weekly review, progress), and the
-evaluation sets for advice, safety and chat (`evals/`, never run against a real model).
+story 4 (the weekly menu), user story 5 (weigh-in, weekly review, progress) and user story 6
+(barcode, label, search, saved foods, manual entry, voice, water, exercise, the day detail), and
+the evaluation sets for advice, safety, chat and menus (`evals/`, never run against a real model).
 Everything that calls the model was walked against a stub: no real plate has been analysed, no
 real menu built and no real answer judged yet. `build-state/STATE.md` is the live board of the build.
 
 | Where | What |
 |---|---|
-| `design/index.html` | Open in a browser: all 117 boards, clickable |
+| `design/index.html` | Open in a browser: all 121 boards, clickable |
 | `design/screens/<Board>.html` | One plain HTML file per board (inline styles, Turkish copy); the source of truth for the UI |
 | `design/boards.json` | The index: number, title, row, route, story |
 | `design/build.py` | Checks links, rebuilds `index.html` and `screens.md`; `--png` renders `design/png/` |
@@ -48,8 +49,9 @@ The owner approved 107 boards on 17 December 2026: the first 84, the states adde
 the spec (84 to 99), and the redesign after the competitor study (100 to 108 and edits to about
 twenty earlier boards; boards 16 and 17 retired). Boards 109 to 115 (the result guarantee) were
 drawn later that day on the owner's instruction, and boards 116 and 117 (editing and deleting a
-logged meal) and 118 (deleting a weigh-in) during the build; these ten have not been reviewed by
-the owner yet.
+logged meal), 118 (deleting a weigh-in) and 119 to 122 (the permission popups, typing mode and
+error state of voice logging) during the build; these fourteen have not been reviewed by the
+owner yet. Board 54's health score was corrected from 7 to 8 during the build (D63).
 `design/screens-before-redesign/` holds the 100 screens as they were before the redesign, for
 reference only.
 
@@ -126,9 +128,10 @@ reference only.
    result guarantee, and what publishing as a person means for tax, VERBİS and liability.
 6. **A registered dietitian's sign-off** of the safety parameters and of `data/foods/dishes/`.
 7. **Trademark search** for "Dilim AI" at TÜRKPATENT.
-8. **Review of boards 109 to 115** (the guarantee screens) **and 116 to 118** (editing and deleting a
-   logged meal, deleting a weigh-in; drawn during the build). The notes at the end of
-   `decisions.md` list four inconsistencies in the menu boards 32 and 33 for the same review.
+8. **Review of boards 109 to 115** (the guarantee screens) **and 116 to 122** (editing and deleting a
+   logged meal, deleting a weigh-in, the voice popups and states; drawn during the build). The
+   notes at the end of `decisions.md` list inconsistencies in boards 32, 33, 46 and 48 for the
+   same review.
 9. **Markets**: German and English are languages of the app; whether it is also sold outside
    Turkey (other currencies, EU data-protection law) is not decided.
 10. **Real food photographs** for the welcome screen and store pages, or the drawings.
@@ -136,8 +139,8 @@ reference only.
 ## Next steps
 
 Continue the build with the harness at the first unticked task of
-`specs/001-ai-dietitian-app/tasks.md` (story order: 6 other logging, 7 subscription and the
-guarantee, 8 profile and privacy, then 9 to 13). Apple and
+`specs/001-ai-dietitian-app/tasks.md` (story order: 7 subscription and the guarantee, 8 profile
+and privacy, then 9 to 13). Apple and
 Google developer accounts, a RevenueCat account and an Anthropic key are needed before the
 parts that depend on them can be tested for real.
 

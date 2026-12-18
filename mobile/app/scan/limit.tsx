@@ -1,6 +1,6 @@
 // Board 90 GunlukSinir: the day's plate scans are used up (`daily_limit`, FR-153). The number is
 // the cap the server sent with the error (`limit`, guard.ts); the board's preset supplies 30.
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/components/Button';
@@ -25,8 +25,7 @@ export default function LimitScreen() {
       // The server always sends the cap; without it the sentence would carry no number.
       text={limit === undefined ? '' : t('limit.text', { scans: formatNumber(Number(limit), lang) })}
     >
-      {/* Wired with the food search (T109, D33). */}
-      <Button label={t('typeMeal')} onPress={() => {}} />
+      <Button label={t('typeMeal')} onPress={() => router.replace('/food/search')} />
       <Button variant="secondary" label={t('limit.today')} onPress={backToToday} />
     </Notice>
   );

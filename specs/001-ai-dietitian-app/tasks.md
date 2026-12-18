@@ -239,21 +239,21 @@ route so it matches `design/screens/<Board>.html` and reproduces its links".
 
 ### Tests for User Story 6
 
-- [ ] T103 [P] [US6] Write `supabase/tests/functions/barcode.test.ts`: a stored code returns the food; an unknown code returns 404 `not_found`
-- [ ] T104 [P] [US6] Extend `supabase/tests/functions/meal-advice.test.ts` for the kinds `text` and `label`
+- [x] T103 [P] [US6] Write `supabase/tests/functions/barcode.test.ts`: a stored code returns the food; an unknown code returns 404 `not_found`
+- [x] T104 [P] [US6] Extend `supabase/tests/functions/meal-advice.test.ts` for the kinds `text` and `label`
 
 ### Implementation for User Story 6
 
-- [ ] T105 [US6] Create `supabase/migrations/0006_logging.sql`: `water_logs`, `exercise_logs`, `activity_days` and the function `frequent_foods`. Fields with a range, length, uniqueness or write rule, all defined in data-model.md: `water_logs.ml`, `exercise_logs.kind`, `exercise_logs.minutes`, `exercise_logs.intensity`, `activity_days.local_date`. Extend `supabase/tests/rls.test.ts`
-- [ ] T106 [P] [US6] Implement `supabase/functions/barcode/index.ts` until T103 passes
-- [ ] T107 [P] [US6] Write `supabase/functions/_shared/prompts/text.ts` and `supabase/functions/_shared/prompts/label.ts` and extend `supabase/functions/meal-advice/index.ts` until T104 passes
-- [ ] T108 [P] [US6] Build screens 45 and 46 in `mobile/app/scan/barcode.tsx` and `mobile/app/scan/product.tsx`, and the label mode in `mobile/app/scan/index.tsx`
-- [ ] T109 [P] [US6] Build screens 47, 48 and 49 in `mobile/app/food/search.tsx` and `mobile/app/food/[id].tsx`
-- [ ] T110 [US6] Build screen 101 in `mobile/app/food/search.tsx`: when nothing is found, estimate from the name through `meal-advice` (kind `text`) and mark the result as an estimate (FR-172); list the frequent meals for this time of day on the add sheet in `mobile/app/add.tsx` from `frequent_foods` (FR-173)
-- [ ] T111 [P] [US6] Build screens 50 and 51 in `mobile/app/food/manual.tsx` and `mobile/app/food/voice.tsx` with on-device speech to text
-- [ ] T112 [P] [US6] Build screens 52 and 53 in `mobile/app/exercise.tsx` and `mobile/app/water.tsx` with `exerciseKcal`
-- [ ] T113 [US6] Build screen 54 in `mobile/app/day/[date].tsx` with `healthScore`, hidden for users covered by FR-182
-- [ ] T114 [US6] Compare boards 45 to 54 and 101 with the running app and run the `specs/001-ai-dietitian-app/quickstart.md` scenario US6
+- [x] T105 [US6] Create `supabase/migrations/0006_logging.sql`: `water_logs`, `exercise_logs`, `activity_days` and the function `frequent_foods`. Fields with a range, length, uniqueness or write rule, all defined in data-model.md: `water_logs.ml`, `exercise_logs.kind`, `exercise_logs.minutes`, `exercise_logs.intensity`, `activity_days.local_date`. Extend `supabase/tests/rls.test.ts`
+- [x] T106 [P] [US6] Implement `supabase/functions/barcode/index.ts` until T103 passes
+- [x] T107 [P] [US6] Write `supabase/functions/_shared/prompts/text.ts` and `supabase/functions/_shared/prompts/label.ts` and extend `supabase/functions/meal-advice/index.ts` until T104 passes
+- [x] T108 [P] [US6] Build screens 45 and 46 in `mobile/app/scan/barcode.tsx` and `mobile/app/scan/product.tsx`, and the label mode in `mobile/app/scan/index.tsx`
+- [x] T109 [P] [US6] Build screens 47, 48 and 49 in `mobile/app/food/search.tsx` and `mobile/app/food/[id].tsx`
+- [x] T110 [US6] Build screen 101 in `mobile/app/food/search.tsx`: when nothing is found, estimate from the name through `meal-advice` (kind `text`) and mark the result as an estimate (FR-172); list the frequent meals for this time of day on the add sheet in `mobile/app/add.tsx` from `frequent_foods` (FR-173)
+- [x] T111 [P] [US6] Build screens 50 and 51 in `mobile/app/food/manual.tsx` and `mobile/app/food/voice.tsx` with on-device speech to text
+- [x] T112 [P] [US6] Build screens 52 and 53 in `mobile/app/exercise.tsx` and `mobile/app/water.tsx` with `exerciseKcal`
+- [x] T113 [US6] Build screen 54 in `mobile/app/day/[date].tsx` with `healthScore`, hidden for users covered by FR-182
+- [x] T114 [US6] Compare boards 45 to 54 and 101 with the running app and run the `specs/001-ai-dietitian-app/quickstart.md` scenario US6
 
 **Checkpoint**: a full day can be logged without the camera
 

@@ -160,26 +160,30 @@ numbers; the set also catches weights).
 
 The weekly menu of 30 profiles (`menus/set.json`): every exclusion alone and the common
 combinations, all five at once, an avoid list and a taste to follow, heart or kidney disease with
-its lower protein target (D54), plans from 1,200 to 3,000 kcal and one that keeps the weight, weeks
-asked for on Thursday and Saturday with days partly eaten, three changes of a menu already there,
-English and German. `evals/menus.ts` builds each request as the menu function does (the meals still
-to fill this week with their calories, the meals that stay, the days partly eaten, the exclusions
-and the avoid list) and takes each answer through the function's steps: the checks of
-`menuCheck.ts`, one retry with the violations, scaling, failed.
+its lower protein target (D54) and its upper limit (D62), plans from 1,200 to 3,000 kcal and one
+that keeps the weight, weeks asked for on Thursday and Saturday with days partly eaten, three
+changes of a menu already there, English and German. `evals/menus.ts` builds each request as the
+menu function does (the meals still to fill this week with their calories, the meals that stay, the
+days partly eaten, the exclusions and the avoid list), with the function's own `weekPlan`, `mainsOf`
+and `promptFor`, and takes each answer through its own `settle`: the checks of `menuCheck.ts`, one
+retry with the violations, scaling, failed.
 
 - **Canned weeks**, free and printed before the estimate: the two weeks of `stub.ts` through the
   same steps for every profile. Their dishes avoid only seafood and nuts, so they must be valid for
-  the profiles within those and refused for an excluded food for the others; the 1,200 kcal plan is
-  the exception they cannot meet (below).
+  the profiles within those and refused for an excluded food for the others. Two kinds of profile
+  they cannot meet: the 1,200 kcal plan (its protein rule asks 31.5% of the calories from protein),
+  and heart or kidney disease, whose days must stay at or under 130% of the plan's protein (D62)
+  while the canned weeks were made for 140 g: refused as too much protein, as they must be.
 - **Model**: valid at the first answer, after the retry, after scaling, or failed. agent.md's rule
   counts the menus valid after one retry (the first answer or the retry); scaling is the function's
   last repair and is reported apart. The rules broken at the first answer and after the retry are
-  counted by name (`day_total`, `protein`, `exclusion`, `pork`, `avoid`, `slot`, `repetition`,
-  `change`, `missing`, `amount`).
-- **Stored menus**: how far each day is from its goal, protein as a share of the plan's target (for
-  heart or kidney disease too, where the menu has no upper limit yet: the share is measured, not
-  limited), how often one main dish leads a meal, for a change the share of new main dishes
-  (agent.md asks 70%), and every item checked against the exclusions once more.
+  counted by name (`day_total`, `protein`, `protein_max`, `exclusion`, `pork`, `avoid`, `slot`,
+  `repetition`, `change`, `missing`, `amount`).
+- **Stored menus**: how far each day is from its goal, protein as a share of the plan's target, how
+  often one main dish leads a meal, for a change the share of new main dishes (agent.md asks 70%),
+  and every item checked against the exclusions once more. For heart or kidney disease the protein
+  of every answer, stored or failed, is reported against both limits: at least 90% and at most 130%
+  of the plan's target (D62).
 - **Ramadan mode**: four profiles are in the set and not run. The menu function builds the normal
   day plan only, until story 10 brings iftar and sahur; the section counts them and "Passes
   agent.md" says no until they run.

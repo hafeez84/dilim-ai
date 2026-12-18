@@ -6,5 +6,8 @@
   "barcode": "Barcode scannen",
   "search": "Essen suchen",
   "exercise": "Training hinzufügen",
-  "water": "Wasser hinzufügen"
+  "water": "Wasser hinzufügen",
+  "frequent": "Was du um diese Zeit oft isst",
+  "frequentRow": "{{kcal}} kcal · mit einem Tipp hinzufügen",
+  "frequentAdd": "{{title}} hinzufügen"
 }

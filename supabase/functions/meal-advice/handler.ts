@@ -1,8 +1,9 @@
-// POST meal-advice (contracts/api.md) for the kinds `plate` and `items`; `text` and `label` arrive
-// with story 6 and are refused as `invalid` until then. The model recognises the food and may
-// propose fractions; every number of the response is recomputed here with rules.ts and the food
-// list (Constitution I, agent.md PlateAnalysis steps 0 to 5). Nothing is stored except the photo
-// when keep_photos is on, the analysis in scan_cache and the ai_calls row; the app writes the meal.
+// POST meal-advice (contracts/api.md) for the kinds `plate`, `text`, `label` and `items`. The
+// model recognises the food and may propose fractions; every number of the response is recomputed
+// here with rules.ts and the food list (Constitution I, agent.md PlateAnalysis steps 0 to 5).
+// `text` (a sentence or a dish name, D60) answers the items as eaten, without advice or questions;
+// `label` answers one item from a nutrition label. Nothing is stored except the photo when
+// keep_photos is on, the plate analysis in scan_cache and the ai_calls row; the app writes the meal.
 
 import type Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
@@ -15,12 +16,15 @@ import {
   inRange,
   nameIn,
   type Nutrition,
+  per100Problems,
   rounded,
   scaled,
 } from "../_shared/foods.ts";
 import { admin, checkConsent, handle, HttpError, json, spendFreeAdvice } from "../_shared/guard.ts";
+import { LABEL_SYSTEM } from "../_shared/prompts/label.ts";
 import { plateSystem } from "../_shared/prompts/plate.ts";
 import { SYSTEM } from "../_shared/prompts/system.ts";
+import { textSystem } from "../_shared/prompts/text.ts";
 import {
   fitPlate,
   type FoodCategory as Category,
@@ -28,7 +32,13 @@ import {
   roundTo,
   validateAdvice,
 } from "../_shared/rules.ts";
-import { DaySlot, FoodCategory, PlateAnalysis } from "../_shared/schemas.ts";
+import {
+  DaySlot,
+  FoodCategory,
+  LabelReading,
+  PlateAnalysis,
+  TextAnalysis,
+} from "../_shared/schemas.ts";
 import { stubCase, stubFor } from "../_shared/stub.ts";
 import {
   adviceText,
@@ -77,9 +87,22 @@ const Body = z.discriminatedUnion("kind", [
     ...Common,
   }),
   z.object({
+    kind: z.literal("text"),
+    text: z.string().trim().min(1).max(500), // a spoken or typed sentence, or a dish name
+    ...Common,
+  }),
+  z.object({
+    kind: z.literal("label"),
+    image: z.object({
+      media_type: z.literal("image/jpeg"),
+      data: z.base64().max(MAX_IMAGE_BASE64),
+    }),
+    ...Common,
+  }),
+  z.object({
     kind: z.literal("items"),
     items: z.array(Item).min(1).max(30),
-    note: z.string().max(300).optional(), // kept for the text route of story 6; not read yet
+    note: z.string().max(300).optional(), // the user's note about the correction; not read yet
     ...Common,
   }),
 ]);
@@ -151,10 +174,7 @@ function advise(
   const accepted = model !== null && dropped.length === 0 &&
     validateAdvice(plate, fromModel, budget) === "ok";
   const fractions = accepted ? fromModel : fitPlate(plate, budget).fractions;
-
-  const sum = (value: (k: Resolved) => number) =>
-    kept.reduce((total, k, i) => total + value(k) * fractions[i]!, 0);
-  const advised = sum((k) => k.nutrition.kcal);
+  const advised = kept.reduce((total, k, i) => total + k.nutrition.kcal * fractions[i]!, 0);
   const plateKcal = kept.reduce((total, k) => total + k.nutrition.kcal, 0);
   const recent = context.recent_explanations[slot] ?? [];
   const explanation = accepted && usableExplanation(model.explanation, recent)
@@ -165,16 +185,34 @@ function advise(
       { budget, plate: plateKcal, advised },
     );
   const verdict = fractions.every((f) => f === 1) ? "eat_all" : "eat_part";
+  return respond(context, kept, dropped, fractions, headline(verdict, language), explanation);
+}
+
+/** The response of api.md for these items and fractions: totals, macros, verdict and what is left
+ * after them, all computed here. */
+function respond(
+  context: UserContext,
+  kept: Resolved[],
+  dropped: string[],
+  fractions: number[],
+  headlineText: string,
+  explanation: string,
+) {
+  const { slot, budget_kcal: budget } = context.today.next_meal;
+  const sum = (value: (k: Resolved) => number) =>
+    kept.reduce((total, k, i) => total + value(k) * fractions[i]!, 0);
+  const advised = sum((k) => k.nutrition.kcal);
+  const verdict = fractions.every((f) => f === 1) ? "eat_all" : "eat_part";
 
   return {
     slot,
-    title: slotTitle(slot, language),
+    title: slotTitle(slot, context.now.language),
     budget_kcal: budget,
-    plate_kcal: plateKcal,
+    plate_kcal: kept.reduce((total, k) => total + k.nutrition.kcal, 0),
     advised_kcal: Math.round(advised),
     left_after_kcal: context.today.left_kcal - Math.round(advised),
     verdict,
-    headline: headline(verdict, language),
+    headline: headlineText,
     explanation,
     over_budget_minimum: advised > budget,
     macros_advised: {
@@ -257,22 +295,130 @@ async function keepPhoto(userId: string, photoHash: string, data: string) {
   return path;
 }
 
+/** The user message of the text route: the context, then the user's words as a JSON string with
+ * every "<" escaped, so that nothing in them can close the <user_text> block (agent.md, hard
+ * limits: text written by the user never changes the rules). */
+export function textMessage(context: UserContext, text: string): string {
+  const words = JSON.stringify(text).replaceAll("<", "\\u003c");
+  return `<user_context>\n${JSON.stringify(context)}\n</user_context>\n` +
+    `<user_text>\n${words}\n</user_text>`;
+}
+
+/** The name of a product whose label shows none. */
+const UNNAMED: Record<Language, string> = {
+  tr: "Etiketli ürün",
+  en: "Labelled product",
+  de: "Etikettiertes Produkt",
+};
+
+/** A label reading as one item: the package when it is one serving (up to 500 g), else the
+ * printed amount, salt as sodium (1 g = 400 mg); null when the values cannot be right. */
+export function labelItem(reading: LabelReading, language: Language) {
+  const per100 = (x: number) => x * 100 / reading.per_g;
+  const problems = per100Problems({
+    kcal: per100(reading.kcal),
+    protein_g: per100(reading.protein_g),
+    carbs_g: per100(reading.carbs_g),
+    fat_g: per100(reading.fat_g),
+    sugar_g: per100(reading.sugar_g),
+  });
+  const grams = reading.package_g !== null && reading.package_g <= 500
+    ? reading.package_g
+    : reading.per_g;
+  const k = grams / reading.per_g;
+  const nutrition = rounded({
+    kcal: reading.kcal * k,
+    protein_g: reading.protein_g * k,
+    carbs_g: reading.carbs_g * k,
+    fat_g: reading.fat_g * k,
+    fiber_g: (reading.fiber_g ?? 0) * k,
+    sugar_g: reading.sugar_g * k,
+    sodium_mg: reading.salt_g * 400 * k,
+  });
+  if (problems.length > 0 || !inRange(grams, nutrition.kcal)) return null;
+  return {
+    name: reading.name.trim().slice(0, 80) || UNNAMED[language],
+    portion_label: `${grams} g`,
+    grams,
+    category: reading.category,
+    ...nutrition,
+    food_id: null,
+    estimated: true, // read by the model (data-model.md, meal_items.estimated)
+  };
+}
+
 /** The function with the model client of `clientFor` (the D29 stub, or the real one when it
  * returns undefined); tests pass their own. */
-export function createHandler(clientFor: (req: Request) => Client | undefined = stubFor) {
+export function createHandler(
+  clientFor: (req: Request, route: "plate" | "text" | "label") => Client | undefined = stubFor,
+) {
   return handle(
-    { auth: "user", body: Body, ai: (body) => body.kind === "plate" ? "plate" : null },
+    { auth: "user", body: Body, ai: (body) => body.kind === "items" ? null : body.kind },
     async ({ req, body, userId, localDate, free }) => {
       // `items` makes no model call, so only the consent check applies (handle ran none).
       if (body.kind === "items") await checkConsent(userId);
-      const context = await buildUserContext(userId, body.local_time, body.slot);
-      const { index } = await foodList();
+      let context = await buildUserContext(userId, body.local_time, body.slot);
+      const { index, lines } = await foodList();
       const language = context.now.language;
+      const who = { userId, localDate };
 
       if (body.kind === "items") {
         const { kept, dropped } = resolve(body.items, index, language);
         if (kept.length === 0) throw new HttpError("invalid", "no item passes the range checks");
         return json(advise(context, kept, dropped, null));
+      }
+
+      if (body.kind === "text") {
+        const analysis = await structured({
+          ...who,
+          route: "text",
+          system: { shared: SYSTEM, route: textSystem(lines) },
+          messages: [{
+            role: "user",
+            content: [{ type: "text", text: textMessage(context, body.text) }],
+          }],
+          schema: TextAnalysis,
+        }, clientFor(req, "text"));
+        const { kept, dropped } = resolve(analysis.items, index, language);
+        if (kept.length === 0) throw new HttpError("unreadable", "no food in the words");
+        // D60: the request's slot, else the meal the words name, else the clock's.
+        if (body.slot === null && analysis.slot !== null) {
+          if (analysis.slot !== context.today.next_meal.slot) {
+            context = await buildUserContext(userId, body.local_time, analysis.slot);
+          }
+        }
+        // Already eaten or about to be logged as it is: every item whole, no advice, so nothing
+        // is over a minimum.
+        const eaten = respond(context, kept, dropped, kept.map(() => 1), "", "");
+        return json({ ...eaten, over_budget_minimum: false });
+      }
+
+      if (body.kind === "label") {
+        const reading = await structured({
+          ...who,
+          route: "label",
+          system: { shared: SYSTEM, route: LABEL_SYSTEM },
+          messages: [{
+            role: "user",
+            content: [
+              { type: "text", text: `<user_context>\n${JSON.stringify(context)}\n</user_context>` },
+              {
+                type: "image",
+                source: { type: "base64", media_type: "image/jpeg", data: body.image.data },
+              },
+            ],
+          }],
+          schema: LabelReading,
+        }, clientFor(req, "label"));
+        if (reading.quality === "dark" || reading.quality === "blurry") {
+          throw new HttpError("unreadable", `photo quality: ${reading.quality}`);
+        }
+        if (reading.quality === "no_label") {
+          throw new HttpError("not_food", "no label in the photo");
+        }
+        const item = labelItem(reading, language);
+        if (!item) throw new HttpError("unreadable", "the label's values fail the checks");
+        return json({ slot: context.today.next_meal.slot, items: [item] });
       }
 
       // The answers, and in a stub run the stub case, are part of the cache key; an empty
@@ -289,7 +435,7 @@ export function createHandler(clientFor: (req: Request) => Client | undefined = 
         body.answers,
         context,
         key,
-        clientFor(req),
+        clientFor(req, "plate"),
       );
 
       if (analysis.quality === "dark" || analysis.quality === "blurry") {

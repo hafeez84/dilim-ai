@@ -38,6 +38,9 @@ export default (): ExpoConfig => withAppleSignInFlag({
     infoPlist: {
       // Turkish is the fallback; locales/ holds the text per phone language (board 75).
       NSCameraUsageDescription: tr.ios.NSCameraUsageDescription,
+      // Voice logging (D58); expo-speech-recognition's plugin keeps these when given no texts.
+      NSMicrophoneUsageDescription: tr.ios.NSMicrophoneUsageDescription,
+      NSSpeechRecognitionUsageDescription: tr.ios.NSSpeechRecognitionUsageDescription,
       CFBundleAllowMixedLocalizations: true,
     },
   },
@@ -60,12 +63,14 @@ export default (): ExpoConfig => withAppleSignInFlag({
     ['expo-secure-store', { faceIDPermission: false }],
     ['expo-splash-screen', { backgroundColor: canvas }],
     ...(config.authProviders.apple ? ['expo-apple-authentication'] : []),
-    // Stills only: no microphone on either platform. The camera text comes from ios.infoPlist
-    // and locales/.
-    ['expo-camera', { microphonePermission: false, recordAudioAndroid: false }],
+    // Stills only. The camera and microphone texts come from ios.infoPlist and locales/; the
+    // microphone is for voice logging (D58), so `microphonePermission: false` would delete its text.
+    ['expo-camera', { recordAudioAndroid: false }],
     // Local reminders (FR-040). Remote pushes stay possible (the APNs entitlement needs no
     // signing team on the simulator, D28); none is sent until the accounts exist (D38).
     'expo-notifications',
+    // Voice logging on the phone's own recogniser (D58): microphone and speech texts above.
+    'expo-speech-recognition',
   ],
   experiments: { typedRoutes: true },
 });

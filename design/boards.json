@@ -1182,6 +1182,46 @@
    "h": 844,
    "route": "src/components/ConfirmDialog.tsx, in weight-history.tsx",
    "story": "US5"
+  },
+  {
+   "no": "119",
+   "file": "IzinKonusma",
+   "title": "Popup: speech recognition",
+   "row": 10,
+   "w": 390,
+   "h": 844,
+   "route": "system dialog, opened from food/voice.tsx",
+   "story": "US6"
+  },
+  {
+   "no": "120",
+   "file": "IzinMikrofon",
+   "title": "Popup: microphone",
+   "row": 10,
+   "w": 390,
+   "h": 844,
+   "route": "system dialog, opened from food/voice.tsx",
+   "story": "US6"
+  },
+  {
+   "no": "121",
+   "file": "SesliYaz",
+   "title": "Voice log, typing",
+   "row": 10,
+   "w": 390,
+   "h": 844,
+   "route": "app/food/voice.tsx (typing: no on-device recognition or permission refused)",
+   "story": "US6"
+  },
+  {
+   "no": "122",
+   "file": "SesliHata",
+   "title": "Voice log, error",
+   "row": 10,
+   "w": 390,
+   "h": 844,
+   "route": "app/food/voice.tsx (typing, after an error)",
+   "story": "US6"
   }
  ]
 }

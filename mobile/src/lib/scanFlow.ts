@@ -68,7 +68,7 @@ export const devNow = () => nowOverride;
 
 /** The server reads `local_time` as the wall-clock time it shows (context.ts). The development
  * clock is on the boards' user's clock, Istanbul (+03:00), as Today reads it. */
-function now(): string {
+export function localNow(): string {
   return nowOverride ? `${nowOverride}:00+03:00` : localTime(new Date());
 }
 
@@ -95,7 +95,7 @@ export async function preparePhoto(uri: string, width: number, height: number): 
 }
 
 export function startScan(image: string, stubCase?: string, menu?: Scan['menu']) {
-  scan = { image, takenAt: now(), stubCase, recognisedAs: {}, menu };
+  scan = { image, takenAt: localNow(), stubCase, recognisedAs: {}, menu };
 }
 
 /** Development only (`?preset=board`): the boards' scan, so each screen can be laid beside its

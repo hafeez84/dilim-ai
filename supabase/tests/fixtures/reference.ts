@@ -2,7 +2,7 @@
 // 92.0 kg to 80.0 kg, 0-2 workouts, the balanced plan started on 17 December 2026, the six
 // weigh-ins of board 38 up to the story day (90.9 kg on 28 December 2026), terms and health-data
 // consent, a running trial (D31) and, unless asked not to, the story day before dinner: the three
-// meals of board 21. On request (`history`, D39) also the ten logged days before it, 18 to 27
+// meals of board 21, and the water, walk and steps of board 54. On request (`history`, D39) also the ten logged days before it, 18 to 27
 // December, with four dinners over budget: the story day is then the 11th day in a row; with it
 // (`review`) the weekly review of 21 to 27 December of board 36. On request (`menu`) the weekly
 // menu of 28 December to 3 January of boards 32 and 33. Written into the local stack with the
@@ -23,6 +23,7 @@ import {
   adherence,
   dayPlan,
   energyNeed,
+  exerciseKcal,
   fitPlate,
   type FoodCategory,
   macros,
@@ -147,6 +148,20 @@ export const STORY_DAY = {
       ],
     },
   ],
+} as const;
+
+/** The story day's water, walk and steps of board 54 ("5 / 8 bardak · 1.250 ml", "6.240 adım ·
+ * 35 dk yürüyüş") and board 53 (1,250 of 2,000 ml): five glasses, a moderate 35-minute walk whose
+ * calories rules.ts gives at the day's 90.9 kg, and the phone's step count of the day. */
+export const STORY_ACTIVITY = {
+  waterMl: [250, 250, 250, 250, 250],
+  walk: {
+    kind: "walk",
+    minutes: 35,
+    intensity: "moderate",
+    kcal: exerciseKcal("walk", "moderate", 35, 909),
+  },
+  steps: 6240,
 } as const;
 
 type Item = ReturnType<typeof item>;
@@ -880,7 +895,8 @@ async function insertDay(userId: string, date: string, meals: readonly Meal[], t
 }
 
 export interface ReferenceOptions {
-  /** The three meals of the story day (default true); false for a user who has eaten nothing yet. */
+  /** The three meals, the water, the walk and the steps of the story day (default true); false for
+   * a user who has logged nothing yet. */
   storyDay?: boolean;
   /** The weigh-in of the story day, 90.9 kg (default true); the weigh-in test enters it itself. */
   storyDayWeighIn?: boolean;
@@ -933,6 +949,14 @@ export async function createReference(
   }
   if (storyDay) {
     await insertDay(id, STORY_DAY.date, [MENEMEN, MERCIMEK, YOGURT], plan.target_kcal);
+    const day = { user_id: id, local_date: STORY_DAY.date };
+    await insert("water_logs", STORY_ACTIVITY.waterMl.map((ml) => ({ ...day, ml })));
+    await insert("exercise_logs", { ...day, ...STORY_ACTIVITY.walk });
+    await insert("activity_days", {
+      ...day,
+      steps: STORY_ACTIVITY.steps,
+      exercise_minutes: STORY_ACTIVITY.walk.minutes,
+    });
   }
   if (review) {
     await insert("weekly_reviews", { user_id: id, ...referenceReview(plan.target_kcal) });

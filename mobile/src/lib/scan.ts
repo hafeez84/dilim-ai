@@ -4,18 +4,11 @@
 // meals and meal_items). No imports, so `deno test` runs it as it is; scanFlow.ts does the I/O.
 // Every calorie total comes from the response, which the server computed with rules.ts.
 
-export type FoodCategory =
-  | 'protein'
-  | 'vegetable'
-  | 'fruit'
-  | 'bread'
-  | 'grain'
-  | 'dairy'
-  | 'fat'
-  | 'sweet'
-  | 'sugary_drink'
-  | 'drink'
-  | 'mixed';
+const foodCategories = ['protein', 'vegetable', 'fruit', 'bread', 'grain', 'dairy', 'fat', 'sweet', 'sugary_drink', 'drink', 'mixed'] as const;
+export type FoodCategory = (typeof foodCategories)[number];
+
+/** A category read from a row as the type says it; one the app does not know counts as `mixed`. */
+export const asCategory = (x: string): FoodCategory => foodCategories.find((c) => c === x) ?? 'mixed';
 
 /** One item of the response; `kcal` and the nutrients are the full portion. */
 export interface AdviceItem {
@@ -66,10 +59,19 @@ export type MealAdviceResponse = Advice | { questions: Question[] };
 /** The item as it goes back with kind `items`: the response item without the advice. */
 export type SentItem = Omit<AdviceItem, 'advised_fraction'>;
 
+type Photo = { media_type: 'image/jpeg'; data: string };
+
+/** contracts/api.md: exactly one of `image`, `text`, `items`. `text` is a typed or spoken sentence
+ * (never answered with questions); `label` a photo of a nutrition label (one item, no advice). */
 export type MealAdviceRequest = { slot: string | null; local_time: string } & (
-  | { kind: 'plate'; image: { media_type: 'image/jpeg'; data: string }; answers?: Record<string, string> }
+  | { kind: 'plate'; image: Photo; answers?: Record<string, string> }
+  | { kind: 'label'; image: Photo }
+  | { kind: 'text'; text: string }
   | { kind: 'items'; items: SentItem[]; note?: string }
 );
+
+/** data-model.md, `meal_source`. */
+export type MealSource = 'photo' | 'menu' | 'barcode' | 'label' | 'search' | 'manual' | 'voice';
 
 export const isAdvice = (r: MealAdviceResponse): r is Advice => !('questions' in r);
 
@@ -113,20 +115,23 @@ export function correctedItem(item: AdviceItem, name: string, amount: number, am
 
 export type EatenAs = 'advised' | 'all';
 
-/** The meals row of a confirmed advice, without user, date and time. */
-export function mealRecord(advice: Advice, eaten: EatenAs) {
+/** The meals row of a confirmed advice, without user, date and time. Only a plate photo is advice:
+ * from any other source (the `text` kind's verdict and fractions only keep one response shape) the
+ * advice columns are null (data-model.md, meals). */
+export function mealRecord(advice: Advice, eaten: EatenAs, source: MealSource = 'photo') {
   const fractions = eatenFractions(advice, eaten);
   const names = advice.items.filter((_, i) => fractions[i]! > 0).map((item) => item.name);
+  const advised = source === 'photo';
   return {
     slot: advice.slot,
-    source: 'photo' as const,
+    source,
     // Today lists a meal by what was eaten ("Menemen, peynir, ekmek", board 21).
     title: (names.length > 0 ? names : advice.items.map((item) => item.name)).join(', ').slice(0, 80) || advice.title,
-    budget_kcal: advice.budget_kcal,
-    advised_kcal: advice.advised_kcal,
-    verdict: advice.verdict,
-    advice_text: advice.explanation.slice(0, 300),
-    ate_as_advised: advice.items.every((item, i) => fractions[i] === item.advised_fraction),
+    budget_kcal: advised ? advice.budget_kcal : null,
+    advised_kcal: advised ? advice.advised_kcal : null,
+    verdict: advised ? advice.verdict : null,
+    advice_text: advised ? advice.explanation.slice(0, 300) : null,
+    ate_as_advised: advised ? advice.items.every((item, i) => fractions[i] === item.advised_fraction) : null,
     photo_path: advice.photo_path,
   };
 }

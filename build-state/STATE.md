@@ -6,7 +6,7 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 `specs/001-ai-dietitian-app/tasks.md`. Unfinished files are on the branch `wip/snapshot`
 (`scripts/snapshot.sh`); each running builder keeps its own notes in `build-state/<package>.md`.
 
-**Updated**: 18 December 2026, stories 4 and 5 finished and committed; next is the menus evaluation set (T090) and story 6.
+**Updated**: 18 December 2026, story 6 finished and committed; stories 7 and 8 start next (D66, D67).
 
 ## Done and committed (main)
 
@@ -27,30 +27,17 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 | Story 5, server: `weigh-in`, the weekly review written to `weekly_reviews`, the context counting from the first plan (D51) | T092, T094, T095 | function tests; reference weigh-in over HTTP gives the three options of the rules contract |
 | Story 4, app: the exclusions question, the menu tab with change sheet, preparing and no-changes-left states, the menu meal with "Menüdeki gibi yedim", the photo of a menu meal, dislike | T087 to T089, T091 | boards 12, 32, 33, 78, 91, 92 compared with the app by the architect; walked with real taps against the stub |
 | Story 5, app: weigh-in with the 5 kg confirmation, target reached, weekly review with the rating request on leaving it, progress chart, badges, weight history with delete (board 118) | T096 to T102 | boards 34 to 38, 93, 94, 118 compared with the app by the architect; walked with real taps; the rating request seen as the system's development stand-in |
+| Story 6, server: `water_logs`, `exercise_logs`, `activity_days`, `frequent_foods`, `frequent_meals`, `food_search` with Turkish letters folded (D65), `barcode` (Open Food Facts, checked before storing), the `text` and `label` kinds of `meal-advice`, `waterGoal`, `healthChecks`, the slot rule in `rules.ts`, water in the dietitian's context | T103 to T107 | gate after a clean reset (267 database steps); HTTP runs with the stub |
+| Story 6, app: barcode, product, label mode, food search, food detail, saved foods, the estimate when nothing is found, the add sheet with frequent meals; manual entry, voice (logs at once, D60; typing mode where the phone cannot recognise on the device), exercise, water, the day detail with a templated tip (D61) | T108 to T114 | boards 39, 45 to 54, 101 and 119 to 122 compared with the app by the architect; every flow walked with real taps against the stub; real speech not tried (simulator) |
+| Menus evaluation set; the upper protein limit for `heart_kidney` menus (D62) | T090 | 34 tests in `evals/`; dry run of every set |
 
 ## In progress
 
-Story 6 (decision D57). All three packages and the earlier follow-ups have reported done; two
-last follow-ups are running. Nothing of this wave is on `main` yet: uncommitted work is on
-`wip/snapshot`. **If the builders were cut off by the session limit, resume each with
-SendMessage, or start a new one from its notes file.**
-
-| Package | Notes file | State |
-|---|---|---|
-| Story 6, database and server (T103 to T107) | `build-state/s6-server.md` | Reported done, with water in the dietitian's context. Follow-up running: `food_search` in the database, folding Turkish letters (D65), used by the app and by the chat tool; **applied and answering** (signature in `build-state/s6-shapes.md`); its report of this follow-up was still to come when the session limit was reached |
-| Story 6, food screens (T108 to T110) | `build-state/s6-food-screens.md` | Reported done; boards 39, 45 to 49 and 101 compared by the builder. Follow-up running: the last inert controls (`scan/failed`, `scan/limit`, `scan/fix`, `meal/[id]`), the Open Food Facts line on board 46 and the product screen (D64), and the switch to `food_search`: **the signature was sent to it on 18 December 2026 just before the session limit; it may have been cut off before reading it: say it again when resuming** |
-| Story 6, manual, voice, exercise, water, day detail (T111 to T113) | `build-state/s6-log-screens.md` | Done with its follow-up: boards 119 to 122 (voice popups, typing mode, error state), board 54 corrected to 8 (D63), water reminder opens the water sheet. Architect compared boards 50 to 54 with the app and looked at the new boards |
-| Menu protein limit for `heart_kidney` (D62), exports; menus set on the server's own code | `build-state/s4-menu-server.md`, `build-state/s3-evals.md` | Done; uncommitted until the gate is green |
-
-Then, by the architect: read the food screens' pictures (`scratchpad/verify/us6-food/`), run
-`bash scripts/check.sh --db`, tick T103 to T114, update `CLAUDE.md` (121 boards; 109 to 122 await
-review), commit, push, and bring the owner's demo copy up to date (rebuild needed: the speech
-module).
+Nothing. The gate (`bash scripts/check.sh --db`) passed on 18 December 2026 after a clean reset, with story 6 in.
 
 ## Next
 
-T090 (the evaluation set `evals/menus/`, 30 profiles covering every exclusion and Ramadan mode), then story 6 (other logging), 7 (subscription and the
-guarantee), 8 (profile and privacy), then 9 to 13. Open points for later packages are listed at
+Stories 7 (subscription and the guarantee) and 8 (profile and privacy) side by side (D66, D67), then 9 to 13 and the polish phase. T127 (both stores' test environments) waits for the owner's store accounts. Open points for later packages are listed at
 the end of `decisions.md`.
 
 ## What is running on this machine
