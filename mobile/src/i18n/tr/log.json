@@ -1,0 +1,60 @@
+{
+  "back": "Geri",
+  "error": {
+    "offline": "Bağlantı yok. İnternetini kontrol edip tekrar dene.",
+    "unknown": "Bir sorun oldu. Tekrar dene."
+  },
+  "manual": {
+    "title": "Elle ekle",
+    "name": "Yemek adı",
+    "portion": "Porsiyon (isteğe bağlı)",
+    "kcal": "Kalori (kcal)",
+    "hint": "Ad ve kalori yeterli. Aşağıdakileri biliyorsan yaz, bilmiyorsan boş bırak.",
+    "protein": "Protein (g)",
+    "carbs": "Karb. (g)",
+    "fat": "Yağ (g)",
+    "keep": "Yemeklerime kaydet",
+    "add": "Öğüne ekle",
+    "onePortion": "1 porsiyon"
+  },
+  "voice": {
+    "listening": "Dinliyorum",
+    "typing": "Yazarak ekle",
+    "unavailable": "Bu telefonda sesli kayıt kullanılamıyor. Ne yediğini yaz, ben eklerim.",
+    "placeholder": "Öğlen bir kase mercimek çorbası yedim",
+    "finish": "Bitir ve ekle",
+    "cancel": "Vazgeç",
+    "manual": "Elle ekle"
+  },
+  "exercise": {
+    "title": "Egzersiz ekle",
+    "kind": "Ne yaptın?",
+    "kinds": {
+      "walk": "Yürüyüş",
+      "run": "Koşu",
+      "weights": "Ağırlık",
+      "other": "Başka bir şey"
+    },
+    "duration": "Süre",
+    "minutes": "{{count}} dk",
+    "intensity": "Tempo",
+    "intensities": {
+      "light": "Hafif",
+      "moderate": "Orta",
+      "intense": "Yoğun"
+    },
+    "burned": "Yaklaşık yakılan",
+    "kcal": "kcal",
+    "notAdded": "Günlük hedefine eklenmez. Haftalık planını ayarlarken dikkate alırız.",
+    "save": "Kaydet"
+  },
+  "water": {
+    "title": "Su ekle",
+    "goal": " / {{goal}} ml",
+    "glassesLabel": "İçilen: {{goal}} bardaktan {{count}}",
+    "glass": "1 bardak",
+    "bottle": "1 şişe",
+    "ml": "{{ml}} ml",
+    "cancel": "Vazgeç"
+  }
+}

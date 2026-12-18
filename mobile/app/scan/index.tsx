@@ -1,5 +1,8 @@
 // Board 22 Tarama2: the camera, with the system permission of board 75 on the first visit. The
-// photo goes through preparePhoto (1,568 pixels, JPEG) and the analysis screen sends it.
+// photo goes through preparePhoto (1,568 pixels, JPEG) and the analysis screen sends it. In the
+// label mode (`?mode=label`, "Etiket"; also where an unknown barcode leads, `&unknown=1`) the photo
+// is of a nutrition label: meal-advice reads it (kind `label`) and board 46 shows the product, with
+// manual entry as the way out (FR-070). The label mode has no board of its own.
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
@@ -11,7 +14,9 @@ import Svg, { Path } from 'react-native-svg';
 import { Button } from '@/components/Button';
 import { Notice } from '@/components/Notice';
 import { RoundButton } from '@/components/RoundButton';
+import { ScanModes } from '@/components/ScanModes';
 import { useToday } from '@/lib/day';
+import { errorShown, readLabel, showProduct } from '@/lib/foods';
 import { formatNumber } from '@/lib/format';
 import { menuPhoto } from '@/lib/menuWeek';
 import { useLang } from '@/lib/onboardingStore';
@@ -24,7 +29,6 @@ const SHUTTER = 76;
 const SHUTTER_CORE = 58;
 const SHUTTER_BORDER = 3;
 const title = { fontFamily: fontFamily[600], fontSize: 16, lineHeight: 19.2 };
-const segment = { fontSize: 14, lineHeight: 18.2 };
 /** The frame's corners, drawn in a 348 × 498 box inside its border. */
 const CORNERS = 'M28 60V40a12 12 0 0 1 12-12h20M288 28h20a12 12 0 0 1 12 12v20M320 438v20a12 12 0 0 1-12 12h-20M60 470H40a12 12 0 0 1-12-12v-20';
 
@@ -38,6 +42,8 @@ const samples = __DEV__
       question: require('../../assets/dev/question.jpg'),
     }
   : null;
+/** The label route's stub cases (meal-advice kind `label`). */
+const LABEL_CASES = ['label', 'no_label'] as const;
 const devStyles = __DEV__
   ? StyleSheet.create({
       row: { position: 'absolute', top: space.xxl, left: 0, right: 0, flexDirection: 'row', justifyContent: 'center', gap: space.md },
@@ -51,7 +57,8 @@ export default function ScanScreen() {
   const lang = useLang();
   const insets = useSafeAreaInsets();
   const today = useToday(devNow());
-  const params = useLocalSearchParams<{ preset?: string; menuMealId?: string; slot?: string }>();
+  const params = useLocalSearchParams<{ preset?: string; menuMealId?: string; slot?: string; mode?: string; unknown?: string }>();
+  const label = params.mode === 'label';
   const preset = __DEV__ ? params.preset : undefined; // ?preset=board, ?preset=denied
   // From a menu meal (board 33): the photo is for that meal and its slot.
   const menu = menuPhoto(params);
@@ -71,12 +78,27 @@ export default function ScanScreen() {
   const send = async (uri: string, width: number, height: number, stubCase?: string) => {
     setBusy(true);
     try {
-      startScan(await preparePhoto(uri, width, height), stubCase, menu);
-      router.push('/scan/analysing');
+      const photo = await preparePhoto(uri, width, height);
+      if (label) await readAndShow(photo, stubCase);
+      else {
+        startScan(photo, stubCase, menu);
+        router.push('/scan/analysing');
+      }
     } catch (error) {
       console.warn('photo not prepared', error);
     } finally {
       setBusy(false);
+    }
+  };
+
+  /** The label's values on board 46; a photo that cannot be read gets board 41, like a plate. */
+  const readAndShow = async (photo: string, stubCase?: string) => {
+    const result = await readLabel(photo, stubCase);
+    if (result.ok) {
+      showProduct(result.data);
+      router.push('/scan/product');
+    } else if (!errorShown(result.error, true)) {
+      router.push({ pathname: '/scan/failed', params: { code: 'ai_unavailable' } });
     }
   };
 
@@ -98,8 +120,7 @@ export default function ScanScreen() {
     return (
       <Notice close={close} icon="camera" title={t('camera.deniedTitle')} text={t('camera.deniedText')}>
         <Button label={t('camera.openSettings')} onPress={() => void Linking.openSettings()} />
-        {/* Wired with the food search (T109, D33). */}
-        <Button variant="secondary" label={t('typeMeal')} onPress={() => {}} />
+        <Button variant="secondary" label={t('typeMeal')} onPress={() => router.replace('/food/search')} />
       </Notice>
     );
   }
@@ -128,16 +149,17 @@ export default function ScanScreen() {
           <Path d={CORNERS} stroke={colors.accent} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />
         </Svg>
         <View style={styles.hintRow} pointerEvents="none">
-          <Text style={styles.hint}>{t('camera.hint')}</Text>
+          <Text style={styles.hint}>{t(label ? (params.unknown ? 'label.unknown' : 'label.hint') : 'camera.hint')}</Text>
         </View>
         {samples && devStyles && !preset && (
           <View style={devStyles.row}>
-            {(Object.keys(samples) as (keyof typeof samples)[]).map((name) => (
+            {/* In the label mode the photo is any sample and the stub case names the answer. */}
+            {(label ? LABEL_CASES : (Object.keys(samples) as (keyof typeof samples)[])).map((name) => (
               <Pressable
                 key={name}
                 disabled={busy}
                 onPress={() => {
-                  const { uri, width, height } = Image.resolveAssetSource(samples[name]) ?? {};
+                  const { uri, width, height } = Image.resolveAssetSource(name in samples ? samples[name as keyof typeof samples] : samples.reference) ?? {};
                   if (uri && width && height) void send(uri, width, height, name);
                 }}
                 style={devStyles.sample}
@@ -149,17 +171,13 @@ export default function ScanScreen() {
         )}
       </View>
 
-      <View style={styles.segments}>
-        <View style={[styles.segment, styles.segmentOn]} accessibilityRole="button" accessibilityState={{ selected: true }}>
-          <Text style={[styles.segmentText, styles.segmentTextOn]}>{t('camera.plate')}</Text>
-        </View>
-        {/* Barcode and label modes come with story 6 (T108, D33). */}
-        {(['barcode', 'label'] as const).map((mode) => (
-          <Pressable key={mode} onPress={() => {}} accessibilityRole="button" style={styles.segment}>
-            <Text style={styles.segmentText}>{t(`camera.${mode}`)}</Text>
-          </Pressable>
-        ))}
-      </View>
+      <ScanModes
+        mode={label ? 'label' : 'plate'}
+        labels={{ plate: t('camera.plate'), barcode: t('camera.barcode'), label: t('camera.label') }}
+        onChange={(mode) =>
+          router.replace(mode === 'barcode' ? '/scan/barcode' : { pathname: '/scan', params: mode === 'label' ? { mode: 'label' } : {} })
+        }
+      />
 
       <View style={styles.shutterArea}>
         <Pressable
@@ -172,6 +190,12 @@ export default function ScanScreen() {
         >
           <View style={styles.shutterCore} />
         </Pressable>
+        {/* Beside the shutter, so the frame keeps its height. */}
+        {label && (
+          <View style={styles.manual}>
+            <Button variant="text" label={t('label.manual')} onPress={() => router.replace('/food/manual')} />
+          </View>
+        )}
       </View>
     </View>
   );
@@ -203,20 +227,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.canvas,
     color: colors.textMuted,
   },
-  segments: {
-    flexDirection: 'row',
-    gap: space.xs,
-    padding: space.xs,
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: radius.pill,
-    backgroundColor: colors.card,
-  },
-  segment: { flex: 1, height: size.touch, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill },
-  segmentOn: { backgroundColor: colors.text },
-  segmentText: { ...segment, fontFamily: fontFamily[500], color: colors.text },
-  segmentTextOn: { fontFamily: fontFamily[600], color: colors.canvas },
   shutterArea: { flexGrow: 1, alignItems: 'center', justifyContent: 'center' },
+  manual: { position: 'absolute', top: 0, bottom: 0, right: 0, justifyContent: 'center' },
   shutter: {
     width: SHUTTER,
     height: SHUTTER,

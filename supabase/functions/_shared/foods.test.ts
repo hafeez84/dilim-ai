@@ -9,6 +9,7 @@ import {
   indexFoods,
   inRange,
   nameIn,
+  per100Problems,
   promptLines,
   rounded,
   scaled,
@@ -114,6 +115,27 @@ Deno.test("range checks: 1 to 2,000 g and at most 9.5 kcal a gram", () => {
   assertEquals(inRange(0.9, 5), false);
   assertEquals(inRange(2001, 500), false);
   assertEquals(inRange(10, 96), false, "9.6 kcal a gram is more than pure fat");
+});
+
+Deno.test("printed values per 100 g: plausible or the reasons they are not", () => {
+  const ayran = { kcal: 37.3, protein_g: 1.67, carbs_g: 2.67, fat_g: 2.33, sugar_g: 2.67 };
+  assertEquals(per100Problems(ayran), []);
+  assertEquals(
+    per100Problems({ ...ayran, kcal: 0.4, protein_g: 0, carbs_g: 0, fat_g: 0, sugar_g: 0 }),
+    [],
+  );
+  assertEquals(per100Problems({ kcal: 900, protein_g: 0, carbs_g: 0, fat_g: 100, sugar_g: 0 }), []);
+  assertEquals(per100Problems({ ...ayran, kcal: 901 }), [
+    "energy above 900 kcal",
+    "energy does not match the macros",
+  ]);
+  assertEquals(per100Problems({ ...ayran, kcal: 156 }), ["energy does not match the macros"]); // kJ
+  assertEquals(per100Problems({ ...ayran, kcal: NaN }), ["energy missing"]);
+  assertEquals(per100Problems({ ...ayran, fat_g: 99, protein_g: 20 }), [
+    "macros above 100 g",
+    "energy does not match the macros",
+  ]);
+  assertEquals(per100Problems({ ...ayran, sugar_g: 3.5 }), ["more sugar than carbohydrate"]);
 });
 
 Deno.test("the name in the user's language, Turkish when there is no translation", () => {

@@ -13,8 +13,7 @@ export default function FailedScreen() {
     <Notice close={{ label: t('close'), onPress: backToToday }} icon="cameraAlert" title={t('failed.title')} text={t('failed.text')}>
       {/* Back to the camera, which stays under the flow; opened from the queue, it starts fresh. */}
       <Button label={t('failed.retake')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/scan'))} />
-      {/* Wired with the food search (T109, D33). */}
-      <Button variant="secondary" label={t('typeMeal')} onPress={() => {}} />
+      <Button variant="secondary" label={t('typeMeal')} onPress={() => router.replace('/food/search')} />
     </Notice>
   );
 }

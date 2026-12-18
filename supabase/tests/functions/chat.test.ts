@@ -368,7 +368,12 @@ Deno.test("chat", async (t) => {
           "Mercimek çorbası, ızgara tavuk",
           "Yoğurt, ceviz",
         ]);
-        assertObjectMatch(day, { target_kcal: 2050, eaten_kcal: 1280, left_kcal: 770 });
+        assertObjectMatch(day, {
+          target_kcal: 2050,
+          eaten_kcal: 1280,
+          left_kcal: 770,
+          water_ml: 1250, // agent.md: get_day returns the day's water
+        });
         const summary = JSON.parse(results.get("t_sum")!.content);
         assertObjectMatch(summary, { logged_days: 1, target_kcal: 2050 });
         assertEquals(summary.weigh_ins.map((w: { date: string }) => w.date), [
@@ -783,7 +788,7 @@ Deno.test("chat", async (t) => {
     );
 
     await t.step(
-      "search_foods orders all matches before it takes five: the user's own, then the shortest",
+      "search_foods takes five from food_search: the user's own, then names that start with the query, then the shortest",
       async () => {
         const user = await reference();
         const own = await admin.from("foods").insert({
@@ -801,16 +806,14 @@ Deno.test("chat", async (t) => {
           sodium_mg: 300,
         });
         if (own.error) throw own.error;
-        const query = "pi"; // more than twenty foods of the list contain it
-        const { data: all, error } = await admin.from("foods").select("name_tr").is(
-          "owner_id",
-          null,
-        )
-          .or(`name_tr.ilike.%${query}%,name_en.ilike.%${query}%,name_de.ilike.%${query}%`);
+        const query = "Pİ"; // more than twenty foods of the list contain it; İ is folded
+        const { data: expected, error } = await admin.rpc("food_search", {
+          p_query: query,
+          p_lang: "tr",
+          p_limit: 5,
+          p_user_id: user.id,
+        });
         if (error) throw error;
-        assert(all.length > 20, `${all.length} matches`);
-        const shortest = all.map((f) => f.name_tr).sort((a, b) => a.length - b.length)
-          .slice(0, 4).map((n) => n.length);
         const model = withModel((_sent, n) =>
           n === 0
             ? { content: [call("t_pi", "search_foods", { query })], stop_reason: "tool_use" }
@@ -827,7 +830,12 @@ Deno.test("chat", async (t) => {
           name: "Annemin uzun adlı ev yapımı pilavı",
           own: true,
         });
-        assertEquals(found.slice(1).map((f) => f.name.length), shortest);
+        // Pişi, Piyaz, Pirinç pilavı start with "pi", shortest first; then the shortest others.
+        assertEquals(found.slice(1, 4).map((f) => f.name), ["Pişi", "Piyaz", "Pirinç pilavı"]);
+        assertEquals(
+          found.map((f) => f.name),
+          (expected as { name_tr: string }[]).map((f) => f.name_tr),
+        );
       },
     );
 

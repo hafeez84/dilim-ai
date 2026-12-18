@@ -14,14 +14,12 @@ import {
   MEAL_COLUMNS,
   mealKcal,
   type MealRow,
-  type MealTimes,
-  minutesOf,
-  openSlots,
   summarize,
   type UserContext,
+  waterOf,
 } from "./context.ts";
 import { admin } from "./guard.ts";
-import { daysBetween, mondayOf } from "./rules.ts";
+import { daysBetween, type MealTimes, minutesOf, mondayOf, openSlots } from "./rules.ts";
 import { DaySlot } from "./schemas.ts";
 import type { Language } from "./templates.ts";
 
@@ -138,12 +136,12 @@ export function chatTools(userId: string, localTime: string, context: UserContex
     {
       definition: definition(
         "get_day",
-        "The meals, totals and calorie target of one day of this user, up to today.",
+        "The meals, totals, water and calorie target of one day of this user, up to today.",
         { date: DATE("The day, YYYY-MM-DD, not after today.") },
       ),
       run: async (input) => {
         const { date } = parse(z.strictObject({ date: Day }), input);
-        const [mealsQ, totalsQ, targetQ] = await Promise.all([
+        const [mealsQ, totalsQ, targetQ, water] = await Promise.all([
           admin().from("meals").select(
             "slot, title, ate_as_advised, meal_items(name, kcal, eaten_fraction)",
           )
@@ -160,6 +158,7 @@ export function chatTools(userId: string, localTime: string, context: UserContex
           >(),
           admin().rpc("day_target", { p_date: date, p_user_id: userId })
             .maybeSingle<{ target_kcal: number; adjustment_kcal: number }>(),
+          waterOf(userId, date),
         ]);
         for (const q of [mealsQ, totalsQ, targetQ]) if (q.error) throw q.error;
         const eaten = totalsQ.data?.kcal ?? 0;
@@ -173,6 +172,7 @@ export function chatTools(userId: string, localTime: string, context: UserContex
           protein_g: Math.round(Number(totalsQ.data?.protein_g ?? 0)),
           carbs_g: Math.round(Number(totalsQ.data?.carbs_g ?? 0)),
           fat_g: Math.round(Number(totalsQ.data?.fat_g ?? 0)),
+          water_ml: water,
           meals: mealsQ.data!.map((m) => ({
             slot: m.slot,
             title: m.title,
@@ -256,41 +256,35 @@ export function chatTools(userId: string, localTime: string, context: UserContex
     {
       definition: definition(
         "search_foods",
-        `Up to ${SEARCH_RESULTS} foods from the food list and the user's own foods whose name contains the query, with portion and calories.`,
+        `Up to ${SEARCH_RESULTS} foods from the food list and the user's own foods whose name contains the query (Turkish letters may be typed without their marks), with portion and calories.`,
         { query: { type: "string", description: "A food or dish name, 2 to 60 characters." } },
       ),
       run: async (input) => {
         const { query } = parse(z.strictObject({ query: z.string().max(60) }), input);
-        // Letters, digits and spaces only: nothing that could change the filter's syntax.
-        const words = query.replace(/[^\p{L}\p{N} ]/gu, " ").replace(/\s+/g, " ").trim();
-        if (words.length < 2) throw new Error("invalid input: the query needs 2 letters or more");
-        const like = `"%${words}%"`;
-        const { data, error } = await admin().from("foods").select(
-          "name_tr, name_en, name_de, portion_label_tr, portion_label_en, portion_label_de, " +
-            "portion_g, kcal, protein_g, owner_id",
-        ).or(`owner_id.is.null,owner_id.eq.${userId}`)
-          // Every match, so that the closest are chosen below and not among an arbitrary few.
-          // ponytail: fine for the list's few hundred foods; when barcode products grow the shared
-          // list, order and limit in SQL (an RPC ordering by the name's length).
-          .or(`name_tr.ilike.${like},name_en.ilike.${like},name_de.ilike.${like}`)
-          .overrideTypes<{
-            name_tr: string;
-            name_en: string | null;
-            name_de: string | null;
-            portion_label_tr: string;
-            portion_label_en: string | null;
-            portion_label_de: string | null;
-            portion_g: number;
-            kcal: number;
-            protein_g: number;
-            owner_id: string | null;
-          }[], { merge: false }>();
+        if (query.replace(/[^\p{L}\p{N}]/gu, "").length < 2) {
+          throw new Error("invalid input: the query needs 2 letters or more");
+        }
+        // food_search (0006_logging.sql, D65): Turkish letters folded, the shared list and this
+        // user's own foods, own first, then names that start with the query, then the shortest.
+        const { data, error } = await admin().rpc("food_search", {
+          p_query: query,
+          p_lang: lang,
+          p_limit: SEARCH_RESULTS,
+          p_user_id: userId,
+        });
         if (error) throw error;
-        // The user's own foods first, then the shortest names: the closest matches.
-        const foods = data.sort((a, b) =>
-          Number(a.owner_id === null) - Number(b.owner_id === null) ||
-          a.name_tr.length - b.name_tr.length
-        ).slice(0, SEARCH_RESULTS);
+        const foods = data as {
+          name_tr: string;
+          name_en: string | null;
+          name_de: string | null;
+          portion_label_tr: string;
+          portion_label_en: string | null;
+          portion_label_de: string | null;
+          portion_g: number;
+          kcal: number;
+          protein_g: number;
+          owner_id: string | null;
+        }[];
         return JSON.stringify(foods.map((f) => ({
           name: inLanguage(lang, f.name_tr, f.name_en, f.name_de),
           portion: `${

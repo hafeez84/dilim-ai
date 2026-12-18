@@ -1,5 +1,6 @@
 // Calls to the server functions of specs/001-ai-dietitian-app/contracts/api.md.
 import { config } from './config';
+import type { Food } from './foodList';
 import type { Lang } from './format';
 import type { OnboardingAnswers } from './onboardingStore';
 import type { Goal, HealthCondition, IsoDate, MealSlot, Pace, Sex, Workouts } from './rules';
@@ -47,15 +48,16 @@ export const errorRoute: Partial<Record<ApiErrorCode, string>> = {
 const isServerCode = (x: unknown): x is (typeof serverCodes)[number] => serverCodes.some((c) => c === x);
 const isRecord = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
 
-/** POST to a server function with the user's session. Without a session nothing is sent. */
-export async function callFunction<T>(name: string, body: object, headers?: Record<string, string>): Promise<ApiResult<T>> {
+/** POST to a server function with the user's session, or GET when `body` is null (`name` then
+ * carries the query). Without a session nothing is sent. */
+export async function callFunction<T>(name: string, body: object | null, headers?: Record<string, string>): Promise<ApiResult<T>> {
   const fail = (code: ApiErrorCode, message: string, status: number | null = null, data = {}) =>
     ({ ok: false, error: { code, message, status, data } }) as const;
 
   const { data: auth } = await supabase.auth.getSession();
   if (!auth.session) return fail('unauthorized', 'no session');
 
-  const { data, error, response } = await supabase.functions.invoke<T>(name, { body, headers });
+  const { data, error, response } = await supabase.functions.invoke<T>(name, body ? { body, headers } : { method: 'GET', headers });
   if (!error) return { ok: true, data: data as T }; // null only for a 204, where T is null
   if (!response) return fail('offline', error.message);
   // The gateway answers a missing or expired session itself, with its own body shape.
@@ -160,6 +162,13 @@ export function onboardingRequest(
  */
 export const mealAdvice = (request: MealAdviceRequest, stubCase?: string) =>
   callFunction<MealAdviceResponse>('meal-advice', request, __DEV__ && stubCase ? { 'x-stub-case': stubCase } : undefined);
+
+// ------------------------------------------------------------------------------------- barcode
+
+/** contracts/api.md, `GET barcode`: the stored or looked-up product; `not_found` when nobody knows
+ * the code. `stubCase` as in `mealAdvice`. */
+export const lookupBarcode = (code: string, stubCase?: string) =>
+  callFunction<{ food: Food }>(`barcode?code=${encodeURIComponent(code)}`, null, __DEV__ && stubCase ? { 'x-stub-case': stubCase } : undefined);
 
 // ------------------------------------------------------------------------------------ weigh-in
 
