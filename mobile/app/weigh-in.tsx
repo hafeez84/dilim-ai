@@ -14,15 +14,17 @@ import { OptionRow } from '@/components/OptionRow';
 import { Screen, ScreenTitle } from '@/components/Screen';
 import { NumberStepper } from '@/components/TextField';
 import { weighIn, type WeighInChoice } from '@/lib/api';
-import { formatLongDate, formatNumber } from '@/lib/format';
+import { formatLongDate, formatNumber, formatWeight, shownWeight, storedWeight, weightUnit } from '@/lib/format';
 import { useLang } from '@/lib/onboardingStore';
-import { kgText, lastWeekStart, loadJourney, loadReview, useFocusLoad, weighInChoices, type Journey } from '@/lib/progress';
+import { lastWeekStart, loadJourney, loadReview, useFocusLoad, weighInChoices, type Journey } from '@/lib/progress';
 import { colors, pills, radius, space, typography } from '@/theme/tokens';
 
 /** Board 35: 22 points between the blocks and under the close button. */
 const GAP = 22;
 const CHIP_PADDING_Y = 4;
 const CHOICES: readonly WeighInChoice[] = ['same', 'faster', 'slower'];
+/** The weights plans accept (plans.start_weight_kg: 30,0 to 300,0 kg). */
+const WEIGHT_KG10 = { min: 300, max: 3000 };
 
 const close = () => (router.canGoBack() ? router.back() : router.replace('/progress'));
 
@@ -55,11 +57,14 @@ function WeighIn({ journey, back }: { journey: Journey; back: { label: string; o
   const slowDown = recommended === 'slower';
 
   const diff = c.lastWeek ? weightKg10 - c.lastWeek.weightKg10 : null;
-  const chip = diff === null ? null : diff === 0 ? t('weighIn.same') : t(diff < 0 ? 'weighIn.less' : 'weighIn.more', { kg: kgText(Math.abs(diff), lang) });
+  const units = journey.units;
+  const imperial = units === 'imperial';
+  const weight = (kg10: number) => formatWeight(kg10, units, lang);
+  const chip = diff === null ? null : diff === 0 ? t('weighIn.same') : t(diff < 0 ? 'weighIn.less' : 'weighIn.more', { kg: weight(Math.abs(diff)) });
 
   const reference = c.lastWeek ?? c.previous;
   const jump = reference ? weightKg10 - reference.weightKg10 : 0;
-  const confirmMessage = t(`weighIn.confirm.${jump <= 0 ? 'less' : 'more'}${c.lastWeek ? 'Week' : 'Last'}`, { kg: kgText(Math.abs(jump), lang) });
+  const confirmMessage = t(`weighIn.confirm.${jump <= 0 ? 'less' : 'more'}${c.lastWeek ? 'Week' : 'Last'}`, { kg: weight(Math.abs(jump)) });
 
   const save = async () => {
     setConfirming(false);
@@ -91,18 +96,19 @@ function WeighIn({ journey, back }: { journey: Journey; back: { label: string; o
     >
       <View style={styles.blocks}>
         <ScreenTitle title={t('weighIn.title')} subtitle={t('weighIn.subtitle')} />
+        {/* In lb a step is 0.2 lb, which moves the stored weight by one tenth of a kilogram. */}
         <NumberStepper
-          value={weightKg10 / 10}
-          onChange={(kg) => setWeightKg10(Math.round(kg * 10))}
-          step={0.1}
-          min={30}
-          max={300}
+          value={shownWeight(weightKg10, units)}
+          onChange={(value) => setWeightKg10(storedWeight(value, units))}
+          step={imperial ? 0.2 : 0.1}
+          min={shownWeight(WEIGHT_KG10.min, units)}
+          max={shownWeight(WEIGHT_KG10.max, units)}
           decimals={1}
-          unit={t('unit')}
+          unit={weightUnit(units)}
           lang={lang}
           label={t('weighIn.label')}
-          decreaseLabel={t('weighIn.decrease')}
-          increaseLabel={t('weighIn.increase')}
+          decreaseLabel={t(imperial ? 'weighIn.decreaseLb' : 'weighIn.decrease')}
+          increaseLabel={t(imperial ? 'weighIn.increaseLb' : 'weighIn.increase')}
           below={
             chip === null ? undefined : (
               <View style={styles.chip}>
@@ -136,7 +142,7 @@ function WeighIn({ journey, back }: { journey: Journey; back: { label: string; o
       </View>
       <ConfirmDialog
         visible={confirming}
-        title={t('weighIn.confirm.title', { kg: kgText(weightKg10, lang) })}
+        title={t('weighIn.confirm.title', { kg: weight(weightKg10) })}
         message={confirmMessage}
         actions={[
           { label: t('weighIn.confirm.fix'), onPress: () => setConfirming(false), preferred: true },

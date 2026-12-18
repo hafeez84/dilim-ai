@@ -2,14 +2,20 @@
 import { equal, throws } from 'node:assert/strict';
 
 import {
+  appLanguage,
   cmToFeetInches,
   feetInchesToCm,
   formatLongDate,
   formatNumber,
   formatShortDate,
+  formatHeight,
   formatWeekdayDate,
+  formatWeight,
   kgToLb,
   lbToKg,
+  shownWeight,
+  storedWeight,
+  weightNumber,
 } from './format.ts';
 
 Deno.test('formatNumber: thousands separator and decimal mark per language', () => {
@@ -99,4 +105,34 @@ Deno.test('cm and feet with inches, to whole units', () => {
   equal(feetInchesToCm(6, 0), 183);
   equal(cmToFeetInches(152.4).feet, 5);
   equal(cmToFeetInches(152.4).inches, 0);
+});
+
+Deno.test("the app's language: the profile's when signed in, else the phone's, else Turkish", () => {
+  equal(appLanguage('de', 'en'), 'de'); // chosen on board 60, the phone says English
+  equal(appLanguage(null, 'en'), 'en'); // signed out
+  equal(appLanguage(undefined, 'fr'), 'tr'); // a phone language the app does not have
+  equal(appLanguage('xx', 'de'), 'de'); // an unknown stored value falls back to the phone
+});
+
+Deno.test('a weight shown in lb comes back as the same stored tenths of a kilogram', () => {
+  equal(shownWeight(909, 'imperial'), 200.4);
+  equal(storedWeight(200.4, 'imperial'), 909); // entering 200,4 lb stores 90,9 kg
+  equal(shownWeight(storedWeight(200.4, 'imperial'), 'imperial'), 200.4); // and reads back the same
+  for (let kg10 = 300; kg10 <= 3000; kg10++) {
+    equal(storedWeight(shownWeight(kg10, 'imperial'), 'imperial'), kg10, `${kg10 / 10} kg`);
+    equal(storedWeight(shownWeight(kg10, 'metric'), 'metric'), kg10);
+  }
+  // A step of 0.2 lb on the weigh-in moves the stored weight by one tenth of a kilogram.
+  for (let kg10 = 300; kg10 < 3000; kg10++) equal(storedWeight(shownWeight(kg10, 'imperial') + 0.2, 'imperial'), kg10 + 1, `${kg10 / 10} kg`);
+});
+
+Deno.test("weights and heights in the user's units", () => {
+  equal(formatWeight(909, 'metric', 'tr'), '90,9\u00a0kg');
+  equal(formatWeight(909, 'imperial', 'en'), '200.4\u00a0lb');
+  equal(formatWeight(800, 'metric', 'tr', true), '80\u00a0kg'); // board 55's target
+  equal(formatWeight(780, 'imperial', 'tr', true), '172\u00a0lb');
+  equal(weightNumber(11, 'metric', 'de'), '1,1'); // a change of 1,1 kg
+  equal(weightNumber(11, 'imperial', 'de'), '2,4');
+  equal(formatHeight(178, 'metric'), '178\u00a0cm');
+  equal(formatHeight(178, 'imperial'), '5\u00a0ft 10\u00a0in');
 });

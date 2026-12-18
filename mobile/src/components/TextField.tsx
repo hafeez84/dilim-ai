@@ -101,6 +101,8 @@ type NumberStepperProps = {
   increaseLabel: string;
   /** A line under the number, between the buttons (board 35: "Geçen haftadan 0,6 kg az"). */
   below?: ReactNode;
+  /** How the number is shown instead of formatNumber: a height in feet and inches ("5′ 10″"). */
+  format?: (value: number) => string;
 };
 
 /**
@@ -108,13 +110,13 @@ type NumberStepperProps = {
  * so a far-away value can be typed instead of pressed step by step.
  */
 export function NumberStepper(props: NumberStepperProps) {
-  const { value, onChange, step, min, max, decimals, unit, lang, label, decreaseLabel, increaseLabel, below } = props;
+  const { value, onChange, step, min, max, decimals, unit, lang, label, decreaseLabel, increaseLabel, below, format } = props;
   const input = useRef<TextInputInstance>(null);
   const [draft, setDraft] = useState<string | null>(null);
 
   const round = (n: number) => Math.round(n * 10 ** decimals) / 10 ** decimals;
   const set = (n: number) => onChange(Math.min(max, Math.max(min, round(n))));
-  const formatted = formatNumber(value, lang, decimals);
+  const formatted = format ? format(value) : formatNumber(value, lang, decimals);
   // Heights and weights stay below 1,000, so a typed "." or "," is a decimal mark, never grouping.
   const parse = (text: string) => {
     const n = Number(decimals > 0 ? text.replace(',', '.') : text.replace(/[.,]/g, ''));
@@ -162,7 +164,7 @@ export function NumberStepper(props: NumberStepperProps) {
       </Text>
       <TextInput
         ref={input}
-        value={draft ?? formatted}
+        value={draft ?? (format ? String(value) : formatted)}
         onChangeText={type}
         onBlur={commit}
         onSubmitEditing={commit}

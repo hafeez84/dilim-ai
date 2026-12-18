@@ -13,12 +13,13 @@ import { corsHeaders } from "@supabase/supabase-js/cors";
 import { z } from "zod";
 import { chat, type ChatTool, type Client } from "../_shared/claude.ts";
 import { chatTools, knownKcal, menuBreakfast, numbersIn } from "../_shared/chatTools.ts";
-import { buildUserContext, dayLogs } from "../_shared/context.ts";
+import { buildUserContext } from "../_shared/context.ts";
 import { admin, checkConsent, handle, HttpError, json } from "../_shared/guard.ts";
 import { CHAT_SYSTEM } from "../_shared/prompts/chat.ts";
 import { SYSTEM } from "../_shared/prompts/system.ts";
 import {
   addDays,
+  dayLogs,
   mealBudget,
   type MealSlot,
   type MealTimes,

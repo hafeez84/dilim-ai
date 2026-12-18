@@ -4,6 +4,12 @@
 export const languages = ['tr', 'en', 'de'] as const;
 export type Lang = (typeof languages)[number];
 
+/** The app's language: the profile's once signed in (board 60, FR-093), otherwise the phone's when
+ * the app has it, otherwise Turkish. */
+export function appLanguage(profile: string | null | undefined, phone: string | null | undefined): Lang {
+  return languages.find((l) => l === profile) ?? languages.find((l) => l === phone) ?? 'tr';
+}
+
 const marks: Record<Lang, { group: string; decimal: string }> = {
   tr: { group: '.', decimal: ',' },
   en: { group: ',', decimal: '.' },
@@ -85,3 +91,37 @@ export function cmToFeetInches(cm: number): { feet: number; inches: number } {
 
 /** Height to the whole centimetre: 5 ft 10 in → 178 cm. */
 export const feetInchesToCm = (feet: number, inches: number) => Math.round((feet * 12 + inches) * CM_PER_INCH);
+
+// ------------------------------------------------------------------------------ the user's units
+
+/** profiles.units (FR-092). Weights are stored in tenths of a kilogram, heights in whole
+ * centimetres; only what is shown and typed changes. */
+export type Units = 'metric' | 'imperial';
+
+/** "kg" or "lb": the same symbol in the three languages. */
+export const weightUnit = (units: Units) => (units === 'imperial' ? 'lb' : 'kg');
+
+/** A stored weight (tenths of a kilogram) as the user reads it, to one decimal: 909 → 90.9 kg or
+ * 200.4 lb. Differences convert the same way. */
+export const shownWeight = (kg10: number, units: Units) => (units === 'imperial' ? kgToLb(kg10 / 10) : kg10 / 10);
+
+/** A weight the user typed or stepped to (kg or lb) as the tenths of a kilogram stored
+ * (weigh_ins.weight_kg is numeric(4,1)). A shown value always comes back as the same tenths:
+ * 0.1 lb is finer than 0.1 kg, so no two stored weights share a shown one. */
+export const storedWeight = (value: number, units: Units) => Math.round((units === 'imperial' ? lbToKg(value) : value) * 10);
+
+/** "90,9" or "200,4"; `trim` drops a needless decimal ("80", "12"). */
+export function weightNumber(kg10: number, units: Units, lang: Lang, trim = false): string {
+  const value = shownWeight(kg10, units);
+  return formatNumber(value, lang, trim && Number.isInteger(value) ? 0 : 1);
+}
+
+/** "90,9 kg" or "200,4 lb", the unit kept on the number's line. */
+export const formatWeight = (kg10: number, units: Units, lang: Lang, trim = false) => `${weightNumber(kg10, units, lang, trim)} ${weightUnit(units)}`;
+
+/** "178 cm" or "5 ft 10 in". */
+export function formatHeight(cm: number, units: Units): string {
+  if (units === 'metric') return `${cm} cm`;
+  const { feet, inches } = cmToFeetInches(cm);
+  return `${feet} ft ${inches} in`;
+}

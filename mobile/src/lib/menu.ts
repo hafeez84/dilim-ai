@@ -108,7 +108,8 @@ export function errorShown(error: ApiError): boolean {
     case 'offline':
       showOffline(true); // board 83
       return true;
-    // D31: the trial screen comes with story 7 and board 64 with story 8; until then Today.
+    // To Today, which opens the trial screen (board 20) or the privacy screen (board 64) over
+    // itself (refusal.ts).
     case 'subscription_required':
     case 'consent_required':
       router.navigate('/');

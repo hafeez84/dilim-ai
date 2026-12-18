@@ -6,7 +6,7 @@ import { useIsFocused } from 'expo-router';
 import { useEffect, useState } from 'react';
 
 import { localToday } from './day';
-import { formatLongDate, formatNumber, type Lang } from './format';
+import { formatLongDate, type Lang, type Units } from './format';
 import { lastWeek, needsConfirmation, planSegments, type Point } from './progressView';
 import { addDays, aheadKg, mondayOf, planLine, weighInOptions, type IsoDate, type Plan, type Profile } from './rules';
 import { useSession } from './session';
@@ -22,6 +22,7 @@ type ProfileRow = {
   target_weight_kg: number | null;
   timezone: string;
   rating_prompted_at: string | null;
+  units: Units;
 };
 type PlanRow = {
   start_date: IsoDate;
@@ -43,6 +44,8 @@ export type Journey = {
   /** The user's local date (with the development clock of day.ts when one was given). */
   today: IsoDate;
   profile: Profile;
+  /** profiles.units: weights are shown in kg or lb (FR-092); every figure here stays in kg. */
+  units: Units;
   ratingPromptedAt: string | null;
   /** Every plan, oldest first; the last one is the plan in force. */
   plans: StoredPlan[];
@@ -71,7 +74,7 @@ export async function loadJourney(userId: string): Promise<Journey> {
   const [profile, plans, weighIns] = await Promise.all([
     supabase
       .from('profiles')
-      .select('sex, birth_date, height_cm, workouts, goal, health_conditions, target_weight_kg, timezone, rating_prompted_at')
+      .select('sex, birth_date, height_cm, workouts, goal, health_conditions, target_weight_kg, timezone, rating_prompted_at, units')
       .eq('id', userId)
       .single()
       .overrideTypes<ProfileRow, { merge: false }>(),
@@ -88,6 +91,7 @@ export async function loadJourney(userId: string): Promise<Journey> {
   return {
     today: localToday(p.timezone),
     profile: { sex: p.sex, birthDate: p.birth_date, heightCm: p.height_cm, workouts: p.workouts, goal: p.goal, healthConditions: p.health_conditions },
+    units: p.units,
     ratingPromptedAt: p.rating_prompted_at,
     plans: plans.data.map(storedPlan),
     active: storedPlan(active),
@@ -228,10 +232,6 @@ export function useFocusLoad<T>(load: (userId: string) => Promise<T>): T | null 
 
 // ------------------------------------------------------------------------------ formats
 
-/** 909 → "90,9" (weights keep their decimal: "80,0 kg"). */
-export const kgText = (tenths: number, lang: Lang) => formatNumber(tenths / 10, lang, 1);
-/** 120 → "12", 115 → "11,5": a whole change without its decimal (board 93). */
-export const kgTrimmed = (tenths: number, lang: Lang) => formatNumber(tenths / 10, lang, tenths % 10 === 0 ? 0 : 1);
 /** "30 Mayıs", "30 May", "30. Mai": the long date without its year (boards 34, 38). */
 export const dayMonth = (iso: IsoDate, lang: Lang) => formatLongDate(iso, lang).replace(/ \d{4}$/, '');
 /** "21 - 27 Aralık", "28 Aralık - 3 Ocak" (board 36). */

@@ -1,0 +1,119 @@
+{
+  "error": {
+    "offline": "Keine Verbindung. Prüfe dein Internet und versuch es noch einmal.",
+    "unknown": "Etwas ist schiefgelaufen. Versuch es noch einmal.",
+    "unavailable": "In dieser Version sind keine Käufe möglich."
+  },
+  "restored": "Dein Abo wurde wiederhergestellt",
+  "nothingToRestore": "Kein Abo zum Wiederherstellen gefunden",
+  "paywall": {
+    "badge": "Du hast deinen ersten Rat bekommen",
+    "notNow": "Nicht jetzt",
+    "title": "Behalte deinen",
+    "titleAccent": "Ernährungsberater",
+    "features": {
+      "portions": "Portionsrat zu jedem Teller",
+      "menu": "Jede Woche dein türkisches Menü",
+      "reminders": "Erinnerungen, Gewichtsverlauf und eine wöchentliche Anpassung deines Plans"
+    },
+    "why": "Der Unterschied zum kostenlosen Chatbot?",
+    "plans": {
+      "yearly": "Jährlich",
+      "yearlyNote": "Einmal im Jahr bezahlt",
+      "monthly": "Monatlich",
+      "monthlyNote": "Jeden Monat bezahlt"
+    },
+    "today": "Heute",
+    "todayNote": "Keine Zahlung, dein Test beginnt.",
+    "reminderNote": "Ich sage dir {{days}} Tage vor Testende Bescheid.",
+    "chargeNote": "{{price}} werden abgebucht. Kündigst du vorher, zahlst du nichts.",
+    "todayCharge": "{{price}} werden heute abgebucht.",
+    "guarantee": "{{days}} Tage Ergebnisgarantie: keine Wirkung, Geld zurück",
+    "start": "{{days}} Tage kostenlos testen",
+    "subscribe": "Abonnieren",
+    "fine": "Ein Abo, alles inklusive, keine Werbung. Jederzeit kündbar.",
+    "restore": "Kauf wiederherstellen",
+    "unavailable": "Die Pläne konnten gerade nicht geladen werden. Versuch es gleich noch einmal."
+  },
+  "why": {
+    "title": "Ein Chatbot antwortet.",
+    "titleAccent": "Dilim AI bleibt dran.",
+    "rows": {
+      "plan": {
+        "bot": "Rechnet Kalorien aus, wenn du fragst, und vergisst sie dann",
+        "us": "Erstellt deinen Plan und passt ihn jede Woche an dein Gewicht an"
+      },
+      "menu": {
+        "bot": "Schreibt dir eine Liste, wenn du willst",
+        "us": "Stellt jede Woche ein türkisches Menü für deine Kalorien zusammen"
+      },
+      "memory": {
+        "bot": "Weiß nicht, was du gestern gegessen hast",
+        "us": "Speichert deine Mahlzeiten, dein Wasser und dein Gewicht"
+      },
+      "reminders": {
+        "bot": "Meldet sich nicht, bis du schreibst",
+        "us": "Erinnert dich von selbst {{minutes}} Minuten vor dem Essen"
+      },
+      "plate": {
+        "bot": "Schätzt die Kalorien auf deinem Teller",
+        "us": "Sagt dir, wie viel du davon essen kannst, je nachdem, was dir heute bleibt"
+      }
+    },
+    "back": "Zurück zum kostenlosen Test"
+  },
+  "locked": {
+    "title": "Der Tellerrat öffnet sich mit dem Test",
+    "body": "Du kannst weiter von Hand eintragen, was du isst. Für Portionsrat, Menüs und Erinnerungen starte deinen kostenlosen Test.",
+    "start": "Kostenlosen Test starten"
+  },
+  "screen": {
+    "title": "Abo",
+    "status": {
+      "trial": "Kostenloser Test",
+      "active": "Aktiv",
+      "cancelled": "Gekündigt"
+    },
+    "plan": {
+      "yearly": "Jahresplan · {{price}}",
+      "monthly": "Monatsplan · {{price}}"
+    },
+    "trialText": "Dein Test endet am {{date}}, und an dem Tag werden {{price}} abgebucht. Kündigst du vorher, zahlst du nichts.",
+    "activeText": "Nächste Zahlung am {{date}}: {{price}} werden abgebucht. Kündigst du vorher, wird nichts mehr abgebucht.",
+    "cancelledTitle": "Offen bis {{date}}",
+    "cancelledText": "Es wird nichts mehr abgebucht. Bis dahin kannst du alles nutzen; dein Plan und deine Einträge werden nicht gelöscht.",
+    "change": "Plan wechseln",
+    "restore": "Kauf wiederherstellen",
+    "guarantee": "Ergebnisgarantie",
+    "guaranteeDay": "Tag {{day}}",
+    "refund": "Wie bekomme ich eine Erstattung?",
+    "cancel": "Abo kündigen",
+    "cancelNote": "Gekündigt wird in deinen App-Store-Abos. Wir bringen dich mit einem Tipp dorthin.",
+    "resume": "Abo fortsetzen"
+  },
+  "cancel": {
+    "title": "Abo kündigen",
+    "text": "Wenn du kündigst, kannst du bis zum {{date}} alles weiter nutzen, und es wird nichts abgebucht. Dein Plan und deine Einträge werden nicht gelöscht.",
+    "store": "Die Kündigung schließt du auf der Abo-Seite im App Store ab.",
+    "confirm": "Im App Store kündigen",
+    "keep": "Abbrechen"
+  },
+  "refund": {
+    "title": "Wie bekomme ich eine Erstattung?",
+    "text": "Wenn die Ergebnisgarantie für dich gilt, fordere deine Erstattung unter „Ergebnisgarantie“ auf dem Abo-Bildschirm an. Über andere Erstattungen entscheidet Apple; so geht’s:",
+    "steps": {
+      "one": "Öffne reportaproblem.apple.com",
+      "two": "Wähle dein Dilim-AI-Abo",
+      "three": "Tippe auf „Erstattung anfordern“ und nenne den Grund"
+    },
+    "open": "Apples Erstattungsseite öffnen",
+    "close": "Schließen"
+  },
+  "unverified": {
+    "title": "Wir können dein Abo gerade nicht bestätigen",
+    "text": "Das Problem kann bei uns oder beim Store liegen. Nutze die App einfach weiter; wir versuchen es im Hintergrund erneut. Dafür wird dir nichts berechnet.",
+    "ok": "Okay, weiter",
+    "restore": "Kauf wiederherstellen",
+    "support": "Dem Support schreiben"
+  }
+}

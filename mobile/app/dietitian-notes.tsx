@@ -142,8 +142,12 @@ export default function DietitianNotesScreen() {
                 kcal: formatNumber(known.targetKcal, lang),
               })}
             />
-            {/* Changing health conditions moves the plan: wired with plan-update (T130, story 8), D33. */}
-            <Row label={t('notes.health')} value={list(known.health.map((c) => t(`health.conditions.${c}`, { ns: 'onboarding' })))} onPress={() => {}} />
+            {/* Board 09's question from the profile, saved through plan-update (restricted mode). */}
+            <Row
+              label={t('notes.health')}
+              value={list(known.health.map((c) => t(`health.conditions.${c}`, { ns: 'onboarding' })))}
+              onPress={() => router.push('/profile/personal?edit=health&from=notes')}
+            />
             <Row label={t('notes.obstacles')} value={list(known.obstacles.map((o) => t(`notes.obstacle.${o}`)))} onPress={() => router.push('/setup/obstacles')} last />
           </View>
         </Section>

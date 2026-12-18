@@ -306,6 +306,83 @@ export function nudgeMessage(lang: Language, name: string | null): string {
   return DAY[lang].nudge(name);
 }
 
+const MONTHS: Record<Language, readonly string[]> = {
+  tr: [
+    "Ocak",
+    "Şubat",
+    "Mart",
+    "Nisan",
+    "Mayıs",
+    "Haziran",
+    "Temmuz",
+    "Ağustos",
+    "Eylül",
+    "Ekim",
+    "Kasım",
+    "Aralık",
+  ],
+  en: [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+  ],
+  de: [
+    "Januar",
+    "Februar",
+    "März",
+    "April",
+    "Mai",
+    "Juni",
+    "Juli",
+    "August",
+    "September",
+    "Oktober",
+    "November",
+    "Dezember",
+  ],
+};
+
+/** "20 Aralık 2026", "20 December 2026", "20. Dezember 2026" for "2026-12-20" (D15: no Intl; the
+ * app's format.ts formatLongDate gives the same). */
+export function longDate(iso: string, lang: Language): string {
+  const [year, month, day] = iso.split("-").map(Number);
+  return `${day}${lang === "de" ? "." : ""} ${MONTHS[lang][month! - 1]} ${year}`;
+}
+
+/** "849,99 TL" in Turkish and German, "849.99 TL" in English; another currency by its code. */
+export function money(amount: number, currency: string, lang: Language): string {
+  const [whole = "", cents] = amount.toFixed(2).split(".");
+  const grouped = whole.replace(/\B(?=(\d{3})+$)/g, TEXTS[lang].thousands);
+  return `${grouped}${lang === "en" ? "." : ","}${cents} ${currency === "TRY" ? "TL" : currency}`;
+}
+
+/** The reminder before the first charge (FR-083, board 20's promise; the sentence of board 62),
+ * sent by push-jobs: the date the trial ends and the amount charged that day. */
+export function trialEndingMessage(
+  lang: Language,
+  n: { endsOn: string; amount: number; currency: string },
+): string {
+  const date = longDate(n.endsOn, lang);
+  const amount = money(n.amount, n.currency, lang);
+  return {
+    tr: `Denemen ${date} tarihinde biter ve o gün ${amount} çekilir. Öncesinde iptal edersen ` +
+      "ücret alınmaz.",
+    en: `Your trial ends on ${date} and ${amount} is charged that day. If you cancel before ` +
+      "then, you are not charged.",
+    de: `Deine Testphase endet am ${date}, und an diesem Tag werden ${amount} abgebucht. Wenn ` +
+      "du vorher kündigst, wird nichts berechnet.",
+  }[lang];
+}
+
 /** The preference note a menu dislike writes (FR-178, board 33): the user reads it among the
  * notes and can delete it. `dish` is the dish's name in the user's language. */
 export function dislikeNote(lang: Language, dish: string): string {
