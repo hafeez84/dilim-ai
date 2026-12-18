@@ -1,0 +1,48 @@
+{
+  "open": "Tagesdetails öffnen",
+  "back": "Zurück",
+  "title": "Tagesdetails",
+  "score": "Gesundheitswert",
+  "outOf": "/ 10",
+  "scoreLabel": "Gesundheitswert {{score}} von 10",
+  "praise": {
+    "protein": "Dein Eiweiß ist gut ausgewogen.",
+    "fibre": "Deine Ballaststoffe sind gut ausgewogen.",
+    "vegFruit": "Gemüse und Obst sind bei dir gut ausgewogen.",
+    "sugar": "Dein Zucker liegt unter dem Limit.",
+    "sodium": "Dein Natrium liegt unter dem Limit."
+  },
+  "suggest": {
+    "protein": "Nimm heute Abend etwas Eiweiß dazu, dann steigt dein Wert.",
+    "fibre": "Nimm heute Abend Hülsenfrüchte oder Vollkorn dazu, dann steigt dein Wert.",
+    "vegFruit": "Nimm heute Abend Gemüse dazu, dann steigt dein Wert.",
+    "sugar": "Iss morgen weniger Süßes, dann steigt dein Wert.",
+    "sodium": "Iss morgen weniger Salziges, dann steigt dein Wert."
+  },
+  "suggestTomorrow": {
+    "protein": "Nimm morgen zu jeder Mahlzeit Eiweiß dazu, dann steigt dein Wert.",
+    "fibre": "Nimm morgen Hülsenfrüchte oder Vollkorn dazu, dann steigt dein Wert.",
+    "vegFruit": "Nimm morgen Gemüse und Obst dazu, dann steigt dein Wert."
+  },
+  "fibre": "Ballaststoffe",
+  "sugar": "Zucker",
+  "sodium": "Natrium",
+  "grams": "{{value}} g",
+  "mg": "{{value}} mg",
+  "fibreGoal": "Ziel {{value}} g",
+  "sugarLimit": "Limit {{value}} g",
+  "sodiumLimit": "Limit {{value}} mg",
+  "water": "Wasser",
+  "waterLine": "{{count}} / {{goal}} Gläser · {{ml}} ml",
+  "addWater": "Wasser eintragen",
+  "movement": "Bewegung",
+  "steps": "{{value}} Schritte",
+  "noMovement": "Noch keine Bewegung",
+  "exercise": {
+    "walk": "{{count}} Min. Gehen",
+    "run": "{{count}} Min. Laufen",
+    "weights": "{{count}} Min. Krafttraining",
+    "other": "{{count}} Min. Training"
+  },
+  "addExercise": "Training eintragen"
+}

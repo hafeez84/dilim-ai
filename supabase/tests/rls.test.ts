@@ -6,10 +6,10 @@
 // they are not set. Two users sign in with an e-mail code; each gets a row in every table of
 // TABLES; user A must not see, change or delete user B's rows, and may do to its own rows only
 // what `user` lists. A new table is one more entry in TABLES (and its rules in REJECTS). The
-// views day_totals and badges, the functions day_target, streak, menus_due and weigh_in, the
-// shared foods, the bucket plates, meal_times as a setting (D40), deleting a dietitian note, the
-// templated chat messages and a logged meal whose menu meal is replaced have their own steps
-// after the rules.
+// views day_totals and badges, the functions day_target, streak, menus_due, weigh_in,
+// frequent_foods and frequent_meals, the shared foods, the bucket plates, meal_times as a setting
+// (D40), deleting a dietitian note, the templated chat messages and a logged meal whose menu meal
+// is replaced have their own steps after the rules.
 
 import { assert, assertEquals } from "jsr:@std/assert@1.0.19";
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.120.0";
@@ -333,6 +333,35 @@ const TABLES: Table[] = [
       goal: "Akşam tabağını çekmeden yemeğe başlama.",
     }),
     change: { goal: "Değişti." },
+  },
+  {
+    name: "water_logs",
+    owner: "user_id",
+    user: ALL,
+    row: (user_id) => ({ user_id, local_date: "2026-12-28", ml: 250 }),
+    change: { ml: 500 },
+  },
+  {
+    // Board 52: a 30-minute moderate walk, 170 kcal from rules.ts exerciseKcal at 90.9 kg.
+    name: "exercise_logs",
+    owner: "user_id",
+    user: ALL,
+    row: (user_id) => ({
+      user_id,
+      local_date: "2026-12-28",
+      kind: "walk",
+      minutes: 30,
+      intensity: "moderate",
+      kcal: 170,
+    }),
+    change: { minutes: 45, kcal: 260 },
+  },
+  {
+    name: "activity_days",
+    owner: "user_id",
+    user: ALL,
+    row: (user_id) => ({ user_id, local_date: "2026-12-28", steps: 6240, exercise_minutes: 35 }),
+    change: { steps: 7000 },
   },
 ];
 
@@ -967,6 +996,52 @@ Deno.test("row-level security and checks of the core tables", async (t) => {
         CHECK,
         () => updateB("weekly_reviews", { meals_on_plan: 29 }),
       ],
+      ["water_logs.ml 50 or more", CHECK, () => insertB("water_logs", { ml: 49 })],
+      ["water_logs.ml 2,000 or less", CHECK, () => insertB("water_logs", { ml: 2001 })],
+      [
+        "water_logs.local_date required",
+        NOT_NULL,
+        () => insertB("water_logs", { local_date: null }),
+      ],
+      [
+        "exercise_logs.kind walk, run, weights or other",
+        CHECK,
+        () => insertB("exercise_logs", { kind: "swim" }),
+      ],
+      ["exercise_logs.minutes 1 or more", CHECK, () => insertB("exercise_logs", { minutes: 0 })],
+      [
+        "exercise_logs.minutes 600 or less",
+        CHECK,
+        () => insertB("exercise_logs", { minutes: 601 }),
+      ],
+      [
+        "exercise_logs.intensity light, moderate or intense",
+        CHECK,
+        () => insertB("exercise_logs", { intensity: "extreme" }),
+      ],
+      ["exercise_logs.kcal 0 or more", CHECK, () => insertB("exercise_logs", { kcal: -1 })],
+      ["exercise_logs.kcal required", NOT_NULL, () => insertB("exercise_logs", { kcal: null })],
+      ["activity_days.local_date once per user", UNIQUE, () => insertB("activity_days")],
+      [
+        "activity_days.steps 0 or more",
+        CHECK,
+        () => insertB("activity_days", { local_date: "2026-12-29", steps: -1 }),
+      ],
+      [
+        "activity_days.exercise_minutes 0 to 1,440",
+        CHECK,
+        () => insertB("activity_days", { local_date: "2026-12-29", exercise_minutes: 1441 }),
+      ],
+      [
+        "foods.brand at most 60 characters",
+        CHECK,
+        () => insertShared({ slug: "branded", barcode: "8690000000036", brand: text(61) }),
+      ],
+      [
+        "foods.brand not empty",
+        CHECK,
+        () => insertShared({ slug: "branded", barcode: "8690000000036", brand: "" }),
+      ],
     ];
     for (const [rule, code, attempt] of REJECTS) {
       await t.step(`rejects: ${rule}`, async () => {
@@ -1244,10 +1319,157 @@ Deno.test("row-level security and checks of the core tables", async (t) => {
       assertEquals(all.data?.length, 2, "the service role sees both");
     });
 
+    // March 2027, far from the other steps' dates: the last 30 days up to 31 March are 2 to 31
+    // March. Meals per user: `items` are [name, eaten_fraction, food_id?, grams?].
+    type Logged = [
+      date: string,
+      slot: string,
+      title: string,
+      items: [string, number, string?, number?][],
+    ];
+    const logMeals = async (userId: string, meals: Logged[]) => {
+      for (const [local_date, slot, title, items] of meals) {
+        const { data, error } = await admin.from("meals")
+          .insert({
+            ...meal(userId),
+            local_date,
+            eaten_at: `${local_date}T13:00:00+03:00`,
+            slot,
+            title,
+          })
+          .select("id").single();
+        if (error) throw error;
+        await adminInsert(
+          "meal_items",
+          items.map(([name, eaten_fraction, food_id, grams], n) =>
+            item(userId, data.id, {
+              name,
+              eaten_fraction,
+              food_id: food_id ?? null,
+              grams: grams ?? 150,
+              kcal: 100 + n,
+            })
+          ),
+        );
+      }
+    };
+    const LUNCH = "Mercimek çorbası, ızgara tavuk";
+    const MARCH_31 = "2027-03-31";
+
+    await t.step(
+      "frequent_foods: the user's ten most eaten foods of the last 30 days",
+      async () => {
+        const { data: shared } = await admin.from("foods").select("id").eq("slug", SHARED.slug)
+          .single();
+        const fasulye = shared!.id as string;
+        const others = Array.from({ length: 9 }, (_, n): [string, number] => [`Yemek ${n + 1}`, 1]);
+        await logMeals(a.id, [
+          ["2027-03-01", "lunch", "Simit", [["Simit", 1], ["Simit", 1], ["Simit", 1]]], // too old
+          ["2027-03-10", "lunch", LUNCH, [["Mercimek çorbası", 1], ["Izgara tavuk", 1]]],
+          ["2027-03-12", "dinner", "Fasulye", [["Kuru fasulye", 1, fasulye]]],
+          ["2027-03-20", "lunch", LUNCH, [["Mercimek çorbası", 1], ["Izgara tavuk", 0.5]]],
+          ["2027-03-25", "dinner", "Izgara köfte", [["Izgara köfte", 1], ["Lavaş", 0], ...others]],
+          ["2027-03-28", "dinner", "Annemin", [["Annemin kuru fasulyesi", 1, fasulye]]],
+          ["2027-03-30", "lunch", LUNCH, [["Mercimek çorbası", 1, undefined, 300], [
+            "Izgara tavuk",
+            1,
+          ]]],
+        ]);
+        await logMeals(b.id, [
+          ["2027-03-29", "lunch", "Pide", [["Pide", 1]]],
+          ["2027-03-30", "lunch", "Pide", [["Pide", 1]]],
+        ]);
+        const frequent = (db: SupabaseClient, userId?: string) =>
+          db.rpc(
+            "frequent_foods",
+            userId ? { p_today: MARCH_31, p_user_id: userId } : {
+              p_today: MARCH_31,
+            },
+          );
+
+        const own = await frequent(a.db);
+        assertEquals(own.error, null);
+        const rows = own.data as Row[];
+        assertEquals(rows.length, 10, "at most ten");
+        assertEquals(rows.slice(0, 3).map((r) => [r.name, r.times, r.food_id]), [
+          ["Izgara tavuk", 3, null],
+          ["Mercimek çorbası", 3, null],
+          ["Annemin kuru fasulyesi", 2, fasulye], // one food by its id, under its latest name
+        ]);
+        assertEquals(rows[1], {
+          food_id: null,
+          name: "Mercimek çorbası",
+          portion_label: "1 şiş, yaklaşık 150 g",
+          grams: 300, // the latest portion
+          category: "protein",
+          kcal: 100,
+          protein_g: 30,
+          carbs_g: 2,
+          fat_g: 28,
+          fiber_g: 0,
+          sugar_g: 0,
+          sodium_mg: 620,
+          estimated: true,
+          times: 3,
+        });
+        const names = rows.map((r) => r.name);
+        assert(!names.includes("Simit"), "older than 30 days");
+        assert(!names.includes("Lavaş"), "left uneaten");
+        assert(!names.includes("Pide"), "B's food");
+        assertEquals((await frequent(a.db, b.id)).data, [], "A asks for B");
+        assertEquals(
+          ((await frequent(admin, b.id)).data as Row[]).map((r) => [r.name, r.times]),
+          [["Pide", 2]],
+          "the service role for B",
+        );
+      },
+    );
+
+    await t.step(
+      "frequent_meals: meals eaten twice or more in this slot, with their items",
+      async () => {
+        const frequent = (db: SupabaseClient, slot: string, userId?: string) =>
+          db.rpc("frequent_meals", {
+            p_slot: slot,
+            p_today: MARCH_31,
+            ...(userId ? { p_user_id: userId } : {}),
+          });
+        const lunch = await frequent(a.db, "lunch");
+        assertEquals(lunch.error, null);
+        const rows = lunch.data as Row[];
+        assertEquals(rows.map((r) => [r.title, r.slot, r.times, r.kcal]), [
+          [LUNCH, "lunch", 3, 201], // the latest: 100 + 101, both eaten whole
+        ]);
+        assertEquals(
+          (rows[0]!.items as Row[]).map((
+            i,
+          ) => [i.name, i.grams, i.eaten_fraction, i.advised_fraction]),
+          [["Izgara tavuk", 150, 1, undefined], ["Mercimek çorbası", 300, 1, undefined]],
+          "the latest meal's items, most calories first, without the old advice",
+        );
+        assertEquals((await frequent(a.db, "dinner")).data, [], "no dinner twice with one title");
+        assertEquals((await frequent(a.db, "lunch", b.id)).data, [], "A asks for B");
+        assertEquals(
+          ((await frequent(admin, "lunch", b.id)).data as Row[]).map((r) => r.title),
+          ["Pide"],
+        );
+      },
+    );
+
+    await t.step("frequent_foods and frequent_meals: not callable without a session", async () => {
+      const anon = createClient(env.url, env.anonKey, options);
+      const foods = await anon.rpc("frequent_foods", { p_today: MARCH_31 });
+      assertEquals(foods.error?.message, "permission denied for function frequent_foods");
+      const meals = await anon.rpc("frequent_meals", { p_slot: "lunch", p_today: MARCH_31 });
+      assertEquals(meals.error?.message, "permission denied for function frequent_meals");
+    });
+
     await t.step("weigh_ins: a later weigh-in can be deleted, the first cannot (D55)", async () => {
       // A's first weigh-in (17 December) is left from the isolation step; B's too.
       const datesOf = async (userId: string) =>
-        (await admin.from("weigh_ins").select("local_date").eq("user_id", userId).order("local_date"))
+        (await admin.from("weigh_ins").select("local_date").eq("user_id", userId).order(
+          "local_date",
+        ))
           .data!.map((r) => r.local_date);
       const later = { local_date: "2026-12-28", weight_kg: 90.9, source: "manual" };
       assertEquals((await a.db.from("weigh_ins").insert({ ...later, user_id: a.id })).error, null);
@@ -1262,7 +1484,11 @@ Deno.test("row-level security and checks of the core tables", async (t) => {
       await a.db.from("weigh_ins").delete().eq("user_id", b.id).eq("local_date", "2026-12-28");
       const anon = createClient(env.url, env.anonKey, options);
       await anon.from("weigh_ins").delete().eq("user_id", b.id).eq("local_date", "2026-12-28");
-      assertEquals(await datesOf(b.id), ["2026-12-17", "2026-12-28"], "another user's and anon's deletes do nothing");
+      assertEquals(
+        await datesOf(b.id),
+        ["2026-12-17", "2026-12-28"],
+        "another user's and anon's deletes do nothing",
+      );
       await admin.from("weigh_ins").delete().eq("user_id", b.id).eq("local_date", "2026-12-28");
     });
 

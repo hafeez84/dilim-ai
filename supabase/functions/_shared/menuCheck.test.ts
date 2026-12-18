@@ -18,7 +18,7 @@ import {
   scaleDays,
   violations,
 } from "./menuCheck.ts";
-import { dayPlan, type MealSlot, PARAMS } from "./rules.ts";
+import { dayPlan, macros, type MealSlot, PARAMS } from "./rules.ts";
 import type { WeekMenu } from "./schemas.ts";
 import { cannedMenu, STUB_WEEKS, stubFoods } from "./stub.ts";
 import { menuLines, type MenuPrompt } from "./prompts/menu.ts";
@@ -299,6 +299,79 @@ Deno.test(`a day needs at least ${MENU_RULES.minProteinPercent}% of the protein 
   const problems = violations(meals, req, FOODS);
   assert(problems.some((p) => p.includes("protein")), problems.join("\n"));
   assertEquals(violations(meals, { ...req, proteinG: PROTEIN }, FOODS), []);
+});
+
+Deno.test(`heart_kidney (D62): a day gives ${MENU_RULES.minProteinPercent}% to ${MENU_RULES.maxProteinPercentHeartKidney}% of the protein target`, () => {
+  const protein = macros(TARGET, 80, ["heart_kidney"]).protein; // D54: the lowered target
+  const kidney = (fill = FULL_WEEK) => request({ proteinG: protein, fill, heartKidney: true });
+  // The canned week A carries about 140 g a day: far above the range, and said so.
+  const { meals } = weekA();
+  const over = violations(meals, kidney(), FOODS);
+  assert(over.length > 0 && over.every((p) => p.includes("protein")), over.join("\n"));
+  assert(over[0]!.includes("too much protein"), over[0]);
+  assert(over[0]!.includes(`at most ${protein * MENU_RULES.maxProteinPercentHeartKidney / 100} g`));
+  // A day of grains, legumes and vegetables inside the range passes.
+  const fill = SLOTS.map((slot) => ({ date: WEEK[0]!, slot, kcal: PLAN[slot]! }));
+  const day: WeekMenu = {
+    days: [{
+      date: WEEK[0]!,
+      meals: [
+        {
+          slot: "breakfast",
+          title: "Simit, peynir",
+          note: "",
+          items: [
+            listed("simit", 100),
+            listed("beyaz_peynir", 30),
+            listed("domates_salatalik", 150),
+            listed("yesil_zeytin", 20),
+            listed("bal", 21),
+          ],
+        },
+        {
+          slot: "lunch",
+          title: "Mercimek, pırasa, pilav",
+          note: "",
+          items: [
+            listed("mercimek_corbasi", 250),
+            listed("zeytinyagli_pirasa", 200),
+            listed("pirinc_pilavi", 120),
+          ],
+        },
+        {
+          slot: "snack",
+          title: "Yoğurt, elma",
+          note: "",
+          items: [listed("yarim_yagli_yogurt", 200), listed("elma", 100)],
+        },
+        {
+          slot: "dinner",
+          title: "Kuru fasulye, pilav",
+          note: "",
+          items: [
+            listed("kuru_fasulye_etsiz", 250),
+            listed("pirinc_pilavi", 150),
+            listed("coban_salata", 150),
+          ],
+        },
+        {
+          slot: "evening_snack",
+          title: "Mandalina, ceviz",
+          note: "",
+          items: [listed("mandalina", 150), listed("ceviz", 6)],
+        },
+      ],
+    }],
+  };
+  const inside = normalize(day, kidney(fill), FOODS, "tr");
+  assertEquals(violations(inside, kidney(fill), FOODS), []);
+  // The same low-protein day is too little for an ordinary plan, and says which way.
+  const low = violations(inside, request({ fill }), FOODS);
+  assert(low.length === 1 && low[0]!.includes("too little protein"), low.join("\n"));
+  // Without the condition there is no upper limit: week A passes at the lowered target too.
+  assertEquals(violations(meals, request({ proteinG: protein }), FOODS), []);
+  // Scaling cannot help a day whose calories fit and whose protein is over: it stays refused.
+  assertEquals(scaleDays(meals, kidney(), FOODS), meals);
 });
 
 Deno.test("an excluded food never passes: by the list's contains, or by name outside the list", () => {

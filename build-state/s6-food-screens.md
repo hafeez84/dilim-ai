@@ -13,11 +13,11 @@ Builder notes. Simulator "iPhone 17e", user deniz-a@example.com. Pictures:
 - components/FoodParts.tsx (MacroCells, AmountRow, NoteBox)
 - scan/product.tsx (46 ok side by side), food/[id].tsx (48 ok), food/search.tsx (47, 49, 101 ok)
 
-## Now (follow-up package, accepted report of T108-T110)
-- 1 wire: scan/failed + scan/limit typeMeal -> search; scan/fix "Eksik bir şey ekle" -> search pick mode -> row added; meal/[id] save -> saved tab toast; edit "add item" -> pick -> item added
-- 2 D64: board 46 line "Kaynak: Open Food Facts" (html + build.py + --png), then product.tsx for source barcode
-- 3 D65: replace ilike search with rpc food_search when coordinator says it answers; check "corba", "ISPANAK"
-- owned now also: scan/failed.tsx, scan/limit.tsx, scan/fix.tsx, meal/[id].tsx, design/screens/BarkodSonuc.html + PNG
+## Now (follow-up package): DONE, all three points walked; final checks + report
+- 1 wired + walked: failed/limit typeMeal -> search; fix "Eksik bir şey ekle" -> search ?pick=1 -> Cacık row -> items kind -> logged; meal save -> saved tab toast; edit add -> Sebze çorbası 1,5 -> Kaydet -> item inserted, ate_as_advised false
+- 2 board 46 line drawn (build.py 0 problems, PNG rendered for board 46 only), product.tsx shows it for source barcode only (asserted not on label)
+- 3 searchFoods -> rpc food_search; own ranking/searchTerm removed; MIN_QUERY 2; "corba" + "ISPANAK" checked
+- walk meals deleted again (dinner photo meal, Adana saved meal)
 
 ## Decisions (assumptions to report)
 - quantity: half steps 0.5..10 of the food's portion; item stored scaled (grams, kcal, label "2 kase"), eaten_fraction 1

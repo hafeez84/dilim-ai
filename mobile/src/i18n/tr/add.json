@@ -6,5 +6,8 @@
   "barcode": "Barkod oku",
   "search": "Yemek ara",
   "exercise": "Egzersiz ekle",
-  "water": "Su ekle"
+  "water": "Su ekle",
+  "frequent": "Bu saatte sık yediklerin",
+  "frequentRow": "{{kcal}} kcal · tek dokunuşla ekle",
+  "frequentAdd": "{{title}} ekle"
 }

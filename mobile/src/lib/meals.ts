@@ -107,3 +107,14 @@ export async function saveFavourite(meal: Meal, userId: string): Promise<void> {
     .insert({ user_id: userId, name, items, kcal: Math.round(eaten(meal.items, 'kcal')) });
   if (error) throw error;
 }
+
+/** Board 116's "Eksik bir şey ekle": rows for foods picked in the search (foodList.ts `addedRow`)
+ * join the meal. Eating something the advice did not plan is not eating as advised. */
+export async function addItems(meal: Meal, userId: string, rows: readonly object[]): Promise<void> {
+  if (rows.length === 0) return;
+  const { error } = await supabase.from('meal_items').insert(rows.map((row) => ({ ...row, user_id: userId, meal_id: meal.id })));
+  if (error) throw error;
+  if (meal.ate_as_advised === null) return;
+  const updated = await supabase.from('meals').update({ ate_as_advised: false }).eq('id', meal.id);
+  if (updated.error) throw updated.error;
+}
