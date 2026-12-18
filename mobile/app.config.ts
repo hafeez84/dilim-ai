@@ -71,6 +71,18 @@ export default (): ExpoConfig => withAppleSignInFlag({
     'expo-notifications',
     // Voice logging on the phone's own recogniser (D58): microphone and speech texts above.
     'expo-speech-recognition',
+    // The city is picked from one reading while the app is in use (D72): no background or
+    // "always" location, no motion, no precise-location prompt, approximate by default.
+    ['expo-location', {
+      locationWhenInUsePermission: tr.ios.NSLocationWhenInUseUsageDescription,
+      locationAlwaysAndWhenInUsePermission: false,
+      locationAlwaysPermission: false,
+      motionUsagePermission: false,
+      locationFullAccuracyPermission: false,
+      isIosReducedAccuracyByDefault: true,
+      isIosBackgroundLocationEnabled: false,
+      isAndroidBackgroundLocationEnabled: false,
+    }],
   ],
   experiments: { typedRoutes: true },
 });
