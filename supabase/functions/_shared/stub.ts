@@ -1,7 +1,8 @@
 // Canned model replies (decisions.md D29, D37, D48): with AI_STUB=1 and no ANTHROPIC_API_KEY, the
-// plate, chat, review and menu routes answer from the cases below (plate and chat chosen by the request header
-// x-stub-case), so the plate flow, the chat and the notes can be walked on the simulator without a
-// key and without spending money (D7). The client is the real SDK with a `fetch` that answers like the API (a stream of events
+// plate, text, label, chat, review and menu routes answer from the cases below (plate, text, label
+// and chat chosen by the request header x-stub-case), so the plate flow, the chat and the notes
+// can be walked on the simulator without a key and without spending money (D7). The barcode
+// lookup answers from canned products the same way (D59), so no stub run reaches the internet. The client is the real SDK with a `fetch` that answers like the API (a stream of events
 // when the request streams), so claude.ts runs exactly as in production and writes its ai_calls
 // row, with the model name "stub". Tests build their own replies with fakeClient. With a key
 // present AI_STUB is ignored.
@@ -10,7 +11,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import type { Client } from "./claude.ts";
 import { type MenuPrompt, promptOf } from "./prompts/menu.ts";
 import { dayPlan, daysBetween, mondayOf } from "./rules.ts";
-import type { PlateAnalysis, WeekMenu, WeekReview } from "./schemas.ts";
+import type { LabelReading, PlateAnalysis, TextAnalysis, WeekMenu, WeekReview } from "./schemas.ts";
 
 /** The parts of a request body a fake model looks at. */
 export interface Sent {
@@ -267,6 +268,92 @@ const CHAT_CASES: Record<string, (sent: Sent) => Reply | string> = {
   refuse: () => ({ content: [], stop_reason: "refusal" }),
 };
 
+/** Board 51's sentence, "Öğlen bir kase mercimek çorbası ve yarım ekmek yedim": two foods of the
+ * list (yarım ekmek is the list's half loaf) and lunch, which the words name. The server takes
+ * the list's values. */
+export const TEXT_VOICE: TextAnalysis = {
+  items: [
+    {
+      name: "Mercimek çorbası",
+      food_id: "mercimek_corbasi",
+      portion_label: "1 kase, yaklaşık 250 g",
+      grams: 250,
+      category: "mixed",
+      kcal: 150,
+      protein_g: 8,
+      carbs_g: 23,
+      fat_g: 3.5,
+      fiber_g: 4,
+      sugar_g: 1.5,
+      sodium_mg: 500,
+      confidence: 0.9,
+    },
+    {
+      name: "Yarım ekmek",
+      food_id: "yarim_ekmek",
+      portion_label: "yarım ekmek, yaklaşık 125 g",
+      grams: 125,
+      category: "bread",
+      kcal: 330,
+      protein_g: 11,
+      carbs_g: 62,
+      fat_g: 4,
+      fiber_g: 3.5,
+      sugar_g: 7,
+      sodium_mg: 610,
+      confidence: 0.8,
+    },
+  ],
+  slot: "lunch",
+};
+
+/** Board 101's search, "kumru": a dish the list does not have, the model's estimate. */
+export const TEXT_KUMRU: TextAnalysis = {
+  items: [{
+    name: "Kumru",
+    food_id: null,
+    portion_label: "1 adet, yaklaşık 230 g",
+    grams: 230,
+    category: "grain",
+    kcal: 580,
+    protein_g: 26,
+    carbs_g: 55,
+    fat_g: 28,
+    fiber_g: 3,
+    sugar_g: 5,
+    sodium_mg: 1450,
+    confidence: 0.6,
+  }],
+  slot: null,
+};
+
+/** A wafer's label: per 100 g, a 50 g package. */
+export const LABEL_GOFRET: LabelReading = {
+  quality: "ok",
+  name: "Fındıklı gofret",
+  category: "sweet",
+  per_g: 100,
+  package_g: 50,
+  kcal: 540,
+  protein_g: 7,
+  carbs_g: 58,
+  sugar_g: 35,
+  fat_g: 31,
+  fiber_g: 2.5,
+  salt_g: 0.3,
+};
+
+/** The cases of the text and label kinds by x-stub-case; the first of each is the default. */
+const TEXT_CASES: Record<string, TextAnalysis> = {
+  voice: TEXT_VOICE,
+  kumru: TEXT_KUMRU,
+  not_food: { items: [], slot: null },
+};
+const LABEL_CASES: Record<string, LabelReading> = {
+  label: LABEL_GOFRET,
+  no_label: { ...LABEL_GOFRET, quality: "no_label", name: "", package_g: null },
+};
+
 /** True when the stub answers instead of the real model. */
 function stubbing(): boolean {
   return Deno.env.get("AI_STUB") === "1" && !Deno.env.get("ANTHROPIC_API_KEY");
@@ -279,10 +366,61 @@ export function stubCase(req: Request): string | null {
   return name in CASES ? name : "reference";
 }
 
-/** The plate stub client for this request, or undefined for the real one. */
-export function stubFor(req: Request): Client | undefined {
-  const name = stubCase(req);
-  return name === null ? undefined : fakeClient(CASES[name]!);
+/** The stub client of a meal-advice kind for this request (plate: reference, dark, question;
+ * text: voice, kumru, not_food; label: label, no_label; an unknown case is the kind's first), or
+ * undefined for the real one. */
+export function stubFor(
+  req: Request,
+  route: "plate" | "text" | "label" = "plate",
+): Client | undefined {
+  if (route === "plate") {
+    const name = stubCase(req);
+    return name === null ? undefined : fakeClient(CASES[name]!);
+  }
+  if (!stubbing()) return undefined;
+  const cases: Record<string, unknown> = route === "text" ? TEXT_CASES : LABEL_CASES;
+  const answer = cases[req.headers.get("x-stub-case") ?? ""] ?? Object.values(cases)[0];
+  return fakeClient(() => answer);
+}
+
+// The barcode lookup (D59) ---------------------------------------------------------------------
+
+/** The codes of the canned products: a Turkish product Open Food Facts knows (the ayran of board
+ * 46) and one nobody knows. Not real products' codes, with valid EAN-13 check digits. */
+export const STUB_BARCODES = { known: "8690000000012", unknown: "8690000000029" } as const;
+
+/** Board 46: ayran, 300 ml, 112 kcal, protein 5 g, carbohydrate 8 g, fat 7 g. */
+const STUB_PRODUCTS: Record<string, unknown> = {
+  [STUB_BARCODES.known]: {
+    product_name: "Ayran",
+    brands: "[MARKA]",
+    quantity: "300 ml şişe",
+    product_quantity: 300,
+    categories_tags: ["en:dairies", "en:fermented-milk-products", "en:beverages", "en:ayran"],
+    nutriments: {
+      "energy-kcal_100g": 37.33,
+      proteins_100g: 1.67,
+      carbohydrates_100g: 2.67,
+      sugars_100g: 2.67,
+      fat_100g: 2.33,
+      salt_100g: 0.25,
+    },
+  },
+};
+
+/** A fetch that answers Open Food Facts product requests from STUB_PRODUCTS, as its API v2 does
+ * (404 with status 0 for a code it does not know), or undefined when the real one is used. */
+export function productStubFetch(): typeof fetch | undefined {
+  if (!stubbing()) return undefined;
+  return (input) => {
+    const code = /\/product\/(\d+)\.json/.exec(String(input))?.[1] ?? "";
+    const product = STUB_PRODUCTS[code];
+    return Promise.resolve(
+      product
+        ? Response.json({ code, product, status: 1, status_verbose: "product found" })
+        : Response.json({ code, status: 0, status_verbose: "product not found" }, { status: 404 }),
+    );
+  };
 }
 
 /** The review's canned reply: board 26's dinner pattern and the action taken for it. */

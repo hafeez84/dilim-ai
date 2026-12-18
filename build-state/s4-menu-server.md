@@ -20,6 +20,17 @@
 - Stub (D48) gives a ready menu for exclusions: none, seafood, nuts, seafood+nuts (any weekday,
   any partly eaten day, also a 1,850 kcal plan); gluten, lactose or meat_poultry: failed, expected
 
+## Follow-up (D62 and exports for the menus evaluation set)
+- menuCheck: MENU_RULES.maxProteinPercentHeartKidney = 130 beside minProteinPercent 90;
+  MenuRequest.heartKidney; dayGoal exported, returns maxProtein (null without the condition);
+  violations say the direction ("too much/too little protein", "too many/too few kcal")
+- prompt: `protein_max_g` in <menu_request> only for heart_kidney; task text explains the range
+- handler: User gets health_conditions; forUser() builds the user's part of every request;
+  exported weekPlan, mainsOf, promptFor, settle (step first|retry|scaled|failed, problems),
+  types Clock, User, MealRow; compose = promptFor + settle
+- scaling does not touch a day whose calories fit and whose protein is over: such a menu fails
+- tests first (seen failing): menuCheck D62 test; menu.test heart_kidney step; settle step
+
 ## Decisions (details in the report)
 - main dish = item with most protein; repetition and 70% over PARAMS.mainMeals
 - whole-day checks vs plan target (+-5% of target), protein >= 90%; eatenDays for days partly eaten outside the menu

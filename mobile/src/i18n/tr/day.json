@@ -1,0 +1,48 @@
+{
+  "open": "Günün detayını aç",
+  "back": "Geri",
+  "title": "Günün detayı",
+  "score": "Sağlık puanı",
+  "outOf": "/ 10",
+  "scoreLabel": "Sağlık puanı 10 üzerinden {{score}}",
+  "praise": {
+    "protein": "Protein dengen iyi.",
+    "fibre": "Lif dengen iyi.",
+    "vegFruit": "Sebze ve meyve dengen iyi.",
+    "sugar": "Şekerin sınırın altında.",
+    "sodium": "Sodyumun sınırın altında."
+  },
+  "suggest": {
+    "protein": "Akşam protein eklersen puanın yükselir.",
+    "fibre": "Akşam baklagil ya da tam tahıl eklersen puanın yükselir.",
+    "vegFruit": "Akşam sebze eklersen puanın yükselir.",
+    "sugar": "Yarın şekerli yiyecekleri azaltırsan puanın yükselir.",
+    "sodium": "Yarın tuzlu yiyecekleri azaltırsan puanın yükselir."
+  },
+  "suggestTomorrow": {
+    "protein": "Yarın her öğüne protein eklersen puanın yükselir.",
+    "fibre": "Yarın baklagil ya da tam tahıl eklersen puanın yükselir.",
+    "vegFruit": "Yarın sebze ve meyve eklersen puanın yükselir."
+  },
+  "fibre": "Lif",
+  "sugar": "Şeker",
+  "sodium": "Sodyum",
+  "grams": "{{value}} g",
+  "mg": "{{value}} mg",
+  "fibreGoal": "hedef {{value}} g",
+  "sugarLimit": "sınır {{value}} g",
+  "sodiumLimit": "sınır {{value}} mg",
+  "water": "Su",
+  "waterLine": "{{count}} / {{goal}} bardak · {{ml}} ml",
+  "addWater": "Su ekle",
+  "movement": "Hareket",
+  "steps": "{{value}} adım",
+  "noMovement": "Henüz hareket yok",
+  "exercise": {
+    "walk": "{{count}} dk yürüyüş",
+    "run": "{{count}} dk koşu",
+    "weights": "{{count}} dk ağırlık",
+    "other": "{{count}} dk egzersiz"
+  },
+  "addExercise": "Egzersiz ekle"
+}

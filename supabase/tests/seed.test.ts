@@ -47,8 +47,9 @@ const COLUMNS = Object.keys(CSV_FOODS[0]!);
 const bySlug = (a: Row, b: Row) => String(a.slug).localeCompare(String(b.slug));
 
 async function sharedFoods(): Promise<Row[]> {
+  // The seeded list: shared rows with a slug (barcode products are shared rows without one).
   const { data, error } = await admin.from("foods").select(`id, ${COLUMNS.join(", ")}`)
-    .is("owner_id", null);
+    .is("owner_id", null).not("slug", "is", null);
   if (error) throw error;
   return (data as unknown as Row[]).sort(bySlug);
 }

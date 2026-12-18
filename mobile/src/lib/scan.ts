@@ -66,10 +66,19 @@ export type MealAdviceResponse = Advice | { questions: Question[] };
 /** The item as it goes back with kind `items`: the response item without the advice. */
 export type SentItem = Omit<AdviceItem, 'advised_fraction'>;
 
+type Photo = { media_type: 'image/jpeg'; data: string };
+
+/** contracts/api.md: exactly one of `image`, `text`, `items`. `text` is a typed or spoken sentence
+ * (never answered with questions); `label` a photo of a nutrition label (one item, no advice). */
 export type MealAdviceRequest = { slot: string | null; local_time: string } & (
-  | { kind: 'plate'; image: { media_type: 'image/jpeg'; data: string }; answers?: Record<string, string> }
+  | { kind: 'plate'; image: Photo; answers?: Record<string, string> }
+  | { kind: 'label'; image: Photo }
+  | { kind: 'text'; text: string }
   | { kind: 'items'; items: SentItem[]; note?: string }
 );
+
+/** data-model.md, `meal_source`. */
+export type MealSource = 'photo' | 'menu' | 'barcode' | 'label' | 'search' | 'manual' | 'voice';
 
 export const isAdvice = (r: MealAdviceResponse): r is Advice => !('questions' in r);
 
@@ -114,12 +123,12 @@ export function correctedItem(item: AdviceItem, name: string, amount: number, am
 export type EatenAs = 'advised' | 'all';
 
 /** The meals row of a confirmed advice, without user, date and time. */
-export function mealRecord(advice: Advice, eaten: EatenAs) {
+export function mealRecord(advice: Advice, eaten: EatenAs, source: MealSource = 'photo') {
   const fractions = eatenFractions(advice, eaten);
   const names = advice.items.filter((_, i) => fractions[i]! > 0).map((item) => item.name);
   return {
     slot: advice.slot,
-    source: 'photo' as const,
+    source,
     // Today lists a meal by what was eaten ("Menemen, peynir, ekmek", board 21).
     title: (names.length > 0 ? names : advice.items.map((item) => item.name)).join(', ').slice(0, 80) || advice.title,
     budget_kcal: advice.budget_kcal,

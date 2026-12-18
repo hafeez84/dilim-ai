@@ -56,6 +56,8 @@ assert split(2050, [("iftar", 44), ("ara", 17), ("sahur", 39)], 50) == {"iftar":
 assert round(23 / 28 * 100) == 82
 assert round(550 * 30 / 7700, 1) == 2.1 and round_to(550 * 30 / 7700 / 2, 0.1) == 1.1    # boards 109 to 115, result guarantee
 assert (date(2026, 12, 28) - date(2026, 12, 17)).days + 1 == 12 and 30 - 12 == 18 and 45 - 30 == 15 and 92.0 - 90.9 >= 1.1 - 1e-9
+def water_goal(high_c): return 2000 + (500 if high_c is not None and high_c >= 30 else 0)        # boards 53, 54: story day 2°C
+assert (water_goal(2), water_goal(30), water_goal(2) // 250, 1250 // 250, 1250 + 250) == (2000, 2500, 8, 5, 1500)
 # boards added with the specification
 gain = tdee("female", date(2000, 5, 5), 165, 580, "0-2", start); assert gain == 1800, gain                      # board 87
 assert [(gain + s, days_for(60, s), start + timedelta(days_for(60, s))) for s in (550, 275)] == [(2350, 84, date(2027, 3, 11)), (2075, 168, date(2027, 6, 3))]

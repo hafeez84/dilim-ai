@@ -1,0 +1,58 @@
+{
+  "back": "Geri",
+  "kcal": "kcal",
+  "grams": "{{value}} g",
+  "protein": "Protein",
+  "carbs": "Karbonhidrat",
+  "fat": "Yağ",
+  "amount": "Miktar",
+  "less": "Azalt",
+  "more": "Artır",
+  "add": "Öğüne ekle",
+  "onePortion": "1 porsiyon",
+  "error": "Kaydedilmedi. İnternetini kontrol edip tekrar dene.",
+  "search": {
+    "title": "Yemek ekle",
+    "all": "Tümü",
+    "mine": "Yemeklerim",
+    "meals": "Öğünlerim",
+    "saved": "Kayıtlı",
+    "label": "Ne yedin?",
+    "placeholder": "Ne yedin? Örn. 2 dilim su böreği",
+    "frequent": "Sık yenenler",
+    "row": "{{portion}} · {{kcal}} kcal",
+    "mealRow": "Öğün, {{count}} parça · {{kcal}} kcal",
+    "addRow": "{{name}} ekle",
+    "savedHint": "Sık yediğin bir öğünü kaydetmek için öğün detayında “Öğünlerime kaydet”e dokun.",
+    "mineHint": "Elle eklerken “Yemeklerime kaydet”i açtığın yemekler burada durur.",
+    "manual": "Elle ekle",
+    "voice": "Sesle söyle",
+    "notFound": "“{{query}}” listemde yok",
+    "notFoundText": "Adından yola çıkarak kalorisini tahmin edebilirim. Miktarını sonra sen düzeltirsin, ben de bir dahaki sefere hatırlarım.",
+    "estimate": "Kalorisini tahmin et",
+    "estimateFailed": "Şu an tahmin edemedim. Biraz sonra tekrar dene ya da elle ekle."
+  },
+  "detail": {
+    "image": "{{name}} çizimi",
+    "portion": "{{portion}}, yaklaşık {{amount}}",
+    "estimated": "Tahmini değer",
+    "slot": "Öğün",
+    "slots": {
+      "breakfast": "Kahvaltı",
+      "lunch": "Öğle",
+      "snack": "Ara öğün",
+      "dinner": "Akşam",
+      "evening_snack": "Gece"
+    },
+    "start": "{{slot}} için iyi bir başlangıç. Bu öğüne {{kcal}} kcal daha sığar.",
+    "fits": "{{slot}} bütçene uyuyor. Bu öğüne {{kcal}} kcal daha sığar.",
+    "over": "{{slot}} bütçen {{budget}} kcal. Bu miktar onu {{kcal}} kcal aşıyor."
+  },
+  "product": {
+    "title": "Paketli ürün",
+    "left": "Bugün {{kcal}} kcal hakkın var.",
+    "drink": "Rahatça içebilirsin.",
+    "eat": "Rahatça yiyebilirsin.",
+    "over": "Bu miktar hakkını {{kcal}} kcal aşıyor."
+  }
+}
