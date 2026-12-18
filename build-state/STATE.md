@@ -6,7 +6,7 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 `specs/001-ai-dietitian-app/tasks.md`. Unfinished files are on the branch `wip/snapshot`
 (`scripts/snapshot.sh`); each running builder keeps its own notes in `build-state/<package>.md`.
 
-**Updated**: 18 December 2026, story 10 finished and committed except the official prayer times (T144, the owner's).
+**Updated**: 18 December 2026, the database of story 12 committed; the session's work is paused at the owner's line (60% of the five-hour session).
 
 ## Done and committed (main)
 
@@ -36,29 +36,33 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 | Story 9: `weather_cache`, `ramadan_times` (empty), the 81 provinces, `weather-refresh` behind a provider interface with a stub (D72), the weather in the dietitian's context with a six-hour age limit (D74); the four season layers, Today's theme, weather line and first sentence, the theme screen with a one-time location reading | T138 to T143 | gate after a clean reset (339 database steps); boards 21, 28 to 31, 76 and 123 compared with the app by the architect; the walk with real taps; 50 of the 81 coordinates cross-checked by the architect, none against an official source |
 | Story 10, Ramadan mode: the fasting day in `rules.ts` (D78, D79), `meal-advice`, the menu with a Ramadan week, the dietitian's messages, logged days and weekly statistics on fasting days (D80), dates at iftar; the app's screen 61 with the doctor-first popup (board 124), Today, the menu tab, every way to log, and reminders moved to sahur and iftar. Also a fix for a first menu asked for in the afternoon (a story 4 defect). Three small parts were written by a free model (opencode) from exact briefs and reviewed line by line | T145 to T147 (T144 open) | gate after a clean reset; boards 61 and 124 compared with the app by the architect; the walk with real taps on a test week; **the official times are not loaded**: Diyanet's site refused automated reading |
 | Launch gates written; access-rule coverage and secrets checked; the sample menu's evening snack (D75) | T162, T167 | by the architect (documents and checks); the fixture change by a free model, reviewed and tested |
+| Story 12, database: groups, members, posts, comments, likes, reports, blocks with their access rules, the views the screens read, `join_group`, the export extended, a fixture option `groups` (D81) | T151 | gate after a clean reset (375 database steps); the migration read line by line by the architect; every rule's test seen failing when the rule is weakened (builder) |
 
 ## In progress
 
-One package is running, started 18 December 2026 at 14:50 with the session at 45% (it is the
-last one of this session: at 60% nothing more is started):
-
-| Package | Who | Notes file | State |
-|---|---|---|---|
-| Story 12, the database of groups (T151): `0010_community.sql`, its isolation steps, a fixture option | Opus | `build-state/s12-database.md` | Running. It is the only builder, so it may reset the database. When it reports: review the SQL line by line (it is access-rule code), run `bash scripts/check.sh --db` and the weather refresh, commit |
-
-The gate (`bash scripts/check.sh --db`) passed on 18 December 2026 after a clean reset, with
-story 10 in. The rule in force is D76: Fable orchestrates, easy code goes to
-opencode's free models (`scripts/free-builder.sh <package>` with an exact brief in
-`build-state/<package>.brief.md`; it worked three times on 18 December), harder code to Opus
-builders; pause when the five-hour session reaches 60%, full stop when the week reaches 80%
-(`python3 scripts/usage.py`).
+Nothing is running. The gate (`bash scripts/check.sh --db`) passed on 18 December 2026 after a
+clean reset, with story 12's database in. **Work is paused by the owner's rule (D76): the
+five-hour session reached its 60% line.** The week stood at about 61%; everything stops at 80%
+(`python3 scripts/usage.py`). The build's servers, database and simulators are still up; the
+demo copy (stories 1 to 10) runs beside them.
 
 ## Next
 
-Started and not finished: `store/listing.md` is a first draft of the store texts in three languages with the privacy answers, age rating and review notes (T165 stays open: screenshots and the open points). An evaluation package waits for an Opus builder: Ramadan in the evaluation user (`evals/user.ts`), the four Ramadan menu profiles made runnable, and the two safety cases in `build-state/s10-server.md`.
-
-Story 11 (health data: T148 to T150, a native module and a rebuild), story 12 (groups: T151 to T155; the migration and its access rules are hard code, for an Opus builder), story 13 (widget and invitations: T156 to T158), then the polish phase (T159 accessibility, T160 placeholders, T164 translations, T165 store listings). Waiting for the owner: T144 (the official prayer times), T127 (the store accounts), T161 and T163 (the Anthropic key), T166 (real phones). Open points for later packages are listed at
-the end of `decisions.md`; the gates before the stores are in `specs/001-ai-dietitian-app/checklists/launch.md`.
+In this order when the next session starts (the rule of D76: Fable orchestrates, easy and exactly
+specified code to `scripts/free-builder.sh`, hard code to Opus builders, few at a time):
+1. Story 12's follow-up in the database (Opus): a report keeps a copy of the reported text and its
+   author and outlives the content; say whether `blocked_between` can stop telling a blocked
+   person about the block. Then the group screens T152 to T155 (Opus, simulator; the shapes are in
+   `build-state/s12-shapes.md`; board 68's photo inside a post is not built: correct the board).
+2. The evaluation package for Ramadan (Opus): Ramadan in `evals/user.ts`, the four Ramadan menu
+   profiles made runnable, the two safety cases in `build-state/s10-server.md`.
+3. Story 11 (health data, T148 to T150: a native module and a rebuild) and story 13 (widget and
+   invitations, T156 to T158).
+4. Polish: T159 accessibility, T160 placeholders, T164 translations, T165 (the store texts are
+   drafted in `store/listing.md`; screenshots and open points remain).
+Waiting for the owner: T144 (the official prayer times), T127 (the store accounts), T161 and T163
+(the Anthropic key), T166 (real phones). The gates before the stores are in
+`specs/001-ai-dietitian-app/checklists/launch.md`; open points are at the end of `decisions.md`.
 
 ## What is running on this machine
 

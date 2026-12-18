@@ -10,7 +10,8 @@
 // day 30 today, in one of its states (boards 112 to 115). On request (`weather`) the city
 // İstanbul with 2° and snow in weather_cache (board 21). On request (`ramadan`) Ramadan mode on a
 // day inside Ramadan 2027 (D78): the city İstanbul, test rows of ramadan_times for that week, and
-// a sahur logged on RAMADAN_DATE. Written into the local stack with the
+// a sahur logged on RAMADAN_DATE. On request (`groups`) the group of boards 67, 68 and 82 with
+// its other members, posts, comments and likes. Written into the local stack with the
 // service role; every plan number and meal budget comes from rules.ts, every menu item's
 // nutrition from the food list.
 //
@@ -942,6 +943,108 @@ export const RAMADAN_SAHUR: Meal = meal(
   item("Hurma", "3 adet", 28, "fruit", 80, 0.7, 21, 0.1, 2, 18, 1),
 );
 
+/** The `groups` option: board 67's public group "Haftada yarım kilo", which Deniz has joined
+ * ("Üyesin"), with board 68's two posts, board 82's three comments on Elif's post and its 12
+ * likes, Deniz's among them ("Beğen · 12" is drawn in the liked colour). The other members are
+ * fixture users of their own (GROUP_MEMBERS, at groupMemberEmail), each with the reference profile
+ * under their name; the nine after Selin only like the post. Times follow the real clock, as
+ * "2 saat önce" and "Dün" read. Posts are text: board 68's picture has no column (data-model.md). */
+export const GROUP = "Haftada yarım kilo";
+export const GROUP_MEMBERS = [
+  "Elif",
+  "Murat",
+  "Selin",
+  "Ayşe",
+  "Burak",
+  "Can",
+  "Derya",
+  "Ece",
+  "Emre",
+  "Kerem",
+  "Mert",
+  "Zeynep",
+] as const;
+type GroupMember = typeof GROUP_MEMBERS[number];
+export const GROUP_POSTS: readonly { author: GroupMember; minutesAgo: number; body: string }[] = [
+  {
+    author: "Elif",
+    minutesAgo: 120,
+    body: "Bu sabah menemeni az yağla yaptım, 280 kcal çıktı. Diyetisyen tamamını ye dedi.",
+  },
+  {
+    author: "Murat",
+    minutesAgo: 26 * 60,
+    body: "Üçüncü haftam bitti, 1,6 kg verdim. Dışarıda yerken pilavı yarım istemek işe yarıyor.",
+  },
+];
+/** On Elif's post. */
+export const GROUP_COMMENTS: readonly { author: GroupMember; minutesAgo: number; body: string }[] =
+  [
+    { author: "Murat", minutesAgo: 60, body: "Az yağla nasıl yaptın, tarifi var mı?" },
+    {
+      author: "Elif",
+      minutesAgo: 50,
+      body: "Zeytinyağını bir tatlı kaşığına indirdim, biberi artırdım.",
+    },
+    { author: "Selin", minutesAgo: 20, body: "Yarın sabah deniyorum." },
+  ];
+
+/** The address of GROUP_MEMBERS[n] for the reference user at `email`: deniz+g1@example.com for
+ * Elif. */
+export function groupMemberEmail(email: string, n: number): string {
+  const [local, domain] = email.split("@");
+  return `${local}+g${n + 1}@${domain}`;
+}
+
+async function insertGroup(userId: string, email: string) {
+  const group = await admin.from("groups").select("id").eq("name", GROUP)
+    .eq("is_private", false).single();
+  if (group.error) throw group.error;
+  const ids = new Map<string, string>();
+  for (const [n, name] of GROUP_MEMBERS.entries()) {
+    const memberEmail = groupMemberEmail(email, n);
+    await removeUser(memberEmail);
+    const created = await admin.auth.admin.createUser({ email: memberEmail, email_confirm: true });
+    if (created.error) throw created.error;
+    ids.set(name, created.data.user.id);
+    await insert("profiles", {
+      id: created.data.user.id,
+      ...REFERENCE.profile,
+      display_name: name,
+    });
+  }
+  await insert(
+    "group_members",
+    [userId, ...ids.values()].map((user_id) => ({ group_id: group.data.id, user_id })),
+  );
+  const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
+  const posts: string[] = [];
+  for (const p of GROUP_POSTS) {
+    const { data, error } = await admin.from("posts").insert({
+      group_id: group.data.id,
+      user_id: ids.get(p.author),
+      body: p.body,
+      created_at: ago(p.minutesAgo),
+    }).select("id").single();
+    if (error) throw error;
+    posts.push(data.id);
+  }
+  await insert(
+    "comments",
+    GROUP_COMMENTS.map((c) => ({
+      post_id: posts[0],
+      user_id: ids.get(c.author),
+      body: c.body,
+      created_at: ago(c.minutesAgo),
+    })),
+  );
+  const likers = [
+    userId,
+    ...GROUP_MEMBERS.filter((name) => name !== "Elif").map((name) => ids.get(name)),
+  ];
+  await insert("post_likes", likers.map((user_id) => ({ post_id: posts[0], user_id })));
+}
+
 export interface ReferenceOptions {
   /** The three meals, the water, the walk and the steps of the story day (default true); false for
    * a user who has logged nothing yet. */
@@ -975,6 +1078,12 @@ export interface ReferenceOptions {
    * İstanbul's rows of that week for every user of the stack until a db reset), and RAMADAN_SAHUR
    * on RAMADAN_DATE. */
   ramadan?: boolean;
+  /** The group of boards 67, 68 and 82 (default false): Deniz a member of GROUP, with the other
+   * members, GROUP_POSTS, GROUP_COMMENTS and 12 likes on Elif's post. The group is one of the
+   * migration's public groups, shared by every user of the stack; the other members are replaced
+   * on every run for the same e-mail address and must be removed with the user (removeUser of each
+   * groupMemberEmail). */
+  groups?: boolean;
 }
 
 export type SubscriptionState = "none" | "trial" | "active" | "cancelled" | "expired" | "grace";
@@ -1058,6 +1167,7 @@ export async function createReference(
     subscription = guarantee ? "active" : "trial",
     weather = false,
     ramadan = false,
+    groups = false,
   }: ReferenceOptions = {},
 ): Promise<string> {
   if (review && !history) throw new Error("the review option needs the history option");
@@ -1153,6 +1263,7 @@ export async function createReference(
   }
   if (menu) await insertMenu(id, plan.target_kcal);
   if (ramadan) await insertDay(id, RAMADAN_DATE, [RAMADAN_SAHUR], plan.target_kcal, true);
+  if (groups) await insertGroup(id, email);
   return id;
 }
 
@@ -1178,7 +1289,7 @@ export async function signIn(email: string): Promise<string> {
 // From the command line, with options as `--name=value` (or `--name` for true):
 //   deno run -A supabase/tests/fixtures/reference.ts --email=deniz-a@example.com \
 //     --subscription=grace --guarantee=claimable --history --review --menu --storyDay=false \
-//     --weather --ramadan
+//     --weather --ramadan --groups
 if (import.meta.main) {
   const args = Object.fromEntries(Deno.args.map((arg) => {
     const [name = "", value = "true"] = arg.replace(/^--/, "").split("=");

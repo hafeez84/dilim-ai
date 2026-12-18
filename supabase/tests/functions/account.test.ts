@@ -50,8 +50,14 @@ function throwIf(error: unknown) {
 }
 
 /** The owner column of each table in the export (export_user: profiles by id). */
-const ownerOf = (table: string) =>
-  table === "profiles" ? "id" : table === "foods" ? "owner_id" : "user_id";
+const OWNERS: Record<string, string> = {
+  profiles: "id",
+  foods: "owner_id",
+  groups: "owner_id",
+  reports: "reporter_id",
+  blocks: "blocker_id",
+};
+const ownerOf = (table: string) => OWNERS[table] ?? "user_id";
 
 Deno.test("account", async (t) => {
   const emails = [0, 1].map((n) => `account-${n}-${crypto.randomUUID()}@example.com`) as [
