@@ -4,6 +4,7 @@ import { createContext, use, useEffect, useState, type ReactNode } from 'react';
 
 import { appLanguage } from './format';
 import { changeLanguage } from './i18n';
+import { sessionIsGone } from './sessionGone';
 import { supabase } from './supabase';
 
 type SessionState = {
@@ -67,6 +68,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       .maybeSingle()
       .overrideTypes<{ timezone: string; language: string } | null, { merge: false }>()
       .then(async ({ data, error }) => {
+        // No profile: the session may belong to a user who no longer exists (deleted on another
+        // phone, database reset); the access token is still valid, so only the server knows.
+        // Ending it locally returns the app to the welcome screen (SIGNED_OUT above).
+        if (!error && !data && sessionIsGone((await supabase.auth.getUser()).error)) {
+          await supabase.auth.signOut({ scope: 'local' });
+          return;
+        }
         const timeZone = data ? await followPhone(userId, data.timezone, getCalendars()[0]?.timeZone) : null;
         if (data) await changeLanguage(appLanguage(data.language, getLocales()[0]?.languageCode));
         if (!current) return;
