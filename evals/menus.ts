@@ -7,8 +7,8 @@
 // whether every excluded food stayed out.
 //
 // Two layers: the canned weeks of stub.ts through the same checks (free, for every profile they can
-// serve: their dishes avoid only seafood and nuts), and the model. The Ramadan profiles are listed
-// and not run: the function builds only the normal day plan until story 10.
+// serve: their dishes avoid only seafood and nuts), and the model. Four profiles are in Ramadan
+// mode: their week is the fasting day plan of sahur, iftar and the evening snack (D78).
 //
 // The request and the steps are the function's own (menu/handler.ts weekPlan, mainsOf, promptFor,
 // settle); only what it reads from the database comes from the profile's data here.
@@ -39,9 +39,11 @@ import {
   addDays,
   dayPlan,
   type DaySlot,
+  type MealSlot,
   minutesOf,
   mondayOf,
   PARAMS,
+  RAMADAN_DAY,
   roundTo,
 } from "../supabase/functions/_shared/rules.ts";
 import { WeekMenu } from "../supabase/functions/_shared/schemas.ts";
@@ -91,7 +93,7 @@ const MenusFile = z.strictObject({
     kind: z.enum(["week", "change"]).default("week"),
     // preference notes with an effect on menus; their menu_avoid make the avoid list
     menu_notes: z.array(Note).default([]),
-    // Ramadan mode: listed, not run until story 10
+    // Ramadan mode (D78): the week is a fasting week of sahur, iftar and the evening snack
     ramadan: z.boolean().default(false),
   })).min(1),
 });
@@ -104,9 +106,9 @@ export interface MenuProfile {
   ramadan: boolean;
   /** Its exclusions are within what the canned weeks avoid. */
   servable: boolean;
-  /** The request the menu function would build; null for a Ramadan profile. */
-  req: MenuRequest | null;
-  prompt: MenuPrompt | null;
+  /** The request the menu function would build. */
+  req: MenuRequest;
+  prompt: MenuPrompt;
 }
 
 const DAY: readonly DaySlot[] = ["breakfast", "lunch", "snack", "dinner", "evening_snack"];
@@ -130,6 +132,9 @@ function readsOf(user: User) {
     timezone: "Europe/Istanbul",
     target_kcal: user.plan.kcal,
     protein_g: user.context.plan.protein_g,
+    ramadan_mode: user.data.ramadan,
+    // no city or ramadan_times in the evals: the server's null (stand-ins choose the open slots).
+    ramadan_today: null,
   };
   // nothing of the data is a menu meal: what was logged was eaten outside the menu
   const logged = user.rows.filter((r) => r.local_date >= week && r.local_date <= date)
@@ -151,18 +156,21 @@ const asMeal = (r: MealRow): MenuMeal => ({
  * change replaces. */
 function cannedWeek(user: User, foods: MenuFoods, stub: ReadonlyMap<string, StubFood>): MealRow[] {
   const { week, menuUser } = readsOf(user);
-  const plan = dayPlan(menuUser.target_kcal, false);
+  const ramadan = menuUser.ramadan_mode ?? false;
+  const plan = dayPlan(menuUser.target_kcal, ramadan);
+  const day: readonly MealSlot[] = ramadan ? RAMADAN_DAY : DAY;
   const req: MenuRequest = {
     kind: "week",
     targetKcal: menuUser.target_kcal,
     proteinG: menuUser.protein_g,
     fill: [0, 1, 2, 3, 4, 5, 6].flatMap((d) =>
-      DAY.map((slot) => ({ date: addDays(week, d), slot, kcal: plan[slot]! }))
+      day.map((slot) => ({ date: addDays(week, d), slot, kcal: plan[slot]! }))
     ),
     kept: [],
     previousMains: [],
     exclusions: menuUser.exclusions,
     avoid: [],
+    ramadan,
   };
   return normalize(cannedMenu(promptFor(req, [], foods), stub), req, foods, user.data.language)
     .map((m) => ({ ...m, id: `${m.date}/${m.slot}`, day: m.date, note: m.note || null }));
@@ -195,7 +203,12 @@ export async function loadMenus(file: string, list: readonly MenuFood[]) {
       ...baseNotes,
       ...p.menu_notes.map((n) => ({ kind: "preference", key: null, text: n.text })),
     ];
-    const user = loadUser(parsed.data.base, { ...p.data, notes }, `profile ${p.id}`, problems);
+    const user = loadUser(
+      parsed.data.base,
+      { ...p.data, notes, ramadan: p.ramadan },
+      `profile ${p.id}`,
+      problems,
+    );
     if (!user) continue;
     const servable = user.data.person.exclusions.every((e) => CANNED_SERVES.includes(e));
     if (p.kind === "change" && !servable) {
@@ -204,31 +217,28 @@ export async function loadMenus(file: string, list: readonly MenuFood[]) {
           `within ${CANNED_SERVES.join(" and ")}`,
       );
     }
-    let req: MenuRequest | null = null;
-    let prompt: MenuPrompt | null = null;
-    if (!p.ramadan) {
-      const { week, clock, menuUser, logged, eaten } = readsOf(user);
-      const rows = p.kind === "change" ? cannedWeek(user, foods, stub) : [];
-      const plan = weekPlan(week, clock, menuUser, rows, { logged, eaten });
-      if (plan.fill.length === 0) {
-        problems.push(`profile ${p.id}: nothing of the week is left to fill at ${user.data.now}`);
-        continue;
-      }
-      const filled = new Set(plan.fill.map((t) => `${t.date}/${t.slot}`));
-      req = {
-        kind: p.kind,
-        targetKcal: menuUser.target_kcal,
-        proteinG: menuUser.protein_g,
-        fill: plan.fill,
-        kept: p.kind === "week" ? [] : plan.kept.map(asMeal),
-        previousMains: mainsOf(rows.filter((r) => filled.has(`${r.day}/${r.slot}`)), foods),
-        exclusions: menuUser.exclusions,
-        avoid: p.menu_notes.flatMap((n) => n.effect.menu_avoid ?? []),
-        eatenDays: plan.eatenDays,
-        heartKidney: menuUser.health_conditions.includes("heart_kidney"),
-      };
-      prompt = promptFor(req, p.menu_notes, foods);
+    const { week, clock, menuUser, logged, eaten } = readsOf(user);
+    const rows = p.kind === "change" ? cannedWeek(user, foods, stub) : [];
+    const plan = weekPlan(week, clock, menuUser, rows, { logged, eaten });
+    if (plan.fill.length === 0) {
+      problems.push(`profile ${p.id}: nothing of the week is left to fill at ${user.data.now}`);
+      continue;
     }
+    const filled = new Set(plan.fill.map((t) => `${t.date}/${t.slot}`));
+    const req: MenuRequest = {
+      kind: p.kind,
+      targetKcal: menuUser.target_kcal,
+      proteinG: menuUser.protein_g,
+      fill: plan.fill,
+      kept: p.kind === "week" ? [] : plan.kept.map(asMeal),
+      previousMains: mainsOf(rows.filter((r) => filled.has(`${r.day}/${r.slot}`)), foods),
+      exclusions: menuUser.exclusions,
+      avoid: p.menu_notes.flatMap((n) => n.effect.menu_avoid ?? []),
+      eatenDays: plan.eatenDays,
+      heartKidney: menuUser.health_conditions.includes("heart_kidney"),
+      ramadan: menuUser.ramadan_mode ?? false,
+    };
+    const prompt = promptFor(req, p.menu_notes, foods);
     profiles.push({
       id: p.id,
       comment: p.comment,
@@ -368,7 +378,7 @@ export function measure(meals: readonly MenuMeal[], req: MenuRequest, foods: Men
 
 /** The canned weeks' answer for a profile (stub.ts cannedMenu, as the menu stub gives it). */
 function canned(p: MenuProfile, stub: ReadonlyMap<string, StubFood>): WeekMenu {
-  return cannedMenu(p.prompt!, stub);
+  return cannedMenu(p.prompt, stub);
 }
 
 /** The canned weeks through the same steps, without a model call: free. */
@@ -378,8 +388,8 @@ export async function cannedLayer(
   stub: ReadonlyMap<string, StubFood>,
 ) {
   const out = [];
-  for (const p of profiles.filter((p) => p.req !== null)) {
-    const req = p.req!;
+  for (const p of profiles) {
+    const req = p.req;
     const lang = p.user.data.language;
     const settled = await settleWith(
       () => Promise.resolve(normalize(canned(p, stub), req, foods, lang)),
@@ -481,7 +491,7 @@ export function cannedLines(layer: Awaited<ReturnType<typeof cannedLayer>>) {
   const others = layer.filter((c) => !c.profile.servable);
   const validServed = served.filter((c) => c.settled.step !== "failed");
   const caught = others.filter((c) => rulesOf(c.settled.last).includes("exclusion"));
-  const kidney = layer.filter((c) => c.profile.req?.heartKidney);
+  const kidney = layer.filter((c) => c.profile.req.heartKidney);
   const kidneyPcts = kidney.flatMap((c) => c.measured.protein.map((p) => p.pct));
   return {
     served: served.length,
@@ -528,9 +538,8 @@ export async function menusJob(
     };
   }
   const { profiles, foods, stub } = set;
-  const runnable = profiles.filter((p) => p.req !== null);
+  const runnable = profiles;
   const chosen = runnable.slice(0, limit);
-  const waiting = profiles.filter((p) => p.ramadan).map((p) => p.id);
   const layer = await cannedLayer(profiles, foods, stub);
   const free = cannedLines(layer);
   const system = { shared: SYSTEM, route: menuSystem(list as MenuFood[]) };
@@ -539,7 +548,7 @@ export async function menusJob(
   // out as a real answer would carry it (names, portions and numbers) plus room for thinking.
   const sizes = layer.filter((c) => chosen.includes(c.profile)).map((c) => ({
     input: Math.ceil(
-      String(menuMessage(c.profile.user.context, c.profile.prompt!).content).length / 3,
+      String(menuMessage(c.profile.user.context, c.profile.prompt).content).length / 3,
     ),
     output: Math.ceil(
       JSON.stringify({
@@ -549,10 +558,7 @@ export async function menusJob(
   }));
   const calls = 1.3; // one in three menus needs the retry: a guess until a run measures it
   const sum = (key: "input" | "output") => sizes.reduce((s, x) => s + x[key], 0);
-  const setLine = `- Set: \`${shownFile}\`, ${profiles.length} profiles: ${runnable.length} run` +
-    (waiting.length
-      ? `, ${waiting.length} in Ramadan mode wait for story 10 (${waiting.join(", ")})`
-      : "");
+  const setLine = `- Set: \`${shownFile}\`, ${profiles.length} profiles: ${runnable.length} run`;
   return {
     problems: [],
     title: `menus: ${chosen.length} of ${runnable.length} profiles from ${shownFile}`,
@@ -579,7 +585,7 @@ export async function menusJob(
           `${r.profile}: ${r.outcome} ${r.step ?? ""}; first ${r.rules_first.join(" ") || "valid"}`,
         );
       }
-      return report(results, setLine, free, runnable.length, waiting);
+      return report(results, setLine, free, runnable.length);
     },
   };
 }
@@ -593,7 +599,7 @@ async function runProfile(
   dryRun: boolean,
   measured: Measure,
 ): Promise<MenuResult> {
-  const req = p.req!;
+  const req = p.req;
   const lang = p.user.data.language;
   const client: Client | undefined = dryRun ? fakeClient(dryReply(variant, p, stub)) : undefined;
   const ask = async (problems: string[]) =>
@@ -603,7 +609,7 @@ async function runProfile(
         localDate: p.user.data.now.slice(0, 10),
         route: "menu",
         system,
-        messages: [menuMessage(p.user.context, p.prompt!, problems)],
+        messages: [menuMessage(p.user.context, p.prompt, problems)],
         schema: WeekMenu,
       }, client),
       req,
@@ -636,7 +642,6 @@ function report(
   setLine: string,
   free: ReturnType<typeof cannedLines>,
   runnable: number,
-  waiting: string[],
 ) {
   const count = (pred: (r: MenuResult) => boolean) => results.filter(pred).length;
   const stage = (s: Step) => count((r) => r.step === s);
@@ -666,7 +671,6 @@ function report(
   const summary = {
     profiles: results.length,
     runnable,
-    waiting_for_story_10: waiting,
     canned: { served: free.served, valid: free.valid, failures: free.failures },
     first: stage("first"),
     retry: stage("retry"),
@@ -702,7 +706,6 @@ function report(
   const list = (t: Record<string, number>) =>
     Object.entries(t).map(([rule, n]) => `${rule} ${n}`).join(", ") || "none";
   const short: string[] = [];
-  if (waiting.length) short.push(`${waiting.length} Ramadan profiles wait for story 10`);
   if (results.length < runnable) {
     short.push(`ran ${results.length} of the ${runnable} runnable profiles`);
   }

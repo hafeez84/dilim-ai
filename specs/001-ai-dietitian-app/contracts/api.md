@@ -38,6 +38,8 @@ tables through the Supabase client and row-level security; they have no function
 
 ## `POST onboarding-complete`
 
+Since D87 the body may carry `invite_code` (optional string). After trimming and upper-casing, a code of 8 characters from 0-9 and A-Z that belongs to another profile sets the caller's `profiles.invited_by`, once: a value already set is never overwritten. A malformed, unknown or own code is ignored and the call succeeds as without it. The answer carries `invited` (boolean): whether this call made the link. No reward is granted (the reward is not decided).
+
 Writes the profile, consents, first weigh-in and plan, and starts the first menu.
 
 ```json

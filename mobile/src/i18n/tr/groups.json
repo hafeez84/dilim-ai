@@ -51,6 +51,19 @@
       "confirm": "Engelle"
     }
   },
+  "groupMenu": {
+    "options": "Grup seçenekleri",
+    "share": "Davet bağlantısını paylaş",
+    "leave": "Gruptan ayrıl",
+    "delete": "Grubu sil",
+    "leaveTitle": "Gruptan ayrılmak istiyor musun?",
+    "leavePrivate": "Yeniden katılmak için davet bağlantısı gerekir.",
+    "leavePublic": "İstediğin zaman yeniden katılabilirsin.",
+    "leaveConfirm": "Ayrıl",
+    "deleteTitle": "Grup silinsin mi?",
+    "deleteMessage": "Grup, içindeki bütün paylaşımlar ve yorumlarla birlikte silinir. Bu geri alınamaz.",
+    "deleteConfirm": "Sil"
+  },
   "comments": {
     "title": "Yorumlar · {{count}}",
     "titlePlain": "Yorumlar",

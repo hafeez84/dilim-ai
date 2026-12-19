@@ -162,6 +162,19 @@ export function memberLine(count: number, description: string | null, lang: Lang
   return text ? `${line} · ${text}` : line;
 }
 
+/** A row of a group's own menu (board 125): share its invite link, leave it, or delete it. */
+export type GroupMenuRow = 'share' | 'leave' | 'delete';
+
+/**
+ * Board 125's rows in order, from the group and the signed-in user: share comes first and only
+ * for a private group (its invite link); then delete when the user owns the group, else leave.
+ */
+export function groupMenuRows(group: { is_private: boolean; owner_id: string | null }, userId: string | undefined): GroupMenuRow[] {
+  const rows: GroupMenuRow[] = group.is_private ? ['share'] : [];
+  rows.push(group.owner_id === userId ? 'delete' : 'leave');
+  return rows;
+}
+
 /** Board 96's five reasons, in its order, as reports.reason stores them. */
 export const REPORT_REASONS = ['harmful_advice', 'harassment', 'spam', 'inappropriate', 'other'] as const;
 export type ReportReason = (typeof REPORT_REASONS)[number];

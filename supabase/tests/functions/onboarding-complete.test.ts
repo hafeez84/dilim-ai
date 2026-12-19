@@ -162,7 +162,7 @@ Deno.test("onboarding-complete", async (t) => {
       async () => {
         const reply = await post(deniz.token, REQUEST);
         assertEquals(reply.status, 200);
-        assertEquals(reply.body, { plan: REFERENCE_PLAN, menu_status: "none" });
+        assertEquals(reply.body, { plan: REFERENCE_PLAN, menu_status: "none", invited: false });
 
         const r = await rows(deniz.id);
         assertEquals(r.profiles.length, 1);
@@ -214,6 +214,7 @@ Deno.test("onboarding-complete", async (t) => {
       assertEquals([reply.status, reply.body], [200, {
         plan: REFERENCE_PLAN,
         menu_status: "none",
+        invited: false,
       }]);
       assertEquals(await rows(deniz.id), before);
     });
@@ -238,7 +239,11 @@ Deno.test("onboarding-complete", async (t) => {
         const plan = expectedPlan(body);
         assertObjectMatch(plan, { deficit_kcal: 0, target_date: null, days: null });
         const reply = await post(user.token, body);
-        assertEquals([reply.status, reply.body], [200, { plan, menu_status: "none" }]);
+        assertEquals([reply.status, reply.body], [200, {
+          plan,
+          menu_status: "none",
+          invited: false,
+        }]);
 
         const r = await rows(user.id);
         assertObjectMatch(r.profiles[0], {
@@ -281,7 +286,7 @@ Deno.test("onboarding-complete", async (t) => {
       const plan = expectedPlan(body);
       assertEquals(plan.deficit_kcal, -275);
       const reply = await post(user.token, body);
-      assertEquals([reply.status, reply.body], [200, { plan, menu_status: "none" }]);
+      assertEquals([reply.status, reply.body], [200, { plan, menu_status: "none", invited: false }]);
 
       const r = await rows(user.id);
       assertObjectMatch(r.plans[0], { target_weight_kg: 70, deficit_kcal: -275 });
@@ -302,10 +307,81 @@ Deno.test("onboarding-complete", async (t) => {
         // 0.8 × 80 kg = 64 → 65 g; carbohydrate takes the difference
         assertObjectMatch(plan, { target_kcal: 2050, protein_g: 65, carbs_g: 295, fat_g: 68 });
         const reply = await post(user.token, body);
-        assertEquals([reply.status, reply.body], [200, { plan, menu_status: "none" }]);
+        assertEquals([reply.status, reply.body], [200, {
+          plan,
+          menu_status: "none",
+          invited: false,
+        }]);
         assertObjectMatch((await rows(user.id)).plans[0], { protein_g: 65, carbs_g: 295 });
       },
     );
+
+    await t.step("invite_code: links inviter when valid, never blocks sign-up (D87)", async () => {
+      const inviter = await newUser();
+      const inviterReply = await post(inviter.token, REQUEST);
+      assertEquals(inviterReply.status, 200);
+      const inviterRow = await admin.from("profiles").select("id, invite_code").eq("id", inviter.id)
+        .single();
+      if (inviterRow.error) throw inviterRow.error;
+      const code = inviterRow.data.invite_code as string;
+      assertEquals(typeof code, "string");
+
+      const linked = await newUser();
+      const linkedReply = await post(linked.token, { ...REQUEST, invite_code: code.toLowerCase() });
+      assertEquals(linkedReply.status, 200);
+      assertObjectMatch(linkedReply.body, { menu_status: "none", invited: true });
+      const linkedProfile = await admin.from("profiles").select("invited_by").eq("id", linked.id)
+        .single();
+      if (linkedProfile.error) throw linkedProfile.error;
+      assertEquals(linkedProfile.data.invited_by, inviter.id);
+
+      // second call with another valid code does not overwrite invited_by, and call still succeeds
+      const otherInviter = await newUser();
+      const otherReply = await post(otherInviter.token, { ...REQUEST, display_name: "Ece" });
+      assertEquals(otherReply.status, 200);
+      const otherRow = await admin.from("profiles").select("invite_code").eq("id", otherInviter.id)
+        .single();
+      if (otherRow.error) throw otherRow.error;
+      const before = await rows(linked.id);
+      const second = await post(linked.token, {
+        ...REQUEST,
+        invite_code: otherRow.data.invite_code,
+      });
+      assertEquals([second.status, (second.body as { invited?: boolean }).invited], [200, false]);
+      assertEquals(await rows(linked.id), before);
+
+      // own code: inviter calls again with their own code (idempotent call) -> not linked to self
+      const self = await post(inviter.token, { ...REQUEST, invite_code: code });
+      assertEquals([self.status, (self.body as { invited?: boolean }).invited], [200, false], "own code");
+      const inviterAfter = await admin.from("profiles").select("invited_by").eq("id", inviter.id).single();
+      if (inviterAfter.error) throw inviterAfter.error;
+      assertEquals(inviterAfter.data.invited_by, null, "own code leaves invited_by null");
+
+      const cases: [string, unknown][] = [
+        ["unknown code", "ZZZZZZZZ"],
+        ["too short", "ABC123"],
+        ["too long", "ABC123456"],
+        ["bad chars", "ABCD12*!"],
+        ["empty", "   "],
+        ["null", null],
+      ];
+      for (const [name, invite_code] of cases) {
+        const user = await newUser();
+        const reply = await post(user.token, {
+          ...REQUEST,
+          ...(invite_code === null ? {} : { invite_code }),
+        });
+        assertEquals(
+          [reply.status, (reply.body as { invited?: boolean }).invited],
+          [200, false],
+          name,
+        );
+        const row = await admin.from("profiles").select("invited_by").eq("id", user.id)
+          .maybeSingle();
+        if (row.error) throw row.error;
+        assertEquals(row.data?.invited_by ?? null, null, name);
+      }
+    });
 
     await t.step("a target less than 1 kg away gives a keep-the-weight plan", async () => {
       const user = await newUser();
@@ -317,7 +393,11 @@ Deno.test("onboarding-complete", async (t) => {
       const plan = expectedPlan(body);
       assertObjectMatch(plan, { deficit_kcal: 0, target_date: null, days: null });
       const reply = await post(user.token, body);
-      assertEquals([reply.status, reply.body], [200, { plan, menu_status: "none" }]);
+      assertEquals([reply.status, reply.body], [200, {
+        plan,
+        menu_status: "none",
+        invited: false,
+      }]);
 
       const r = await rows(user.id);
       assertObjectMatch(r.profiles[0], { goal: "lose", target_weight_kg: 91.5 });

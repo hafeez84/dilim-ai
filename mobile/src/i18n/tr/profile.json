@@ -196,5 +196,15 @@
     "increaseLb": "1 lb artır",
     "decreaseInch": "1 inç azalt",
     "increaseInch": "1 inç artır"
+  },
+  "invite": {
+    "title": "Arkadaşını davet et",
+    "subtitle": "Kodunla katılan arkadaşların hesabınla eşleşir.",
+    "subtitleReward": "Kodunla katılan her arkadaşın için ikiniz de {{reward}} kazanırsınız.",
+    "codeLabel": "Davet kodun",
+    "copy": "Kodu kopyala",
+    "copied": "Kod kopyalandı",
+    "share": "Davet bağlantısını paylaş",
+    "shareMessage": "Dilim AI'a katıl:"
   }
 }

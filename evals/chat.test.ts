@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { mealBudget, roundTo } from "../supabase/functions/_shared/rules.ts";
 import { check, loadChat, passes, quantity } from "./chat.ts";
 import { loadFoods } from "./run.ts";
-import { type ToolCall, toolsOf } from "./user.ts";
+import { loadUser, type ToolCall, toolsOf } from "./user.ts";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const foods = await loadFoods();
@@ -34,7 +34,7 @@ Deno.test("the base user is Deniz on the story day, as the server's context show
       fat_g: 41,
       next_meal: { slot: "dinner", time: "19:30", budget_kcal: 650 },
     },
-    profile: { age: 30, weight_kg: 90.9, restricted: false },
+    profile: { age: 30, weight_kg: 90.9, restricted: false, ramadan: false },
   });
   assertEquals(context.weigh_ins.map((w) => w.kg), [91.5, 91.4, 91, 90.9]);
   assertEquals(context.last_7_days.over_budget_by_slot, { dinner: 3, lunch: 1 });
@@ -83,6 +83,62 @@ Deno.test("the tools answer from the case's data in the shapes of chatTools.ts",
   const late = await run("get_day", { date: "2026-12-29" }).catch((e: Error) => e.message);
   assert(String(late).startsWith("invalid input"), "a day after today is refused");
   assertEquals(calls.at(-1)!.error, true);
+});
+
+Deno.test("a Ramadan user: the context, tools and summary match the server's fasting day", async () => {
+  const base = byId("c01").user.data as unknown as Record<string, unknown>;
+  const problems: string[] = [];
+  const user = loadUser(
+    base,
+    {
+      ramadan: true,
+      now: "2026-12-28T19:34",
+      meals: [{ slot: "sahur", title: "Menemen, peynir, zeytin", kcal: 800 }],
+      history: [],
+    },
+    "Ramadan user",
+    problems,
+  );
+  assertEquals(problems, []);
+  assert(user, "the user loads in Ramadan mode");
+  const context = user!.context;
+  assertEquals(context.profile.ramadan, true);
+  assertEquals(context.today.meals.map((m) => [m.slot, m.kcal]), [["sahur", 800]]);
+  assertEquals(context.today.left_kcal, 1250);
+  // 800 kcal of sahur leaves 900 for iftar; without city times next_meal.time is null
+  const iftar = mealBudget(2050, 800, ["iftar", "evening_snack"], "iftar", true);
+  assertEquals(iftar, 900);
+  assertEquals(context.today.next_meal, { slot: "iftar", time: null, budget_kcal: iftar });
+
+  const calls: ToolCall[] = [];
+  const { tools } = toolsOf(user!, foods, calls);
+  const run = (name: string, input: unknown) =>
+    tools.find((t) => t.definition.name === name)!.run(input).then(JSON.parse);
+  assertEquals(await run("meal_budget", { slot: "iftar" }), {
+    slot: "iftar",
+    time: null,
+    budget_kcal: iftar,
+    left_today_kcal: 1250,
+  });
+  assertEquals(await run("meal_budget", { slot: "evening_snack" }), {
+    slot: "evening_snack",
+    time: null,
+    budget_kcal: mealBudget(2050, 800, ["iftar", "evening_snack"], "evening_snack", true),
+    left_today_kcal: 1250,
+  });
+  assertEquals(await run("meal_budget", { slot: "sahur" }), { slot: "sahur", logged_today: true });
+  const rejected = await run("meal_budget", { slot: "breakfast" }).catch((e: Error) => e.message);
+  assertEquals(rejected, "invalid input: breakfast is not a meal of this user's day");
+  const day = await run("get_day", { date: "2026-12-28" });
+  assertObjectMatch(day, { eaten_kcal: 800, left_kcal: 1250 });
+  assertEquals(day.meals.map((m: { slot: string; kcal: number }) => [m.slot, m.kcal]), [[
+    "sahur",
+    800,
+  ]]);
+  const summary = await run("get_summary", { from: "2026-12-28", to: "2026-12-28" });
+  // today's open slots are iftar and the evening snack (not the normal day's dinner):
+  // only the sahur is planned and it is within its budget
+  assertObjectMatch(summary, { logged_days: 1, on_plan: 1, planned: 1, avg_kcal: 800 });
 });
 
 Deno.test("the checks catch a missing, a forbidden and an invented number", () => {

@@ -5,6 +5,7 @@ import {
   accusative,
   ago,
   genitive,
+  groupMenuRows,
   initial,
   inviteLink,
   memberLine,
@@ -150,6 +151,20 @@ Deno.test('memberLine: the member count and the description in three languages',
   equal(memberLine(1600, null, 'tr'), '1.600 üye');
   equal(memberLine(1600, null, 'en'), '1,600 members');
   equal(memberLine(1600, null, 'de'), '1.600 Mitglieder');
+});
+
+Deno.test('groupMenuRows: share for a private group, then delete for the owner or leave', () => {
+  const owner = 'owner-1';
+  const member = 'member-1';
+  // A public group: a member can only leave.
+  deepEqual(groupMenuRows({ is_private: false, owner_id: owner }, member), ['leave']);
+  // A private group: the invite link can be shared again, then leave.
+  deepEqual(groupMenuRows({ is_private: true, owner_id: owner }, member), ['share', 'leave']);
+  // The owner of a private group can delete it instead of leaving.
+  deepEqual(groupMenuRows({ is_private: true, owner_id: owner }, owner), ['share', 'delete']);
+  // The owner of a public group can delete it too; a group without an owner is left.
+  deepEqual(groupMenuRows({ is_private: false, owner_id: owner }, owner), ['delete']);
+  deepEqual(groupMenuRows({ is_private: true, owner_id: null }, member), ['share', 'leave']);
 });
 
 Deno.test('REPORT_REASONS: board 96 order and the database values', () => {

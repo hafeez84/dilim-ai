@@ -171,7 +171,11 @@ function Routes() {
           <Stack.Screen name="profile/theme" />
           {/* Story 10: Ramadan mode (board 61). */}
           <Stack.Screen name="profile/ramadan" />
+          {/* Story 13: invite a friend (board 63). */}
+          <Stack.Screen name="profile/invite" />
         </Stack.Protected>
+        {/* Story 13: invite link lands here (works signed out or signed in). */}
+        <Stack.Screen name="invite" />
       </Stack>
       {planSaved && <GraceNotice />}
       {(queued || storedSession.offline) && (

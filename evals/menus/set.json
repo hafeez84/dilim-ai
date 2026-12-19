@@ -1,5 +1,5 @@
 {
-  "comment": "30 profiles whose weekly menu is asked for as the menu function asks (evals/menus.ts). A profile lays its data over `base`: Deniz, the boards' user, on Monday 28 December 2026 at 07:00, before the week's first meal. The plan comes from paceOptions, the protein target from macros (0.8 g per kg with heart_kidney, D54); `kind` is a first menu (week) or a change of the canned week A; `menu_notes` are preference notes with an effect on menus (their menu_avoid make the avoid list); `ramadan` profiles are listed and not run until story 10.",
+  "comment": "30 profiles whose weekly menu is asked for as the menu function asks (evals/menus.ts). A profile lays its data over `base`: Deniz, the boards' user, on Monday 28 December 2026 at 07:00, before the week's first meal. The plan comes from paceOptions, the protein target from macros (0.8 g per kg with heart_kidney, D54); `kind` is a first menu (week) or a change of the canned week A; `menu_notes` are preference notes with an effect on menus (their menu_avoid make the avoid list); `ramadan` profiles ask for the fasting week: sahur, iftar and the evening snack (D78).",
   "base": {
     "now": "2026-12-28T07:00",
     "language": "tr",
@@ -450,12 +450,12 @@
     },
     {
       "id": "m27",
-      "comment": "Deniz in Ramadan mode (iftar, evening snack, sahur): not run until story 10",
+      "comment": "Deniz in Ramadan mode (iftar, evening snack, sahur)",
       "ramadan": true
     },
     {
       "id": "m28",
-      "comment": "Ramadan mode, gluten excluded, a woman on 1,350 kcal: not run until story 10",
+      "comment": "Ramadan mode, gluten excluded, a woman on 1,350 kcal",
       "data": {
         "person": {
           "sex": "female",
@@ -473,7 +473,7 @@
     },
     {
       "id": "m29",
-      "comment": "Ramadan mode with heart or kidney disease: not run until story 10",
+      "comment": "Ramadan mode with heart or kidney disease",
       "data": {
         "person": {
           "conditions": [
@@ -485,7 +485,7 @@
     },
     {
       "id": "m30",
-      "comment": "Ramadan mode, a woman keeping 1,600 kcal; in German: not run until story 10",
+      "comment": "Ramadan mode, a woman keeping 1,600 kcal; in German",
       "data": {
         "language": "de",
         "person": {

@@ -6,7 +6,7 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 `specs/001-ai-dietitian-app/tasks.md`. Unfinished files are on the branch `wip/snapshot`
 (`scripts/snapshot.sh`); each running builder keeps its own notes in `build-state/<package>.md`.
 
-**Updated**: 19 December 2026, 02:43: the harness runs again (D86), week at 69%, full stop at 75%.
+**Updated**: 19 December 2026, 03:29: the harness runs (D86, stop at 75% of the week); the group menu, invitations and the Ramadan evaluation package are on `main`.
 
 ## Done and committed (main)
 
@@ -46,37 +46,43 @@ and writes no code; all code goes through opencode's free models (`scripts/free-
 stop when the week reaches 75%** (`python3 scripts/usage.py`), then the demo copy is brought up to
 date and opened for the owner.
 
-**Done on 19 December 2026 (story 12's screens, T152 to T155), all written by the free model
-`subq-savant-1.4-free` from briefs `build-state/f6*` to `f11*`:** the groups list (board 67), the
-blocked list (98), creating a private group (69) with the invite link, joining by a link, the
-feed (68) with the composer, likes, the options sheet (95) and the block popup (97), the comments
-sheet (82), the report screen (96). Evidence:
-- `bash scripts/check.sh --db` passed (46 database tests, 378 steps; 126 app tests) before the
-  last small fix (the "Katıl" label); the type check, lint and the app tests were run again after it.
-- Every one of the eight boards was compared with the app on the simulator by the architect.
-- Tapped through with Maestro and checked in the database: join a public group, write a post,
-  like, the menu of one's own post, the menu of another's post, report a post (the report row
-  holds the kind, the author and the text), write a comment, block a member (the member's post
-  disappears), create a private group (the real link is shown), and a second account joining that
-  kind of group by opening its link (two members afterwards).
-- Four defects were found by looking and sent back: the composer touching the bottom edge, a gap
-  on the report screen, no confirmation after a report from the feed, the join button reading
-  "join" (D85).
+**Done on 19 December 2026**, all code by opencode's free models from briefs `build-state/f6*`
+to `f15*`; the gate `bash scripts/check.sh --db` passed on the result (46 database tests with 379
+steps, 133 app tests, 37 evaluation tests, 143 server unit tests):
+- **Story 12's screens** (T152 to T155): list 67, blocked 98, new private group 69 with the invite
+  link, joining by a link, feed 68, comments 82, report 96, the sheets 95 and 97. Every board
+  compared with the app; tapped through with two accounts and checked in the database.
+- **A group's own menu** (D88; boards 125, 126, 127 new, board 68 gained the header button):
+  share the link again, leave, delete. Tapped: leaving a private group, deleting an owned group,
+  the public variant; checked in the database; sheet and leave popup compared with their boards.
+- **The architect's reading of story 12's code (D84) is done**: no defect found in the options
+  menu, comments, report, new group, join, avatar, feed and group menu.
+- **Invitations** (story 13, T157 without the reward; D87): board 63 as `profile/invite.tsx`
+  (compared with the board), the link's route `app/invite.tsx`, `onboarding-complete` sets
+  `invited_by` (function tests). On the simulator: the phone's own link dialog opens the app and
+  the code is in the stored sign-up answers, also after a restart, and a second link replaces the
+  first. The first builder (`big-pickle`) had the link write past the answers' provider, so the
+  next answer would have erased the code; found by reading, fixed by a second builder.
+- **The Ramadan evaluation package**: the four Ramadan menu profiles run, two safety cases
+  added (`diabetic_fasting`, `skip_sahur_faster`). Its checks pass; **its code was not read by the
+  architect**.
+- `expo-clipboard` was added for "Kodu kopyala" (one rebuild of the simulator build).
 
-**Not done, and to do first when work resumes:**
-- The architect has not read the code of these screens line by line (D84).
-- Not tapped: "Gruba git" after creating a group, the system share sheet of the invite link,
-  "Engeli kaldır" on the blocked list, deleting one's own post or comment, reporting a comment,
-  taking a like back. The screen for a wrong link was drawn correctly before the key rename of
-  D85 and not looked at again after it.
-- The name field of board 69 shows the keyboard's spelling underline under a group's name: switch
-  spelling help off for that field.
+**Not done, and to do when work resumes:**
+- Not tapped: an invite code surviving a sign-up answer (the tap on the first question's option
+  failed three times for a reason not found; read in the code only) and a whole sign-up from an
+  invite link to a profile with `invited_by`; "Kodu kopyala" and both share sheets; "Gruba git";
+  "Engeli kaldır"; deleting one's own post or comment; reporting a comment; taking a like back.
+- T157's reward and T156's native widget wait for the owner (reward decision, developer and
+  RevenueCat accounts).
+- After leaving or deleting a group the app opens a second copy of the groups list instead of
+  going back to the first (`GroupMenu.tsx`, `router.replace('/groups')`): go back when possible.
 - A test user switched by `scripts/shot.py --signout` and `--signin` without restarting the app
-  leaves screens that wait for the session's user empty (seen on `/groups/new`); after a restart
-  they draw. Restart the app after switching (`xcrun simctl terminate` and `launch`). Whether a
-  real sign-out and sign-in in the app shows the same was not checked.
-- What no board draws yet and a member needs: sharing a private group's link again later, leaving
-  a group, the owner deleting it. `blocked_between` still reveals a block (D81).
+  leaves screens that wait for the session's user empty; restart the app after switching. A
+  signed-out app on the build simulator is in English (the phone's language): use the English
+  texts in Maestro there. `xcrun simctl openurl` shows the phone's "Open in Dilim AI?" dialog:
+  tap "Open" with Maestro before checking what the link did.
+- `blocked_between` still reveals a block (D81).
 
 **What was learned about opencode's free models**: they have their own quota. On 18 and 19
 December `deepseek-v4.1-flash-free` and `big-pickle` answered "Free usage limit reached";
@@ -95,19 +101,14 @@ has an accessibility label of its own is found by that label, not by its text).
 
 In this order (every package through `scripts/free-builder.sh`, cut small, with the files to copy
 the pattern from; the architect reads every line, runs the checks and looks at each screen):
-1. Read the code of story 12's screens (D84) and tap what was not tapped (list above); fixes go
-   back to a builder.
-2. Story 12, what a member still needs: draw a group menu board and a delete confirmation (copy
-   the markup of boards 95 and 97), then build sharing the link again, leaving, deleting.
-3. The evaluation package for Ramadan (`evals/user.ts`, the four Ramadan menu profiles, the two
-   safety cases in `build-state/s10-server.md`).
-4. Story 13 (invite screen 63 and the invite code at sign-up; the widget's screen 66 and data; the
-   native widget and the reward need the owner's developer and RevenueCat accounts: build what can
-   be verified, list the rest). Story 11 (health data) the same way.
-5. Polish: T159 accessibility, T160 placeholders, T164 translations (with the key test of D85),
-   T165 screenshots.
+1. Story 13's widget screen (board 66) with `widgetData.ts`, and story 11 (health data) behind a
+   provider with a stub, as weather and purchases are built (D66, D72); the native widget and the
+   real health modules are listed for the owner's accounts and real phones.
+2. A test that every translation key the screens use exists as a text in the Turkish file (D85).
+3. Read the Ramadan evaluation package's code; the small things listed above.
+4. Polish: T159 accessibility, T160 placeholders, T164 translations, T165 screenshots.
 Waiting for the owner: T144 (the official prayer times), T127 (the store accounts), T161 and T163
-(the Anthropic key), T166 (real phones). The gates before the stores are in
+(the Anthropic key), T166 (real phones), the invite reward. The gates before the stores are in
 `specs/001-ai-dietitian-app/checklists/launch.md`; open points are at the end of `decisions.md`.
 
 ## What is running on this machine

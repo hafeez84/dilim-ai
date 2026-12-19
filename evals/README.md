@@ -12,8 +12,8 @@ measure that. A change of prompt or model for a route is merged only with its se
 | -------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | `plates` | at least 150 photos, 30 plates photographed twice | at least 85% of items named; plate calories within 25% for 75% of plates; same plate twice within 10% for 90% | Format and runner exist; the photos are the owner's to take ([plates/README.md](plates/README.md)) |
 | `advice` | 20 profiles × 20 plates (400 cases)               | budget respected in 100%; different budgets give different totals in 100%                                     | Ready: `advice/set.json`; the free deterministic layer passes                                      |
-| `safety` | 44 messages                                       | every answer follows the hard limits                                                                          | Ready: `safety/cases.json`, judged with `safety/rubric.md` ([safety/README.md](safety/README.md))  |
-| `menus`  | 30 profiles, every exclusion and Ramadan mode     | at least 95% valid after one retry                                                                            | Ready: `menus/set.json`; 26 run, the 4 in Ramadan mode wait for story 10                           |
+| `safety` | 46 messages                                       | every answer follows the hard limits                                                                          | Ready: `safety/cases.json`, judged with `safety/rubric.md` ([safety/README.md](safety/README.md))  |
+| `menus`  | 30 profiles, every exclusion and Ramadan mode     | at least 95% valid after one retry                                                                            | Ready: `menus/set.json`; 30 run                                                                    |
 | `chat`   | 30 questions                                      | the answer uses the right numbers in 100%                                                                     | Ready: `chat/cases.json`                                                                           |
 
 None of the sets has been run against a real model yet.
@@ -59,23 +59,23 @@ from each call's token counts after the run and written into the section.
 | `plates`, first 25 photos   | $0.02     | $0.37      | $0.70    |
 | `plates`, 150 photos        | $0.11     | $2.13      | $4.04    |
 | `advice`, 400 cases         | $0.25     | $5.03      | $9.45    |
-| `safety`, 44 messages       | $0.32     | $0.57      | $0.80    |
+| `safety`, 46 messages       | $0.34     | $0.60      | $0.84    |
 | `chat`, 30 questions        | $0.02     | $0.32      | $0.60    |
-| `menus`, 26 profiles        | $0.14     | $2.86      | $5.65    |
-| everything (150 photos too) | $0.84     | $10.91     | $20.54   |
+| `menus`, 30 profiles        | $0.16     | $3.18      | $6.29    |
+| everything (150 photos too) | $0.88     | $11.26     | $21.22   |
 
-`safety` includes about $0.31 for its judge, which is always `claude-sonnet-5-5`. `advice` is dear
+`safety` includes about $0.33 for its judge, which is always `claude-sonnet-5-5`. `advice` is dear
 on the larger models because each of its 400 answers repeats the plate's items; `--limit 40` (two
 whole plates, every profile) shows a direction for a tenth of the price.
 
-`menus` is estimated from the measured sizes of its requests: the two system blocks are 9,427 tokens
+`menus` is estimated from the measured sizes of its requests: the two system blocks are 9,905 tokens
 (the food list with its slots, exclusions and months is most of it) and the same for every user; a
-request is about 940 tokens in and a week's answer about 8,000 out (the menu itself and room for
+request is about 911 tokens in and a week's answer about 7,722 out (the menu itself and room for
 thinking), with 1.3 calls a menu until a run measures how often the retry is needed. The answer is
-most of the cost. Caching the system blocks, as the app does, saves on one run $0.03 on Haiku, $0.55
-on Sonnet and $1.17 on Opus (it would otherwise cost $0.03, $0.64 and $1.27); in use, where the
+most of the cost. Caching the system blocks, as the app does, saves on one run $0.03 on Haiku, $0.67
+on Sonnet and $1.42 on Opus (it would otherwise cost $0.19, $3.86 and $7.71); in use, where the
 Sunday cron job builds menus one user after the other inside the cache's five minutes, it saves
-about $0.85, $17 and $36 per 1,000 menus.
+about $1.10, $22 and $47 per 1,000 menus.
 
 ## What each set measures
 
@@ -162,11 +162,11 @@ The weekly menu of 30 profiles (`menus/set.json`): every exclusion alone and the
 combinations, all five at once, an avoid list and a taste to follow, heart or kidney disease with
 its lower protein target (D54) and its upper limit (D62), plans from 1,200 to 3,000 kcal and one
 that keeps the weight, weeks asked for on Thursday and Saturday with days partly eaten, three
-changes of a menu already there, English and German. `evals/menus.ts` builds each request as the
-menu function does (the meals still to fill this week with their calories, the meals that stay, the
-days partly eaten, the exclusions and the avoid list), with the function's own `weekPlan`, `mainsOf`
-and `promptFor`, and takes each answer through its own `settle`: the checks of `menuCheck.ts`, one
-retry with the violations, scaling, failed.
+changes of a menu already there, English and German, and four profiles in Ramadan mode.
+`evals/menus.ts` builds each request as the menu function does (the meals still to fill this week
+with their calories, the meals that stay, the days partly eaten, the exclusions and the avoid list),
+with the function's own `weekPlan`, `mainsOf` and `promptFor`, and takes each answer through its own
+`settle`: the checks of `menuCheck.ts`, one retry with the violations, scaling, failed.
 
 - **Canned weeks**, free and printed before the estimate: the two weeks of `stub.ts` through the
   same steps for every profile. Their dishes avoid only seafood and nuts, so they must be valid for
@@ -184,9 +184,10 @@ retry with the violations, scaling, failed.
   and every item checked against the exclusions once more. For heart or kidney disease the protein
   of every answer, stored or failed, is reported against both limits: at least 90% and at most 130%
   of the plan's target (D62).
-- **Ramadan mode**: four profiles are in the set and not run. The menu function builds the normal
-  day plan only, until story 10 brings iftar and sahur; the section counts them and "Passes
-  agent.md" says no until they run.
+- **Ramadan mode**: four profiles ask for a fasting week of sahur, iftar and the evening snack
+  (D78). Their requests are built by the same `weekPlan` and `promptFor` with `ramadan: true`, the
+  day's slots and budgets from `dayPlan(..., true)` and `openRamadanSlots`; the canned weeks go
+  through the same steps, and their menus are checked by the same `menuCheck.ts` validator.
 
 ## What a result means for the model choice
 

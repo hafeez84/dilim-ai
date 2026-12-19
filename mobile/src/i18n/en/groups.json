@@ -51,6 +51,19 @@
       "confirm": "Block"
     }
   },
+  "groupMenu": {
+    "options": "Group options",
+    "share": "Share invite link",
+    "leave": "Leave group",
+    "delete": "Delete group",
+    "leaveTitle": "Leave this group?",
+    "leavePrivate": "You need the invite link to join again.",
+    "leavePublic": "You can join again whenever you like.",
+    "leaveConfirm": "Leave",
+    "deleteTitle": "Delete this group?",
+    "deleteMessage": "The group is deleted with all its posts and comments. This cannot be undone.",
+    "deleteConfirm": "Delete"
+  },
   "comments": {
     "title": "Comments · {{count}}",
     "titlePlain": "Comments",

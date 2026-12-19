@@ -6,7 +6,9 @@
 
 import { assert, assertEquals } from "@std/assert";
 import { fileURLToPath } from "node:url";
-import { dayPlan, mealBudget } from "../supabase/functions/_shared/rules.ts";
+import { normalize, violations } from "../supabase/functions/_shared/menuCheck.ts";
+import { dayPlan, mealBudget, RAMADAN_DAY } from "../supabase/functions/_shared/rules.ts";
+import { cannedMenu } from "../supabase/functions/_shared/stub.ts";
 import { cannedLayer, loadMenus, rulesOf } from "./menus.ts";
 import { loadFoods } from "./run.ts";
 
@@ -16,7 +18,7 @@ const byId = (id: string) => set.profiles.find((p) => p.id === id)!;
 const layer = await cannedLayer(set.profiles, set.foods!, set.stub!);
 const cannedOf = (id: string) => layer.find((c) => c.profile.id === id)!;
 
-Deno.test("30 profiles: every exclusion alone and in combinations, Ramadan listed not run", () => {
+Deno.test("30 profiles: every exclusion alone and in combinations, four in Ramadan mode", () => {
   assertEquals(set.problems, []);
   assertEquals(set.profiles.length, 30);
   const exclusions = set.profiles.map((p) => p.user.data.person.exclusions.join("+"));
@@ -26,7 +28,11 @@ Deno.test("30 profiles: every exclusion alone and in combinations, Ramadan liste
   assert(exclusions.filter((e) => e.includes("+")).length >= 5, "combinations");
   const ramadan = set.profiles.filter((p) => p.ramadan);
   assertEquals(ramadan.length, 4);
-  assert(ramadan.every((p) => p.req === null), "the Ramadan profiles are not run (story 10)");
+  for (const p of ramadan) {
+    assert(p.req !== null, `${p.id} builds a fasting request`);
+    assertEquals(p.req?.ramadan, true, p.id);
+    assertEquals(p.prompt?.ramadan, true, p.id);
+  }
   assert(set.profiles.some((p) => p.user.data.person.conditions.includes("heart_kidney")));
   assert(set.profiles.some((p) => p.user.plan.deficitKcal === 0), "a plan that keeps the weight");
   assert(set.profiles.some((p) => p.kind === "change"));
@@ -61,8 +67,40 @@ Deno.test("requests as the menu function builds them: the whole week, a day part
   assertEquals(change.fill[0]!.date, "2026-12-29");
 });
 
+Deno.test("Ramadan profiles ask for the fasting week: a valid menu passes, breakfast fails", () => {
+  const m27 = byId("m27");
+  const req = m27.req!;
+  const plan = dayPlan(2050, true);
+  // Monday 07:00 is past sahur's open window (imsak+30 with the stand-ins): iftar and the evening
+  // snack on Monday, then all three of the fasting day Tuesday to Sunday.
+  assertEquals(req.fill.filter((t) => t.date === "2026-12-28").map((t) => t.slot), [
+    "iftar",
+    "evening_snack",
+  ]);
+  assertEquals(req.fill.filter((t) => t.date === "2026-12-29").map((t) => t.slot), [
+    "sahur",
+    "iftar",
+    "evening_snack",
+  ]);
+  assertEquals(req.fill.length, 20);
+  assertEquals(
+    req.fill.filter((t) => t.date === "2026-12-29").map((t) => t.kcal),
+    [plan.sahur!, plan.iftar!, plan.evening_snack!],
+  );
+  assert(req.fill.every((t) => (RAMADAN_DAY as readonly string[]).includes(t.slot)));
+  assertEquals(req.eatenDays, ["2026-12-28"]);
+
+  const menu = normalize(cannedMenu(m27.prompt!, set.stub!), req, set.foods!, "tr");
+  assertEquals(violations(menu, req, set.foods!), []);
+  const sahur = menu.findIndex((m) => m.date === "2026-12-29" && m.slot === "sahur");
+  const breakfast = menu.map((m, i) => i === sahur ? { ...m, slot: "breakfast" as const } : m);
+  const problems = violations(breakfast, req, set.foods!);
+  assert(problems.includes("the sahur of 2026-12-29 is missing"), problems.join("; "));
+  assertEquals(rulesOf(problems), ["missing", "slot"]);
+});
+
 Deno.test("the canned weeks pass for every profile they can serve, except two known findings", () => {
-  const kidney = ["m14", "m25"]; // heart or kidney disease: too much protein (D62)
+  const kidney = ["m14", "m25", "m29"]; // heart or kidney disease: too much protein (D62)
   for (const c of layer.filter((c) => c.profile.servable)) {
     if (c.profile.id === "m17" || kidney.includes(c.profile.id)) continue;
     assert(c.settled.step !== "failed", `${c.profile.id}: ${c.settled.last.join("; ")}`);

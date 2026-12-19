@@ -47,6 +47,8 @@ const Answers = {
     health_data: z.string().min(1),
     marketing: z.union([z.string().min(1), z.boolean()]).optional(),
   }),
+  // D87: a friend-invite link's code. Invalid/unknown/self is ignored; never blocks sign-up.
+  invite_code: z.string().optional(),
   local_date: z.iso.date(),
   timezone: z.string().refine(knownTimeZone, "unknown time zone"),
   language: z.enum(["tr", "en", "de"]),
@@ -61,6 +63,15 @@ const Body = z.discriminatedUnion("goal", [
     pace: z.enum(["fast", "balanced", "slow", "keep"] satisfies Pace[]),
   }),
 ]);
+
+const INVITE_CODE = /^[0-9A-Z]{8}$/;
+
+/** D87: upper-cased, trimmed 8-char 0-9/A-Z code, or null. */
+function normaliseInviteCode(value: string | undefined): string | null {
+  if (typeof value !== "string") return null;
+  const code = value.trim().toUpperCase();
+  return INVITE_CODE.test(code) ? code : null;
+}
 
 export const handler = handle({ auth: "user", body: Body }, async ({ body, userId, localDate }) => {
   // The phone's date is taken so the story day can be replayed; a date after the server's (one
@@ -139,6 +150,22 @@ export const handler = handle({ auth: "user", body: Body }, async ({ body, userI
   });
   if (error) throw error;
 
+  // D87: link inviter after the plan is written. Never blocks sign-up: malformed/unknown/self
+  // is ignored. Only sets invited_by when it is still null (never overwritten).
+  let invited = false;
+  const inviteCode = normaliseInviteCode(body.invite_code);
+  if (inviteCode !== null) {
+    const inviter = await admin().from("profiles").select("id").eq("invite_code", inviteCode)
+      .maybeSingle();
+    if (!inviter.error && inviter.data && inviter.data.id !== userId) {
+      const linked = await admin().from("profiles").update({ invited_by: inviter.data.id }).eq(
+        "id",
+        userId,
+      ).is("invited_by", null).select("id").maybeSingle();
+      if (!linked.error && linked.data) invited = true;
+    }
+  }
+
   // Read back from the stored plan, so that a repeated call answers with the first plan.
   return json({
     plan: {
@@ -151,5 +178,6 @@ export const handler = handle({ auth: "user", body: Body }, async ({ body, userI
       days: plan.target_date === null ? null : daysBetween(plan.start_date, plan.target_date),
     },
     menu_status: "none", // D22: no menu before story 4
+    invited,
   });
 });

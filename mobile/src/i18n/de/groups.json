@@ -51,6 +51,19 @@
       "confirm": "Blockieren"
     }
   },
+  "groupMenu": {
+    "options": "Gruppenoptionen",
+    "share": "Einladungslink teilen",
+    "leave": "Gruppe verlassen",
+    "delete": "Gruppe löschen",
+    "leaveTitle": "Diese Gruppe verlassen?",
+    "leavePrivate": "Zum erneuten Beitreten brauchst du den Einladungslink.",
+    "leavePublic": "Du kannst jederzeit wieder beitreten.",
+    "leaveConfirm": "Verlassen",
+    "deleteTitle": "Diese Gruppe löschen?",
+    "deleteMessage": "Die Gruppe wird mit allen Beiträgen und Kommentaren gelöscht. Das kann nicht rückgängig gemacht werden.",
+    "deleteConfirm": "Löschen"
+  },
   "comments": {
     "title": "Kommentare · {{count}}",
     "titlePlain": "Kommentare",

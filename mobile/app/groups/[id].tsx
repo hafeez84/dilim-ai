@@ -1,10 +1,12 @@
 // Board 68 GrupDetay (T153, story 12): one group's feed. The header is the group's name over its
-// member line; the posts come from loadFeed on open and on every focus. "Beğen" likes or takes the
-// like back at once (put back on a failure); "Yorum" opens the comments (board 82) and the report
-// row the report screen (board 96), both another package's routes. The three dots open the shared
-// ContentMenu (board 95's options sheet with board 97's block popup): report, block or, on one's
-// own post, delete. The composer at the bottom sends with sendPost. The group is read with
-// loadGroups; when it is gone or the user is not a member the screen replaces itself with the list.
+// member line and the options button (board 125's GroupMenu: share the invite link, leave the
+// group, or delete it as its owner; boards 126 and 127); the posts come from loadFeed on open and
+// on every focus. "Beğen" likes or takes the like back at once (put back on a failure); "Yorum"
+// opens the comments (board 82) and the report row the report screen (board 96), both another
+// package's routes. The three dots open the shared ContentMenu (board 95's options sheet with
+// board 97's block popup): report, block or, on one's own post, delete. The composer at the bottom
+// sends with sendPost. The group is read with loadGroups; when it is gone or the user is not a
+// member the screen replaces itself with the list.
 import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -13,6 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/Avatar';
 import { ContentMenu, DotsIcon } from '@/components/ContentMenu';
+import { GroupMenu } from '@/components/GroupMenu';
 import { Icon } from '@/components/Icon';
 import { Toast } from '@/components/Toast';
 import {
@@ -53,6 +56,8 @@ export default function GroupFeedScreen() {
   /** The post the sheet is about; kept after closing so its content does not vanish mid-animation. */
   const [menu, setMenu] = useState<PostRow | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  /** The group's own menu (board 125): share the link, leave, or delete. */
+  const [groupMenuOpen, setGroupMenuOpen] = useState(false);
   /** Posts whose like is on its way; a second tap is ignored until it answers. */
   const liking = useRef(new Set<string>());
   const [toast, hideToast] = useReturnToast();
@@ -133,6 +138,14 @@ export default function GroupFeedScreen() {
             </Text>
             {group !== null && <Text style={styles.members}>{memberLine(group.member_count, null, lang)}</Text>}
           </View>
+          <Pressable
+            onPress={() => setGroupMenuOpen(true)}
+            accessibilityRole="button"
+            accessibilityLabel={t('groupMenu.options')}
+            style={({ pressed }) => [styles.back, styles.options, pressed && styles.pressed]}
+          >
+            <DotsIcon />
+          </Pressable>
         </View>
 
         <ScrollView
@@ -198,6 +211,10 @@ export default function GroupFeedScreen() {
           onChanged={refresh}
           onError={() => setFailed(true)}
         />
+
+        {group !== null && (
+          <GroupMenu group={group} visible={groupMenuOpen} onClose={() => setGroupMenuOpen(false)} onError={() => setFailed(true)} />
+        )}
       </KeyboardAvoidingView>
       <Toast message={toast} onHide={hideToast} />
     </View>
@@ -263,6 +280,8 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     backgroundColor: colors.card,
   },
+  /** The same round button as the back one, at the right end of the header (board 68). */
+  options: { marginLeft: 'auto' },
   titles: { flexShrink: 1, gap: space.xxs },
   title: { fontFamily: fontFamily[700], fontSize: 18, lineHeight: 21.6, letterSpacing: -0.18, color: colors.text },
   members: { fontFamily: fontFamily[500], fontSize: 12, lineHeight: normal(12), color: colors.textMuted },

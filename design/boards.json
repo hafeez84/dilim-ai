@@ -1242,6 +1242,36 @@
    "h": 844,
    "route": "src/components/ConfirmDialog.tsx, in profile/ramadan.tsx and setup/meal-times.tsx (a health condition, switching on)",
    "story": "US10"
+  },
+  {
+   "no": "125",
+   "file": "GrupMenu",
+   "title": "Popup: group options",
+   "row": 6,
+   "w": 390,
+   "h": 844,
+   "route": "src/components/Sheet.tsx, in groups/[id].tsx",
+   "story": "US12"
+  },
+  {
+   "no": "126",
+   "file": "GruptanAyril",
+   "title": "Popup: leave group",
+   "row": 6,
+   "w": 390,
+   "h": 844,
+   "route": "src/components/ConfirmDialog.tsx, in groups/[id].tsx",
+   "story": "US12"
+  },
+  {
+   "no": "127",
+   "file": "GrubuSil",
+   "title": "Popup: delete group",
+   "row": 6,
+   "w": 390,
+   "h": 844,
+   "route": "src/components/ConfirmDialog.tsx, in groups/[id].tsx",
+   "story": "US12"
   }
  ]
 }

@@ -196,5 +196,15 @@
     "increaseLb": "1 lb more",
     "decreaseInch": "1 inch less",
     "increaseInch": "1 inch more"
+  },
+  "invite": {
+    "title": "Invite a friend",
+    "subtitle": "Friends who join with your code are linked to your account.",
+    "subtitleReward": "For every friend who joins with your code, you both get {{reward}}.",
+    "codeLabel": "Your invite code",
+    "copy": "Copy code",
+    "copied": "Code copied",
+    "share": "Share invite link",
+    "shareMessage": "Join me on Dilim AI:"
   }
 }

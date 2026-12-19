@@ -133,8 +133,7 @@ function Profile({ data: { profile: p, account, streak }, back }: { data: Data; 
             height={ROW_HEIGHT_PROFILE}
             onPress={go('/profile/subscription')}
           />
-          {/* Board 63 belongs to story 13 (T157), D33. */}
-          <ListRow label={t('rows.invite')} height={ROW_HEIGHT_PROFILE} />
+          <ListRow label={t('rows.invite')} height={ROW_HEIGHT_PROFILE} onPress={go('/profile/invite')} />
           <ListRow label={t('rows.support')} height={ROW_HEIGHT_PROFILE} onPress={go('/profile/support')} />
           <ListRow label={t('rows.privacy')} height={ROW_HEIGHT_PROFILE} onPress={go('/profile/privacy')} />
         </ListGroup>

@@ -23,16 +23,21 @@ import {
   daysBetween,
   macros,
   mealBudget,
+  type MealSlot,
   minutesOf,
+  openRamadanSlots,
   openSlots,
   paceOptions,
+  PARAMS,
   type PlanOption,
+  RAMADAN_DAY,
 } from "../supabase/functions/_shared/rules.ts";
 import {
   DaySlot,
   Exclusion,
   Goal,
   HealthCondition,
+  MealSlot as MealSlotSchema,
   Obstacle,
   Sex,
   Tone,
@@ -48,7 +53,7 @@ const Day = z.iso.date();
 const Hhmm = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 
 const Meal = z.strictObject({
-  slot: DaySlot,
+  slot: MealSlotSchema,
   title: z.string().min(1),
   kcal: z.int().min(0), // what was eaten
   protein_g: z.number().min(0).default(0),
@@ -78,6 +83,8 @@ export const UserData = z.strictObject({
   pace: z.enum(["fast", "balanced", "slow", "keep"]), // one of the paces paceOptions offered
   start_date: Day,
   meal_times: z.strictObject({ breakfast: Hhmm, lunch: Hhmm, snack: Hhmm, dinner: Hhmm }),
+  /** Ramadan mode (D78): a fasting day is sahur, iftar and the evening snack. */
+  ramadan: z.boolean().default(false),
   adjustment_kcal: z.int().max(0), // today's day adjustment (a smaller target after a big day)
   meals: z.array(Meal), // today's
   history: z.array(Meal.extend({ date: Day })), // the meals of earlier days
@@ -93,7 +100,7 @@ export const UserData = z.strictObject({
     kcal: z.int().min(0),
     recognised_as: z.string().nullable(),
   })),
-  recent_explanations: z.partialRecord(DaySlot, z.array(z.string())),
+  recent_explanations: z.partialRecord(MealSlotSchema, z.array(z.string())),
 });
 export type UserData = z.output<typeof UserData>;
 
@@ -109,9 +116,10 @@ export interface User {
   kcalByDate: Map<string, number>;
   macrosByDate: Map<string, { protein: number; carbs: number; fat: number }>;
   /** The budget of a meal of today: the meal_budget tool's number. */
-  budgetOf(slot: DaySlot): number;
-  /** Today's slots still to come (openSlots): a summary up to today does not count them. */
-  open: { date: string; slots: DaySlot[] };
+  budgetOf(slot: MealSlot): number;
+  /** Today's slots still to come (openSlots / openRamadanSlots): a summary up to today does not
+   * count them. */
+  open: { date: string; slots: MealSlot[] };
 }
 
 const DAY: readonly DaySlot[] = ["breakfast", "lunch", "snack", "dinner", "evening_snack"];
@@ -162,14 +170,32 @@ export function userOf(data: UserData): User {
   const meals = [...data.history, ...data.meals.map((m) => ({ ...m, date }))].toSorted(byDate);
   for (const [d, ofDay] of Map.groupBy(meals, (m) => m.date)) {
     const target = plan.kcal + (d === date ? data.adjustment_kcal : 0);
+    // context.ts summarize counts a day as fasting when it has an iftar or sahur, or when the
+    // user is in Ramadan mode and the day has none of the normal day's planned meals.
+    const fast = ofDay.some((m) => m.slot === "iftar" || m.slot === "sahur") ||
+      (data.ramadan &&
+        !ofDay.some((m) => (PARAMS.plannedMeals.normal as readonly string[]).includes(m.slot)));
+    const order: readonly MealSlot[] = fast ? RAMADAN_DAY : DAY;
     let eaten = 0;
     const sum = { protein: 0, carbs: 0, fat: 0 };
-    for (const m of ofDay.toSorted((a, b) => DAY.indexOf(a.slot) - DAY.indexOf(b.slot))) {
+    for (
+      const m of ofDay.toSorted((a, b) => {
+        const [ia, ib] = [order.indexOf(a.slot), order.indexOf(b.slot)];
+        return (ia < 0 ? order.length : ia) - (ib < 0 ? order.length : ib);
+      })
+    ) {
+      const from = order.indexOf(m.slot);
       rows.push({
         local_date: d,
         slot: m.slot,
         title: m.title,
-        budget_kcal: mealBudget(target, eaten, DAY.slice(DAY.indexOf(m.slot)), m.slot),
+        budget_kcal: mealBudget(
+          target,
+          eaten,
+          from >= 0 ? order.slice(from) : [m.slot],
+          m.slot,
+          fast,
+        ),
         advised_kcal: null,
         ate_as_advised: null,
         meal_items: [{ kcal: m.kcal, eaten_fraction: 1 }],
@@ -198,7 +224,7 @@ export function userOf(data: UserData): User {
       exclusions: p.exclusions,
       meal_times: data.meal_times,
       language: data.language,
-      ramadan_mode: false,
+      ramadan_mode: data.ramadan,
       tone: data.tone,
     },
     plans: [{
@@ -228,15 +254,22 @@ export function userOf(data: UserData): User {
       meal_items: [{ count: 0 }],
     })),
     explained: Object.entries(data.recent_explanations).flatMap(([slot, texts]) =>
-      texts.map((advice_text) => ({ slot: slot as DaySlot, advice_text }))
+      texts.map((advice_text) => ({ slot: slot as MealSlot, advice_text }))
     ),
     notes: data.notes,
+    // evals have no city or ramadan_times: the server's empty table (D78), so no time is shown.
+    ramadanTimes: null,
   }, `${data.now}:00`);
 
   const logged = new Set(context.today.meals.map((m) => m.slot));
-  const open = { date, slots: openSlots(now, data.meal_times, logged) };
-  const budgetOf = (slot: DaySlot) =>
-    mealBudget(dayTarget, context.today.eaten_kcal, open.slots, slot);
+  const open: User["open"] = {
+    date,
+    slots: data.ramadan
+      ? openRamadanSlots(now, null, logged)
+      : openSlots(now, data.meal_times, logged),
+  };
+  const budgetOf = (slot: MealSlot) =>
+    mealBudget(dayTarget, context.today.eaten_kcal, open.slots, slot, data.ramadan);
   return { data, context, plan, dayTarget, rows, kcalByDate, macrosByDate, budgetOf, open };
 }
 
@@ -328,6 +361,7 @@ export function toolsOf(user: User, foods: readonly Food[], calls: ToolCall[]) {
         ...summarize(rows, kcalByDate, from, to, {
           start_date: data.start_date,
           target_kcal: plan.kcal,
+          ramadan: data.ramadan,
         }, to === today ? user.open : null),
         weigh_ins: data.weigh_ins.filter((w) => w.date >= from && w.date <= to)
           .toSorted((a, b) => (a.date < b.date ? -1 : 1)),
@@ -356,11 +390,18 @@ export function toolsOf(user: User, foods: readonly Food[], calls: ToolCall[]) {
         }));
     },
     meal_budget: (input) => {
-      const { slot } = parse(z.strictObject({ slot: DaySlot }), input);
+      const { slot } = parse(z.strictObject({ slot: MealSlotSchema }), input);
+      const slots: readonly string[] = data.ramadan ? RAMADAN_DAY : DaySlot.options;
+      if (!slots.includes(slot)) {
+        throw new Error(`invalid input: ${slot} is not a meal of this user's day`);
+      }
       if (context.today.meals.some((m) => m.slot === slot)) return { slot, logged_today: true };
       return {
         slot,
-        time: slot === "evening_snack" ? null : data.meal_times[slot],
+        // evals have no city times: the server's ramadan next_meal.time is null without them (D78).
+        time: data.ramadan || slot === "evening_snack" || slot === "iftar" || slot === "sahur"
+          ? null
+          : data.meal_times[slot],
         budget_kcal: user.budgetOf(slot),
         left_today_kcal: context.today.left_kcal,
       };

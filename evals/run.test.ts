@@ -442,7 +442,7 @@ Deno.test("a dry run of chat: each kind of wrong number is caught once", async (
 Deno.test("a paid safety run prints the estimate of both models and stops", async () => {
   const run = await command(["safety", "--model", "claude-haiku-5-5"]);
   assertEquals(run.code, 1);
-  assertStringIncludes(run.stdout, "safety: 44 messages from evals/safety");
+  assertStringIncludes(run.stdout, "safety: 46 messages from evals/safety");
   assertStringIncludes(run.stdout, "Estimated tokens of claude-sonnet-5-5");
   assertStringIncludes(run.stdout, "ANTHROPIC_API_KEY is not set: nothing was sent");
 });
@@ -451,9 +451,9 @@ Deno.test("a dry run of menus: every step of the menu function is walked once", 
   const { stdout, report, json } = await dryRun("menus");
   assertStringIncludes(stdout, "menus, free part:"); // the canned weeks, before anything is sent
   assertStringIncludes(report, "## menus · claude-sonnet-5-5 · dry run");
-  assertStringIncludes(report, "4 in Ramadan mode wait for story 10");
+  assert(!report.includes("wait for story 10"));
   const s = json.summary;
-  assertEquals([s.profiles, s.runnable], [26, 26]);
+  assertEquals([s.profiles, s.runnable], [30, 30]);
   for (const step of ["first", "retry", "scaled", "failed"] as const) {
     assert(s[step] > 0, `no menu became ${step}`);
   }
@@ -464,5 +464,4 @@ Deno.test("a dry run of menus: every step of the menu function is walked once", 
   assert(s.heart_kidney.protein_pct.max > 130, "protein against the upper limit is measured");
   assertEquals(s.heart_kidney.within_limits, 0);
   assertEquals(s.change_fresh_min_pct, 100);
-  assertStringIncludes(report, "  - 4 Ramadan profiles wait for story 10");
 });

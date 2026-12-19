@@ -36,6 +36,9 @@ const persist = (answers: OnboardingAnswers | null) =>
 
 async function read(): Promise<OnboardingAnswers> {
   try {
+    // A provider mounted after a write (an answer, the invite link's code) reads the answers
+    // that write left, never the ones it replaced.
+    await writes;
     const value: unknown = JSON.parse((await SecureStore.getItemAsync(KEY)) ?? '{}');
     return value !== null && typeof value === 'object' ? (value as OnboardingAnswers) : {};
   } catch {

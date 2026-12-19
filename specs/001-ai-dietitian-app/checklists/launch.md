@@ -80,6 +80,10 @@ the harness can do once the owner has provided what the gate names.
       `EXPO_ACCESS_TOKEN`, `EMAIL_API_KEY`, `WEATHER_API_KEY`) and **`DEV_PURCHASES`,
       `AI_STUB` and `WEATHER_STUB` are not set** (D66: with `DEV_PURCHASES` any signed-in user
       can write their own subscription).
+- [ ] Links people share work for someone who does not have the app: the invitation
+      (`dilimai://invite?code=…`, D87) and a private group's link (`dilimai://groups/join?token=…`)
+      use the app's own scheme and open nothing without the app. A web page on the owner's domain
+      (universal links and app links) is needed, and the invite reward must be decided. Owner, then Build.
 - [ ] Open Food Facts: the owner's contact address is in the User-Agent of the barcode lookup,
       and the plan for more than about 15 lookups a minute is decided.
 

@@ -38,6 +38,7 @@ const nobody: Record<keyof OnboardingAnswers, undefined> = {
   healthConditions: undefined,
   pace: undefined,
   startDate: undefined,
+  inviteCode: undefined,
 };
 /** The boards' reference user, Deniz (spec.md). */
 const deniz: OnboardingAnswers = {

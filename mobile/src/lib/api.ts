@@ -2,6 +2,7 @@
 import { config } from './config';
 import type { Food } from './foodList';
 import type { Lang } from './format';
+import { inviteField } from './invite';
 import type { OnboardingAnswers } from './onboardingStore';
 import { noteRefusal, refusalRoutes } from './refusal';
 import type { Goal, HealthCondition, IsoDate, MealSlot, Pace, Sex, Workouts } from './rules';
@@ -101,6 +102,8 @@ export interface OnboardingRequest {
   pace: Pace;
   /** Text versions the user accepted (config.consentTextVersions); marketing is a yes or no. */
   consents: { terms: string; health_data: string; marketing: boolean };
+  /** D87: friend-invite code from a dilimai://invite link; ignored when invalid. */
+  invite_code?: string;
   local_date: IsoDate;
   timezone: string;
   language: Lang;
@@ -119,6 +122,8 @@ export interface OnboardingResponse {
   };
   /** "none" until story 4 creates menus (decisions.md D22). */
   menu_status: 'none' | 'preparing';
+  /** D87: a friend-invite code was accepted and linked this call. */
+  invited?: boolean;
 }
 
 export const completeOnboarding = (request: OnboardingRequest) =>
@@ -133,7 +138,7 @@ export function onboardingRequest(
   answers: OnboardingAnswers,
   extra: { marketing: boolean; language: Lang; timezone: string; displayName?: string },
 ): OnboardingRequest | null {
-  const { sex, workouts, birthDate, heightCm, weightKg10, goal, targetKg10, startDate } = answers;
+  const { sex, workouts, birthDate, heightCm, weightKg10, goal, targetKg10, startDate, inviteCode } = answers;
   const pace = answers.pace ?? (goal === 'keep' ? 'keep' : undefined);
   if (!sex || !workouts || !birthDate || !heightCm || !weightKg10 || !goal || !pace || !startDate) return null;
   if (goal !== 'keep' && targetKg10 === undefined) return null;
@@ -149,6 +154,7 @@ export function onboardingRequest(
     health_conditions: answers.healthConditions ?? [],
     pace,
     consents: { terms: config.consentTextVersions.terms, health_data: config.consentTextVersions.health_data, marketing: extra.marketing },
+    ...inviteField(inviteCode),
     local_date: startDate,
     timezone: extra.timezone,
     language: extra.language,

@@ -302,6 +302,7 @@ App (`mobile/package.json`):
 | `react-native-svg` | The calorie ring and the weight chart, drawn without a chart library |
 | `expo-store-review` | The store's own rating request (board 108, FR-177); there is no other way to show it |
 | `expo-location` | The weather city from one location reading while the app is in use, matched to the nearest province on the phone (D72); coordinates are not kept or sent |
+| `expo-clipboard` | "Kodu kopyala" on the invite screen (board 63): writes the user's own invite code to the clipboard; nothing is read from it |
 | `react-native-purchases` | Subscriptions on both stores through RevenueCat (section 8, D66): offerings, purchase, restore, the store's subscription page; pinned to 11.x because 12.x installs only through Swift Package Manager and the app's other native modules use CocoaPods |
 | `expo-speech-recognition` | Voice logging with the phone's own on-device recogniser (D58); Expo has no speech-to-text module, and only the transcript leaves the phone |
 

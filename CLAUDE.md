@@ -34,14 +34,15 @@ official prayer times are not loaded**, because Diyanet's site refused automated
 no times are shown and no iftar or sahur reminder is scheduled until the owner supplies them),
 user story 12 (groups: the list, private groups with an invite link, the feed, comments,
 reporting and blocking; built on 19 December 2026 through free models, the architect's own reading
-of that code is still to do, D84), and the evaluation sets for advice, safety, chat and menus
+of the first half of that code is done, D84; a group's own menu, boards 125 to 127, D88), the
+invitation part of user story 13 (board 63 and the link, D87; no reward yet), and the evaluation sets for advice, safety, chat and menus
 (`evals/`, never run against a real model).
 Everything that calls the model was walked against a stub: no real plate has been analysed, no
 real menu built and no real answer judged yet. `build-state/STATE.md` is the live board of the build.
 
 | Where | What |
 |---|---|
-| `design/index.html` | Open in a browser: all 123 boards, clickable |
+| `design/index.html` | Open in a browser: all 126 boards, clickable |
 | `design/screens/<Board>.html` | One plain HTML file per board (inline styles, Turkish copy); the source of truth for the UI |
 | `design/boards.json` | The index: number, title, row, route, story |
 | `design/build.py` | Checks links, rebuilds `index.html` and `screens.md`; `--png` renders `design/png/` |

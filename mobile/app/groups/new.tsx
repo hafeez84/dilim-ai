@@ -102,6 +102,8 @@ export default function NewGroupScreen() {
           maxLength={40}
           editable={group === null}
           autoCapitalize="sentences"
+          autoCorrect={false}
+          spellCheck={false}
           returnKeyType="next"
         />
         <TextField

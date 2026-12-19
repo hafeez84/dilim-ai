@@ -28,6 +28,9 @@ export type OnboardingAnswers = {
   pace?: Pace;
   /** The local date on which the plan was shown; the plan's start. */
   startDate?: IsoDate;
+  /** D87: a friend-invite code from a dilimai://invite link. A stored answer only: no step,
+   * progress or completeness check reads it. */
+  inviteCode?: string;
 };
 
 /** The nine questions, in order; each is a route of app/(onboarding)/. */
