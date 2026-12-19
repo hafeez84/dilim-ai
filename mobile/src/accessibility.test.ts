@@ -442,7 +442,8 @@ export type RuleId =
   | "pressable-needs-name"
   | "textinput-needs-name"
   | "image-needs-alt-or-hidden"
-  | "text-must-scale";
+  | "text-must-scale"
+  | "animation-respects-reduce-motion";
 
 export interface Finding {
   rule: RuleId;
@@ -556,6 +557,51 @@ export function checkElements(
 }
 
 // ---------------------------------------------------------------------------
+// Rule 6: motion respects the phone's "Reduce Motion" setting (FR-152).
+// This rule reads the file's text, not its JSX: a file that starts an
+// animation must read the shared hook, or be a listed exception.
+// ---------------------------------------------------------------------------
+
+/** Calls that start an animation. */
+export const ANIMATION_START =
+  /\b(?:Animated\.(?:timing|spring|loop)|withTiming|withSpring|withRepeat|LayoutAnimation)\b/;
+
+/** The shared hook of mobile/src/lib/motion.ts. */
+export const REDUCE_MOTION_HOOK = /\buseReduceMotion\b/;
+
+/**
+ * Files allowed to animate without the hook, each for a stated reason. Keep it short.
+ */
+export const MOTION_EXCEPTIONS: { file: string; why: string }[] = [
+  {
+    file: "app/(tabs)/menu.tsx",
+    why:
+      "the ring while a menu is prepared is a progress indicator (information, not decoration), so it keeps turning at the same speed",
+  },
+];
+
+/**
+ * Rule 6: a file that starts an animation also reads useReduceMotion, unless it is an
+ * exception. Heuristic, like the JSX rules: it cannot tell a call from a mention in a comment.
+ */
+export function checkMotion(file: string, source: string): Finding[] {
+  const animation = ANIMATION_START.exec(source);
+  if (animation === null) return [];
+  if (REDUCE_MOTION_HOOK.test(source)) return [];
+  if (MOTION_EXCEPTIONS.some((exception) => exception.file === file)) return [];
+  return [
+    {
+      rule: "animation-respects-reduce-motion",
+      file,
+      line: lineOf(source, animation.index),
+      tag: animation[0],
+      signature: normalizeSig(animation[0]),
+      message: `${animation[0]} starts an animation but the file does not use useReduceMotion (and is not a listed exception)`,
+    },
+  ];
+}
+
+// ---------------------------------------------------------------------------
 // Known findings (the suite stays green while the list is visible).
 // Each entry is matched by rule + file + signature (NOT line number, which moves).
 // To refresh: run the test, read the "unexpected finding" lines, and add them here
@@ -601,6 +647,7 @@ Deno.test("accessibility basics: scan screens and components", () => {
       if (isImageTag(el.tag)) imageCount++;
     }
     allFindings.push(...checkElements(file.path, elements, allTags, imageHiddenByAncestor));
+    allFindings.push(...checkMotion(file.path, file.text));
   }
 
   // Summary line (always printed).
@@ -610,11 +657,12 @@ Deno.test("accessibility basics: scan screens and components", () => {
     "textinput-needs-name": 0,
     "image-needs-alt-or-hidden": 0,
     "text-must-scale": 0,
+    "animation-respects-reduce-motion": 0,
   };
   for (const f of allFindings) byRule[f.rule]++;
 
   console.log(
-    `a11y scan: ${files.length} files, ${allTagCount} jsx tags checked; elements: pressables=${pressableCount}, textInputs=${textInputCount}, images=${imageCount} | known findings by rule: pressable-needs-role=${byRule["pressable-needs-role"]}, pressable-needs-name=${byRule["pressable-needs-name"]}, textinput-needs-name=${byRule["textinput-needs-name"]}, image-needs-alt-or-hidden=${byRule["image-needs-alt-or-hidden"]}, text-must-scale=${byRule["text-must-scale"]} (total ${allFindings.length})`,
+    `a11y scan: ${files.length} files, ${allTagCount} jsx tags checked; elements: pressables=${pressableCount}, textInputs=${textInputCount}, images=${imageCount} | known findings by rule: pressable-needs-role=${byRule["pressable-needs-role"]}, pressable-needs-name=${byRule["pressable-needs-name"]}, textinput-needs-name=${byRule["textinput-needs-name"]}, image-needs-alt-or-hidden=${byRule["image-needs-alt-or-hidden"]}, text-must-scale=${byRule["text-must-scale"]}, animation-respects-reduce-motion=${byRule["animation-respects-reduce-motion"]} (total ${allFindings.length})`,
   );
 
   // Report every finding (so the list is visible in output).
@@ -730,4 +778,24 @@ Deno.test("extraction: finds nested pressable children text", () => {
   const src = `<Pressable accessibilityRole="button" onPress={fn}><View><Text>OK</Text></View></Pressable>`;
   const findings = findingsFor(src);
   ok(!hasRule(findings, "pressable-needs-name"));
+});
+
+function motionFindingsFor(source: string, file = "test.tsx"): Finding[] {
+  return checkMotion(file, source);
+}
+
+Deno.test("rule 6 animation-respects-reduce-motion: fails when a file animates without the hook", () => {
+  const bad = `Animated.timing(shown, { toValue: 1, duration: 200 }).start();`;
+  const good = `const reduced = useReduceMotion();\nAnimated.timing(shown, { toValue: 1, duration: reduced ? 0 : 200 }).start();`;
+  ok(hasRule(motionFindingsFor(bad), "animation-respects-reduce-motion"));
+  ok(!hasRule(motionFindingsFor(good), "animation-respects-reduce-motion"));
+});
+
+Deno.test("rule 6 animation-respects-reduce-motion: the spinner exception and every animation form", () => {
+  const spinner = `Animated.loop(Animated.timing(turn, { toValue: 1, duration: 1000 })).start();`;
+  ok(!hasRule(motionFindingsFor(spinner, "app/(tabs)/menu.tsx"), "animation-respects-reduce-motion"));
+  ok(hasRule(motionFindingsFor(spinner, "app/(tabs)/other.tsx"), "animation-respects-reduce-motion"));
+  for (const call of ["withTiming(v)", "withSpring(v)", "withRepeat(v)", "LayoutAnimation.configureNext(c)"]) {
+    ok(hasRule(motionFindingsFor(call), "animation-respects-reduce-motion"), call);
+  }
 });

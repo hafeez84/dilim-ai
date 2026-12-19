@@ -17,6 +17,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
+import { useReduceMotion } from '@/lib/motion';
 import { colors, radius, size, space, typography } from '@/theme/tokens';
 
 /**
@@ -71,11 +72,18 @@ function SheetBody({ onClose, children, title, message: text, closeLabel, gap = 
   const open = useAnimatedValue(0);
   const drag = useAnimatedValue(0);
   const measured = height !== null;
+  const reduced = useReduceMotion();
 
-  // Slide up once the sheet's height is known; until then it waits below the screen.
+  // Slide up once the sheet's height is known; until then it waits below the screen. Reduced
+  // motion: it is simply there, and the modal's own fade is the only movement.
   useEffect(() => {
-    if (measured) Animated.timing(open, { toValue: 1, duration: 280, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
-  }, [measured, open]);
+    if (!measured) return;
+    if (reduced) {
+      open.setValue(1);
+      return;
+    }
+    Animated.timing(open, { toValue: 1, duration: 280, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+  }, [measured, open, reduced]);
 
   const pan = useMemo(
     () =>
@@ -84,11 +92,15 @@ function SheetBody({ onClose, children, title, message: text, closeLabel, gap = 
         onPanResponderMove: (_, g) => drag.setValue(Math.max(0, g.dy)),
         onPanResponderRelease: (_, g) => {
           if (g.dy > CLOSE_DISTANCE || g.vy > CLOSE_VELOCITY) onClose();
+          else if (reduced) drag.setValue(0);
           else Animated.spring(drag, { toValue: 0, useNativeDriver: true }).start();
         },
-        onPanResponderTerminate: () => Animated.spring(drag, { toValue: 0, useNativeDriver: true }).start(),
+        onPanResponderTerminate: () => {
+          if (reduced) drag.setValue(0);
+          else Animated.spring(drag, { toValue: 0, useNativeDriver: true }).start();
+        },
       }),
-    [drag, onClose],
+    [drag, onClose, reduced],
   );
 
   const translateY = Animated.add(open.interpolate({ inputRange: [0, 1], outputRange: [height ?? windowHeight, 0] }), drag);

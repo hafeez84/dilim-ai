@@ -6,7 +6,7 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 `specs/001-ai-dietitian-app/tasks.md`. Unfinished files are on the branch `wip/snapshot`
 (`scripts/snapshot.sh`); each running builder keeps its own notes in `build-state/<package>.md`.
 
-**Updated**: 19 December 2026, 05:08: the harness runs (D86, stop at 75% of the week); the accessibility test, its first fixes and the tap-through flows are on `main`.
+**Updated**: 19 December 2026, 05:31: the harness runs (D86, stop at 75% of the week); T159 is done; 153 of 167 tasks.
 
 ## Done and committed (main)
 
@@ -94,12 +94,22 @@ steps, 133 app tests, 37 evaluation tests, 143 server unit tests):
 - **Tapped since**: taking a like back, deleting one's own post, reporting a comment with its
   confirmation, "Kodu kopyala" (the simulator's clipboard held the code), leaving from the list
   and going back. The flows are kept in `e2e/` with a guide.
+- **T159 is done** (briefs `f24`, `f26`): the last pinned texts may grow to 1.3 times (looked at on
+  the simulator at the extra-extra-large size); sheets and toasts no longer move when the phone's
+  Reduce Motion is on (`mobile/src/lib/motion.ts`; the stack's own transitions already follow the
+  setting); the accessibility test has six rules and no finding in 110 files. What it cannot
+  replace, a person with VoiceOver and TalkBack on real phones, is a launch gate.
+- **A test of the texts in three languages** (brief `f25`; `mobile/src/i18n/texts.test.ts`): the
+  same variables, complete plural forms, nothing left in Turkish, no leftovers. 1,230 texts per
+  language, no real finding; a native speaker's reading of the German is still T164.
+- **The Ramadan evaluation package's code is read** by the architect: no defect.
+- **Tapped since**: "Engeli kaldır" (the block goes from the database), and an invite code staying
+  in the stored sign-up answers after an answer (`{"inviteCode":…,"sex":…}`).
 
 **Not done, and to do when work resumes:**
-- Not tapped: an invite code surviving a sign-up answer (the tap on the first question's option
-  failed for a reason not found; read in the code only) and a whole sign-up from an invite link to
-  a profile with `invited_by`; both share sheets; "Gruba git"; "Engeli kaldır"; deleting one's own
-  comment.
+- Not tapped: a whole sign-up from an invite link to a profile with `invited_by` (the link, the
+  stored answers and the server's part are each verified, not the chain in one run); both share
+  sheets; "Gruba git"; deleting one's own comment.
 - T157's reward and T156's native widget wait for the owner (reward decision, developer and
   RevenueCat accounts).
 - A test user switched by `scripts/shot.py --signout` and `--signin` without restarting the app

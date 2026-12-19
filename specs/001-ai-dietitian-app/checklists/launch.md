@@ -119,7 +119,9 @@ the harness can do once the owner has provided what the gate names.
 ## 6. Quality of what ships (Build)
 
 - [ ] `bash scripts/check.sh --db` passes on the commit that is released.
-- [ ] The accessibility pass is done (T159): screen-reader labels, text scaling, reduced motion.
+- [ ] Accessibility: the source checks of T159 pass (`mobile/src/accessibility.test.ts`: roles,
+      names, text that may grow, reduced motion; they read source text only), **and** a person has
+      used every main flow with VoiceOver and with TalkBack on real phones, at the largest text size.
 - [ ] Every placeholder is filled (T160): trial length, invite reward, support answer time, the
       legal texts; no bracketed text remains in the app (`grep -rn "\[" mobile/src/i18n`).
 - [ ] A native speaker has read the German, and someone other than the builders has read the

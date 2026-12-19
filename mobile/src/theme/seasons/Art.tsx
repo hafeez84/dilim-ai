@@ -1,9 +1,10 @@
 // What the four season layers share (T140): where a drawing goes, its size, and the fall of snow,
 // rain and leaves. The drawings are the boards' own SVG, copied with their coordinates.
-import { useEffect, useState, type ReactNode } from 'react';
-import { AccessibilityInfo, Animated, Easing, StyleSheet, View, useAnimatedValue, useWindowDimensions } from 'react-native';
+import { useEffect, type ReactNode } from 'react';
+import { Animated, Easing, StyleSheet, View, useAnimatedValue, useWindowDimensions } from 'react-native';
 import Svg from 'react-native-svg';
 
+import { useReduceMotion } from '@/lib/motion';
 import { colors, size } from '@/theme/tokens';
 
 /** Over the top of Today (boards 21, 28 to 30: 390 × 130), inside the calorie card (348 × 262),
@@ -82,18 +83,9 @@ export function Art({ part, moving = false, top = 0, fall, children }: ArtProps)
 }
 
 /** Whether the weather may move: the user's switch (`profiles.weather_motion`, board 31) and the
- * phone's reduced-motion setting (FR-102). Still until the phone has answered. */
+ * phone's reduced-motion setting (FR-102), through the shared hook. */
 export function useMotion(setting: boolean): boolean {
-  const [reduced, setReduced] = useState(true);
-  useEffect(() => {
-    let current = true;
-    void AccessibilityInfo.isReduceMotionEnabled().then((on) => current && setReduced(on));
-    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduced);
-    return () => {
-      current = false;
-      subscription.remove();
-    };
-  }, []);
+  const reduced = useReduceMotion();
   return setting && !reduced;
 }
 

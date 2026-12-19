@@ -15,6 +15,7 @@ import { OfflineScreen } from '@/components/OfflineScreen';
 import { Sheet } from '@/components/Sheet';
 import { useHealthSync } from '@/lib/health';
 import '@/lib/i18n';
+import { useReduceMotion } from '@/lib/motion';
 import { useReminders } from '@/lib/notifications';
 import { showOffline, useOfflineGate, useQueuedPhotos, type QueuedPhoto } from '@/lib/offlineQueue';
 import { firstGraceNotice, identify, refreshSubscription, restore, useSubscription } from '@/lib/purchases';
@@ -44,6 +45,10 @@ function Routes() {
   const ready = (fontsLoaded || fontError !== null) && !loading;
   const signedIn = session !== null;
   const planSaved = signedIn && hasProfile === true;
+  // The navigation library reads no reduced-motion setting of its own (checked in
+  // node_modules: react-native-screens and expo-router's react-navigation never ask the
+  // phone), so the stack cross-fades instead of sliding when the phone asks for less motion.
+  const reduceMotion = useReduceMotion();
 
   // Development only: ?now=2026-12-28T19:34 on any route (Today reads it too) moves the camera's
   // clock to the story day of the boards, until the app restarts.
@@ -102,7 +107,7 @@ function Routes() {
   // they are. Routes outside every guard (app/dev/, development builds only) are always reachable.
   return (
     <View style={styles.root}>
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.canvas } }}>
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.canvas }, animation: reduceMotion ? 'fade' : 'default' }}>
         <Stack.Protected guard={!signedIn} redirectTo={planSaved ? '(tabs)' : '(auth)'}>
           <Stack.Screen name="index" />
         </Stack.Protected>

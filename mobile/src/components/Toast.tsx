@@ -3,6 +3,7 @@ import { AccessibilityInfo, Animated, StyleSheet, Text, useAnimatedValue } from 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
+import { useReduceMotion } from '@/lib/motion';
 import { colors, radius, size, space, typography } from '@/theme/tokens';
 
 /** Board 00: "confirms copy, save and restore actions for 3 seconds". */
@@ -28,7 +29,10 @@ export function Toast({ message, onHide, neutral = false }: ToastProps) {
   const insets = useSafeAreaInsets();
   const shown = useAnimatedValue(0);
   const hide = useEffectEvent(onHide);
+  const reduced = useReduceMotion();
 
+  // Reduced motion keeps the short fade (the platform's own guidance) but not the rise; the
+  // fade's end callback still runs the same way, so onHide comes after the toast is gone.
   useEffect(() => {
     if (message === null) return;
     AccessibilityInfo.announceForAccessibility(message);
@@ -50,7 +54,7 @@ export function Toast({ message, onHide, neutral = false }: ToastProps) {
         {
           bottom: Math.max(insets.bottom, size.screenBottom),
           opacity: shown,
-          transform: [{ translateY: shown.interpolate({ inputRange: [0, 1], outputRange: [RISE, 0] }) }],
+          transform: [{ translateY: shown.interpolate({ inputRange: [0, 1], outputRange: [reduced ? 0 : RISE, 0] }) }],
         },
       ]}
     >

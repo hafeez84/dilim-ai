@@ -384,7 +384,7 @@ route so it matches `design/screens/<Board>.html` and reproduces its links".
 
 **Purpose**: what must be true of the whole app before launch
 
-- [ ] T159 [P] Accessibility pass over `mobile/app/` and `mobile/src/components/`: screen-reader labels, text scaling, reduced motion (FR-152)
+- [x] T159 [P] Accessibility pass over `mobile/app/` and `mobile/src/components/`: screen-reader labels, text scaling, reduced motion (FR-152)
 - [ ] T160 [P] Fill every placeholder from configuration in `mobile/src/lib/config.ts` and `mobile/src/i18n/*.json`: persona title, trial length, invite reward, support answer time, legal texts (needs the owner's open decisions). Decided values: the name Dilim AI; 849.99 TL a year and 149.99 TL a month, set in the stores' product data
 - [ ] T161 Run every evaluation set on the three models, record the results in `evals/RESULTS.md`, and set the owner's choice in `supabase/functions/_shared/models.ts` (each run needs the owner's approval of its cost)
 - [x] T162 Confirm `supabase/tests/rls.test.ts` covers every table of data-model.md and that no secret key is in `mobile/`
