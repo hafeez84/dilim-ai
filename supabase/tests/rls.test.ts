@@ -2287,6 +2287,14 @@ Deno.test("groups: members, posts, comments, likes, blocks, reports, public_prof
         );
         assertEquals(await readable(x.db), all, "X sees both");
         assertEquals((await m.db.from("blocks").select()).data, [], "M does not see the block");
+        // D93: blocked_between is no longer exposed via the API (moved to private schema).
+        // A blocked person must not be able to learn of the block by calling it.
+        const mSeesBlock = await m.db.rpc("blocked_between", { p_user: o.id });
+        assert(mSeesBlock.error, "M blocked_between: expected an error (not exposed)");
+        assert(mSeesBlock.data !== true, "M blocked_between: must not reveal the block");
+        const oSeesBlock = await o.db.rpc("blocked_between", { p_user: m.id });
+        assert(oSeesBlock.error, "O blocked_between: expected an error (not exposed)");
+        assert(oSeesBlock.data !== true, "O blocked_between: must not reveal the block");
         await m.db.from("blocks").delete().eq("blocker_id", o.id);
         assertEquals(
           (await pick(admin, "blocks", "blocker_id", o.id)).length,
@@ -2802,7 +2810,6 @@ Deno.test("groups: members, posts, comments, likes, blocks, reports, public_prof
           ["join_group", { p_token: token }],
           ["member_count", { p_group: group }],
           ["in_group", { p_group: group, p_user: o.id }],
-          ["blocked_between", { p_user: o.id }],
           ["group_profile", { p_user: o.id }],
         ];
         for (const [name, args] of calls) {
@@ -2811,6 +2818,10 @@ Deno.test("groups: members, posts, comments, likes, blocks, reports, public_prof
             `permission denied for function ${name}`,
           );
         }
+        // blocked_between moved to private schema (D93): the API no longer exposes it.
+        const blockedRpc = await anon.rpc("blocked_between", { p_user: o.id });
+        assert(blockedRpc.error, "anon blocked_between: expected an error");
+        assertEquals(blockedRpc.data, null, "anon blocked_between: no data");
       },
     );
 
