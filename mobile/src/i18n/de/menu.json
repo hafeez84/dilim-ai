@@ -15,6 +15,7 @@
   "kcal": "{{value}} kcal",
   "logged": "Gegessen",
   "error": "Etwas ist schiefgelaufen. Versuch es noch einmal.",
+  "limit": "Deine Menü-Anfragen für heute sind aufgebraucht. Du kannst es morgen wieder versuchen.",
   "change": {
     "title": "Keine Lust mehr auf das Menü?",
     "left": "Diese Woche noch {{count}} Wechsel",

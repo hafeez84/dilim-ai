@@ -659,6 +659,39 @@ Deno.test("menu", async (t) => {
       },
     );
 
+    await t.step(
+      "dislike refused by the daily cap writes no avoid note (D94)",
+      async () => {
+        const deniz = await reference();
+        await seedMenu(deniz.id, foods);
+        const before = (await menuOf(deniz.id))!;
+        const tuesday = before.meals.find((m) => m.day === "2026-12-29" && m.slot === "dinner")!;
+        const { fn, settle, sent } = withModel();
+
+        // Fill the menu route's daily cap (config.dailyCaps.menu = 5) for the user's local day.
+        const localDate = await localDateOf(deniz.id);
+        const rows = Array.from({ length: 5 }, () => ({
+          user_id: deniz.id,
+          route: "menu",
+          model: "claude-sonnet-5-5",
+          ok: true,
+          latency_ms: 1,
+          local_date: localDate,
+        }));
+        throwIf((await admin.from("ai_calls").insert(rows)).error);
+
+        const res = await post(fn, deniz.token, { action: "dislike", menu_meal_id: tuesday.id });
+        assertEquals([res.status, res.code], [429, "daily_limit"]);
+
+        const notes = await admin.from("dietitian_notes").select("key")
+          .eq("user_id", deniz.id).is("deleted_at", null).like("key", "menu_avoid_%");
+        throwIf(notes.error);
+        assertEquals(notes.data, [], "a refused dislike must not leave an avoid note behind");
+        assertEquals(sent.length, 0, "no model call");
+        await settle();
+      },
+    );
+
     await t.step("a menu stuck in preparing counts as failed after the time limit", async () => {
       const deniz = await reference();
       await seedMenu(deniz.id, foods);

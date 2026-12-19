@@ -15,6 +15,7 @@
   "kcal": "{{value}} kcal",
   "logged": "Eaten",
   "error": "Something went wrong. Try again.",
+  "limit": "You've used today's menu requests. You can try again tomorrow.",
   "change": {
     "title": "Tired of the menu?",
     "left": "{{count}} changes left this week",

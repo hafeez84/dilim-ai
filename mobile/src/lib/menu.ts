@@ -5,6 +5,7 @@ import { router } from 'expo-router';
 import { useEffect, useEffectEvent } from 'react';
 
 import { callFunction, type ApiError, type Exclusion } from './api';
+import { menuErrorKey } from './menuErrorKey';
 import { localToday } from './day';
 import { eatenRows, shownStatus, type Food, type Lang, type MenuMeal, type WeekMenu } from './menuWeek';
 import { mealLogged } from './notifications';
@@ -120,6 +121,8 @@ export function errorShown(error: ApiError): boolean {
       return false;
   }
 }
+
+export { menuErrorKey };
 
 /** Reads the menu's status every few seconds while `waiting`, and calls `onDone` with it once it is
  * no longer being prepared (ready, or failed or past the function's limit: then the menu that is

@@ -15,6 +15,7 @@
   "kcal": "{{value}} kcal",
   "logged": "Yendi",
   "error": "Bir sorun oldu. Tekrar dene.",
+  "limit": "Bugünlük menü hakkın doldu. Yarın yeniden deneyebilirsin.",
   "change": {
     "title": "Menüden sıkıldın mı?",
     "left": "Bu hafta {{count}} hak kaldı",

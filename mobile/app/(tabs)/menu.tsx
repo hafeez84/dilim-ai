@@ -16,7 +16,7 @@ import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { Sheet } from '@/components/Sheet';
 import { formatLongDate, formatNumber, type Lang } from '@/lib/format';
-import { askMenu, errorShown, loadWeek, menuToday, useMenuDone, type Week } from '@/lib/menu';
+import { askMenu, errorShown, loadWeek, menuErrorKey, menuToday, useMenuDone, type Week } from '@/lib/menu';
 import { CHANGES_PER_WEEK, changesLeft, mealsOf, renewsOn, weekDays, type MenuMeal, type WeekMenu } from '@/lib/menuWeek';
 import { useLang } from '@/lib/onboardingStore';
 import { slotName } from '@/lib/ramadan';
@@ -58,7 +58,7 @@ function LiveMenu() {
   const [shown, setShown] = useState<Week | 'failed' | undefined>(undefined);
   const [renews, setRenews] = useState<string | null>(null);
   /** The user's change failed while it was prepared: the menu that is there stays, and they are told. */
-  const [problem, setProblem] = useState(false);
+  const [problem, setProblem] = useState<'error' | 'limit' | null>(null);
   /** The exclusions question was opened from here: it is asked once (FR-161). */
   const asked = useRef(false);
   /** A change was accepted and is being prepared. */
@@ -90,7 +90,7 @@ function LiveMenu() {
         setShown(next);
         if (next !== 'failed' && changing.current && next.menu.status !== 'preparing') {
           changing.current = false;
-          setProblem(next.menu.status === 'failed');
+          setProblem(next.menu.status === 'failed' ? 'error' : null);
         }
       }),
     [fetchWeek],
@@ -102,10 +102,10 @@ function LiveMenu() {
   const week = shown === 'failed' ? null : shown;
   useMenuDone(week?.menu.id, focused && week?.menu.status === 'preparing', refresh);
 
-  /** False when the sheet should stay open with the error line: an error without a screen of its
-   * own. The menu stays as it was in every case but success. */
-  const change = async (): Promise<boolean> => {
-    setProblem(false);
+  /** Null when the sheet should close (success or handled). Otherwise the error line to show: an
+   * error without a screen of its own. The menu stays as it was in every case but success. */
+  const change = async (): Promise<'error' | 'limit' | null> => {
+    setProblem(null);
     const answer = await askMenu({ action: 'change' });
     if (answer.ok) {
       changing.current = true;
@@ -113,14 +113,14 @@ function LiveMenu() {
       if (answer.data.status === 'preparing') {
         setShown((w) => (w && w !== 'failed' ? { ...w, menu: { ...w.menu, status: 'preparing', updated_at: new Date().toISOString() } } : w));
       } else refresh();
-      return true;
+      return null;
     }
     if (answer.error.code === 'no_changes_left') {
       const date = answer.error.data.renews_on;
       setRenews(typeof date === 'string' ? date : renewsOn(weekStart));
-      return true;
+      return null;
     }
-    return errorShown(answer.error);
+    return errorShown(answer.error) ? null : menuErrorKey(answer.error);
   };
 
   if (shown === undefined) return <View style={styles.screen} />;
@@ -151,9 +151,9 @@ type MenuScreenProps = {
   /** From `no_changes_left`; otherwise the next Monday once the changes are used. */
   renews: string | null;
   /** The last change failed while it was prepared: the error line under the changes. */
-  problem: boolean;
-  /** Resolves false when the change failed without a screen of its own: the sheet shows the error line. */
-  onChange: () => Promise<boolean>;
+  problem: 'error' | 'limit' | null;
+  /** Resolves to the error line to show, or null to close the sheet (success or handled). */
+  onChange: () => Promise<'error' | 'limit' | null>;
   onRetry: () => void;
   openMeal: (meal: MenuMeal) => void;
   sheetOpen?: boolean;
@@ -167,7 +167,7 @@ function MenuScreen({ weekStart, today, week, failed, renews, problem, onChange,
   const [picked, setPicked] = useState<string | null>(null);
   const [sheet, setSheet] = useState(sheetOpen);
   const [busy, setBusy] = useState(false);
-  const [sheetError, setSheetError] = useState(false);
+  const [sheetError, setSheetError] = useState<'error' | 'limit' | null>(null);
   const day = picked && days.includes(picked) ? picked : days.includes(today) ? today : weekStart;
   const menu = week?.menu;
 
@@ -182,14 +182,14 @@ function MenuScreen({ weekStart, today, week, failed, renews, problem, onChange,
 
   const confirm = async () => {
     setBusy(true);
-    setSheetError(false);
-    const done = await onChange();
+    setSheetError(null);
+    const line = await onChange();
     setBusy(false);
-    if (done) setSheet(false);
-    else setSheetError(true);
+    if (line) setSheetError(line);
+    else setSheet(false);
   };
   const openSheet = () => {
-    setSheetError(false);
+    setSheetError(null);
     setSheet(true);
   };
 
@@ -244,7 +244,7 @@ function MenuScreen({ weekStart, today, week, failed, renews, problem, onChange,
           )}
 
           <ChangesCard left={renews ? 0 : left} renews={renews ?? renewsOn(weekStart)} onPress={openSheet} />
-          {problem && <ErrorLine />}
+          {problem && <ErrorLine kind={problem} />}
         </ScrollView>
       )}
 
@@ -254,7 +254,7 @@ function MenuScreen({ weekStart, today, week, failed, renews, problem, onChange,
           <Dots left={left} big />
         </View>
         <View style={styles.sheetActions}>
-          {sheetError && <ErrorLine />}
+          {sheetError && <ErrorLine kind={sheetError} />}
           <Button label={t('sheet.confirm')} onPress={() => void confirm()} loading={busy} />
           <Button variant="text" label={t('sheet.cancel')} onPress={() => setSheet(false)} disabled={busy} />
         </View>
@@ -321,11 +321,11 @@ function ChangesCard({ left, renews, onPress }: { left: number; renews: string; 
 }
 
 /** The line the other screens show for an error without a screen of its own (weigh-in, sign-in). */
-function ErrorLine() {
+function ErrorLine({ kind }: { kind: 'error' | 'limit' }) {
   const { t } = useTranslation('menu');
   return (
     <Text style={styles.error} accessibilityLiveRegion="polite">
-      {t('error')}
+      {t(kind)}
     </Text>
   );
 }
@@ -430,8 +430,8 @@ function PresetMenu({ preset }: { preset: string }) {
       week={{ menu, foods: new Map(), logged: new Map(preset === 'logged' ? [['preset-breakfast', 'logged']] : []) }}
       failed={preset === 'failed'}
       renews={null}
-      problem={preset === 'error'}
-      onChange={() => Promise.resolve(preset !== 'sheet-error')}
+      problem={preset === 'error' ? 'error' : null}
+      onChange={() => Promise.resolve(preset === 'sheet-error' ? 'error' : null)}
       onRetry={() => {}}
       openMeal={() => router.push({ pathname: '/menu/[mealId]', params: { mealId: 'preset', preset: 'board' } })}
       sheetOpen={preset === 'sheet' || preset === 'sheet-error'}

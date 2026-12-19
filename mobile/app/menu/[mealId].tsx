@@ -13,7 +13,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { formatNumber, formatWeekdayDate } from '@/lib/format';
-import { askMenu, eatAsMenu, errorShown, loadMenuMeal, useMenuDone } from '@/lib/menu';
+import { askMenu, eatAsMenu, errorShown, loadMenuMeal, menuErrorKey, useMenuDone } from '@/lib/menu';
 import { itemName, type Food, type MenuMeal, type WeekMenu } from '@/lib/menuWeek';
 import { online, showOffline } from '@/lib/offlineQueue';
 import { useLang } from '@/lib/onboardingStore';
@@ -39,7 +39,7 @@ export default function MenuMealScreen() {
   const [loaded, setLoaded] = useState<Loaded | null>(board && boardMeal ? { ...boardMeal, loggedMealId: preset === 'logged' ? 'logged' : null } : null);
   const [waiting, setWaiting] = useState(false);
   /** The dislike failed without a screen of its own, or while it was prepared: the meal stays. */
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<'error' | 'limit' | null>(null);
 
   // Read again on every focus: a meal logged through the camera, or replaced by a change.
   const focused = useIsFocused();
@@ -64,7 +64,7 @@ export default function MenuMealScreen() {
     if (!loaded || !meal) return;
     void loadMenuMeal({ menuId: loaded.menuId, day: meal.day, slot: meal.slot }).then((next) => {
       setWaiting(false);
-      setError(status === 'failed');
+      setError(status === 'failed' ? 'error' : null);
       if (next) setLoaded(next);
     });
   };
@@ -82,14 +82,14 @@ export default function MenuMealScreen() {
       loaded={loaded}
       waiting={waiting}
       error={error}
-      onError={() => setError(true)}
+      onError={() => setError('error')}
       onDislike={async () => {
         if (board) return;
-        setError(false);
+        setError(null);
         const answer = await askMenu({ action: 'dislike', menu_meal_id: loaded.meal.id });
         // 202 without work to wait for (the meal is not one still to come): read it at once.
         if (answer.ok) return answer.data.status === 'preparing' ? setWaiting(true) : replaced(answer.data.status);
-        if (!errorShown(answer.error)) setError(true); // the meal stays as it is
+        if (!errorShown(answer.error)) setError(menuErrorKey(answer.error)); // the meal stays as it is
       }}
     />
   );
@@ -116,7 +116,7 @@ function Hero() {
   );
 }
 
-type MealViewProps = { loaded: Loaded; waiting: boolean; error: boolean; onError: () => void; onDislike: () => Promise<void> };
+type MealViewProps = { loaded: Loaded; waiting: boolean; error: 'error' | 'limit' | null; onError: () => void; onDislike: () => Promise<void> };
 
 function MealView({ loaded, waiting, error, onError, onDislike }: MealViewProps) {
   const { t } = useTranslation('menu');
@@ -200,7 +200,7 @@ function MealView({ loaded, waiting, error, onError, onDislike }: MealViewProps)
             {/* The line the other screens show for an error without a screen of its own (weigh-in, sign-in). */}
             {error && (
               <Text style={styles.error} accessibilityLiveRegion="polite">
-                {t('error')}
+                {t(error)}
               </Text>
             )}
             {/* The photo is for this meal: the advice is asked for its slot and the meal logged is linked to it. */}

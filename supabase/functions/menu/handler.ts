@@ -793,6 +793,19 @@ async function dislike(env: Env, userId: string, localDate: string, mealId: stri
   const foods = menuFoods(list);
   const main = mainDish(asMeal(meal), foods);
   const food = foods.get(main.key);
+
+  const [rows, logged] = await Promise.all([
+    mealsOf(menu.id),
+    loggedOf(userId, menu.week_start),
+  ]);
+  const plan = weekPlan(menu.week_start, clock, user, rows, logged);
+  const needsDish = plan.fill.some((f) => f.date === meal.day && f.slot === meal.slot);
+  // D94: a dislike that needs a new dish runs the checks before an AI call before anything is
+  // written. A refusal (consent, subscription, daily cap) throws and leaves no note behind.
+  if (needsDish) {
+    await checkBeforeAi(userId, "menu", localDate);
+  }
+
   const key = `menu_avoid_${
     /^[a-z0-9_]+$/.test(main.key) ? main.key : (await sha256(main.key)).slice(0, 12)
   }`
@@ -808,16 +821,14 @@ async function dislike(env: Env, userId: string, localDate: string, mealId: stri
   // so it is not written again; this one replacement still leaves the dish out.
   if (note.error && note.error.code !== "23505" && note.error.code !== "23514") throw note.error;
 
-  const [rows, logged, { avoid, notes }] = await Promise.all([
-    mealsOf(menu.id),
-    loggedOf(userId, menu.week_start),
-    notesOf(userId),
-  ]);
-  const plan = weekPlan(menu.week_start, clock, user, rows, logged);
-  if (!plan.fill.some((f) => f.date === meal.day && f.slot === meal.slot)) {
+  if (!needsDish) {
+    // A past meal: the note is remembered but no model is called (D94).
     return accepted(changesLeft(menu.changes_used), statusOf(menu));
   }
-  await checkBeforeAi(userId, "menu", localDate);
+
+  // Read notes after writing the new one so the prompt sees it (the avoid list already names the
+  // dish explicitly, but the notes context should include it too).
+  const { avoid, notes } = await notesOf(userId);
   if (!(await claim(menu.id))) throw invalid("the menu is being prepared");
   env.start({
     userId,
