@@ -7,6 +7,10 @@ import { colors } from '@/theme/tokens';
 // one and its plan is known to be missing, they close and the account screen remains, which saves
 // the plan (or sends a user without answers to the questions). A saved plan opens the tabs instead
 // (app/_layout.tsx).
+// The stack opens on the account screen: without this the first route is the alphabetically first
+// file, "email", which is closed to a user who has a session but no plan, and the screen stays blank.
+export const unstable_settings = { initialRouteName: 'sign-up' };
+
 export default function AuthLayout() {
   const { session, hasProfile } = useSession();
   return (

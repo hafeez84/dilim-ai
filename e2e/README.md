@@ -31,6 +31,7 @@ maestro --device <udid of iPhone 17e> test e2e/groups-feed.yaml
 | `groups-leave-from-list.yaml` | `/profile`, then `/groups` | join, leave, back: no second groups list |
 | `invite-copy.yaml` | `/profile/invite` | "Kodu kopyala" and its toast |
 | `signup-invite.yaml` + `signup-invite-code.yaml` | nothing: `e2e/signup-invite.sh` signs out, clears the answers and opens `dilimai://invite?code=…` | the welcome screen, the nine questions, the account screen, the e-mail address, the code from the mail catcher, up to Today; the script then checks `profiles.invited_by` |
+| `signup-existing-session.yaml` | the first question, with a session that has no plan (f47: the account made by the sign-in code on board 70, or one whose plan was never saved); `python3 scripts/shot.py "/(onboarding)/sex?preset=empty"` clears the answers first | the nine questions, the account screen, "Continue with e-mail" saves the plan into the existing account with no second code; Today opens |
 
 What was learned running them:
 - A flow that taps right after a screen slides in needs `waitForAnimationToEnd`, or the tap lands

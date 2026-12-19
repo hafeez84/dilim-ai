@@ -1,0 +1,86 @@
+# f47: a signed-in user without a saved plan (the account was made by the sign-in code, or the plan
+# was never saved). Started on the first question, which is where the app opens for such a user:
+# the nine questions, the account screen, and "Continue with e-mail" saves the plan into the account
+# that exists, with no second code. Ends on Today. See e2e/signup-existing-session.sh.
+appId: com.dilimai.app
+---
+# The nine questions, answered with ordinary values. The steppers and the birth date keep
+# their defaults (170 cm, 70.0 kg, 1 January of 30 years ago), which are ordinary answers too.
+- extendedWaitUntil:
+    visible: "What is your sex?"
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn: "Male"
+- tapOn: "Continue"
+
+- extendedWaitUntil:
+    visible: "How many days a week do you work out?"
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn: "0-2 days, I move now and then"
+- tapOn: "Continue"
+
+- extendedWaitUntil:
+    visible: "When were you born?"
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn: "Continue"
+
+- extendedWaitUntil:
+    visible: "How tall are you?"
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn: "Continue"
+
+- extendedWaitUntil:
+    visible: "How much do you weigh now?"
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn: "Continue"
+
+- extendedWaitUntil:
+    visible: "What is your goal?"
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn: "Lose weight"
+- tapOn: "Continue"
+
+- extendedWaitUntil:
+    visible: "What is your target weight?"
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn: "Continue"
+
+- extendedWaitUntil:
+    visible: "Is there anything we should keep in mind?"
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn: "None"
+- tapOn: "Continue"
+
+# An option card is one accessibility element: its title, badge and lines together.
+- extendedWaitUntil:
+    visible: "How fast do you want to reach your goal?"
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn: "Balanced.*"
+- tapOn: "Continue with the balanced plan"
+
+- extendedWaitUntil:
+    visible: "Your plan is ready"
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn: "Let's start"
+
+# Board 19: the two required consents, then the e-mail code.
+- extendedWaitUntil:
+    visible: "Save your progress"
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn: "I accept the Terms of Use and the Privacy Policy."
+- tapOn: "I explicitly consent to the processing of my health data under KVKK."
+- tapOn: "Continue with e-mail"
+
+- extendedWaitUntil:
+    visible: "Today"
+    timeout: 30000
