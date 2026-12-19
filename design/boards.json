@@ -1272,6 +1272,56 @@
    "h": 844,
    "route": "src/components/ConfirmDialog.tsx, in groups/[id].tsx",
    "story": "US12"
+  },
+  {
+   "no": "128",
+   "file": "BugunHata",
+   "title": "Today, could not load",
+   "row": 2,
+   "w": 390,
+   "h": 844,
+   "route": "app/(tabs)/index.tsx (the first load failed, online)",
+   "story": "US2"
+  },
+  {
+   "no": "129",
+   "file": "GonderiSil",
+   "title": "Popup: delete post",
+   "row": 6,
+   "w": 390,
+   "h": 844,
+   "route": "src/components/ConfirmDialog.tsx, in src/components/ContentMenu.tsx",
+   "story": "US12"
+  },
+  {
+   "no": "130",
+   "file": "YorumSil",
+   "title": "Popup: delete comment",
+   "row": 6,
+   "w": 390,
+   "h": 844,
+   "route": "src/components/ConfirmDialog.tsx, in src/components/ContentMenu.tsx",
+   "story": "US12"
+  },
+  {
+   "no": "131",
+   "file": "GonderimMenu",
+   "title": "Popup: your own post's options",
+   "row": 6,
+   "w": 390,
+   "h": 844,
+   "route": "src/components/ContentMenu.tsx, in groups/[id].tsx",
+   "story": "US12"
+  },
+  {
+   "no": "132",
+   "file": "YorumumMenu",
+   "title": "Popup: your own comment's options",
+   "row": 6,
+   "w": 390,
+   "h": 844,
+   "route": "src/components/ContentMenu.tsx, in groups/comments.tsx",
+   "story": "US12"
   }
  ]
 }
