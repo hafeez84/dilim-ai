@@ -1,0 +1,18 @@
+appId: com.dilimai.app
+# Sign in as the reference user through the app's own e-mail + code screens.
+# Start it on the welcome screen (signed out), app already installed and connected to Metro. Run:
+#   maestro --device emulator-5554 test e2e/android/sign-in.yaml \
+#     -e EMAIL=deniz-android@example.com -e CODE=<code printed by the fixture>
+---
+- assertVisible: "Start"
+- tapOn: "I already have an account"
+- tapOn: "Sign in with e-mail"
+- tapOn: "E-mail"
+- inputText: ${EMAIL}
+- hideKeyboard
+- tapOn: "Send code"
+- assertVisible: "Enter the code"
+- tapOn: "6-digit verification code"
+- inputText: ${CODE}
+- tapOn: "Verify"
+- assertVisible: "Today"
