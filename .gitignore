@@ -13,6 +13,6 @@ mobile/android/
 mobile/.expo/
 *.tsbuildinfo
 .claude/settings.local.json
-build-state/usage.json
-build-state/usage.tmp
+build-state/usage*.json
+build-state/usage*.tmp
 build-state/*.log

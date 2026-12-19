@@ -76,12 +76,13 @@ read with `python3 scripts/usage.py`:
 
 | Reading | Band | What it means |
 |---|---|---|
-| week under 75%, session under 80% | `work` | The architect (Fable) is the harness master: it decides, writes the briefs, reviews every changed line, runs the checks, looks at the screens and commits. **All code is written through opencode's free models** (`scripts/free-builder.sh <package> [model]`); no Opus builder is started (the owner's word of 18 December 2026, evening) |
+| week under 65%, session under 80% | `work` | The architect (Fable) is the harness master: it decides, writes the briefs, reviews every changed line, runs the checks, looks at the screens and commits. **All code is written through opencode's free models** (`scripts/free-builder.sh <package> [model]`); no Opus builder is started (the owner's word of 18 December 2026, evening) |
 | the five-hour session at 80% or more | `pause` | Nothing new is started; running work finishes its step; state is saved and reported. Work continues in the next session |
-| the week at 75% or more | `stop` | Full stop; then the demo app is opened for the owner (the owner's word of 19 December 2026). If opencode's free models are all out of quota, `freebuff` (an npm command-line agent with a free tier) may be tried as the builder |
+| the week at 65% or more (the owner's line of 19 December 2026, afternoon; it is set anew each time) | `stop` | Full stop; then the demo app is opened for the owner (the owner's word of 19 December 2026). If opencode's free models are all out of quota, `freebuff` (an npm command-line agent with a free tier) may be tried as the builder |
 
-The figure comes from `build-state/usage.json`, written every 30 seconds by the status line
-script `scripts/usage-statusline.py`. The architect reads it before starting a package and at
+The figure comes from `build-state/usage-<account>.json` (the account is the name of
+`CLAUDE_CONFIG_DIR`, D90), written every 30 seconds by the status line script
+`scripts/usage-statusline.py`. The architect reads it before starting a package and at
 every hand-back. `unknown` (no fresh figure) is treated as a reason to ask the owner, not as
 permission to carry on with large packages.
 

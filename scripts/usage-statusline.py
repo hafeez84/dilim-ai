@@ -4,7 +4,8 @@
 Claude Code passes a JSON object on stdin (the documented status line input). For claude.ai
 subscriptions it carries rate_limits.five_hour and rate_limits.seven_day, each with
 used_percentage (0 to 100) and resets_at (Unix seconds). This script prints a one-line status and
-writes the two figures to build-state/usage.json, which the build harness reads before it starts
+writes the two figures to build-state/usage-<account>.json (the account is the name of
+CLAUDE_CONFIG_DIR, so two signed-in accounts on this Mac never mix their figures), which the build harness reads before it starts
 new work (HARNESS.md, "Saving progress and stopping").
 
 Settings entry (Claude Code settings.json):
@@ -12,7 +13,8 @@ Settings entry (Claude Code settings.json):
 """
 import json, os, pathlib, sys, time
 
-OUT = pathlib.Path(__file__).resolve().parent.parent / "build-state" / "usage.json"
+ACCOUNT = pathlib.Path(os.environ.get("CLAUDE_CONFIG_DIR", "~/.claude")).name.lstrip(".")
+OUT = pathlib.Path(__file__).resolve().parent.parent / "build-state" / f"usage-{ACCOUNT}.json"
 
 if __name__ == "__main__":
     d = json.load(sys.stdin)
@@ -42,4 +44,4 @@ if __name__ == "__main__":
 
     model = (d.get("model") or {}).get("display_name", "?")
     folder = os.path.basename((d.get("workspace") or {}).get("current_dir", ""))
-    print(f"[{model}] {folder} | session {pct('five_hour')} | week {pct('seven_day')} (pause at session 80%, stop at week 75%)")
+    print(f"[{model}] {folder} | session {pct('five_hour')} | week {pct('seven_day')} (pause at session 80%, stop at week 65%)")
