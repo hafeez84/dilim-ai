@@ -94,6 +94,10 @@ with their boards, and sends defects back with `scripts/free-builder.sh <package
 --continue`. Free models are weaker: review everything, trust nothing unseen. `opencode.json`
 denies the free builder commits, pushes, resets, database resets and deploys; `AGENTS.md` gives
 it the same standing brief as the Opus builders.
+Stopping `scripts/free-builder.sh` does not stop the builder: opencode 2.x runs the session in its
+background service, which keeps editing files. Stop it with `opencode session list` and
+`opencode session delete <id>` (found on 19 December 2026, when a stopped f37 kept editing
+`notifications.ts` beside its Claude replacement).
 
 Crossing a line while builders run: they finish the step they are in and update their notes;
 the snapshot is pushed; `STATE.md` is brought up to date; the architect reports and stops

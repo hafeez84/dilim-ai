@@ -1,5 +1,6 @@
 {
   "title": "Reminders",
+  "channel": "Reminders",
   "items": {
     "pre_meal": { "label": "Before meals", "detail": "{{minutes}} minutes before every meal" },
     "missed_meal": { "label": "Missed meal", "detail": "Ask {{minutes}} minutes later if nothing is logged" },

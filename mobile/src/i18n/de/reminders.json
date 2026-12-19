@@ -1,5 +1,6 @@
 {
   "title": "Erinnerungen",
+  "channel": "Erinnerungen",
   "items": {
     "pre_meal": { "label": "Vor dem Essen", "detail": "{{minutes}} Minuten vor jeder Mahlzeit" },
     "missed_meal": { "label": "Verpasste Mahlzeit", "detail": "Nach {{minutes}} Minuten fragen, wenn nichts eingetragen ist" },

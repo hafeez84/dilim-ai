@@ -1,5 +1,6 @@
 {
   "title": "Hatırlatmalar",
+  "channel": "Hatırlatmalar",
   "items": {
     "pre_meal": { "label": "Öğün öncesi", "detail": "Her öğünden {{minutes}} dakika önce" },
     "missed_meal": { "label": "Kaçırılan öğün", "detail": "Kayıt yoksa {{minutes}} dakika sonra sor" },

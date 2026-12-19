@@ -1,0 +1,14 @@
+appId: com.dilimai.app
+# Board 15 (notification explanation) and the system's permission popup (board 73, Android 13+).
+# Before: revoke the permission so the popup shows again:
+#   adb shell pm revoke com.dilimai.app android.permission.POST_NOTIFICATIONS
+#   adb shell pm clear-permission-flags com.dilimai.app android.permission.POST_NOTIFICATIONS user-set user-fixed
+# The app is signed in. The app's own texts follow the profile's language (any of the three is
+# accepted); the system popup is in the emulator's language (English here).
+---
+- openLink: dilimai:///setup/notifications
+- assertVisible: "Allow notifications|Bildirimlere izin ver|Benachrichtigungen erlauben"
+- tapOn: "Allow notifications|Bildirimlere izin ver|Benachrichtigungen erlauben"
+- assertVisible: "^Allow$"
+- tapOn: "^Allow$"
+- assertVisible: "When do you eat your meals?|Öğünlerini ne zaman yersin?|Wann isst du deine Mahlzeiten?"

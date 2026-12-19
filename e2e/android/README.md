@@ -35,3 +35,10 @@ through it and type with adb.
 Screenshots: `adb exec-out screencap -p > /tmp/f36-<name>.png`.
 Compare with a board: `python3 scripts/compare.py /tmp/f36-cmp-<name>.png <Board>=/tmp/f36-<name>.png`
 (board names in `design/screens/`, without `.html`).
+
+## Flows
+
+| Flow | What it does |
+|---|---|
+| `sign-in.yaml` | Signs in through the e-mail and code screens |
+| `reminders.yaml` | Board 15, then the Android notification popup: Allow, lands on board 13 (revoke the permission first, see the file) |

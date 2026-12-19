@@ -4,8 +4,10 @@
 // the plan takes the city's imsak and iftar of the next days. Nothing is scheduled without the
 // system's permission, which only board 15 asks for (FR-041).
 import * as Notifications from 'expo-notifications';
+import { AndroidImportance } from 'expo-notifications';
 import { router, type Href } from 'expo-router';
 import { useEffect } from 'react';
+import { Platform } from 'react-native';
 import { getI18n } from 'react-i18next';
 
 import { fastTimes } from './ramadan';
@@ -17,6 +19,20 @@ import { supabase } from './supabase';
 Notifications.setNotificationHandler({
   handleNotification: () => Promise.resolve({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false }),
 });
+
+/** The Android channel of every reminder (D98): Android 8 shows nothing without one, and
+ * Android 13 asks for the permission only once one exists. Its name is in the app's language. */
+const CHANNEL = 'reminders';
+
+async function ensureChannel(): Promise<void> {
+  if (Platform.OS !== 'android') return;
+  // Creating it again with the same id is harmless: Android keeps the channel, and only its
+  // name and description can change afterwards.
+  await Notifications.setNotificationChannelAsync(CHANNEL, {
+    name: getI18n().getFixedT(null, 'reminders')('channel'),
+    importance: AndroidImportance.HIGH,
+  });
+}
 
 /** Where a tap on a reminder leads. */
 const destination: Record<ReminderKind, Href> = {
@@ -39,12 +55,12 @@ function trigger(t: Trigger): Notifications.SchedulableNotificationTriggerInput 
   const [hour = 0, minute = 0] = t.time.split(':').map(Number);
   switch (t.repeat) {
     case 'daily':
-      return { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour, minute };
+      return { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour, minute, channelId: CHANNEL };
     case 'weekly':
-      return { type: Notifications.SchedulableTriggerInputTypes.WEEKLY, weekday: t.weekday, hour, minute };
+      return { type: Notifications.SchedulableTriggerInputTypes.WEEKLY, weekday: t.weekday, hour, minute, channelId: CHANNEL };
     case 'once': {
       const [y = 0, m = 1, d = 1] = t.date.split('-').map(Number);
-      return { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(y, m - 1, d, hour, minute) };
+      return { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(y, m - 1, d, hour, minute), channelId: CHANNEL };
     }
   }
 }
@@ -62,6 +78,7 @@ async function schedule(): Promise<void> {
   const { data } = await supabase.auth.getSession();
   const userId = data.session?.user.id;
   if (!userId) return;
+  await ensureChannel();
   const { today, now } = phoneClock();
   // Read first: without a connection the reminders already scheduled stay.
   const [profile, meals] = await Promise.all([
@@ -134,6 +151,7 @@ export function mealDeleted() {
 /** The system's dialog (board 73). True when notifications are allowed; the reminders are then
  * scheduled at once. */
 export async function askPermission(): Promise<boolean> {
+  await ensureChannel(); // Android 13 shows the popup only once a channel exists
   const { granted } = await Notifications.requestPermissionsAsync();
   if (granted) void rescheduleReminders().catch(() => undefined);
   return granted;
