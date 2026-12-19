@@ -5,7 +5,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Platform, Share, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { ConfirmDialog } from '@/components/ConfirmDialog';
@@ -32,12 +32,30 @@ export function GroupMenu({ group, visible, onClose, onError }: GroupMenuProps) 
   const userId = useSession().session?.user.id;
   /** The popup being confirmed; kept after the sheet closes. */
   const [confirming, setConfirming] = useState<'leave' | 'delete' | null>(null);
+  /** A share was asked for and waits for the sheet to be gone (D95: iOS cannot present it over a dismissing modal). */
+  const [sharing, setSharing] = useState(false);
   const rows = groupMenuRows(group, userId);
   const link = group.invite_token === null ? null : inviteLink(group.invite_token);
 
+  const openShare = () => {
+    if (link === null) return;
+    Share.share({ message: link }).catch((error: unknown) => console.warn('invite link not shared', error));
+  };
+
   const share = () => {
     onClose();
-    if (link !== null) void Share.share({ message: link });
+    if (link === null) return;
+    // onDismiss is iOS only (React Native's Modal): on Android there is nothing to wait for, and
+    // the share sheet is an intent, so it opens at once.
+    if (Platform.OS === 'ios') setSharing(true);
+    else openShare();
+  };
+
+  /** The sheet is gone: open the share sheet that was asked for while it closed. */
+  const dismissed = () => {
+    if (!sharing) return;
+    setSharing(false);
+    openShare();
   };
 
   const ask = (kind: 'leave' | 'delete') => {
@@ -64,7 +82,7 @@ export function GroupMenu({ group, visible, onClose, onError }: GroupMenuProps) 
 
   return (
     <>
-      <Sheet visible={visible} onClose={onClose} gap={space.xl}>
+      <Sheet visible={visible} onClose={onClose} onDismissed={dismissed} gap={space.xl}>
         <Text style={styles.title}>{group.name}</Text>
         <View style={styles.card}>
           {rows.map((row, i) => (

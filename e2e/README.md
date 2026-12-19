@@ -25,6 +25,7 @@ maestro --device <udid of iPhone 17e> test e2e/groups-feed.yaml
 | `groups-new.yaml` | `/groups/new` | name a private group, create it, "Gruba git" |
 | `group-menu-leave-private.yaml` | the feed of a private group the user does not own | the group menu, leave |
 | `group-menu-delete.yaml` | the feed of a private group the user owns | the group menu, delete |
+| `group-menu-share.yaml` | the feed of a private group | the group menu, "Davet bağlantısını paylaş": the iOS share sheet shows the invite link and Copy; a tap above it closes it |
 | `group-menu-public.yaml` | the feed of a public group | the group menu has no share row; the leave popup's text |
 | `groups-leave-from-list.yaml` | `/profile`, then `/groups` | join, leave, back: no second groups list |
 | `invite-copy.yaml` | `/profile/invite` | "Kodu kopyala" and its toast |

@@ -39,6 +39,8 @@ type SheetProps = {
   visible: boolean;
   /** Backdrop tap, drag down, the close button, Android back and the VoiceOver escape gesture. */
   onClose: () => void;
+  /** Called once the modal is gone (the Modal's onDismiss, iOS only); e.g. to open the share sheet after it. */
+  onDismissed?: () => void;
   children?: ReactNode;
   /** 20/700 alone (boards 39, 77), 22/700 when a message follows (boards 78, 105, 106). */
   title?: string;
@@ -57,9 +59,9 @@ type SheetProps = {
  * fades out when closed. Its content is mounted only while it is open, so state inside the
  * children starts fresh each time.
  */
-export function Sheet({ visible, onClose, ...body }: SheetProps) {
+export function Sheet({ visible, onClose, onDismissed, ...body }: SheetProps) {
   return (
-    <Modal visible={visible} transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>
+    <Modal visible={visible} transparent animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={onClose} onDismiss={onDismissed}>
       <SheetBody onClose={onClose} {...body} />
     </Modal>
   );

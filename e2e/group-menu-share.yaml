@@ -1,0 +1,21 @@
+appId: com.dilimai.app
+---
+- extendedWaitUntil:
+    visible: "Gruba yaz"
+    timeout: 15000
+- tapOn: "Grup seçenekleri"
+- assertVisible: "Davet bağlantısını paylaş"
+- tapOn: "Davet bağlantısını paylaş"
+# The share sheet belongs to iOS (D95): the invite link and the system's Copy action are its own.
+- extendedWaitUntil:
+    visible: "dilimai://groups/join\\?token=.*"
+    timeout: 10000
+- assertVisible: "Copy"
+- takeScreenshot: share-sheet
+# A tap above the sheet closes it once it has finished sliding up; the feed is back and the menu is gone.
+- waitForAnimationToEnd
+- tapOn:
+    point: "50%,20%"
+- waitForAnimationToEnd
+- assertVisible: "Gruba yaz"
+- assertNotVisible: "Davet bağlantısını paylaş"
