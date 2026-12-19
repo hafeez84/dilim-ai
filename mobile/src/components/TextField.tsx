@@ -155,9 +155,9 @@ export function NumberStepper(props: NumberStepperProps) {
       }}
       style={styles.number}
     >
-      {/* 72 points is already larger than the largest accessibility text size. */}
-      {/* A long value (a weight in lb: "200,4") shrinks to fit between the buttons. */}
-      <Text style={styles.bigNumber} maxFontSizeMultiplier={1} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
+      {/* 72 points is already large: it follows the phone's text size up to 1.3x, and a long value
+          (a weight in lb: "200,4") shrinks to fit between the buttons. */}
+      <Text style={styles.bigNumber} maxFontSizeMultiplier={1.3} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
         {draft ?? formatted}
       </Text>
       <Text style={styles.bigUnit} maxFontSizeMultiplier={1.5}>

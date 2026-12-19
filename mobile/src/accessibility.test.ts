@@ -572,30 +572,9 @@ export interface KnownFinding {
   note?: string;
 }
 
-// The remaining text-must-scale findings wait for a visual decision (changing them affects layout); leave them open until reviewed on the simulator.
-const KNOWN_FINDINGS: KnownFinding[] = [
-  {
-    rule: "text-must-scale",
-    file: "src/components/TextField.tsx",
-    line: 160,
-    signature: "<Text style={styles.bigNumber} maxFontSizeMultiplier={1} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>",
-    note: "Large display number (72pt) intentionally capped; rule 5 flags any maxFontSizeMultiplier below 1.3.",
-  },
-  {
-    rule: "text-must-scale",
-    file: "src/components/TimePickerSheet.tsx",
-    line: 58,
-    signature: "<Text style={[styles.digits, styles.colon]} maxFontSizeMultiplier={1}>",
-    note: "Time picker colon at fixed size; rule 5 flags any maxFontSizeMultiplier below 1.3.",
-  },
-  {
-    rule: "text-must-scale",
-    file: "src/components/TimePickerSheet.tsx",
-    line: 84,
-    signature: "<Text style={styles.digits} maxFontSizeMultiplier={1}>",
-    note: "Time picker digits at fixed size; rule 5 flags any maxFontSizeMultiplier below 1.3.",
-  },
-];
+// Empty: every finding recorded here has been fixed. Add an entry only for a finding
+// deliberately left open, matched by rule + file + signature.
+const KNOWN_FINDINGS: KnownFinding[] = [];
 
 function isKnown(known: KnownFinding[], f: Finding): boolean {
   return known.some((k) => k.rule === f.rule && k.file === f.file && k.signature === f.signature);

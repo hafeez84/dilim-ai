@@ -55,7 +55,7 @@ function Picker({ value, onSave, onCancel, saveLabel, cancelLabel, labels }: Omi
           onUp={() => setTime((t) => ({ ...t, hour: wrap(t.hour + 1, 24) }))}
           onDown={() => setTime((t) => ({ ...t, hour: wrap(t.hour - 1, 24) }))}
         />
-        <Text style={[styles.digits, styles.colon]} maxFontSizeMultiplier={1}>
+        <Text style={[styles.digits, styles.colon]} maxFontSizeMultiplier={1.3}>
           :
         </Text>
         <Column
@@ -80,8 +80,8 @@ function Column({ value, upLabel, downLabel, onUp, onDown }: ColumnProps) {
   return (
     <View style={styles.column}>
       <Arrow icon="chevronUp" label={upLabel} onPress={onUp} />
-      {/* 56 points is already larger than the largest accessibility text size. */}
-      <Text style={styles.digits} maxFontSizeMultiplier={1}>
+      {/* 56 points is already large; 1.3 lets it follow the phone's text size and no more. */}
+      <Text style={styles.digits} maxFontSizeMultiplier={1.3}>
         {value}
       </Text>
       <Arrow icon="chevronDown" label={downLabel} onPress={onDown} />
