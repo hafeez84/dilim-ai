@@ -42,3 +42,4 @@ Compare with a board: `python3 scripts/compare.py /tmp/f36-cmp-<name>.png <Board
 |---|---|
 | `sign-in.yaml` | Signs in through the e-mail and code screens |
 | `reminders.yaml` | Board 15, then the Android notification popup: Allow, lands on board 13 (revoke the permission first, see the file) |
+| `f38-native.yaml` | `/profile/invite` (board 63), Android share sheet opens, back closes it, back leaves the screen |

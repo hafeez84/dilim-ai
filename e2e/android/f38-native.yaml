@@ -1,0 +1,11 @@
+appId: com.dilimai.app
+# f38: back button and the Android share sheet. Signed in, Turkish profile, on Today.
+# Taps and assertions only (inputText stalls). Use with: maestro --device <serial> test ...
+---
+- openLink: dilimai:///profile/invite
+- assertVisible: "Arkadaşını davet et"
+- tapOn: "Davet bağlantısını paylaş"
+- assertVisible: "Sharing text"
+- back
+- assertVisible: "Arkadaşını davet et"
+- back
