@@ -3,7 +3,9 @@
 An AI dietitian app for Turkey, owned by one person (the "owner" in the specs). Everything about
 the project is in this folder and in its private GitHub repository: nothing depends on a
 claude.ai artifact, a Claude account, a memory store or a session folder. This file is the
-hand-over for any new session.
+hand-over for any new session; `HANDOVER.md` adds the working context of the session that built
+the app (the owner's instructions in order, the constraints that are not in the code, how the
+machine is set up, how things are verified, what was learned about the builders).
 
 ## What it is
 

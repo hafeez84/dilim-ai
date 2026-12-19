@@ -111,3 +111,9 @@ supabase start            # the checks need the local stack: some server tests u
 scripts/check.sh          # design, rules, food list, type check, lint, unit tests
 scripts/check.sh --db     # also resets the local database and runs the database tests
 ```
+
+## A new session
+
+`HANDOVER.md` holds the working context of the session that ran this harness until 19 December
+2026: read it after `CLAUDE.md` and `build-state/STATE.md`. `bash scripts/dev-up.sh` starts what a
+build session needs on this Mac.
