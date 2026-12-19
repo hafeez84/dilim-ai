@@ -76,7 +76,7 @@ read with `python3 scripts/usage.py`:
 
 | Reading | Band | What it means |
 |---|---|---|
-| week under 65%, session under 80% | `work` | The architect (Fable) is the harness master: it decides, writes the briefs, reviews every changed line, runs the checks, looks at the screens and commits. **All code is written through opencode's free models** (`scripts/free-builder.sh <package> [model]`); no Opus builder is started (the owner's word of 18 December 2026, evening) |
+| week under 65%, session under 80% | `work` | The architect (Fable) is the harness master: it decides, writes the briefs, reviews every changed line, runs the checks, looks at the screens and commits. **Code is written by Claude Code builders**: the `builder` agent run with the Sonnet model, or Haiku for small mechanical packages; the architect orchestrates on Opus; opencode is not used (the owner's word of 19 December 2026, 17:30, D99, replacing the free-model rule of 18 December evening, until the session's pause line is reached) |
 | the five-hour session at 80% or more | `pause` | Nothing new is started; running work finishes its step; state is saved and reported. Work continues in the next session |
 | the week at 65% or more (the owner's line of 19 December 2026, afternoon; it is set anew each time) | `stop` | Full stop; then the demo app is opened for the owner (the owner's word of 19 December 2026). If opencode's free models are all out of quota, `freebuff` (an npm command-line agent with a free tier) may be tried as the builder |
 
