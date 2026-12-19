@@ -4,7 +4,7 @@
 // 1 second) and is refreshed after, also without a connection (spec.md, edge cases).
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useIsFocused } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { fastTimes, rememberRamadan } from './ramadan';
 import { chooseRamadanSlot, chooseSlot, mealBudget, minutesOf, openRamadanSlots, PARAMS, ramadanMealTimes, streak, type IsoDate, type MealSlot, type MealTimes, type RamadanTimes } from './rules';
@@ -182,13 +182,29 @@ let devClock: string | undefined;
 /** The user's date now, by the development clock when one was given. */
 export const localToday = (timeZone: string): IsoDate => (devNow(devClock) ?? wallClock(new Date(), timeZone)).date;
 
-/** Today's numbers: the stored copy first, then the database, again each time the screen is
- * focused (a meal logged in the camera flow shows at once). Null until one of them answers.
- * `now` is the development-only clock of `devNow`. */
+/** Today for a screen that only reads it: null until the stored copy or the database answers. */
 export function useToday(now?: string): Today | null {
+  return useTodayState(now).today;
+}
+
+export type TodayState = {
+  today: Today | null;
+  /** The last load failed and nothing is on screen to keep (no stored copy, no earlier answer). */
+  failed: boolean;
+  /** Loads again, as a focus would; the failure notice goes while it runs. */
+  retry: () => void;
+};
+
+/** Today's numbers with the state of the load: the stored copy first, then the database, again
+ * each time the screen is focused (a meal logged in the camera flow shows at once).
+ * `now` is the development-only clock of `devNow`. */
+export function useTodayState(now?: string): TodayState {
   const { session, timeZone } = useSession();
   const userId = session?.user.id;
   const [today, setToday] = useState<Today | null>(null);
+  const [failedLoad, setFailedLoad] = useState(false);
+  // A retry changes nothing else, so it counts the runs.
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!userId) return;
@@ -214,13 +230,23 @@ export function useToday(now?: string): Today | null {
       .then((fresh) => {
         if (!current) return;
         setToday(fresh);
+        setFailedLoad(false);
         void AsyncStorage.setItem(storageKey(userId), JSON.stringify(fresh)).catch(() => undefined);
       })
-      .catch(() => undefined); // no connection: the stored copy stays on screen
+      .catch(() => {
+        // No connection or the server refused it: the stored copy or the earlier answer stays.
+        if (current) setFailedLoad(true);
+      });
     return () => {
       current = false;
     };
-  }, [userId, now, focused, timeZone]); // a new zone (the phone's, session.tsx) can move the day
+  }, [userId, now, focused, timeZone, attempt]); // a new zone (the phone's, session.tsx) can move the day
 
-  return today;
+  const retry = useCallback(() => {
+    setFailedLoad(false);
+    setAttempt((n) => n + 1);
+  }, []);
+
+  // Something on screen is still the day: only a failed first load is a failure (board 128).
+  return { today, failed: failedLoad && today === null, retry };
 }

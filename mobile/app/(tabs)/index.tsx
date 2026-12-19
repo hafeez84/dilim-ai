@@ -9,12 +9,14 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Button } from '@/components/Button';
 import { CalorieSummary } from '@/components/CalorieSummary';
 import { Card } from '@/components/Card';
 import { Icon, type IconName } from '@/components/Icon';
 import { MacroBars } from '@/components/MacroBars';
 import { MealRow } from '@/components/MealRow';
-import { useToday, type Today } from '@/lib/day';
+import { Notice } from '@/components/Notice';
+import { useTodayState, type Today } from '@/lib/day';
 import { formatNumber, formatWeekdayDate } from '@/lib/format';
 import { GLASS_ML } from '@/lib/logView';
 import { useLang } from '@/lib/onboardingStore';
@@ -40,11 +42,23 @@ const conditionIcon: Record<Condition, IconName> = { snow: 'snowflake', rain: 'c
 
 export default function TodayScreen() {
   const { now } = useLocalSearchParams<{ now?: string }>();
-  const today = useToday(now);
+  const { today, failed, retry } = useTodayState(now);
   const lock = usePaywall();
   // Until the stored copy or the database answers (well under a second) the canvas stays empty.
-  if (!today) return <View style={styles.screen} />;
+  if (!today && !failed) return <View style={styles.screen} />;
+  // The first load failed with nothing stored: board 128, with the way to load again (D91).
+  if (!today) return <TodayFailed onRetry={retry} />;
   return <TodayView today={today} lock={lock} />;
+}
+
+/** Board 128: nothing to show and the load failed; "Tekrar dene" loads the day again. */
+function TodayFailed({ onRetry }: { onRetry: () => void }) {
+  const { t } = useTranslation('today');
+  return (
+    <Notice icon="alert" title={t('failed.title')} text={t('failed.text')}>
+      <Button label={t('failed.retry')} onPress={onRetry} />
+    </Notice>
+  );
 }
 
 /**

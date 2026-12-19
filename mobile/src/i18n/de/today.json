@@ -36,6 +36,11 @@
   "snap": "Teller fotografieren",
   "meals": "Heutige Mahlzeiten",
   "empty": "Noch keine Mahlzeiten. Sie erscheinen hier, sobald du deinen Teller fotografierst.",
+  "failed": {
+    "title": "Etwas ist schiefgelaufen",
+    "text": "Wir konnten die Zahlen von heute gerade nicht laden. Versuch es gleich noch einmal.",
+    "retry": "Erneut versuchen"
+  },
   "mealSubtitle": "{{slot}} · {{time}}",
   "kcal": "{{value}} kcal",
   "slots": {

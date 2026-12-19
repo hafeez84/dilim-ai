@@ -36,6 +36,11 @@
   "snap": "Tabağı çek",
   "meals": "Bugünkü öğünler",
   "empty": "Henüz öğün yok. Tabağını çektiğinde burada görünür.",
+  "failed": {
+    "title": "Bir sorun oldu",
+    "text": "Bugünün bilgilerini şu an getiremedik. Biraz sonra tekrar dene.",
+    "retry": "Tekrar dene"
+  },
   "mealSubtitle": "{{slot}} · {{time}}",
   "kcal": "{{value}} kcal",
   "slots": {
