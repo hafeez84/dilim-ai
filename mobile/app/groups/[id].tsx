@@ -37,6 +37,8 @@ import { colors, fontFamily, radius, size, space, typography } from '@/theme/tok
 const INPUT = 48;
 const INPUT_PADDING = 18;
 const SCREEN_BOTTOM = 16;
+/** posts.body's limit (validPost). The field cuts at 500 UTF-16 units, so an emoji text is cut earlier than the rule; the rule is the bound. */
+const POST_MAX = 500;
 
 /** The boards' spans without a line height keep the browser's normal one (about 1.21 for Inter). */
 const normal = (fontSize: number) => Math.round(fontSize * 1.21 * 10) / 10;
@@ -52,7 +54,8 @@ export default function GroupFeedScreen() {
   const [posts, setPosts] = useState<PostRow[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [draft, setDraft] = useState('');
-  const [sending, setSending] = useState(false);
+  /** A post is on its way; a ref so that two submits in one frame cannot both pass. */
+  const sending = useRef(false);
   /** The post the sheet is about; kept after closing so its content does not vanish mid-animation. */
   const [menu, setMenu] = useState<PostRow | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -62,9 +65,14 @@ export default function GroupFeedScreen() {
   const liking = useRef(new Set<string>());
   const [toast, hideToast] = useReturnToast();
 
+  /** The latest refresh's number: an older answer arriving later is dropped. */
+  const latest = useRef(0);
+
   const refresh = useCallback(() => {
+    const mine = ++latest.current;
     Promise.all([loadGroups(), loadFeed(id)])
       .then(([groups, rows]) => {
+        if (mine !== latest.current) return;
         const found = groups.find((g) => g.id === id);
         if (!found || !found.is_member) {
           router.replace('/groups');
@@ -74,7 +82,7 @@ export default function GroupFeedScreen() {
         setPosts(rows);
         setFailed(false);
       })
-      .catch(() => setFailed(true));
+      .catch(() => mine === latest.current && setFailed(true));
   }, [id]);
 
   useEffect(() => {
@@ -84,7 +92,7 @@ export default function GroupFeedScreen() {
   const now = new Date();
   const zone = timeZone ?? 'Europe/Istanbul';
   const nameOf = (post: PostRow) => post.author_name ?? t('blocked.noName');
-  const canSend = draft.trim() !== '' && validPost(draft);
+  const canSend = validPost(draft);
 
   const toggleLike = async (post: PostRow) => {
     if (liking.current.has(post.id)) return;
@@ -104,8 +112,8 @@ export default function GroupFeedScreen() {
   };
 
   const send = async () => {
-    if (!canSend || sending) return;
-    setSending(true);
+    if (!canSend || sending.current) return;
+    sending.current = true;
     setFailed(false);
     try {
       await sendPost(id, draft.trim());
@@ -114,7 +122,7 @@ export default function GroupFeedScreen() {
     } catch {
       setFailed(true);
     } finally {
-      setSending(false);
+      sending.current = false;
     }
   };
 
@@ -182,6 +190,7 @@ export default function GroupFeedScreen() {
           <TextInput
             value={draft}
             onChangeText={setDraft}
+            maxLength={POST_MAX}
             placeholder={t('feed.placeholder')}
             accessibilityLabel={t('feed.placeholder')}
             placeholderTextColor={colors.textMuted}
@@ -195,7 +204,7 @@ export default function GroupFeedScreen() {
           />
           <Pressable
             onPress={() => void send()}
-            disabled={!canSend || sending}
+            disabled={!canSend}
             accessibilityRole="button"
             accessibilityLabel={t('feed.send')}
             style={({ pressed }) => [styles.send, pressed && styles.pressed]}

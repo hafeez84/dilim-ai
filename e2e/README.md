@@ -21,6 +21,7 @@ maestro --device <udid of iPhone 17e> test e2e/groups-feed.yaml
 | `groups-report.yaml` | the same feed | report a comment from the comments sheet, then a post; both confirmations |
 | `groups-block.yaml` | the same feed | block the author of the first post; the post disappears |
 | `delete-own-post.yaml` | the same feed | write a post, its menu, "Gönderiyi sil": the popup (board 129), "Vazgeç" keeps it, then "Sil" deletes it |
+| `post-length.yaml` | the same feed | a post of 500 typed characters (a leading space, 499 sent) is sendable, appears, and is deleted (f39) |
 | `delete-own-comment.yaml` | the same feed | open a post's comments, write one, its menu, "Yorumu sil": the popup (board 130), "Vazgeç" keeps it, then "Sil" deletes it |
 | `groups-new.yaml` | `/groups/new` | name a private group, create it, "Gruba git" |
 | `group-menu-leave-private.yaml` | the feed of a private group the user does not own | the group menu, leave |

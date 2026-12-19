@@ -1,0 +1,23 @@
+appId: com.dilimai.app
+---
+# f39: the field takes 500 characters; the text sent is trimmed (499 here), and the post appears.
+- extendedWaitUntil:
+    visible: "Gruba yaz"
+    timeout: 15000
+- tapOn: "Gruba yaz"
+- waitForAnimationToEnd
+- inputText: " aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaz"
+- tapOn: "Paylaş"
+- extendedWaitUntil:
+    visible: "a{20}.*z"
+    timeout: 10000
+- hideKeyboard
+- tapOn:
+    text: "Seçenekler"
+    index: 0
+- tapOn: "Gönderiyi sil"
+- waitForAnimationToEnd
+- tapOn: "Sil"
+- extendedWaitUntil:
+    notVisible: "a{20}.*z"
+    timeout: 10000

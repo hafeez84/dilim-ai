@@ -194,14 +194,14 @@ export function validDescription(text: string): boolean {
   return length === 0 || length <= 100;
 }
 
-/** posts.body: 1 to 500 characters as typed (char_length, no trimming). */
+/** posts.body: 1 to 500 characters of the text as sent, which is trimmed. */
 export function validPost(text: string): boolean {
-  const length = codePoints(text);
+  const length = codePoints(text.trim());
   return length >= 1 && length <= 500;
 }
 
-/** comments.body: 1 to 300 characters as typed (char_length, no trimming). */
+/** comments.body: 1 to 300 characters of the text as sent, which is trimmed. */
 export function validComment(text: string): boolean {
-  const length = codePoints(text);
+  const length = codePoints(text.trim());
   return length >= 1 && length <= 300;
 }

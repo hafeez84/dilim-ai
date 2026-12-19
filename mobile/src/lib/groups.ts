@@ -1,6 +1,8 @@
 // The groups screens (story 12) against the database (build-state/s12-shapes.md,
 // 0010_community.sql): thin wrappers over the Supabase client, row-level security and the views.
 // No caching, no hooks, no retries. groupsView.ts holds the pure, tested parts.
+import * as SecureStore from 'expo-secure-store';
+
 import type { ReportReason } from './groupsView';
 import { supabase } from './supabase';
 
@@ -80,7 +82,7 @@ export async function loadGroups(): Promise<GroupRow[]> {
 export async function joinGroup(groupId: string): Promise<void> {
   const userId = await currentUserId();
   const { error } = await supabase.from('group_members').insert({ group_id: groupId, user_id: userId });
-  if (error) throw error;
+  if (error && error.code !== '23505') throw error; // already a member: joined
 }
 
 /** Leaves a group: deletes the caller's own membership. */
@@ -98,24 +100,47 @@ export async function joinByToken(token: string): Promise<string | null> {
   return typeof data === 'string' ? data : null;
 }
 
+/** The id of a group inserted whose row could not be read back; a retry reads it again and does
+ * not insert a second group. One create runs at a time (the screen's button is busy). */
+let insertedId: string | null = null;
+
+const PENDING_TOKEN = 'dilim.pendingGroupToken';
+
+/** Keeps an invite token until the plan is saved (a link opened signed out or mid sign-up). The
+ * token is not a secret worth the secure store's care, but the store is already the app's
+ * key-value place; it survives the app being closed. */
+export const keepToken = (token: string) => SecureStore.setItemAsync(PENDING_TOKEN, token);
+
+/** The kept token, once: null when there is none. */
+export async function takeToken(): Promise<string | null> {
+  const token = await SecureStore.getItemAsync(PENDING_TOKEN);
+  if (token !== null) await SecureStore.deleteItemAsync(PENDING_TOKEN);
+  return token;
+}
+
 /** Creates a private group owned by the caller and returns its row from `group_list` (with the
- * invite token). The owner is the first member by trigger. */
+ * invite token). The owner is the first member by trigger. If the read after the insert fails,
+ * the next call reads the same group instead of inserting again. */
 export async function createGroup(name: string, description: string | null): Promise<GroupRow> {
-  const userId = await currentUserId();
-  const inserted = await supabase
-    .from('groups')
-    .insert({ name: name.trim(), description: descriptionOf(description), owner_id: userId })
-    .select('id')
-    .single()
-    .overrideTypes<{ id: string }, { merge: false }>();
-  if (inserted.error) throw inserted.error;
+  if (insertedId === null) {
+    const userId = await currentUserId();
+    const inserted = await supabase
+      .from('groups')
+      .insert({ name: name.trim(), description: descriptionOf(description), owner_id: userId })
+      .select('id')
+      .single()
+      .overrideTypes<{ id: string }, { merge: false }>();
+    if (inserted.error) throw inserted.error;
+    insertedId = inserted.data.id;
+  }
   const group = await supabase
     .from('group_list')
     .select(GROUP_COLUMNS)
-    .eq('id', inserted.data.id)
+    .eq('id', insertedId)
     .single()
     .overrideTypes<GroupRow, { merge: false }>();
   if (group.error) throw group.error;
+  insertedId = null;
   return group.data;
 }
 

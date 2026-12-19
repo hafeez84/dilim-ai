@@ -10,8 +10,9 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { Screen } from '@/components/Screen';
-import { joinByToken } from '@/lib/groups';
+import { joinByToken, keepToken } from '@/lib/groups';
 import { inviteLink, tokenFrom } from '@/lib/groupsView';
+import { useSession } from '@/lib/session';
 import { colors, space, typography } from '@/theme/tokens';
 
 // The groups list's header gap (board 67).
@@ -22,20 +23,30 @@ export default function JoinGroupScreen() {
   const { token: raw } = useLocalSearchParams<{ token?: string }>();
   const token = typeof raw === 'string' ? tokenFrom(inviteLink(raw)) : null;
   const [state, setState] = useState<'joining' | 'invalid' | 'failed'>(token === null ? 'invalid' : 'joining');
-  const started = useRef(false);
+  /** The token a join was started for: a second link to this screen starts again. */
+  const started = useRef<string | null>(null);
+  const { session, hasProfile } = useSession();
+  // The route is outside the signed-in guard so that the link reaches this screen; signed out or
+  // before the plan is saved the token is kept and the layout opens this screen again afterwards.
+  const planSaved = session !== null && hasProfile === true;
+  const unknown = session !== null && hasProfile === null;
 
   useEffect(() => {
-    if (token === null || started.current) return;
-    started.current = true;
+    if (token === null || started.current === token || unknown) return;
+    if (!planSaved) {
+      void keepToken(token).finally(() => router.replace('/'));
+      return;
+    }
+    started.current = token;
     joinByToken(token)
       .then((id) => {
         if (id === null) setState('invalid');
         else router.replace(`/groups/${id}`);
       })
       .catch(() => setState('failed'));
-  }, [token]);
+  }, [token, planSaved, unknown]);
 
-  if (state === 'joining') return <Screen title={t('invite.title')} headerGap={GAP}>{null}</Screen>;
+  if (state === 'joining' || !planSaved) return <Screen title={t('invite.title')} headerGap={GAP}>{null}</Screen>;
 
   return (
     <Screen title={t('invite.title')} headerGap={GAP}>

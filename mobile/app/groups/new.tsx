@@ -89,8 +89,6 @@ export default function NewGroupScreen() {
     </View>
   );
 
-  if (hidden === null) return <Screen back={back} title={t('new.title')} headerGap={GAP}>{null}</Screen>;
-
   return (
     <Screen back={back} title={t('new.title')} headerGap={GAP} footer={footer}>
       <View style={styles.blocks}>
@@ -116,15 +114,18 @@ export default function NewGroupScreen() {
           placeholder={t('new.descriptionPlaceholder')}
           autoCapitalize="sentences"
         />
-        <View style={styles.setting}>
-          <Toggle
-            variant="setting"
-            checked={hidden}
-            onChange={(hide) => void toggleHide(hide)}
-            label={t('new.hideWeight')}
-            description={t('new.hideWeightDetail')}
-          />
-        </View>
+        {/* Creating a group does not need the setting: its row shows once the value is known. */}
+        {hidden !== null && (
+          <View style={styles.setting}>
+            <Toggle
+              variant="setting"
+              checked={hidden}
+              onChange={(hide) => void toggleHide(hide)}
+              label={t('new.hideWeight')}
+              description={t('new.hideWeightDetail')}
+            />
+          </View>
+        )}
         {link === null ? (
           <View style={styles.invite}>
             <Text style={styles.inviteTitle}>{t('new.inviteTitle')}</Text>

@@ -207,6 +207,11 @@ Deno.test('validPost: 1 to 500 characters by code point', () => {
   equal(validPost('😀'), true);
   equal(validPost('😀'.repeat(500)), true);
   equal(validPost('😀'.repeat(501)), false);
+  // The text sent is the trimmed one.
+  equal(validPost(`     ${'a'.repeat(499)}`), true);
+  equal(validPost(`  ${'a'.repeat(500)}  `), true);
+  equal(validPost(`  ${'a'.repeat(501)}  `), false);
+  equal(validPost('   '), false);
 });
 
 Deno.test('validComment: 1 to 300 characters by code point', () => {
@@ -217,4 +222,7 @@ Deno.test('validComment: 1 to 300 characters by code point', () => {
   equal(validComment('😀'), true);
   equal(validComment('😀'.repeat(300)), true);
   equal(validComment('😀'.repeat(301)), false);
+  equal(validComment(`  ${'a'.repeat(300)}  `), true);
+  equal(validComment(`  ${'a'.repeat(301)}  `), false);
+  equal(validComment('   '), false);
 });

@@ -4,7 +4,7 @@
 // report (board 96), block (board 97) or, on one's own comment, delete. Sending needs a non-empty
 // and valid comment (validComment); it clears the input and reloads.
 import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -26,6 +26,8 @@ const INPUT = 48;
 const INPUT_PADDING = 18;
 const GRABBER_WIDTH = 40;
 const GRABBER_HEIGHT = 4;
+/** comments.body's limit (validComment). */
+const COMMENT_MAX = 300;
 
 /** The boards' spans without a line height keep the browser's normal one (about 1.21 for Inter). */
 const normal = (fontSize: number) => Math.round(fontSize * 1.21 * 10) / 10;
@@ -41,7 +43,8 @@ export default function CommentsScreen() {
   const [comments, setComments] = useState<CommentRow[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [draft, setDraft] = useState('');
-  const [sending, setSending] = useState(false);
+  /** A comment is on its way; a ref so that two submits in one frame cannot both pass. */
+  const sending = useRef(false);
   /** The comment the menu is about; kept after closing so its content does not vanish mid-animation. */
   const [menu, setMenu] = useState<CommentRow | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -52,14 +55,19 @@ export default function CommentsScreen() {
     else router.replace('/groups');
   }, []);
 
+  /** The latest refresh's number: an older answer arriving later is dropped. */
+  const latest = useRef(0);
+
   const refresh = useCallback(() => {
     if (!post) return;
+    const mine = ++latest.current;
     loadComments(post)
       .then((rows) => {
+        if (mine !== latest.current) return;
         setComments(rows);
         setFailed(false);
       })
-      .catch(() => setFailed(true));
+      .catch(() => mine === latest.current && setFailed(true));
   }, [post]);
 
   useEffect(() => {
@@ -72,11 +80,11 @@ export default function CommentsScreen() {
 
   const now = new Date();
   const zone = timeZone ?? 'Europe/Istanbul';
-  const canSend = draft.trim() !== '' && validComment(draft);
+  const canSend = validComment(draft);
 
   const send = async () => {
-    if (!post || !canSend || sending) return;
-    setSending(true);
+    if (!post || !canSend || sending.current) return;
+    sending.current = true;
     setFailed(false);
     try {
       await sendComment(post, draft.trim());
@@ -85,7 +93,7 @@ export default function CommentsScreen() {
     } catch {
       setFailed(true);
     } finally {
-      setSending(false);
+      sending.current = false;
     }
   };
 
@@ -158,6 +166,7 @@ export default function CommentsScreen() {
           <TextInput
             value={draft}
             onChangeText={setDraft}
+            maxLength={COMMENT_MAX}
             placeholder={t('comments.placeholder')}
             accessibilityLabel={t('comments.placeholder')}
             placeholderTextColor={colors.textMuted}
@@ -171,7 +180,7 @@ export default function CommentsScreen() {
           />
           <Pressable
             onPress={() => void send()}
-            disabled={!canSend || sending}
+            disabled={!canSend}
             accessibilityRole="button"
             accessibilityLabel={t('comments.send')}
             style={({ pressed }) => [styles.send, pressed && styles.pressed]}

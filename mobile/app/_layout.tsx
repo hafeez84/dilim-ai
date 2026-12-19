@@ -13,6 +13,7 @@ import { AppState, StyleSheet, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { OfflineScreen } from '@/components/OfflineScreen';
 import { Sheet } from '@/components/Sheet';
+import { takeToken } from '@/lib/groups';
 import { useHealthSync } from '@/lib/health';
 import '@/lib/i18n';
 import { useReduceMotion } from '@/lib/motion';
@@ -80,6 +81,12 @@ function Routes() {
     checkQueue();
   };
 
+  // An invite link opened before the plan was saved: now that it is, open it again.
+  useEffect(() => {
+    if (!ready || !planSaved) return;
+    void takeToken().then((token) => token && router.push(`/groups/join?token=${token}`)).catch(() => undefined);
+  }, [ready, planSaved]);
+
   useEffect(() => {
     if (ready) SplashScreen.hide();
   }, [ready]);
@@ -108,6 +115,8 @@ function Routes() {
   return (
     <View style={styles.root}>
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.canvas }, animation: reduceMotion ? 'fade' : 'default' }}>
+        {/* An invite link (story 12) opens before sign-in too: the screen keeps the token. */}
+        <Stack.Screen name="groups/join" />
         <Stack.Protected guard={!signedIn} redirectTo={planSaved ? '(tabs)' : '(auth)'}>
           <Stack.Screen name="index" />
         </Stack.Protected>
@@ -142,7 +151,6 @@ function Routes() {
           <Stack.Screen name="groups/index" />
           <Stack.Screen name="groups/[id]" />
           <Stack.Screen name="groups/new" />
-          <Stack.Screen name="groups/join" />
           <Stack.Screen name="groups/blocked" />
           <Stack.Screen name="groups/comments" options={sheet} />
           <Stack.Screen name="groups/report" />
