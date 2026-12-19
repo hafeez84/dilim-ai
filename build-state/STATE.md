@@ -6,7 +6,7 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 `specs/001-ai-dietitian-app/tasks.md`. Unfinished files are on the branch `wip/snapshot`
 (`scripts/snapshot.sh`); each running builder keeps its own notes in `build-state/<package>.md`.
 
-**Updated**: 19 December 2026, 01:07: the harness is stopped at 70% of the week (D83); story 12's screens are on `main`; the demo copy shows them.
+**Updated**: 19 December 2026, 02:43: the harness runs again (D86), week at 69%, full stop at 75%.
 
 ## Done and committed (main)
 
@@ -40,11 +40,11 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 
 ## In progress
 
-**The harness is stopped: the week's usage reached the owner's stop line of 70% (D83, 19 December
-2026, 01:07).** No builder is running. When work resumes the rule is D82 and D83: Fable
-orchestrates and decides and writes no code; all code goes through opencode's free models
-(`scripts/free-builder.sh <package> [model]`), `freebuff` if those run out (not installed; it is
-in the npm registry); pause at 80% of the five-hour session; the owner sets the week's stop line.
+**The harness runs again since 19 December 2026, 02:43 (D86):** Fable orchestrates and decides
+and writes no code; all code goes through opencode's free models (`scripts/free-builder.sh
+<package> [model]`), `freebuff` if those run out; pause at 80% of the five-hour session; **full
+stop when the week reaches 75%** (`python3 scripts/usage.py`), then the demo copy is brought up to
+date and opened for the owner.
 
 **Done on 19 December 2026 (story 12's screens, T152 to T155), all written by the free model
 `subq-savant-1.4-free` from briefs `build-state/f6*` to `f11*`:** the groups list (board 67), the

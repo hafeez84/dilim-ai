@@ -104,7 +104,7 @@ reference only.
 - **Usage rule** (18 December 2026, evening, replacing the earlier ones): Fable is the harness
   master (orchestration and decisions only) and writes no code; all code is written through
   opencode's free models, and through `freebuff` if those run out; work pauses when the five-hour
-  session reaches 80% and stops when the week reaches 70% (19 December 2026), after which the app
+  session reaches 80% and stops when the week reaches 75% (19 December 2026, raised from 70% the same day), after which the app
   is opened for the owner. `python3 scripts/usage.py`
   says which applies; `HARNESS.md` has the procedure.
 - `hafeez84` is the owner's personal GitHub account. This machine's default `gh` account is a

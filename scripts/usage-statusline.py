@@ -42,4 +42,4 @@ if __name__ == "__main__":
 
     model = (d.get("model") or {}).get("display_name", "?")
     folder = os.path.basename((d.get("workspace") or {}).get("current_dir", ""))
-    print(f"[{model}] {folder} | session {pct('five_hour')} | week {pct('seven_day')} (pause at session 80%, stop at week 70%)")
+    print(f"[{model}] {folder} | session {pct('five_hour')} | week {pct('seven_day')} (pause at session 80%, stop at week 75%)")
