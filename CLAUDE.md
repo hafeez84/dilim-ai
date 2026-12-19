@@ -16,7 +16,7 @@ weigh-in that adapts the plan, four season and weather themes, and one AI dietit
 knows each user. The per-user dietitian is the main marketing point. "Dilim" is Turkish for a
 slice, which is what the logo shows.
 
-## State (18 December 2026)
+## State (19 December 2026, evening)
 
 Design, specification and food list are done. **The build has started**: the owner gave the
 go-ahead on 17 December 2026 ("build it with a harness; if anything is blocking, make the best
@@ -42,12 +42,13 @@ invitation part of user story 13 (board 63 and the link, D87; no reward yet) and
 data, board 14, burned calories in the day's target, D89; no real HealthKit or Health Connect yet),
 and the evaluation sets for advice, safety, chat and menus
 (`evals/`, never run against a real model).
+On 19 December afternoon (D90 to D101): smaller fixes and boards 128 to 136 drawn from the app; **the first Android build** (D97, D98: it built with no change, the main screens and the reminders' notification channel work on the emulator `Dilim_AI_Pixel`); the groups code read and six defects fixed (D100); a security review that proved seven holes, **to be fixed first next session** (D101, `build-state/f40-security-fixes.brief.md`) and before anything is deployed.
 Everything that calls the model was walked against a stub: no real plate has been analysed, no
 real menu built and no real answer judged yet. `build-state/STATE.md` is the live board of the build.
 
 | Where | What |
 |---|---|
-| `design/index.html` | Open in a browser: all 126 boards, clickable |
+| `design/index.html` | Open in a browser: all 136 boards, clickable |
 | `design/screens/<Board>.html` | One plain HTML file per board (inline styles, Turkish copy); the source of truth for the UI |
 | `design/boards.json` | The index: number, title, row, route, story |
 | `design/build.py` | Checks links, rebuilds `index.html` and `screens.md`; `--png` renders `design/png/` |
@@ -109,9 +110,10 @@ reference only.
   receive the code and documents they work on.
 - **Usage rule** (18 December 2026, evening, replacing the earlier ones): Fable is the harness
   master (orchestration and decisions only) and writes no code; all code is written through
-  opencode's free models, and through `freebuff` if those run out; work pauses when the five-hour
-  session reaches 80% and stops when the week reaches 75% (19 December 2026, raised from 70% the same day), after which the app
-  is opened for the owner. `python3 scripts/usage.py`
+  opencode's free models, and through `freebuff` if those run out (on 19 December evening the
+  owner switched that session to Claude Code builders on Sonnet and Haiku, up to five at once,
+  D99); work pauses when the five-hour session reaches 80% and stops at the week's line the owner
+  sets each time (65% on 19 December), after which the app is opened for the owner. `python3 scripts/usage.py`
   says which applies; `HARNESS.md` has the procedure.
 - `hafeez84` is the owner's personal GitHub account. This machine's default `gh` account is a
   work account and must not be used for this project. Pushing works over SSH (the default key

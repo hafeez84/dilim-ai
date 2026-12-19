@@ -6,7 +6,7 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 `specs/001-ai-dietitian-app/tasks.md`. Unfinished files are on the branch `wip/snapshot`
 (`scripts/snapshot.sh`); each running builder keeps its own notes in `build-state/<package>.md`.
 
-**Updated**: 19 December 2026, 05:55: the harness is stopped; what can be built without the owner is built (153 of 167 tasks); the demo copy shows it.
+**Updated**: 19 December 2026, 18:00: the session's work is paused at its 80% line (week 19%); the security fixes of D101 (package f40) come first next session; the demo copy shows everything committed.
 
 ## Done and committed (main)
 
@@ -37,16 +37,23 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 | Story 10, Ramadan mode: the fasting day in `rules.ts` (D78, D79), `meal-advice`, the menu with a Ramadan week, the dietitian's messages, logged days and weekly statistics on fasting days (D80), dates at iftar; the app's screen 61 with the doctor-first popup (board 124), Today, the menu tab, every way to log, and reminders moved to sahur and iftar. Also a fix for a first menu asked for in the afternoon (a story 4 defect). Three small parts were written by a free model (opencode) from exact briefs and reviewed line by line | T145 to T147 (T144 open) | gate after a clean reset; boards 61 and 124 compared with the app by the architect; the walk with real taps on a test week; **the official times are not loaded**: Diyanet's site refused automated reading |
 | Launch gates written; access-rule coverage and secrets checked; the sample menu's evening snack (D75) | T162, T167 | by the architect (documents and checks); the fixture change by a free model, reviewed and tested |
 | Story 12, database: groups, members, posts, comments, likes, reports, blocks with their access rules, the views the screens read, `join_group`, the export extended, a fixture option `groups` (D81) | T151 | gate after a clean reset (375 database steps); the migration read line by line by the architect; every rule's test seen failing when the rule is weakened (builder) |
+| 19 December, afternoon (D90 to D101): usage per account; deleting one's own post or comment asks first (boards 129 to 132); `blocked_between` out of the API (D93); a queued menu-meal photo keeps its menu meal; Today's load failure with a retry (board 128); the menu's daily-limit line and no avoid note from a refused dislike (D94); the group menu's share sheet on iOS (D95); boards 133 to 136 drawn from the app (D96) | f28 to f35 | each diff read; tests; screens beside their boards; flows tapped on "iPhone 17e"; the database read |
+| The first Android build (D97, D98): built with no change, main screens, sign-in and a manual entry on the emulator `Dilim_AI_Pixel`; the reminders' notification channel (popup, channel, a reminder in the shade) | f36, f37 | screens beside their boards on the emulator; `dumpsys notification`; the database read |
+| The groups code read line by line (r1, closes D84's reading); six of its findings fixed: an invite link survives sign-in and sign-up, no second group on a retry, late answers dropped, the length rule on the sent text, joining twice counts as joined (D100) | r1, f39 | the invite link walked on "iPhone 17e" and `group_members` read; the length rule by test and flow; the rest by reading |
+| The translations audited: every key in tr, en and de, placeholders equal; nothing to fix (h1) | h1 | a script, checked by the architect |
+| The security review (r2): seven proved holes listed in D101 for package f40 | r2 | proved on the local stack with throwaway users, the first three read by the architect |
 
 ## In progress
 
-**The harness is stopped (19 December 2026, 05:55), with the week at 73% of the owner's 75%
-line (D86): nothing is left that can be built and verified without the owner.** No builder is
-running. Every open task needs an account, a key, a real phone or a decision of the owner (list
-under "Next"). When work resumes the rule stays: Fable orchestrates and decides and writes no
-code; all code goes through opencode's free models (`scripts/free-builder.sh <package> [model]`),
-`freebuff` if those run out; pause at 80% of the five-hour session; the owner sets the week's
-stop line.
+**Paused at the session's 80% line (19 December 2026, 18:00; week 19% of the owner's 65% line).**
+From 17:30 the owner's rule for this session (D99): Claude Code builders write the code (the
+`builder` agent on Sonnet, Haiku for small mechanical work), the architect orchestrates on Opus,
+up to five agents at once; opencode is not used (a stopped opencode builder keeps running in
+opencode's service: `opencode session delete <id>`, `HARNESS.md`). **First next session: package
+f40, the security fixes of D101** (`build-state/f40-security-fixes.brief.md`), before anything is
+deployed. f38 (the Android walk of camera, voice, share sheet, popups, keyboard and system bars on
+the second emulator `Dilim_AI_Pixel_2`) was told to stop at the pause line: read
+`build-state/f38-android-native.md` for what was walked and what was not.
 
 **Done on 19 December 2026**, all code by opencode's free models from briefs `build-state/f6*`
 to `f15*`; the gate `bash scripts/check.sh --db` passed on the result (46 database tests with 379
@@ -155,9 +162,8 @@ Nothing can be built further without the owner. In the order that unblocks the m
 5. **A look at what the architect decided for the owner**: boards 109 to 127 (`design/review.html`
    shows 109 to 123; 124 to 127 were drawn after it), and the provisional decisions D84 to D89.
 The gates before the stores are in `specs/001-ai-dietitian-app/checklists/launch.md`; open points
-are at the end of `decisions.md`. Small things a builder can still do when the harness runs
-again: the screen for a failed load of the day (`useToday` hides load failures), deleting one's
-own post asks nothing (D88), `blocked_between` reveals a block (D81).
+are at the end of `decisions.md`. The three small things listed here before (a failed load of the day, deleting one's own post,
+`blocked_between`) are done (f29 to f31, D93). Before the list below: f40 (D101).
 
 ## What is running on this machine
 
