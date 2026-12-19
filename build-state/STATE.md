@@ -6,7 +6,7 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 `specs/001-ai-dietitian-app/tasks.md`. Unfinished files are on the branch `wip/snapshot`
 (`scripts/snapshot.sh`); each running builder keeps its own notes in `build-state/<package>.md`.
 
-**Updated**: 19 December 2026, 05:31: the harness runs (D86, stop at 75% of the week); T159 is done; 153 of 167 tasks.
+**Updated**: 19 December 2026, 05:55: the harness is stopped; what can be built without the owner is built (153 of 167 tasks); the demo copy shows it.
 
 ## Done and committed (main)
 
@@ -40,11 +40,13 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 
 ## In progress
 
-**The harness runs again since 19 December 2026, 02:43 (D86):** Fable orchestrates and decides
-and writes no code; all code goes through opencode's free models (`scripts/free-builder.sh
-<package> [model]`), `freebuff` if those run out; pause at 80% of the five-hour session; **full
-stop when the week reaches 75%** (`python3 scripts/usage.py`), then the demo copy is brought up to
-date and opened for the owner.
+**The harness is stopped (19 December 2026, 05:55), with the week at 73% of the owner's 75%
+line (D86): nothing is left that can be built and verified without the owner.** No builder is
+running. Every open task needs an account, a key, a real phone or a decision of the owner (list
+under "Next"). When work resumes the rule stays: Fable orchestrates and decides and writes no
+code; all code goes through opencode's free models (`scripts/free-builder.sh <package> [model]`),
+`freebuff` if those run out; pause at 80% of the five-hour session; the owner sets the week's
+stop line.
 
 **Done on 19 December 2026**, all code by opencode's free models from briefs `build-state/f6*`
 to `f15*`; the gate `bash scripts/check.sh --db` passed on the result (46 database tests with 379
@@ -105,11 +107,14 @@ steps, 133 app tests, 37 evaluation tests, 143 server unit tests):
 - **The Ramadan evaluation package's code is read** by the architect: no defect.
 - **Tapped since**: "Engeli kaldır" (the block goes from the database), and an invite code staying
   in the stored sign-up answers after an answer (`{"inviteCode":…,"sex":…}`).
+- **A whole sign-up from an invite link in one run** (brief `f27`; `e2e/signup-invite.sh` with its
+  two flows): the link, every question, the e-mail code from the local mail catcher, the first
+  screen of the app. Run three times by the builder, which drives and reads the simulator itself;
+  the architect read the database: three new profiles, each `invited_by` the reference user. No
+  fault of the app on the way.
 
 **Not done, and to do when work resumes:**
-- Not tapped: a whole sign-up from an invite link to a profile with `invited_by` (the link, the
-  stored answers and the server's part are each verified, not the chain in one run); both share
-  sheets; "Gruba git"; deleting one's own comment.
+- Not tapped: both share sheets (the phone's own), "Gruba git", deleting one's own comment.
 - T157's reward and T156's native widget wait for the owner (reward decision, developer and
   RevenueCat accounts).
 - A test user switched by `scripts/shot.py --signout` and `--signin` without restarting the app
@@ -134,17 +139,25 @@ has an accessibility label of its own is found by that label, not by its text).
 
 ## Next
 
-In this order (every package through `scripts/free-builder.sh`, cut small, with the files to copy
-the pattern from; the architect reads every line, runs the checks and looks at each screen):
-1. Story 13's widget screen (board 66) with `widgetData.ts`, and story 11 (health data) behind a
-   provider with a stub, as weather and purchases are built (D66, D72); the native widget and the
-   real health modules are listed for the owner's accounts and real phones.
-2. A test that every translation key the screens use exists as a text in the Turkish file (D85).
-3. Read the Ramadan evaluation package's code; the small things listed above.
-4. Polish: T159 accessibility, T160 placeholders, T164 translations, T165 screenshots.
-Waiting for the owner: T144 (the official prayer times), T127 (the store accounts), T161 and T163
-(the Anthropic key), T166 (real phones), the invite reward. The gates before the stores are in
-`specs/001-ai-dietitian-app/checklists/launch.md`; open points are at the end of `decisions.md`.
+Nothing can be built further without the owner. In the order that unblocks the most:
+1. **An Anthropic API key and the approval of the evaluation cost** (T161, T163): nothing that
+   calls the model has ever run against a real model. First the evaluation sets, then the models
+   per route.
+2. **Apple and Google developer accounts and RevenueCat** (T127, T156, T148 to T150, T166): the
+   store path of purchases, the native widget, HealthKit and Health Connect behind
+   `mobile/src/lib/health.ts`, Sign in with Apple and Google, push on real phones, Android (never
+   built).
+3. **Decisions and texts**: the invite reward (T157), the three placeholders in the app (the data
+   controller's name and address, the privacy notice, the support answer time; T160), the weather
+   provider, the e-mail sender, the official prayer times of Ramadan 2027 (T144).
+4. **People**: a lawyer, a registered dietitian, a native speaker for the German (T164), and a
+   person with VoiceOver and TalkBack on real phones.
+5. **A look at what the architect decided for the owner**: boards 109 to 127 (`design/review.html`
+   shows 109 to 123; 124 to 127 were drawn after it), and the provisional decisions D84 to D89.
+The gates before the stores are in `specs/001-ai-dietitian-app/checklists/launch.md`; open points
+are at the end of `decisions.md`. Small things a builder can still do when the harness runs
+again: the screen for a failed load of the day (`useToday` hides load failures), deleting one's
+own post asks nothing (D88), `blocked_between` reveals a block (D81).
 
 ## What is running on this machine
 
@@ -168,7 +181,7 @@ the builders: not the files, not the database, not the simulator.
 | Backend | its own local Supabase stack: API `http://127.0.0.1:55321`, sign-in mail at `http://127.0.0.1:55324`; functions served with the model stub (`supabase functions serve --env-file /tmp/dilim-demo.env` from that folder) |
 | App | simulators "Dilim AI demo" and "iPhone 17" (the one DeviceHub booted; the app's own language set to Turkish there), a debug build whose Metro runs on port 8082 (`RCT_METRO_PORT=8082 npx expo run:ios --device "Dilim AI demo" --port 8082` in `~/apps/dilim-ai-demo/mobile`) |
 | To see it | Xcode's DeviceHub (`open -a /Applications/Xcode.app/Contents/Applications/DeviceHub.app`); this Xcode has no separate Simulator app |
-| State | at stories 1 to 10 and 12 (commit `9575fc0`, 19 December 2026; no rebuild was needed: checkout, `supabase migration up`, functions restarted, app relaunched). Its group "Haftada yarım kilo" holds sample members, two posts and comments (fixture user `ornek-uye@example.com`, made with `reference.ts --groups` run from the demo folder); the owner's own account was not touched. Its Metro still answers on 8082 although the shell that started it ended: if the app cannot connect, run `npx expo start --port 8082` in `~/apps/dilim-ai-demo/mobile`. Only the simulator "iPhone 17" is booted for it, shown by Xcode's DeviceHub. Its functions run with `AI_STUB=1`, `DEV_PURCHASES=1` and `WEATHER_STUB=1` (`/tmp/dilim-demo.env`). To update it after a commit that adds a native module, run the session's `scratchpad/demo-update.sh` (checkout, migrations, rebuild, servers, install) |
+| State | at the app code of commit `8b46495` (19 December 2026, 05:36; rebuilt with the scratchpad's `demo-update.sh` because of `expo-clipboard`): stories 1 to 10 and 12, the invitation and widget screens of story 13, health data with its development provider. Its group "Haftada yarım kilo" holds sample members, two posts and comments (fixture user `ornek-uye@example.com`, made with `reference.ts --groups` run from the demo folder); the owner's own account was not touched. Its Metro still answers on 8082 although the shell that started it ended: if the app cannot connect, run `npx expo start --port 8082` in `~/apps/dilim-ai-demo/mobile`. Only the simulator "iPhone 17" is booted for it, shown by Xcode's DeviceHub. Its functions run with `AI_STUB=1`, `DEV_PURCHASES=1` and `WEATHER_STUB=1` (`/tmp/dilim-demo.env`). To update it after a commit that adds a native module, run the session's `scratchpad/demo-update.sh` (checkout, migrations, rebuild, servers, install) |
 | To bring it up to date | `git -C ~/apps/dilim-ai-demo checkout --detach main`, `supabase db reset` in that folder, `npm ci` in `mobile/` if packages changed, and a rebuild if a native module was added |
 | To remove it | stop Metro on 8082 and the serve process, `supabase stop` in that folder, `git worktree remove ~/apps/dilim-ai-demo`, `xcrun simctl delete "Dilim AI demo"` |
 

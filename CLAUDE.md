@@ -158,14 +158,12 @@ reference only.
 
 ## Next steps
 
-Continue the build with the harness at the first unticked task of
-`specs/001-ai-dietitian-app/tasks.md` (stories 11 and 13: health data, widget and
-invitations; then the polish phase), under the usage rule above. T144 (the official prayer
-times) waits for the owner; `specs/001-ai-dietitian-app/checklists/launch.md` lists every gate
-before the stores. T127 (story 7 in both stores' test
-environments) waits for the store accounts. Apple and
-Google developer accounts, a RevenueCat account and an Anthropic key are needed before the
-parts that depend on them can be tested for real.
+On 19 December 2026 the build reached the point where nothing more can be built and verified
+without the owner: 153 of 167 tasks are ticked, and every open one needs an account, a key, a real
+phone or a decision (`build-state/STATE.md`, section "Next", lists them in the order that unblocks
+the most: an Anthropic key first, then the developer accounts and RevenueCat, then the open
+decisions and texts, then the lawyer, the dietitian and a native German reader).
+`specs/001-ai-dietitian-app/checklists/launch.md` lists every gate before the stores.
 
 ## Notes
 

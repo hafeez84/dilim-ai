@@ -26,6 +26,7 @@ maestro --device <udid of iPhone 17e> test e2e/groups-feed.yaml
 | `group-menu-public.yaml` | the feed of a public group | the group menu has no share row; the leave popup's text |
 | `groups-leave-from-list.yaml` | `/profile`, then `/groups` | join, leave, back: no second groups list |
 | `invite-copy.yaml` | `/profile/invite` | "Kodu kopyala" and its toast |
+| `signup-invite.yaml` + `signup-invite-code.yaml` | nothing: `e2e/signup-invite.sh` signs out, clears the answers and opens `dilimai://invite?code=…` | the welcome screen, the nine questions, the account screen, the e-mail address, the code from the mail catcher, up to Today; the script then checks `profiles.invited_by` |
 
 What was learned running them:
 - A flow that taps right after a screen slides in needs `waitForAnimationToEnd`, or the tap lands
@@ -37,3 +38,9 @@ What was learned running them:
 - `xcrun simctl openurl` shows the phone's "Open in Dilim AI?" dialog: tap "Open" first.
 - A signed-out app on the build simulator is in English.
 - The fixture's first post is liked by the reference user ("Beğen · 12" is the liked state).
+- `env:` in a flow wins over `maestro test -e`: `signup-invite.yaml` and `signup-invite-code.yaml`
+  take `EMAIL` and `CODE` from the command line only, which is what the script passes.
+- The e-mail code is read from the Mailpit API (`http://127.0.0.1:54324`): no mail is sent, and the
+  code is in the subject, "Dilim AI: 123456".
+- The six-digit code's number pad has no dismiss button: "Verify" is tapped while it is up.
+

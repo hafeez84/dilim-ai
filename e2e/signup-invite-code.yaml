@@ -1,0 +1,14 @@
+# The second half of e2e/signup-invite.sh: the sign-in code from the mail catcher, then the
+# first screen of the app. The number pad has no dismiss button, so the footer's "Verify" is
+# tapped while it is up (the screen's scroll view keeps the taps).
+appId: com.dilimai.app
+---
+- extendedWaitUntil:
+    visible: "Enter the code"
+    timeout: 10000
+- tapOn: "6-digit verification code"
+- inputText: ${CODE}
+- tapOn: "Verify"
+- extendedWaitUntil:
+    visible: "Today"
+    timeout: 30000
