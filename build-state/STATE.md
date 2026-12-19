@@ -163,7 +163,7 @@ Nothing can be built further without the owner. In the order that unblocks the m
    shows 109 to 123; 124 to 127 were drawn after it), and the provisional decisions D84 to D89.
 The gates before the stores are in `specs/001-ai-dietitian-app/checklists/launch.md`; open points
 are at the end of `decisions.md`. The three small things listed here before (a failed load of the day, deleting one's own post,
-`blocked_between`) are done (f29 to f31, D93). Before the list below: f40 (D101).
+`blocked_between`) are done (f29 to f31, D93). Before the list below: f40 (D101), then f41 (D102, two Android defects).
 
 ## What is running on this machine
 
