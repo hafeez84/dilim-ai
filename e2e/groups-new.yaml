@@ -12,7 +12,7 @@ appId: com.dilimai.app
 - extendedWaitUntil:
     visible: "Gruba git"
     timeout: 10000
-- assertVisible: ".*groups/join.*"
+- assertVisible: "Bağlantıyı paylaş" # the link card is one button with this label
 - takeScreenshot: group-created
 - tapOn: "Gruba git"
 - assertVisible: "Gruba yaz"
