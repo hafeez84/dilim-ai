@@ -1,0 +1,82 @@
+{
+  "title": "Gruppen",
+  "subtitle": "Geh gemeinsam mit anderen, die dasselbe Ziel verfolgen.",
+  "join": "Beitreten",
+  "member": "Mitglied",
+  "create": "Private Gruppe mit deinen Freunden starten",
+  "blockedLink": "Blockierte Personen",
+  "new": {
+    "title": "Private Gruppe erstellen",
+    "name": "Gruppenname",
+    "description": "Beschreibung (optional)",
+    "descriptionPlaceholder": "Z. B. Gemeinsam bis Ende März",
+    "hideWeight": "Mein Gewicht nicht in der Gruppe zeigen",
+    "hideWeightDetail": "Nur deine Chats und Beiträge sind sichtbar",
+    "inviteTitle": "Einladungslink",
+    "inviteExplanation": "Sobald die Gruppe besteht, teilst du diesen Link mit deinen Freunden. Nur wer den Link hat, kann beitreten.",
+    "create": "Gruppe erstellen",
+    "goToGroup": "Zur Gruppe",
+    "share": "Link teilen"
+  },
+  "invite": {
+    "title": "Gruppen",
+    "invalid": "Dieser Einladungslink ist ungültig oder abgelaufen.",
+    "back": "Zurück zu den Gruppen"
+  },
+  "blocked": {
+    "title": "Blockierte Personen",
+    "subtitle": "Du siehst keine Beiträge und Kommentare von Personen, die du blockiert hast.",
+    "unblock": "Blockierung aufheben",
+    "empty": "Du hast niemanden blockiert.",
+    "noName": "Ohne Namen"
+  },
+  "feed": {
+    "like": "Gefällt mir · {{count}}",
+    "comment": "Kommentar · {{count}}",
+    "empty": "Noch keine Beiträge. Sei die erste Person, die schreibt.",
+    "placeholder": "In die Gruppe schreiben",
+    "send": "Teilen",
+    "options": "Optionen",
+    "cancel": "Abbrechen",
+    "menu": {
+      "title": "Beitrag von {{name}}",
+      "mine": "Dein Beitrag",
+      "report": "Beitrag melden",
+      "block": "{{name}} blockieren",
+      "delete": "Beitrag löschen"
+    },
+    "block": {
+      "title": "{{name}} blockieren?",
+      "message": "Du siehst die Beiträge und Kommentare dieser Person nicht mehr, und sie sieht deine nicht mehr. Die Blockierung kannst du im Gruppen-Bildschirm aufheben.",
+      "confirm": "Blockieren"
+    }
+  },
+  "comments": {
+    "title": "Kommentare · {{count}}",
+    "titlePlain": "Kommentare",
+    "close": "Schließen",
+    "empty": "Noch keine Kommentare.",
+    "placeholder": "Kommentar schreiben",
+    "send": "Senden",
+    "menu": {
+      "title": "Kommentar von {{name}}",
+      "mine": "Dein Kommentar",
+      "report": "Kommentar melden",
+      "delete": "Kommentar löschen"
+    }
+  },
+  "report": {
+    "title": "Melden",
+    "question": "Warum meldest du das?",
+    "note": "Deine Meldung bleibt vertraulich. Unser Team prüft sie innerhalb von 24 Stunden.",
+    "send": "Meldung senden",
+    "sent": "Meldung gesendet",
+    "reasons": {
+      "harmful_advice": "Falsche oder schädliche Gesundheitsberatung",
+      "harassment": "Beleidigung oder Belästigung",
+      "spam": "Werbung oder Spam",
+      "inappropriate": "Unangemessene Inhalte",
+      "other": "Ein anderer Grund"
+    }
+  }
+}

@@ -32,8 +32,10 @@ weather comes from a stub because the provider is the owner's open decision, D72
 10 (Ramadan mode: the fasting day in the app, the menu, the advice and the dietitian; **the
 official prayer times are not loaded**, because Diyanet's site refused automated reading, D79, so
 no times are shown and no iftar or sahur reminder is scheduled until the owner supplies them),
-and the evaluation sets for advice, safety, chat and menus (`evals/`, never
-run against a real model).
+user story 12 (groups: the list, private groups with an invite link, the feed, comments,
+reporting and blocking; built on 19 December 2026 through free models, the architect's own reading
+of that code is still to do, D84), and the evaluation sets for advice, safety, chat and menus
+(`evals/`, never run against a real model).
 Everything that calls the model was walked against a stub: no real plate has been analysed, no
 real menu built and no real answer judged yet. `build-state/STATE.md` is the live board of the build.
 
@@ -153,7 +155,7 @@ reference only.
 ## Next steps
 
 Continue the build with the harness at the first unticked task of
-`specs/001-ai-dietitian-app/tasks.md` (stories 11 to 13: health data, groups, widget and
+`specs/001-ai-dietitian-app/tasks.md` (stories 11 and 13: health data, widget and
 invitations; then the polish phase), under the usage rule above. T144 (the official prayer
 times) waits for the owner; `specs/001-ai-dietitian-app/checklists/launch.md` lists every gate
 before the stores. T127 (story 7 in both stores' test

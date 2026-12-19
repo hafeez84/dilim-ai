@@ -2,7 +2,9 @@
 import { deepEqual, equal } from 'node:assert/strict';
 
 import {
+  accusative,
   ago,
+  genitive,
   initial,
   inviteLink,
   memberLine,
@@ -78,6 +80,36 @@ Deno.test('initial: the first letter in upper case with the Turkish i and ı', (
   equal(initial(null), '?');
   equal(initial(''), '?');
   equal(initial('   '), '?');
+});
+
+Deno.test('genitive: vowel harmony of the last vowel, n after a vowel', () => {
+  equal(genitive('Elif'), "Elif'in");
+  equal(genitive('Murat'), "Murat'ın");
+  equal(genitive('Onur'), "Onur'un");
+  equal(genitive('Gül'), "Gül'ün");
+  // A name ending in a vowel takes the buffer n.
+  equal(genitive('Ayşe'), "Ayşe'nin");
+  equal(genitive('Ali'), "Ali'nin");
+  equal(genitive('Arda'), "Arda'nın");
+  equal(genitive('Banu'), "Banu'nun");
+  // The last vowel decides, not the first; upper-case I is ı, İ is i (by hand).
+  equal(genitive('Işık'), "Işık'ın");
+  equal(genitive('İnci'), "İnci'nin");
+  // A name without a vowel takes the -in form.
+  equal(genitive('Lyn'), "Lyn'in");
+});
+
+Deno.test('accusative: vowel harmony of the last vowel, y after a vowel', () => {
+  equal(accusative('Elif'), "Elif'i");
+  equal(accusative('Murat'), "Murat'ı");
+  equal(accusative('Onur'), "Onur'u");
+  equal(accusative('Gül'), "Gül'ü");
+  equal(accusative('Ayşe'), "Ayşe'yi");
+  equal(accusative('Arda'), "Arda'yı");
+  equal(accusative('Banu'), "Banu'yu");
+  equal(accusative('Işık'), "Işık'ı");
+  equal(accusative('İnci'), "İnci'yi");
+  equal(accusative('Lyn'), "Lyn'i");
 });
 
 Deno.test('inviteLink and tokenFrom: the private group link, and only its own token', () => {

@@ -1,0 +1,82 @@
+{
+  "title": "Groups",
+  "subtitle": "Walk alongside others heading for the same goal.",
+  "join": "Join",
+  "member": "Member",
+  "create": "Start a private group with your friends",
+  "blockedLink": "Blocked users",
+  "new": {
+    "title": "Create a private group",
+    "name": "Group name",
+    "description": "Description (optional)",
+    "descriptionPlaceholder": "E.g. Together until the end of March",
+    "hideWeight": "Don't show my weight in the group",
+    "hideWeightDetail": "Only your chats and posts are visible",
+    "inviteTitle": "Invite link",
+    "inviteExplanation": "Once the group exists, share this link with your friends. Only people with the link can join.",
+    "create": "Create group",
+    "goToGroup": "Go to group",
+    "share": "Share link"
+  },
+  "invite": {
+    "title": "Groups",
+    "invalid": "This invite link is invalid or has expired.",
+    "back": "Back to groups"
+  },
+  "blocked": {
+    "title": "Blocked users",
+    "subtitle": "You won't see posts or comments from people you've blocked.",
+    "unblock": "Unblock",
+    "empty": "You haven't blocked anyone.",
+    "noName": "Unnamed"
+  },
+  "feed": {
+    "like": "Like · {{count}}",
+    "comment": "Comment · {{count}}",
+    "empty": "No posts yet. Be the first to write.",
+    "placeholder": "Write to the group",
+    "send": "Share",
+    "options": "Options",
+    "cancel": "Cancel",
+    "menu": {
+      "title": "{{name}}'s post",
+      "mine": "Your post",
+      "report": "Report post",
+      "block": "Block {{name}}",
+      "delete": "Delete post"
+    },
+    "block": {
+      "title": "Block {{name}}?",
+      "message": "You won't see their posts or comments any more, and they won't see yours. You can remove the block from the Groups screen.",
+      "confirm": "Block"
+    }
+  },
+  "comments": {
+    "title": "Comments · {{count}}",
+    "titlePlain": "Comments",
+    "close": "Close",
+    "empty": "No comments yet.",
+    "placeholder": "Write a comment",
+    "send": "Send",
+    "menu": {
+      "title": "{{name}}'s comment",
+      "mine": "Your comment",
+      "report": "Report comment",
+      "delete": "Delete comment"
+    }
+  },
+  "report": {
+    "title": "Report",
+    "question": "Why are you reporting this?",
+    "note": "Your report stays private. Our team looks at it within 24 hours.",
+    "send": "Send report",
+    "sent": "Report sent",
+    "reasons": {
+      "harmful_advice": "Wrong or harmful health advice",
+      "harassment": "Insult or harassment",
+      "spam": "Advertising or spam",
+      "inappropriate": "Inappropriate content",
+      "other": "Another reason"
+    }
+  }
+}

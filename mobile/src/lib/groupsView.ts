@@ -97,6 +97,38 @@ export function initial(name: string | null): string {
   return first.toUpperCase();
 }
 
+/** Turkish vowels read by hand in both cases (D15: no locale functions): upper-case I is ı and
+ * İ is i. Each maps to its lower-case vowel. */
+const vowels: Record<string, string> = { a: 'a', e: 'e', ı: 'ı', i: 'i', o: 'o', ö: 'ö', u: 'u', ü: 'ü', A: 'a', E: 'e', I: 'ı', İ: 'i', O: 'o', Ö: 'ö', U: 'u', Ü: 'ü' };
+
+/** The suffix vowel after the last vowel's harmony: a, ı → ı; e, i → i; o, u → u; ö, ü → ü. */
+const harmony: Record<string, string> = { a: 'ı', ı: 'ı', e: 'i', i: 'i', o: 'u', u: 'u', ö: 'ü', ü: 'ü' };
+
+/** The last vowel of a name as a lower-case vowel, or null when it has none. */
+function lastVowel(name: string): string | null {
+  for (let i = name.length - 1; i >= 0; i -= 1) {
+    const letter = name[i];
+    const vowel = letter === undefined ? undefined : vowels[letter];
+    if (vowel !== undefined) return vowel;
+  }
+  return null;
+}
+
+/** The harmony vowel of a name; a name without a vowel takes the i form. */
+const suffixOf = (name: string): string => harmony[lastVowel(name) ?? 'i'] ?? 'i';
+
+/** Whether the name ends in a vowel, which takes a buffer letter before the suffix. */
+function endsWithVowel(name: string): boolean {
+  const last = name[name.length - 1];
+  return last !== undefined && vowels[last] !== undefined;
+}
+
+/** "Elif'in", "Ayşe'nin": the genitive of a person's name, for the boards' sentences (board 95). */
+export const genitive = (name: string) => `${name}'${endsWithVowel(name) ? 'n' : ''}${suffixOf(name)}n`;
+
+/** "Elif'i", "Ayşe'yi": the accusative of a person's name (board 95). */
+export const accusative = (name: string) => `${name}'${endsWithVowel(name) ? 'y' : ''}${suffixOf(name)}`;
+
 /** The invite link a private group's member shares (board 69). */
 export const inviteLink = (token: string) => `dilimai://groups/join?token=${token}`;
 

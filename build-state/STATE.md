@@ -6,7 +6,7 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 `specs/001-ai-dietitian-app/tasks.md`. Unfinished files are on the branch `wip/snapshot`
 (`scripts/snapshot.sh`); each running builder keeps its own notes in `build-state/<package>.md`.
 
-**Updated**: 19 December 2026, 00:09: the harness runs again (D83), week at 66%, full stop at 70%.
+**Updated**: 19 December 2026, 01:07: the harness is stopped at 70% of the week (D83); story 12's screens are on `main`; the demo copy shows them.
 
 ## Done and committed (main)
 
@@ -40,59 +40,72 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 
 ## In progress
 
-**The harness runs again since 19 December 2026, 00:09 (D83):** Fable orchestrates and decides
-and writes no code; all code goes through opencode's free models (`scripts/free-builder.sh
-<package> [model]`), and through `freebuff` if those run out; pause at 80% of the five-hour
-session; **full stop when the week reaches 70%** (`python3 scripts/usage.py`), and then the demo
-app is brought up to date and opened for the owner.
+**The harness is stopped: the week's usage reached the owner's stop line of 70% (D83, 19 December
+2026, 01:07).** No builder is running. When work resumes the rule is D82 and D83: Fable
+orchestrates and decides and writes no code; all code goes through opencode's free models
+(`scripts/free-builder.sh <package> [model]`), `freebuff` if those run out (not installed; it is
+in the npm registry); pause at 80% of the five-hour session; the owner sets the week's stop line.
 
-**Unfinished and not on `main`** (it is on the branch `wip/snapshot`; `git restore --source
-origin/wip/snapshot --worktree -- .` brings it back):
+**Done on 19 December 2026 (story 12's screens, T152 to T155), all written by the free model
+`subq-savant-1.4-free` from briefs `build-state/f6*` to `f11*`:** the groups list (board 67), the
+blocked list (98), creating a private group (69) with the invite link, joining by a link, the
+feed (68) with the composer, likes, the options sheet (95) and the block popup (97), the comments
+sheet (82), the report screen (96). Evidence:
+- `bash scripts/check.sh --db` passed (46 database tests, 378 steps; 126 app tests) before the
+  last small fix (the "Katıl" label); the type check, lint and the app tests were run again after it.
+- Every one of the eight boards was compared with the app on the simulator by the architect.
+- Tapped through with Maestro and checked in the database: join a public group, write a post,
+  like, the menu of one's own post, the menu of another's post, report a post (the report row
+  holds the kind, the author and the text), write a comment, block a member (the member's post
+  disappears), create a private group (the real link is shown), and a second account joining that
+  kind of group by opening its link (two members afterwards).
+- Four defects were found by looking and sent back: the composer touching the bottom edge, a gap
+  on the report screen, no confirmation after a report from the feed, the join button reading
+  "join" (D85).
 
-| What | Files | State |
-|---|---|---|
-| Group screens of story 12 (T152, T153 in part) | `mobile/app/groups/index.tsx` (board 67), `blocked.tsx` (98), `new.tsx` (69), `join.tsx` (the invite link), `mobile/src/i18n/{tr,en,de}/groups.json`, routes in `mobile/app/_layout.tsx`, the Gruplar row in `mobile/app/profile/index.tsx` | Written by free models (briefs and notes: `build-state/f6-groups-list*`, `f6b-groups-list*`, `f7-group-new*`). Boards 67, 98 and 69 compared with the app by the architect: they match (a bowl placeholder where the boards draw a dish; board 69 shows no link before the group exists). **Not walked**: creating a group, sharing the link, joining by a link. **`npx tsc --noEmit` has three errors**, all for the route `/groups/<id>`, which does not exist until the feed is built; that is why this is not committed |
+**Not done, and to do first when work resumes:**
+- The architect has not read the code of these screens line by line (D84).
+- Not tapped: "Gruba git" after creating a group, the system share sheet of the invite link,
+  "Engeli kaldır" on the blocked list, deleting one's own post or comment, reporting a comment,
+  taking a like back. The screen for a wrong link was drawn correctly before the key rename of
+  D85 and not looked at again after it.
+- The name field of board 69 shows the keyboard's spelling underline under a group's name: switch
+  spelling help off for that field.
+- A test user switched by `scripts/shot.py --signout` and `--signin` without restarting the app
+  leaves screens that wait for the session's user empty (seen on `/groups/new`); after a restart
+  they draw. Restart the app after switching (`xcrun simctl terminate` and `launch`). Whether a
+  real sign-out and sign-in in the app shows the same was not checked.
+- What no board draws yet and a member needs: sharing a private group's link again later, leaving
+  a group, the owner deleting it. `blocked_between` still reveals a block (D81).
 
-On `main` since the last gate: reports that outlive their content and the groups data layer
-(`dd51ba3`), verified by the architect after a database reset (rls, account and fixture tests,
-227 steps) but **the full gate `bash scripts/check.sh --db` was not run on that commit**; run it
-first when work resumes.
-
-**What was learned about opencode's free models on 18 December 2026**: they have their own usage
-quota. `deepseek-v4.1-flash-free` and `big-pickle` answered "Free usage limit reached" in the
-middle of packages; `hy4-flash-free`, `mimo-v2.6-flash-free`, `muse-ember-1.1-free` and
-`nemotron-3.5-super-vl-free` gave the same without ever being used here; `subq-savant-1.4-free`,
-`flint-v1.1-free`, `iceman-free` and `nemotron-3.5-lightning-free` still answered. Probe before a
-package: `opencode run -m opencode/<model> "Reply with the single word: ok"` in an empty folder.
-`subq-savant-1.4-free` finished two screen packages well. Builders are denied `supabase db
-reset` (`opencode.json`): the architect resets and runs the database tests for them. A package
-that is cut off is continued by another model from its notes file with a short second brief
-(`f6b-groups-list.brief.md` is the pattern). Never start a package with `&` inside a command:
-use the background mode of the tool, or it may run twice.
+**What was learned about opencode's free models**: they have their own quota. On 18 and 19
+December `deepseek-v4.1-flash-free` and `big-pickle` answered "Free usage limit reached";
+`subq-savant-1.4-free` did seven packages in a row without a limit and worked well from boards and
+pattern files; `flint-v1.1-free`, `iceman-free` and `nemotron-3.5-lightning-free` answered a probe
+and were not used. Probe before a package: `opencode run -m opencode/<model> "Reply with the
+single word: ok"` in an empty folder. Builders are denied `supabase db reset` (`opencode.json`):
+the architect resets and runs the database tests for them. A package that is cut off is continued
+by another model from its notes with a short second brief (`f6b-groups-list.brief.md`). Start a
+package only with the tool's background mode, never with `&`. Free models cannot see the
+simulator: every defect of 19 December was a visual one that the checks could not catch, so look
+at every screen and tap through every flow (`maestro --device <udid> test flow.yaml`; a text that
+has an accessibility label of its own is found by that label, not by its text).
 
 ## Next
 
-In this order (D82: every package through `scripts/free-builder.sh`, cut small, with the files to
-copy the pattern from; the architect reviews every line, runs the checks and looks at each screen):
-1. Run `bash scripts/check.sh --db` on `main`, then restore the snapshot.
-2. Story 12, the feed: board 68 → `mobile/app/groups/[id].tsx` with the composer, like and unlike,
-   the options sheet of board 95 (report, block; for one's own post: delete, new copy) and the
-   block popup of board 97; a group that the user is not a member of sends back to the list. This
-   removes the three type errors.
-3. Story 12, comments (board 82, `groups/comments.tsx`) and the report screen (board 96,
-   `groups/report.tsx`).
-4. Story 12, what no board draws yet and a member needs: sharing a private group's invite link
-   again, leaving a group, the owner deleting it. Draw a group menu board and a delete
-   confirmation first (copy the markup of boards 95 and 97), then build. A post made only of
-   spaces must not be sendable (`validPost` lets it through).
-5. Walk story 12 with real taps, compare every board, gate, tick T152 to T155, commit, update the
-   demo copy (it is at story 10; it also needs migration 0010).
-6. The evaluation package for Ramadan (`evals/user.ts`, the four Ramadan menu profiles, the two
+In this order (every package through `scripts/free-builder.sh`, cut small, with the files to copy
+the pattern from; the architect reads every line, runs the checks and looks at each screen):
+1. Read the code of story 12's screens (D84) and tap what was not tapped (list above); fixes go
+   back to a builder.
+2. Story 12, what a member still needs: draw a group menu board and a delete confirmation (copy
+   the markup of boards 95 and 97), then build sharing the link again, leaving, deleting.
+3. The evaluation package for Ramadan (`evals/user.ts`, the four Ramadan menu profiles, the two
    safety cases in `build-state/s10-server.md`).
-7. Story 13 (invite screen 63 and the invite code at sign-up; the widget's screen 66 and data; the
+4. Story 13 (invite screen 63 and the invite code at sign-up; the widget's screen 66 and data; the
    native widget and the reward need the owner's developer and RevenueCat accounts: build what can
    be verified, list the rest). Story 11 (health data) the same way.
-8. Polish: T159 accessibility, T160 placeholders, T164 translations, T165 screenshots.
+5. Polish: T159 accessibility, T160 placeholders, T164 translations (with the key test of D85),
+   T165 screenshots.
 Waiting for the owner: T144 (the official prayer times), T127 (the store accounts), T161 and T163
 (the Anthropic key), T166 (real phones). The gates before the stores are in
 `specs/001-ai-dietitian-app/checklists/launch.md`; open points are at the end of `decisions.md`.

@@ -1,0 +1,82 @@
+{
+  "title": "Gruplar",
+  "subtitle": "Aynı hedefe yürüyenlerle birlikte ol.",
+  "join": "Katıl",
+  "member": "Üyesin",
+  "create": "Arkadaşlarınla özel grup kur",
+  "blockedLink": "Engellediklerim",
+  "new": {
+    "title": "Özel grup kur",
+    "name": "Grup adı",
+    "description": "Açıklama (isteğe bağlı)",
+    "descriptionPlaceholder": "Örn. Mart sonuna kadar birlikte",
+    "hideWeight": "Kilomu grupta gösterme",
+    "hideWeightDetail": "Yalnızca serin ve paylaşımların görünür",
+    "inviteTitle": "Davet bağlantısı",
+    "inviteExplanation": "Grubu kurduktan sonra bu bağlantıyı arkadaşlarınla paylaşırsın. Yalnızca bağlantısı olanlar katılır.",
+    "create": "Grubu kur",
+    "goToGroup": "Gruba git",
+    "share": "Bağlantıyı paylaş"
+  },
+  "invite": {
+    "title": "Gruplar",
+    "invalid": "Bu davet bağlantısı geçersiz ya da süresi dolmuş.",
+    "back": "Gruplara dön"
+  },
+  "blocked": {
+    "title": "Engellediklerim",
+    "subtitle": "Engellediğin kişilerin paylaşımlarını ve yorumlarını görmezsin.",
+    "unblock": "Engeli kaldır",
+    "empty": "Engellediğin kimse yok.",
+    "noName": "İsimsiz"
+  },
+  "feed": {
+    "like": "Beğen · {{count}}",
+    "comment": "Yorum · {{count}}",
+    "empty": "Henüz paylaşım yok. İlk yazan sen ol.",
+    "placeholder": "Gruba yaz",
+    "send": "Paylaş",
+    "options": "Seçenekler",
+    "cancel": "Vazgeç",
+    "menu": {
+      "title": "{{name}} gönderisi",
+      "mine": "Gönderin",
+      "report": "Gönderiyi şikâyet et",
+      "block": "{{name}} engelle",
+      "delete": "Gönderiyi sil"
+    },
+    "block": {
+      "title": "{{name}} engellensin mi?",
+      "message": "Paylaşımlarını ve yorumlarını artık görmezsin, o da seninkileri görmez. Engeli Gruplar ekranından kaldırabilirsin.",
+      "confirm": "Engelle"
+    }
+  },
+  "comments": {
+    "title": "Yorumlar · {{count}}",
+    "titlePlain": "Yorumlar",
+    "close": "Kapat",
+    "empty": "Henüz yorum yok.",
+    "placeholder": "Yorum yaz",
+    "send": "Gönder",
+    "menu": {
+      "title": "{{name}} yorumu",
+      "mine": "Yorumun",
+      "report": "Yorumu şikâyet et",
+      "delete": "Yorumu sil"
+    }
+  },
+  "report": {
+    "title": "Şikâyet et",
+    "question": "Neden şikâyet ediyorsun?",
+    "note": "Şikâyetin gizli kalır. Ekibimiz en geç 24 saat içinde inceler.",
+    "send": "Şikâyeti gönder",
+    "sent": "Şikâyetin gönderildi",
+    "reasons": {
+      "harmful_advice": "Yanlış ya da zararlı sağlık önerisi",
+      "harassment": "Hakaret ya da taciz",
+      "spam": "Reklam ya da spam",
+      "inappropriate": "Uygunsuz içerik",
+      "other": "Başka bir neden"
+    }
+  }
+}

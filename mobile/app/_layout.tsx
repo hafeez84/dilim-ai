@@ -127,6 +127,16 @@ function Routes() {
           <Stack.Screen name="target-reached" options={{ gestureEnabled: false }} />
           <Stack.Screen name="badges" />
           <Stack.Screen name="weight-history" />
+          {/* Story 12: the groups (board 67), a new private group (board 69), the invite link and
+              the people blocked (board 98); the comments on a post (board 82, a sheet) and a
+              report (board 96). */}
+          <Stack.Screen name="groups/index" />
+          <Stack.Screen name="groups/[id]" />
+          <Stack.Screen name="groups/new" />
+          <Stack.Screen name="groups/join" />
+          <Stack.Screen name="groups/blocked" />
+          <Stack.Screen name="groups/comments" options={sheet} />
+          <Stack.Screen name="groups/report" />
           {/* The menu builder's: exclusions (board 12) and a menu meal (board 33). */}
           <Stack.Screen name="setup/exclusions" />
           <Stack.Screen name="menu/[mealId]" />
