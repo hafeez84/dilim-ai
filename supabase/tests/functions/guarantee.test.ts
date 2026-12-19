@@ -127,7 +127,7 @@ Deno.test("guarantee claim", async (t) => {
       async () => {
         // Not plate: an account's first plate advice stays free while unused (FR-162).
         for (const route of ["chat", "menu", "text", "label"] as const) {
-          const outcome = await checkBeforeAi(claimable.id, route, today).then(
+          const outcome = await checkBeforeAi(claimable.id, route).then(
             () => "ok",
             (err) => err instanceof HttpError ? err.code : String(err),
           );

@@ -647,7 +647,7 @@ async function appGenerate(
   const week = mondayOf(clock.date);
   const menu = await menuOf(userId, week);
   if (await hasMenu(menu)) throw invalid("there is a menu for this week");
-  await checkBeforeAi(userId, "menu", localDate); // before anything is written
+  await checkBeforeAi(userId, "menu"); // before anything is written
   if (exclusions) {
     const unique = [...new Set(exclusions)];
     const { error } = await admin().from("profiles").update({ exclusions: unique }).eq(
@@ -674,7 +674,7 @@ async function cronGenerate(env: Env, userId: string, localDate: string, week: s
   if (!count) throw invalid("the first menu is asked for by the app (D46)");
   const menu = await menuOf(userId, week);
   if (await hasMenu(menu)) throw invalid("there is a menu for this week");
-  await checkBeforeAi(userId, "menu", localDate);
+  await checkBeforeAi(userId, "menu");
   return generate(env, userId, localDate, week, user, clock, menu);
 }
 
@@ -706,7 +706,7 @@ async function change(env: Env, userId: string, localDate: string) {
   const foods = menuFoods(list);
   const plan = weekPlan(week, clock, user, rows, logged);
   if (plan.fill.length === 0) throw invalid("nothing is left to change this week");
-  await checkBeforeAi(userId, "menu", localDate);
+  await checkBeforeAi(userId, "menu");
   if (!(await claim(menu.id))) throw invalid("the menu is being prepared");
   const filled = new Set(plan.fill.map((f) => `${f.date}/${f.slot}`));
   env.start({
@@ -740,7 +740,7 @@ async function rebuild(env: Env, userId: string, localDate: string) {
   const [logged, { avoid, notes }] = await Promise.all([loggedOf(userId, week), notesOf(userId)]);
   const plan = weekPlan(week, clock, user, rows, logged);
   if (plan.fill.length === 0) return accepted(changesLeft(menu.changes_used), statusOf(menu));
-  await checkBeforeAi(userId, "menu", localDate);
+  await checkBeforeAi(userId, "menu");
   if (!(await claim(menu.id))) throw invalid("the menu is being prepared");
   env.start({
     userId,
@@ -803,7 +803,7 @@ async function dislike(env: Env, userId: string, localDate: string, mealId: stri
   // D94: a dislike that needs a new dish runs the checks before an AI call before anything is
   // written. A refusal (consent, subscription, daily cap) throws and leaves no note behind.
   if (needsDish) {
-    await checkBeforeAi(userId, "menu", localDate);
+    await checkBeforeAi(userId, "menu");
   }
 
   const key = `menu_avoid_${

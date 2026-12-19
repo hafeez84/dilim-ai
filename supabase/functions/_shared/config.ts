@@ -23,6 +23,9 @@ export const config = {
   dailyCaps: { plate: 30, text: 30, label: 20, chat: 100, menu: 5, review: 5 } as Partial<
     Record<Route, number>
   >,
+  /** Calls per user in a rolling 24 hours of the actions that send mail or ask an outside
+   * service (D105; take_rate_slot, 0014). */
+  rateLimits: { export: 3, support: 5, barcode: 200 },
   /** Plate calls a day for a user without a subscription who still has the free first advice
    * (D101; provisional, the owner's AI cost decision). */
   freePlateCalls: 3,

@@ -20,7 +20,7 @@
 
 import { z } from "zod";
 import { config, type ProductId } from "../_shared/config.ts";
-import { admin, handle, HttpError, json, localDateOf } from "../_shared/guard.ts";
+import { admin, checkRateLimit, handle, HttpError, json, localDateOf } from "../_shared/guard.ts";
 import { addDays, dayLogs, guarantee, guaranteeStart } from "../_shared/rules.ts";
 import { type Language, longDate } from "../_shared/templates.ts";
 import { applyEvent, claimed, type StoreEvent } from "../store-webhook/handler.ts";
@@ -387,11 +387,13 @@ export function createHandler(
     ({ userId, localDate, body }) => {
       switch (body.action) {
         case "export":
-          return exportData(userId, mail);
+          return checkRateLimit(userId, "export").then(() => exportData(userId, mail));
         case "delete":
           return deleteAccount(userId);
         case "support":
-          return support(userId, body, mail, supportEmail);
+          return checkRateLimit(userId, "support").then(() =>
+            support(userId, body, mail, supportEmail)
+          );
         case "guarantee-claim":
           return claimGuarantee(userId, localDate, mail, supportEmail);
         case "dev-purchase":

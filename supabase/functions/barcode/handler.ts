@@ -8,7 +8,7 @@
 
 import { z } from "zod";
 import { per100Problems, rounded } from "../_shared/foods.ts";
-import { admin, handle, HttpError, json } from "../_shared/guard.ts";
+import { admin, checkRateLimit, handle, HttpError, json } from "../_shared/guard.ts";
 import type { FoodCategory } from "../_shared/rules.ts";
 import { productStubFetch } from "../_shared/stub.ts";
 
@@ -181,6 +181,7 @@ export function createHandler(fetchFor: () => typeof fetch | undefined = product
   return handle({ auth: "user", body: z.null() }, async ({ req, userId }) => {
     const code = Code.safeParse(new URL(req.url).searchParams.get("code"));
     if (!code.success) throw new HttpError("invalid", "code: 8 to 14 digits");
+    await checkRateLimit(userId, "barcode");
     const known = await storedFood(code.data, userId);
     if (known) return json({ food: known });
 

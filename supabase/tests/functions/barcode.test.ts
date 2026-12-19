@@ -315,6 +315,16 @@ Deno.test("barcode", async (t) => {
         if (key) Deno.env.set("ANTHROPIC_API_KEY", key);
       }
     });
+    await t.step("the 201st call of 24 hours is refused with daily_limit (D105)", async () => {
+      const busy = await user();
+      const rows = Array.from({ length: 200 }, () => ({ user_id: busy.id, action: "barcode" }));
+      const filled = await admin.from("rate_slots").insert(rows);
+      if (filled.error) throw filled.error;
+      const off = fakeOff(() => [200, offProduct("1", AYRAN)]);
+      const reply = await get(off.fn, busy.token, code());
+      assertEquals([reply.status, reply.code, reply.body.error.limit], [429, "daily_limit", 200]);
+      assertEquals(off.requests.length, 0, "nothing asked outside");
+    });
   } finally {
     for (const email of emails) await removeUser(email);
     if (codes.length > 0) await admin.from("foods").delete().in("barcode", codes);

@@ -517,6 +517,26 @@ Deno.test("account", async (t) => {
         assert((count ?? 0) > 0, "B's meals");
       },
     );
+
+    await t.step("export and support are limited per user and 24 hours (D105)", async () => {
+      for (
+        const [action, cap, body] of [
+          ["export", config.rateLimits.export, { action: "export" }],
+          ["support", config.rateLimits.support, { action: "support", message: "merhaba" }],
+        ] as const
+      ) {
+        const { sent, fn } = recorder();
+        const rows = Array.from({ length: cap }, () => ({ user_id: b, action }));
+        throwIf((await admin.from("rate_slots").insert(rows)).error);
+        const res = await call(fn, tokenB, body);
+        assertEquals([res.status, res.body.error.code, res.body.error.limit], [
+          429,
+          "daily_limit",
+          cap,
+        ]);
+        assertEquals(sent.length, 0, `${action}: nothing mailed`);
+      }
+    });
   } finally {
     await admin.storage.from("plates").remove([
       `${a}/plate.jpg`,

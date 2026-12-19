@@ -256,11 +256,11 @@ Deno.test("guard", async (t) => {
           goal: "lose",
           target_weight_kg: 80.0,
         });
-        const check = () => outcome(checkBeforeAi(b.id, "plate", "2026-12-28"));
+        const check = () => outcome(checkBeforeAi(b.id, "plate"));
         for (let i = 0; i < config.freePlateCalls; i++) assertEquals(await check(), "ok");
         assertEquals(await check(), "daily_limit");
         assertEquals(
-          await outcome(checkBeforeAi(b.id, "text", "2026-12-28")),
+          await outcome(checkBeforeAi(b.id, "text")),
           "subscription_required",
         );
       },
@@ -268,7 +268,7 @@ Deno.test("guard", async (t) => {
 
     await t.step("the checks run in the order of api.md", async () => {
       const b = await signedIn();
-      const check = () => outcome(checkBeforeAi(b.id, "label", "2026-12-28"));
+      const check = () => outcome(checkBeforeAi(b.id, "label"));
       assertEquals(await check(), "consent_required");
       await insert("consents", {
         user_id: b.id,

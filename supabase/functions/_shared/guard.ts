@@ -185,6 +185,21 @@ export async function checkDailyCap(
   }
 }
 
+/** 429 `daily_limit` (with `limit`) once the user has used the action's slot cap in the last 24
+ * hours (config.rateLimits). The slot is taken before the work (take_rate_slot, 0014). */
+export async function checkRateLimit(userId: string, action: keyof typeof config.rateLimits) {
+  const cap = config.rateLimits[action];
+  const { data, error } = await admin().rpc("take_rate_slot", {
+    p_user_id: userId,
+    p_action: action,
+    p_cap: cap,
+  });
+  if (error) throw error;
+  if (data !== true) {
+    throw new HttpError("daily_limit", `${action}: ${cap} calls a day`, { limit: cap });
+  }
+}
+
 /** FR-162: true while the account's first plate advice is still free (free_advice_used false). */
 async function freeAdviceLeft(userId: string): Promise<boolean> {
   const { data, error } = await admin().from("profiles").select("free_advice_used")
@@ -197,12 +212,10 @@ async function freeAdviceLeft(userId: string): Promise<boolean> {
  * first plate advice of the account is free; `free` then tells the handler to call
  * spendFreeAdvice once that advice is returned (not an error, not questions). Without a
  * subscription those calls are capped at config.freePlateCalls a day, so that unreadable photos
- * cannot be sent for ever without the free advice being spent. `localDate` is no longer needed
- * (the cap is a rolling window); callers still pass it. */
+ * cannot be sent for ever without the free advice being spent. */
 export async function checkBeforeAi(
   userId: string,
   route: Route,
-  _localDate: string,
 ): Promise<{ free: boolean }> {
   await checkConsent(userId);
   const free = route === "plate" && await freeAdviceLeft(userId);
@@ -289,8 +302,8 @@ export function handle<S extends z.ZodType, A extends Auth>(
       if (!body.success) throw new HttpError("invalid", z.prettifyError(body.error));
       const route = typeof options.ai === "function" ? options.ai(body.data) : options.ai;
       let free = false;
-      if (route && caller.userId && caller.localDate) {
-        ({ free } = await checkBeforeAi(caller.userId, route, caller.localDate));
+      if (route && caller.userId) {
+        ({ free } = await checkBeforeAi(caller.userId, route));
       }
       // authenticate returns the caller A allows; TypeScript cannot relate that to Callers[A].
       const ctx = { req, body: body.data, free, ...caller } as unknown as Context<S, A>;

@@ -18,6 +18,10 @@ tables through the Supabase client and row-level security; they have no function
 - The user's local date is worked out on the server from its own clock and `profiles.timezone`
   (Europe/Istanbul when unknown), so a client cannot move its daily cap to another day.
 - The daily cap counts every model call of the route, also a failed one.
+- Three actions that are not model calls have a limit per user in a rolling 24 hours, counted from
+  the moment the request is accepted (also when the work then fails): `account` `export` 3,
+  `account` `support` 5, `barcode` 200. Over the limit: 429 `daily_limit` with `limit` set to that
+  number (D105; `config.rateLimits`, `take_rate_slot`).
 - Errors are `{ "error": { "code": string, "message": string } }`. Messages are for logs; the app
   maps codes to the designed screens.
 - Numbers in responses come from `rules.ts` or are recomputed by it. See

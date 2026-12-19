@@ -151,6 +151,77 @@ Deno.test("security", async (t) => {
       assertEquals((await log(120)).error, null);
       assert((await log(2_000_000_000)).error !== null, "2 billion kcal accepted");
     });
+
+    await t.step("8: meals.photo_path only in the user's own folder", async () => {
+      const a = await user("photo");
+      const other = crypto.randomUUID();
+      const p = await admin.from("profiles").insert({
+        id: a.id,
+        sex: "male",
+        birth_date: "1996-03-14",
+        height_cm: 178,
+        workouts: "0-2",
+        goal: "lose",
+        target_weight_kg: 80,
+        keep_photos: true,
+      });
+      if (p.error) throw p.error;
+      const meal = (photo_path: string | null) =>
+        a.client.from("meals").insert({
+          user_id: a.id,
+          local_date: "2026-12-19",
+          slot: "lunch",
+          source: "photo",
+          title: "x",
+          eaten_at: new Date().toISOString(),
+          photo_path,
+        });
+      assertEquals((await meal(`${a.id}/plate.jpg`)).error, null, "own folder");
+      assertEquals((await meal(null)).error, null, "no photo");
+      assert((await meal(`${other}/plate.jpg`)).error !== null, "another user's folder");
+      assert((await meal("plate.jpg")).error !== null, "no folder");
+    });
+
+    await t.step("9: a weigh-in cannot be updated or dated in the future", async () => {
+      const a = await user("weigh");
+      const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+      const put = (n: number, kg = 80) =>
+        a.client.from("weigh_ins").insert({
+          user_id: a.id,
+          local_date: day(n),
+          weight_kg: kg,
+          source: "health",
+        });
+      assertEquals((await put(-3)).error, null, "past");
+      assertEquals((await put(1)).error, null, "tomorrow (a time zone ahead of the server)");
+      assert((await put(3)).error !== null, "three days ahead");
+      const up = await a.client.from("weigh_ins").update({ weight_kg: 300 }).eq(
+        "local_date",
+        day(-3),
+      )
+        .select();
+      assert(up.error !== null || up.data?.length === 0, "an update changed a weigh-in");
+      const row = await admin.from("weigh_ins").select("weight_kg").eq("user_id", a.id)
+        .eq("local_date", day(-3)).single();
+      assertEquals(Number(row.data?.weight_kg), 80);
+      const del = await a.client.from("weigh_ins").delete().eq("local_date", day(1)).select();
+      assertEquals(del.data?.length, 1, "deleting stays allowed");
+    });
+
+    await t.step("10: take_rate_slot counts a rolling 24 hours per user and action", async () => {
+      const a = await user("rate");
+      const take = (action: string) =>
+        admin.rpc("take_rate_slot", { p_user_id: a.id, p_action: action, p_cap: 3 });
+      const results = await Promise.all(Array.from({ length: 10 }, () => take("export")));
+      assertEquals(results.filter((r) => r.data === true).length, 3, "parallel calls pass the cap");
+      assertEquals((await take("support")).data, true, "another action has its own count");
+      const denied = await a.client.rpc("take_rate_slot", {
+        p_user_id: a.id,
+        p_action: "x",
+        p_cap: 99,
+      });
+      assert(denied.error !== null, "a user may call take_rate_slot");
+    });
   } finally {
     await cleanUp();
   }
