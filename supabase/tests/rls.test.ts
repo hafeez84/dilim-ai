@@ -191,7 +191,7 @@ const TABLES: Table[] = [
     // stays; the step "weigh_ins: a later weigh-in can be deleted" covers the rest.
     name: "weigh_ins",
     owner: "user_id",
-    user: ["select", "insert", "update"],
+    user: ["select", "insert"],
     row: (user_id) => ({
       user_id,
       local_date: "2026-12-17",
@@ -1649,25 +1649,25 @@ Deno.test("row-level security and checks of the core tables", async (t) => {
           "local_date",
         ))
           .data!.map((r) => r.local_date);
-      const later = { local_date: "2026-12-28", weight_kg: 90.9, source: "manual" };
+      const later = { local_date: "2026-12-18", weight_kg: 90.9, source: "manual" };
       assertEquals((await a.db.from("weigh_ins").insert({ ...later, user_id: a.id })).error, null);
       await adminInsert("weigh_ins", { ...later, user_id: b.id });
-      assertEquals(await datesOf(a.id), ["2026-12-17", "2026-12-28"]);
+      assertEquals(await datesOf(a.id), ["2026-12-17", "2026-12-18"]);
 
-      await a.db.from("weigh_ins").delete().eq("user_id", a.id).eq("local_date", "2026-12-28");
+      await a.db.from("weigh_ins").delete().eq("user_id", a.id).eq("local_date", "2026-12-18");
       assertEquals(await datesOf(a.id), ["2026-12-17"], "own later entry deleted");
       await a.db.from("weigh_ins").delete().eq("user_id", a.id).eq("local_date", "2026-12-17");
       assertEquals(await datesOf(a.id), ["2026-12-17"], "own first entry stays");
 
-      await a.db.from("weigh_ins").delete().eq("user_id", b.id).eq("local_date", "2026-12-28");
+      await a.db.from("weigh_ins").delete().eq("user_id", b.id).eq("local_date", "2026-12-18");
       const anon = createClient(env.url, env.anonKey, options);
-      await anon.from("weigh_ins").delete().eq("user_id", b.id).eq("local_date", "2026-12-28");
+      await anon.from("weigh_ins").delete().eq("user_id", b.id).eq("local_date", "2026-12-18");
       assertEquals(
         await datesOf(b.id),
-        ["2026-12-17", "2026-12-28"],
+        ["2026-12-17", "2026-12-18"],
         "another user's and anon's deletes do nothing",
       );
-      await admin.from("weigh_ins").delete().eq("user_id", b.id).eq("local_date", "2026-12-28");
+      await admin.from("weigh_ins").delete().eq("user_id", b.id).eq("local_date", "2026-12-18");
     });
 
     await t.step("meals.menu_meal_id: a logged meal stays when its menu meal goes", async () => {

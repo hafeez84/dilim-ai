@@ -6,7 +6,7 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 `specs/001-ai-dietitian-app/tasks.md`. Unfinished files are on the branch `wip/snapshot`
 (`scripts/snapshot.sh`); each running builder keeps its own notes in `build-state/<package>.md`.
 
-**Updated**: 19 December 2026, 18:00: the session's work is paused at its 80% line (week 19%); the security fixes of D101 (package f40) come first next session; the demo copy shows everything committed.
+**Updated**: 19 December 2026, 19:30: the harness is stopped at the owner's word (D106), with the week at 22%; the security fixes of D101 and D105 and the Android fixes of D102 are in; the demo copy shows everything committed.
 
 ## Done and committed (main)
 
@@ -42,18 +42,17 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 | The groups code read line by line (r1, closes D84's reading); six of its findings fixed: an invite link survives sign-in and sign-up, no second group on a retry, late answers dropped, the length rule on the sent text, joining twice counts as joined (D100) | r1, f39 | the invite link walked on "iPhone 17e" and `group_members` read; the length rule by test and flow; the rest by reading |
 | The translations audited: every key in tr, en and de, placeholders equal; nothing to fix (h1) | h1 | a script, checked by the architect |
 | The security review (r2): seven proved holes listed in D101 for package f40 | r2 | proved on the local stack with throwaway users, the first three read by the architect |
+| Security (D101, D104, D105): sign-in by e-mail code only (password sign-up gives no session, password sign-in refused by a hook), account deletion at any folder depth, a block hides the group profile, no future weigh-ins, a rolling AI cap reserved before each call, the guarantee on records of their own day, bounds on exercise, photos and photo paths, limits on export, support and barcode | f40, f42 | each attack a failing test first (`supabase/tests/security.test.ts`, ten steps); the attack tried by hand after a restart; a new user's code sign-up through the API as `auth.ts` calls it; gate after a reset |
+| Android: the keyboard no longer covers the composers (feed, dietitian, comments, voice sheet), the camera recovers after a grant in Settings (D102); the health screen and the refused microphone walked (f43) | f41, f43 | seen on the emulator, iOS unchanged on "iPhone 17e" |
 
 ## In progress
 
-**Paused at the session's 80% line (19 December 2026, 18:00; week 19% of the owner's 65% line).**
-From 17:30 the owner's rule for this session (D99): Claude Code builders write the code (the
-`builder` agent on Sonnet, Haiku for small mechanical work), the architect orchestrates on Opus,
-up to five agents at once; opencode is not used (a stopped opencode builder keeps running in
-opencode's service: `opencode session delete <id>`, `HARNESS.md`). **First next session: package
-f40, the security fixes of D101** (`build-state/f40-security-fixes.brief.md`), before anything is
-deployed. f38 (the Android walk of camera, voice, share sheet, popups, keyboard and system bars on
-the second emulator `Dilim_AI_Pixel_2`) was told to stop at the pause line: read
-`build-state/f38-android-native.md` for what was walked and what was not.
+**The harness is stopped (19 December 2026, 19:30, the owner's word, D106; week 22%).** No
+builder is running. The session's builders were Claude Code agents (D99: Sonnet, Haiku), up to
+five at once; opencode was not used after 17:30 (a stopped opencode builder keeps running in
+opencode's service: `opencode session delete <id>`, `HARNESS.md`). **First next session**: the two
+defects of D106 (the camera's black preview after the first grant, the splash with a stale
+session), then the owner's list under "Next".
 
 **Done on 19 December 2026**, all code by opencode's free models from briefs `build-state/f6*`
 to `f15*`; the gate `bash scripts/check.sh --db` passed on the result (46 database tests with 379
@@ -163,7 +162,7 @@ Nothing can be built further without the owner. In the order that unblocks the m
    shows 109 to 123; 124 to 127 were drawn after it), and the provisional decisions D84 to D89.
 The gates before the stores are in `specs/001-ai-dietitian-app/checklists/launch.md`; open points
 are at the end of `decisions.md`. The three small things listed here before (a failed load of the day, deleting one's own post,
-`blocked_between`) are done (f29 to f31, D93). Before the list below: f40 (D101), then f41 (D102, two Android defects).
+`blocked_between`) are done (f29 to f31, D93). f40 to f43 (D101, D102, D105) are done; before the list below: the two defects of D106.
 
 ## What is running on this machine
 

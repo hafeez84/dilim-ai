@@ -42,7 +42,7 @@ invitation part of user story 13 (board 63 and the link, D87; no reward yet) and
 data, board 14, burned calories in the day's target, D89; no real HealthKit or Health Connect yet),
 and the evaluation sets for advice, safety, chat and menus
 (`evals/`, never run against a real model).
-On 19 December afternoon (D90 to D101): smaller fixes and boards 128 to 136 drawn from the app; **the first Android build** (D97, D98: it built with no change, the main screens and the reminders' notification channel work on the emulator `Dilim_AI_Pixel`); the groups code read and six defects fixed (D100); a security review that proved seven holes, **to be fixed first next session** (D101, `build-state/f40-security-fixes.brief.md`) and before anything is deployed.
+On 19 December afternoon (D90 to D101): smaller fixes and boards 128 to 136 drawn from the app; **the first Android build** (D97, D98: it built with no change, the main screens and the reminders' notification channel work on the emulator `Dilim_AI_Pixel`); the groups code read and six defects fixed (D100); a security review whose holes are fixed (D101, D104, D105: sign-in by e-mail code only, AI caps reserved before the call, limits on mail and lookups); two Android defects fixed (D102); two defects open for the next session (D106).
 Everything that calls the model was walked against a stub: no real plate has been analysed, no
 real menu built and no real answer judged yet. `build-state/STATE.md` is the live board of the build.
 

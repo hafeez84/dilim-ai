@@ -9,3 +9,5 @@ No db reset. Container: supabase_db_dilim-ai (docker exec ... psql -U postgres).
 - 3: guard.ts checkRateLimit, config.rateLimits, account export/support, barcode; tests in account.test.ts, barcode.test.ts; api.md written
 - 4: checkBeforeAi(userId, route); callers menu, guard.test, guarantee.test
 - check.sh: all checks passed. App: daily_limit shows existing error line (privacy/support: setFailed) or /scan/limit (barcode via errorShown)
+- rls.test.ts: weigh_ins entry without update; D55 step dated 2026-12-18. check.sh --db run + weather-refresh run.
+- weather-refresh curl run after gate
