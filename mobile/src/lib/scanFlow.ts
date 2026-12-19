@@ -7,7 +7,7 @@ import { router } from 'expo-router';
 import { mealAdvice, type ApiError, type ApiErrorCode, type ApiResult } from './api';
 import type { Lang } from './format';
 import { mealLogged } from './notifications';
-import { dequeue, devOffline, enqueue, showOffline, type QueuedPhoto } from './offlineQueue';
+import { dequeue, devOffline, enqueue, showOffline, type QueuedMenu, type QueuedPhoto } from './offlineQueue';
 import { addDays, PARAMS, recovery, type IsoDate, type Recovery, type Sex } from './rules';
 import {
   isAdvice,
@@ -48,7 +48,7 @@ type Scan = {
   mealId?: string;
   /** The menu meal the photo is taken for ("Yerken tabağı çek", board 33): the advice is asked
    * for its slot (null: the server picks one by the clock) and the meal logged is linked to it. */
-  menu?: { id: string; slot: string | null };
+  menu?: QueuedMenu;
 };
 
 let scan: Scan | null = null;
@@ -134,7 +134,14 @@ export function presetScan() {
 
 /** A photo from the offline queue, sent now with the time it was taken. */
 export function resumeQueued(photo: QueuedPhoto) {
-  scan = { image: photo.image, takenAt: photo.takenAt, stubCase: photo.stubCase, queueKey: photo.key, recognisedAs: {} };
+  scan = {
+    image: photo.image,
+    takenAt: photo.takenAt,
+    stubCase: photo.stubCase,
+    queueKey: photo.key,
+    recognisedAs: {},
+    ...(photo.menu ? { menu: photo.menu } : {}),
+  };
 }
 
 /** The answers of board 100 (`{}` when skipped); the next `analyse` sends them. */
@@ -219,7 +226,12 @@ export async function analyse(): Promise<Next> {
     s.stubCase,
   );
   if (!result.ok && result.error.code === 'offline') {
-    s.queueKey ??= await enqueue({ image: s.image, takenAt: s.takenAt, stubCase: s.stubCase });
+    s.queueKey ??= await enqueue({
+      image: s.image,
+      takenAt: s.takenAt,
+      stubCase: s.stubCase,
+      ...(s.menu ? { menu: s.menu } : {}),
+    });
     showOffline(true);
     return { screen: 'today' };
   }

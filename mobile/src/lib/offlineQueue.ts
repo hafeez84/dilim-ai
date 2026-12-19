@@ -12,6 +12,9 @@ const PREFIX = 'scanQueue:';
 const CHECK_MS = 15_000;
 const PROBE_TIMEOUT_MS = 5_000;
 
+/** The menu meal the photo was taken for (board 33): kept so the queued photo logs back to it. */
+export type QueuedMenu = { id: string; slot: string | null };
+
 export type QueuedPhoto = {
   key: string;
   /** The resized JPEG as it is sent (base64). */
@@ -19,6 +22,8 @@ export type QueuedPhoto = {
   /** When it was taken: the request's `local_time`, so it is advised for the meal it was taken for. */
   takenAt: string;
   stubCase?: string;
+  /** The menu meal this photo belongs to; absent for photos queued before this field existed. */
+  menu?: QueuedMenu;
 };
 
 export async function enqueue(photo: Omit<QueuedPhoto, 'key'>): Promise<string> {
