@@ -23,7 +23,7 @@ import { config, type ProductId } from "../_shared/config.ts";
 import { admin, checkRateLimit, handle, HttpError, json, localDateOf } from "../_shared/guard.ts";
 import { addDays, dayLogs, guarantee, guaranteeStart } from "../_shared/rules.ts";
 import { type Language, longDate } from "../_shared/templates.ts";
-import { applyEvent, claimed, type StoreEvent } from "../store-webhook/handler.ts";
+import { applyTo, claimed, type StoreEvent } from "../store-webhook/handler.ts";
 
 /** One e-mail; `text` is plain text. */
 export interface Mail {
@@ -369,7 +369,7 @@ async function devPurchase(userId: string, body: unknown): Promise<Response> {
       expiration_at_ms: kind === "expire" ? now : expires ?? now,
     };
   }
-  await applyEvent(event);
+  await applyTo(userId, event);
   return json({ subscription: await read() });
 }
 

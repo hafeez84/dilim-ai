@@ -208,6 +208,17 @@ const TABLES: Table[] = [
     change: { status: "active" },
   },
   {
+    // 0015: a user reads only their own purchase id; the sign-up trigger gave one already.
+    name: "purchase_ids",
+    owner: "user_id",
+    user: ["select"],
+    before: async (id) => {
+      await admin.from("purchase_ids").delete().eq("user_id", id);
+    },
+    row: (user_id) => ({ user_id }),
+    change: { purchase_id: crypto.randomUUID() },
+  },
+  {
     name: "ai_calls",
     owner: "user_id",
     user: [],

@@ -81,7 +81,25 @@ Deno.test("store-webhook", async (t) => {
     storyDay: false,
     subscription: "none",
   });
+  // The id the store knows the user by (0015): secret, unlike the user's id (D107).
+  const found = await admin.from("purchase_ids").select("purchase_id").eq("user_id", user).single();
+  if (found.error) throw found.error;
+  const pid: string = found.data.purchase_id;
   try {
+    await t.step(
+      "an event naming a user's plain id, which other users can see, writes nothing (D107)",
+      async () => {
+        for (const type of ["INITIAL_PURCHASE", "CANCELLATION", "EXPIRATION"]) {
+          const res = await send(event(user, type, { aliases: [user] }));
+          assertEquals(res, {
+            status: 200,
+            body: { result: "ignored", reason: "unknown user" },
+          }, type);
+        }
+        assertEquals(await subscriptionOf(user), null);
+      },
+    );
+
     await t.step(
       "a wrong or missing secret is refused and writes nothing",
       async () => {
@@ -89,7 +107,7 @@ Deno.test("store-webhook", async (t) => {
           const secret of [null, "not-the-secret", "cron-secret-for-tests"]
         ) {
           const res = await send(
-            event(user, "INITIAL_PURCHASE", { period_type: "TRIAL" }),
+            event(pid, "INITIAL_PURCHASE", { period_type: "TRIAL" }),
             secret,
           );
           assertEquals(res.status, 401);
@@ -103,7 +121,7 @@ Deno.test("store-webhook", async (t) => {
       "the trial: status trial, started_at set, no payment yet",
       async () => {
         const res = await send(
-          event(user, "INITIAL_PURCHASE", { period_type: "TRIAL" }),
+          event(pid, "INITIAL_PURCHASE", { period_type: "TRIAL" }),
         );
         assertEquals(res, { status: 200, body: { result: "applied" } });
         assertEquals(await subscriptionOf(user), {
@@ -122,7 +140,7 @@ Deno.test("store-webhook", async (t) => {
     await t.step(
       "the trial converts: active, the first payment is kept",
       async () => {
-        const renewal = event(user, "RENEWAL", {
+        const renewal = event(pid, "RENEWAL", {
           is_trial_conversion: true,
           purchased_at_ms: T0 + 7 * DAY,
           expiration_at_ms: T0 + 372 * DAY,
@@ -146,7 +164,7 @@ Deno.test("store-webhook", async (t) => {
     await t.step(
       "a later renewal moves the period, not the first payment",
       async () => {
-        const renewal = event(user, "RENEWAL", {
+        const renewal = event(pid, "RENEWAL", {
           purchased_at_ms: T0 + 372 * DAY,
           expiration_at_ms: T0 + 737 * DAY,
           event_timestamp_ms: T0 + 372 * DAY,
@@ -170,7 +188,7 @@ Deno.test("store-webhook", async (t) => {
           expiration_at_ms: T0 + 737 * DAY,
           purchased_at_ms: T0 + 372 * DAY,
         };
-        await send(event(user, "CANCELLATION", {
+        await send(event(pid, "CANCELLATION", {
           ...common,
           cancel_reason: "UNSUBSCRIBE",
           event_timestamp_ms: at,
@@ -182,7 +200,7 @@ Deno.test("store-webhook", async (t) => {
           iso(T0 + 737 * DAY),
         ]);
         await send(
-          event(user, "UNCANCELLATION", {
+          event(pid, "UNCANCELLATION", {
             ...common,
             event_timestamp_ms: at + 1000,
           }),
@@ -200,7 +218,7 @@ Deno.test("store-webhook", async (t) => {
       "an event older than the last one applied is ignored",
       async () => {
         const before = await subscriptionOf(user);
-        const stale = event(user, "CANCELLATION", {
+        const stale = event(pid, "CANCELLATION", {
           event_timestamp_ms: T0 + 1 * DAY,
         });
         assertEquals((await send(stale)).body, {
@@ -215,7 +233,7 @@ Deno.test("store-webhook", async (t) => {
       "a billing issue keeps access through the store's grace period",
       async () => {
         const at = T0 + 737 * DAY;
-        await send(event(user, "BILLING_ISSUE", {
+        await send(event(pid, "BILLING_ISSUE", {
           expiration_at_ms: at,
           grace_period_expiration_at_ms: at + 16 * DAY,
           event_timestamp_ms: at,
@@ -230,7 +248,7 @@ Deno.test("store-webhook", async (t) => {
 
     await t.step("expiration: status expired", async () => {
       const at = T0 + 753 * DAY;
-      await send(event(user, "EXPIRATION", {
+      await send(event(pid, "EXPIRATION", {
         expiration_at_ms: at,
         expiration_reason: "BILLING_ERROR",
         event_timestamp_ms: at,
@@ -256,7 +274,7 @@ Deno.test("store-webhook", async (t) => {
           ]
         ) {
           const res = await send(
-            event(user, type, { event_timestamp_ms: T0 + 800 * DAY }),
+            event(pid, type, { event_timestamp_ms: T0 + 800 * DAY }),
           );
           assertEquals(res, {
             status: 200,
@@ -298,14 +316,14 @@ Deno.test("store-webhook", async (t) => {
         console.warn = (...args: unknown[]) => warnings.push(args.join(" "));
         try {
           const at = T0 + 900 * DAY;
-          const renewal = event(user, "RENEWAL", {
+          const renewal = event(pid, "RENEWAL", {
             event_timestamp_ms: at,
             purchased_at_ms: at,
             expiration_at_ms: at + 365 * DAY,
             price_in_purchased_currency: 849.99,
           });
           assertEquals((await send(renewal)).body, { result: "applied" });
-          const cancel = event(user, "CANCELLATION", { event_timestamp_ms: at + 1000 });
+          const cancel = event(pid, "CANCELLATION", { event_timestamp_ms: at + 1000 });
           assertEquals((await send(cancel)).body, { result: "applied" });
         } finally {
           console.warn = warn;
@@ -323,7 +341,7 @@ Deno.test("store-webhook", async (t) => {
         await admin.from("subscriptions").delete().eq("user_id", user);
         const anonymous = "$RCAnonymousID:87c6049c58069238dce29853916d624c";
         const purchase = event(anonymous, "INITIAL_PURCHASE", {
-          aliases: [anonymous, user], // bought before logIn; the alias is the account
+          aliases: [anonymous, pid], // bought before logIn; the alias is the account
           product_id: "dilim_ai_monthly",
           expiration_at_ms: T0 + 31 * DAY,
           price_in_purchased_currency: 149.99,

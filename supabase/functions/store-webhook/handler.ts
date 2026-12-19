@@ -61,19 +61,34 @@ const time = (value: number | null | undefined) =>
   value === null || value === undefined ? null : new Date(value).toISOString();
 
 /**
- * Applies one event to the subscriptions row of its user: the account's id is the app user id
- * the app logs in with (the Supabase user id), or one of the event's aliases when the purchase was
- * made before the login. An event older than the last one applied (verified_at) is ignored, so a
+ * Applies one event to the user whose purchase id (purchase_ids, 0015) is the event's app user id
+ * or one of its aliases (a purchase made before the login). The Supabase user id is not accepted:
+ * other users can see it, so it could not tell the owner's purchase from a stranger's (D107). An
+ * event with no known purchase id is ignored.
+ */
+export async function applyEvent(event: StoreEvent): Promise<Applied> {
+  if (!EVENTS[event.type]) return { result: "ignored", reason: "event type" };
+  const ids = [event.app_user_id, ...(event.aliases ?? [])].filter((id): id is string =>
+    !!id && UUID.test(id)
+  );
+  if (!ids.length) return { result: "ignored", reason: "unknown user" };
+  const { data, error } = await admin().from("purchase_ids").select("user_id")
+    .in("purchase_id", ids).limit(1);
+  if (error) throw error;
+  if (!data.length) return { result: "ignored", reason: "unknown user" };
+  return await applyTo(data[0]!.user_id, event);
+}
+
+/**
+ * Applies one event to the subscriptions row of `userId`. An event older than the last one applied (verified_at) is ignored, so a
  * late retry cannot undo a newer state. The first event sets started_at (day 1 of the result
  * guarantee) and the first paid one first_amount and currency; neither moves afterwards.
  */
 // ponytail: read, then upsert; two events of one user at the same moment could interleave. Take
 // a row lock (an SQL function) or ask RevenueCat's REST API for the subscriber when it matters.
-export async function applyEvent(event: StoreEvent): Promise<Applied> {
+export async function applyTo(userId: string, event: StoreEvent): Promise<Applied> {
   const change = EVENTS[event.type];
   if (!change) return { result: "ignored", reason: "event type" };
-  const userId = [event.app_user_id, ...(event.aliases ?? [])].find((id) => id && UUID.test(id));
-  if (!userId) return { result: "ignored", reason: "unknown user" };
 
   const db = admin();
   const { data: row, error } = await db.from("subscriptions")

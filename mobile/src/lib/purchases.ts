@@ -82,17 +82,26 @@ export const priceOf = ({ amount, currency, priceString }: { amount: number; cur
 
 let configured = false;
 
-/** The store knows the user by our user id. Call with the signed-in user, and with null at sign-out. */
+/** The signed-in user's own purchase id (row-level security shows no one else's). */
+async function purchaseId(): Promise<string> {
+  const { data, error } = await supabase.from('purchase_ids').select('purchase_id').single<{ purchase_id: string }>();
+  if (error) throw error;
+  return data.purchase_id;
+}
+
+/** The store knows the user by their purchase id (0015, D107), a secret random id the server gave
+ * them, not by the user id other users can see; RevenueCat advises a non-guessable id. Call with
+ * the signed-in user, and with null at sign-out. */
 export async function identify(userId: string | null) {
   if (mode !== 'store' || !storeKey) return;
   try {
     if (!configured) {
       if (!userId) return;
-      Purchases.configure({ apiKey: storeKey, appUserID: userId });
+      Purchases.configure({ apiKey: storeKey, appUserID: await purchaseId() });
       Purchases.addCustomerInfoUpdateListener(() => void refreshSubscription());
       configured = true;
     } else if (userId) {
-      await Purchases.logIn(userId);
+      await Purchases.logIn(await purchaseId());
     } else {
       await Purchases.logOut();
     }

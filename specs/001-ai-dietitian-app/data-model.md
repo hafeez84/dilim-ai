@@ -278,6 +278,13 @@ function.
 
 Policy: select only. Written by the store webhook function.
 
+### purchase_ids
+
+`user_id` is the primary key (one row per user, made at sign-up by a trigger on `auth.users`).
+`purchase_id` (uuid, unique, random): the id the app gives the purchases provider as the app user
+id, in place of the user id, which other users can see (D107). Policy: select own only; the webhook
+maps an event's id back to the user.
+
 ### guarantee_claims
 
 `user_id` is unique: one claim per person.

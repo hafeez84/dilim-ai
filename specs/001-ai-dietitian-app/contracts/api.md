@@ -276,7 +276,9 @@ it to the support address with the user's id. Response 202.
 
 ## `POST store-webhook` (secret)
 
-Receives subscription events from the purchases provider and upserts `subscriptions`.
+Receives subscription events from the purchases provider and upserts `subscriptions`. The event's
+`app_user_id` (or one of its `aliases`) is the user's secret `purchase_id` (`purchase_ids`), never
+the user id; an event whose id matches no `purchase_id` is answered 200 and ignored (D107).
 
 ## Scheduled jobs
 

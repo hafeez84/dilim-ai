@@ -1,0 +1,6 @@
+# f46 purchase id (D107)
+Done: migration 0015 (table purchase_ids, trigger, backfill; applied with migration up), handler maps purchase_id -> user, account dev-purchase uses applyTo(userId), purchases.ts uses the purchase id, tests, docs.
+Decisions: separate table (RLS select own) instead of a profiles column (profiles are readable by others); applyEvent resolves, applyTo(userId,event) applies; dev-purchase skips the id lookup.
+RevenueCat docs: https://www.revenuecat.com/docs/customers/identifying-customers : "RevenueCat provides subscription status via the public API; it is not good to have App User IDs that are easily guessed." "A non-guessable pseudo-random ID, like a UUID (RFC 4122 version 4), is recommended." Webhooks (https://www.revenuecat.com/docs/integrations/webhooks): "Your server should verify the validity of the authorization header for every notification."; HMAC signing optional; recommends calling GET /subscribers after an event. Nothing says whether app_user_id is trusted.
+Tests: deno test -A --config supabase/functions/deno.json supabase/tests/functions/store-webhook.test.ts (victim step failed before the handler change); rls.test.ts has a purchase_ids entry.
+Check: bash scripts/check.sh
