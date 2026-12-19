@@ -1,0 +1,40 @@
+appId: com.dilimai.app
+---
+- extendedWaitUntil:
+    visible: "Gruba yaz"
+    timeout: 15000
+- tapOn: "Gruba yaz"
+- waitForAnimationToEnd
+- tapOn:
+    point: "50%, 93%"
+- waitForAnimationToEnd
+- tapOn:
+    point: "50%, 93%"
+- eraseText: 60
+- inputText: "f30 silme denemesi gonderi"
+- assertVisible: "f30 silme denemesi gonderi"
+- tapOn: "Paylaş"
+- assertVisible: "f30 silme denemesi gonderi"
+- hideKeyboard
+- tapOn:
+    text: "Seçenekler"
+    index: 0
+- assertVisible: "Gönderin"
+- takeScreenshot: menu131
+- tapOn: "Gönderiyi sil"
+- assertVisible: "Gönderi silinsin mi\\?"
+- waitForAnimationToEnd
+- takeScreenshot: popup129
+- tapOn: "Vazgeç"
+- assertVisible: "f30 silme denemesi gonderi"
+- tapOn:
+    text: "Seçenekler"
+    index: 0
+- assertVisible: "Gönderin"
+- tapOn: "Gönderiyi sil"
+- assertVisible: "Gönderi silinsin mi\\?"
+- waitForAnimationToEnd
+- tapOn: "Sil"
+- extendedWaitUntil:
+    notVisible: "f30 silme denemesi gonderi"
+    timeout: 10000

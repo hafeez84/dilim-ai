@@ -43,7 +43,10 @@
       "mine": "Gönderin",
       "report": "Gönderiyi şikâyet et",
       "block": "{{name}} engelle",
-      "delete": "Gönderiyi sil"
+      "delete": "Gönderiyi sil",
+      "deleteTitle": "Gönderi silinsin mi?",
+      "deleteMessage": "Gönderin ve altındaki yorumlar silinir. Bu geri alınamaz.",
+      "deleteConfirm": "Sil"
     },
     "block": {
       "title": "{{name}} engellensin mi?",
@@ -75,7 +78,10 @@
       "title": "{{name}} yorumu",
       "mine": "Yorumun",
       "report": "Yorumu şikâyet et",
-      "delete": "Yorumu sil"
+      "delete": "Yorumu sil",
+      "deleteTitle": "Yorum silinsin mi?",
+      "deleteMessage": "Bu geri alınamaz.",
+      "deleteConfirm": "Sil"
     }
   },
   "report": {

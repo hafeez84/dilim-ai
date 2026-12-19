@@ -1,7 +1,8 @@
 // The options sheet of board 95 and the block popup of board 97, shared by the feed (board 68)
 // and the comments (board 82): report (the report screen, board 96), block after a confirmation,
-// or delete when the row is the user's own. The title names the row by its author in the genitive
-// on Turkish ("Elif'in gönderisi", "Murat'ın yorumu") and "Gönderin" / "Yorumun" for one's own.
+// or delete one's own row after a confirmation (boards 129 and 130). The title names the row by
+// its author in the genitive on Turkish ("Elif'in gönderisi", "Murat'ın yorumu") and "Gönderin" /
+// "Yorumun" for one's own.
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -42,16 +43,25 @@ export function ContentMenu({ target, visible, onClose, onChanged, onError }: Co
   const userId = useSession().session?.user.id;
   /** The target whose block is being confirmed; kept after the menu closes. */
   const [blocking, setBlocking] = useState<ContentTarget | null>(null);
+  /** The target whose delete is being confirmed; kept after the menu closes. */
+  const [deleting, setDeleting] = useState<ContentTarget | null>(null);
 
   const nameOf = (row: ContentTarget) => row.authorName ?? t('blocked.noName');
   const suffixed = (name: string, suffix: (n: string) => string) => (lang === 'tr' ? suffix(name) : name);
   const own = target !== null && target.userId === userId;
   const isComment = target?.kind === 'comment';
+  const deletingComment = deleting?.kind === 'comment';
 
-  const remove = async () => {
+  const askDelete = () => {
     if (target === null) return;
-    const { kind, id } = target;
+    setDeleting(target);
     onClose();
+  };
+
+  const confirmDelete = async () => {
+    if (deleting === null) return;
+    const { kind, id } = deleting;
+    setDeleting(null);
     try {
       await (kind === 'post' ? deletePost(id) : deleteComment(id));
       onChanged();
@@ -98,7 +108,7 @@ export function ContentMenu({ target, visible, onClose, onChanged, onError }: Co
         <View style={styles.card}>
           {target !== null &&
             (own ? (
-              <Pressable onPress={() => void remove()} accessibilityRole="button" style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+              <Pressable onPress={askDelete} accessibilityRole="button" style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
                 <Text style={[styles.rowText, styles.destructive]}>{t(isComment ? 'comments.menu.delete' : 'feed.menu.delete')}</Text>
               </Pressable>
             ) : (
@@ -128,6 +138,21 @@ export function ContentMenu({ target, visible, onClose, onChanged, onError }: Co
           { label: t('feed.block.confirm'), onPress: () => void confirmBlock(), tone: 'destructive' },
         ]}
         onDismiss={() => setBlocking(null)}
+      />
+
+      <ConfirmDialog
+        visible={deleting !== null}
+        title={deleting === null ? '' : t(deletingComment ? 'comments.menu.deleteTitle' : 'feed.menu.deleteTitle')}
+        message={t(deletingComment ? 'comments.menu.deleteMessage' : 'feed.menu.deleteMessage')}
+        actions={[
+          { label: t('feed.cancel'), onPress: () => setDeleting(null), preferred: true },
+          {
+            label: t(deletingComment ? 'comments.menu.deleteConfirm' : 'feed.menu.deleteConfirm'),
+            onPress: () => void confirmDelete(),
+            tone: 'destructive',
+          },
+        ]}
+        onDismiss={() => setDeleting(null)}
       />
     </>
   );

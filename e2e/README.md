@@ -20,6 +20,8 @@ maestro --device <udid of iPhone 17e> test e2e/groups-feed.yaml
 | `groups-feed.yaml` | the feed of "Haftada yarım kilo" | like, write a post, the menu of one's own post, another's post: block popup (cancelled), report, a comment |
 | `groups-report.yaml` | the same feed | report a comment from the comments sheet, then a post; both confirmations |
 | `groups-block.yaml` | the same feed | block the author of the first post; the post disappears |
+| `delete-own-post.yaml` | the same feed | write a post, its menu, "Gönderiyi sil": the popup (board 129), "Vazgeç" keeps it, then "Sil" deletes it |
+| `delete-own-comment.yaml` | the same feed | open a post's comments, write one, its menu, "Yorumu sil": the popup (board 130), "Vazgeç" keeps it, then "Sil" deletes it |
 | `groups-new.yaml` | `/groups/new` | name a private group, create it, "Gruba git" |
 | `group-menu-leave-private.yaml` | the feed of a private group the user does not own | the group menu, leave |
 | `group-menu-delete.yaml` | the feed of a private group the user owns | the group menu, delete |

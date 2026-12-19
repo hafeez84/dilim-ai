@@ -1,0 +1,48 @@
+appId: com.dilimai.app
+---
+- extendedWaitUntil:
+    visible: "Gruba yaz"
+    timeout: 15000
+- tapOn:
+    text: "Yorum · 0"
+    index: 0
+- extendedWaitUntil:
+    visible: "Yorumlar · 0"
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn:
+    point: "50%, 93%"
+- waitForAnimationToEnd
+- tapOn:
+    point: "50%, 93%"
+- waitForAnimationToEnd
+- tapOn:
+    point: "50%, 93%"
+- eraseText: 60
+- inputText: "f30 silinecek yorum"
+- assertVisible: "f30 silinecek yorum"
+- tapOn: "Gönder"
+- assertVisible: "Yorumlar · 1"
+- assertVisible: "f30 silinecek yorum"
+- tapOn:
+    text: "Seçenekler"
+    index: 0
+- assertVisible: "Yorumun"
+- takeScreenshot: menu132
+- tapOn: "Yorumu sil"
+- assertVisible: "Yorum silinsin mi\\?"
+- waitForAnimationToEnd
+- takeScreenshot: popup130
+- tapOn: "Vazgeç"
+- assertVisible: "f30 silinecek yorum"
+- tapOn:
+    text: "Seçenekler"
+    index: 0
+- assertVisible: "Yorumun"
+- tapOn: "Yorumu sil"
+- assertVisible: "Yorum silinsin mi\\?"
+- waitForAnimationToEnd
+- tapOn: "Sil"
+- extendedWaitUntil:
+    notVisible: "f30 silinecek yorum"
+    timeout: 10000

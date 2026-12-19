@@ -43,7 +43,10 @@
       "mine": "Your post",
       "report": "Report post",
       "block": "Block {{name}}",
-      "delete": "Delete post"
+      "delete": "Delete post",
+      "deleteTitle": "Delete this post?",
+      "deleteMessage": "Your post and its comments will be deleted. This can't be undone.",
+      "deleteConfirm": "Delete"
     },
     "block": {
       "title": "Block {{name}}?",
@@ -75,7 +78,10 @@
       "title": "{{name}}'s comment",
       "mine": "Your comment",
       "report": "Report comment",
-      "delete": "Delete comment"
+      "delete": "Delete comment",
+      "deleteTitle": "Delete this comment?",
+      "deleteMessage": "This can't be undone.",
+      "deleteConfirm": "Delete"
     }
   },
   "report": {

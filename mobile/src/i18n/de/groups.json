@@ -43,7 +43,10 @@
       "mine": "Dein Beitrag",
       "report": "Beitrag melden",
       "block": "{{name}} blockieren",
-      "delete": "Beitrag löschen"
+      "delete": "Beitrag löschen",
+      "deleteTitle": "Beitrag löschen?",
+      "deleteMessage": "Dein Beitrag und die Kommentare darunter werden gelöscht. Das kann nicht rückgängig gemacht werden.",
+      "deleteConfirm": "Löschen"
     },
     "block": {
       "title": "{{name}} blockieren?",
@@ -75,7 +78,10 @@
       "title": "Kommentar von {{name}}",
       "mine": "Dein Kommentar",
       "report": "Kommentar melden",
-      "delete": "Kommentar löschen"
+      "delete": "Kommentar löschen",
+      "deleteTitle": "Kommentar löschen?",
+      "deleteMessage": "Das kann nicht rückgängig gemacht werden.",
+      "deleteConfirm": "Löschen"
     }
   },
   "report": {
