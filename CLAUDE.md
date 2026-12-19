@@ -172,8 +172,7 @@ decisions and texts, then the lawyer, the dietitian and a native German reader).
 ## Notes
 
 - A Cal AI free trial was started on the owner's Apple account on 17 December 2026 to study the
-  app (annual plan, ₺999.99, charged around 20 December 2026 unless cancelled). If that date has
-  not passed and it is not confirmed cancelled, remind the owner.
+  app; the owner cancelled it on 19 December 2026. No reminder is needed any more.
 - `terminal-phone` (github.com/govijr/terminal-phone) is installed at `~/.local/bin/` and paired
   with the owner's iPhone; it was used to walk through Cal AI. The phone must be unlocked, and
   its helper is stopped with `pkill -f "xcodebuild test-without-building"`.
