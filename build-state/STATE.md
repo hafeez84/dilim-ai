@@ -6,7 +6,7 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 `specs/001-ai-dietitian-app/tasks.md`. Unfinished files are on the branch `wip/snapshot`
 (`scripts/snapshot.sh`); each running builder keeps its own notes in `build-state/<package>.md`.
 
-**Updated**: 19 December 2026, 03:29: the harness runs (D86, stop at 75% of the week); the group menu, invitations and the Ramadan evaluation package are on `main`.
+**Updated**: 19 December 2026, 04:04: the harness runs (D86, stop at 75% of the week); health data behind a provider, the widget screen and the translation-key test are on `main`.
 
 ## Done and committed (main)
 
@@ -67,6 +67,19 @@ steps, 133 app tests, 37 evaluation tests, 143 server unit tests):
   added (`diabetic_fasting`, `skip_sahur_faster`). Its checks pass; **its code was not read by the
   architect**.
 - `expo-clipboard` was added for "Kodu kopyala" (one rebuild of the simulator build).
+- **Health data** (story 11, D89; briefs `f17`, `f19`): the provider with its development
+  stand-in, the sync (13 tests), board 14 as `setup/health-sync.tsx` (compared with the board),
+  the sync on app open, and burned calories in `day_target` (migration `0011_health.sql`, cases in
+  `rls.test.ts`). On the simulator: "Sağlık verisini bağla" wrote today's `activity_days` row
+  (6,240 steps, 35 minutes). T148 to T150 stay open: no real provider, board 74's system sheet
+  never seen.
+- **The widget's screen and data** (story 13, board 66; brief `f16`): `profile/widgets.tsx`
+  compared with the board, `widgetData.ts` tested. T156 stays open: no native widget. A failed
+  load shows only the frame there, because `useToday` hides load failures from every screen.
+- **A test that every translation key the screens use is a text in the Turkish file** (D85;
+  `mobile/src/i18n/keys.test.ts`, 1,043 keys and 104 prefixes in 82 files, none wrong). Proven by
+  breaking the `join` key on purpose: it fails with the file, the line and the key.
+- The gate passed again on all of this (46 database tests with 379 steps, 155 app tests).
 
 **Not done, and to do when work resumes:**
 - Not tapped: an invite code surviving a sign-up answer (the tap on the first question's option

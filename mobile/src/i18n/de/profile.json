@@ -206,5 +206,26 @@
     "copied": "Code kopiert",
     "share": "Einladungslink teilen",
     "shareMessage": "Komm zu Dilim AI:"
+  },
+  "widget": {
+    "title": "Widgets",
+    "left": "kcal übrig",
+    "next": "{{meal}} {{time}}",
+    "nextNoTime": "{{meal}}",
+    "budget": "Budget {{kcal}} kcal",
+    "snap": "Teller fotografieren",
+    "how": "So fügst du es hinzu",
+    "step1": "Halte eine leere Stelle auf dem Home-Bildschirm gedrückt",
+    "step2": "Tippe oben links auf das Pluszeichen",
+    "step3": "Suche Dilim AI, wähle eine Größe und füge es hinzu",
+    "meals": {
+      "breakfast": "Frühstück",
+      "lunch": "Mittagessen",
+      "snack": "Zwischenmahlzeit",
+      "dinner": "Abendessen",
+      "evening_snack": "Spätmahlzeit",
+      "iftar": "Iftar",
+      "sahur": "Sahur"
+    }
   }
 }

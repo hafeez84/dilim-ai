@@ -321,3 +321,12 @@ use the constant.
 The meal a new entry belongs to (FR-030), shared by the server and by manual entry on the phone:
 the open slot whose time is within 120 minutes; with none near, the afternoon snack while it is
 empty and dinner time has not come, otherwise the evening snack.
+
+## Burned calories and the day's target (D89)
+
+The day's target is `day_target(date)` in the database: the plan in force, plus the day's
+adjustments, plus, only when `profiles.add_burned` is true, the sum of `exercise_logs.kcal` of
+that date. An exercise's calories come from `exerciseKcal` when it is logged. Steps and the
+health store's exercise minutes (`activity_days`) add nothing. No board shows a day with the
+preference on, so `rules_check.py` has no number for it; the database tests in
+`supabase/tests/rls.test.ts` hold the cases.

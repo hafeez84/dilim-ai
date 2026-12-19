@@ -1407,6 +1407,60 @@ Deno.test("row-level security and checks of the core tables", async (t) => {
       assertEquals((await target(admin, "2026-12-30", b.id)).data, [
         { target_kcal: 1750, plan_kcal: 2050, adjustment_kcal: -300, ...plan },
       ], "the service role asks for B");
+
+      // add_burned (story 11, D89): the calories of the exercises logged that day are added only
+      // when the user turned the preference on; steps and health exercise minutes never count.
+      await adminInsert("exercise_logs", [
+        {
+          user_id: a.id,
+          local_date: "2026-12-30",
+          kind: "walk",
+          minutes: 30,
+          intensity: "moderate",
+          kcal: 170,
+        },
+        {
+          user_id: a.id,
+          local_date: "2026-12-30",
+          kind: "run",
+          minutes: 20,
+          intensity: "intense",
+          kcal: 260,
+        },
+        {
+          user_id: a.id,
+          local_date: "2026-12-29",
+          kind: "weights",
+          minutes: 40,
+          intensity: "light",
+          kcal: 120,
+        },
+      ]);
+      await adminInsert("activity_days", {
+        user_id: a.id,
+        local_date: "2026-12-30",
+        steps: 6240,
+        exercise_minutes: 35,
+      });
+      assertEquals((await target(a.db, "2026-12-30")).data, [
+        { target_kcal: 1950, plan_kcal: 2050, adjustment_kcal: -100, ...plan },
+      ], "add_burned off: an exercise and an activity row leave the target unchanged");
+      await admin.from("profiles").update({ add_burned: true }).eq("id", a.id);
+      assertEquals((await target(a.db, "2026-12-30")).data, [
+        { target_kcal: 2380, plan_kcal: 2050, adjustment_kcal: -100, ...plan },
+      ], "add_burned on: the two exercises of the day (170 + 260), the activity row still nothing");
+      assertEquals((await target(a.db, "2026-12-29")).data, [
+        { target_kcal: 2170, plan_kcal: 2050, adjustment_kcal: 0, ...plan },
+      ], "add_burned on: the exercise of another day does not count");
+      await admin.from("profiles").update({ add_burned: false }).eq("id", a.id);
+      assertEquals((await target(a.db, "2026-12-30")).data, [
+        { target_kcal: 1950, plan_kcal: 2050, adjustment_kcal: -100, ...plan },
+      ], "add_burned off again: the activity row changes nothing either");
+      await admin.from("exercise_logs").delete().eq("user_id", a.id).in("local_date", [
+        "2026-12-29",
+        "2026-12-30",
+      ]);
+      await admin.from("activity_days").delete().eq("user_id", a.id).eq("local_date", "2026-12-30");
     });
 
     await t.step("streak: the user's own logged days only", async () => {

@@ -9,11 +9,26 @@
   "mealTimes": {
     "title": "Wann isst du deine Mahlzeiten?",
     "subtitle": "Wir richten deinen Speiseplan und deine Erinnerungen nach diesen Zeiten.",
-    "slots": { "breakfast": "Frühstück", "lunch": "Mittagessen", "snack": "Snack", "dinner": "Abendessen" },
-    "pickerTitle": { "breakfast": "Uhrzeit fürs Frühstück", "lunch": "Uhrzeit fürs Mittagessen", "snack": "Uhrzeit für den Snack", "dinner": "Uhrzeit fürs Abendessen" },
+    "slots": {
+      "breakfast": "Frühstück",
+      "lunch": "Mittagessen",
+      "snack": "Snack",
+      "dinner": "Abendessen"
+    },
+    "pickerTitle": {
+      "breakfast": "Uhrzeit fürs Frühstück",
+      "lunch": "Uhrzeit fürs Mittagessen",
+      "snack": "Uhrzeit für den Snack",
+      "dinner": "Uhrzeit fürs Abendessen"
+    },
     "ramadan": "Ramadan-Modus (Iftar- und Sahur-Zeiten)",
     "cancel": "Abbrechen",
-    "picker": { "hourUp": "Stunde erhöhen", "hourDown": "Stunde verringern", "minuteUp": "Minuten erhöhen", "minuteDown": "Minuten verringern" }
+    "picker": {
+      "hourUp": "Stunde erhöhen",
+      "hourDown": "Stunde verringern",
+      "minuteUp": "Minuten erhöhen",
+      "minuteDown": "Minuten verringern"
+    }
   },
   "obstacles": {
     "title": "Was fällt dir am schwersten?",
@@ -25,5 +40,18 @@
       "sweets": "Ich komme nicht von Süßem los",
       "cooking": "Ich weiß nicht, was ich kochen soll"
     }
+  },
+  "healthSync": {
+    "title": "Sollen wir auch deine Bewegung erfassen?",
+    "subtitle": "Wir lesen deine Schritte und Übungen aus deiner Gesundheits-App. Wir passen deinen Wochenplan an deine tatsächliche Bewegung an.",
+    "sampleLabel": "Beispieltag",
+    "sampleStepsValue": "6.240",
+    "sampleSteps": "Schritte",
+    "sampleWalkingValue": "35 Min.",
+    "sampleWalking": "Gehen",
+    "sampleNote": "Wir rechnen die verbrannten Kalorien nicht auf dein Tagesziel zurück. So bleibt dein Plan verlässlich.",
+    "connect": "Gesundheitsdaten verbinden",
+    "denied": "Zugriff wurde nicht erlaubt. Du kannst den Zugriff in den Einstellungen aktivieren.",
+    "unavailable": "Gesundheitsdaten können auf diesem Telefon noch nicht verbunden werden."
   }
 }

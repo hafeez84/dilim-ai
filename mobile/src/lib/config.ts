@@ -29,4 +29,6 @@ export const config = {
   inviteReward: null as string | null,
   /** Not decided yet. */
   supportEmail: null as string | null,
+  /** Development-only health provider (D89): real HealthKit/Health Connect providers come later. */
+  devHealthProvider: true,
 } as const;

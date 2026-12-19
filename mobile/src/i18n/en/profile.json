@@ -206,5 +206,26 @@
     "copied": "Code copied",
     "share": "Share invite link",
     "shareMessage": "Join me on Dilim AI:"
+  },
+  "widget": {
+    "title": "Home screen widgets",
+    "left": "kcal left",
+    "next": "{{meal}} {{time}}",
+    "nextNoTime": "{{meal}}",
+    "budget": "Budget {{kcal}} kcal",
+    "snap": "Snap the plate",
+    "how": "How do I add it?",
+    "step1": "Touch and hold an empty spot on the home screen",
+    "step2": "Tap the plus sign at the top left",
+    "step3": "Search for Dilim AI, pick a size and add it",
+    "meals": {
+      "breakfast": "Breakfast",
+      "lunch": "Lunch",
+      "snack": "Snack",
+      "dinner": "Dinner",
+      "evening_snack": "Late snack",
+      "iftar": "Iftar",
+      "sahur": "Sahur"
+    }
   }
 }

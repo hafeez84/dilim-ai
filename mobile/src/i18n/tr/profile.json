@@ -206,5 +206,26 @@
     "copied": "Kod kopyalandı",
     "share": "Davet bağlantısını paylaş",
     "shareMessage": "Dilim AI'a katıl:"
+  },
+  "widget": {
+    "title": "Ana ekran araçları",
+    "left": "kcal kaldı",
+    "next": "{{meal}} {{time}}",
+    "nextNoTime": "{{meal}}",
+    "budget": "Bütçe {{kcal}} kcal",
+    "snap": "Tabağı çek",
+    "how": "Nasıl eklenir?",
+    "step1": "Ana ekranda boş bir yere basılı tut",
+    "step2": "Sol üstteki artı işaretine dokun",
+    "step3": "Dilim AI'ı ara, boyutu seç ve ekle",
+    "meals": {
+      "breakfast": "Kahvaltı",
+      "lunch": "Öğle yemeği",
+      "snack": "Ara öğün",
+      "dinner": "Akşam yemeği",
+      "evening_snack": "Gece",
+      "iftar": "İftar",
+      "sahur": "Sahur"
+    }
   }
 }

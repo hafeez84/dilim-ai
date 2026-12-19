@@ -9,11 +9,26 @@
   "mealTimes": {
     "title": "Öğünlerini ne zaman yersin?",
     "subtitle": "Menünü ve hatırlatmaları bu saatlere göre ayarlarız.",
-    "slots": { "breakfast": "Kahvaltı", "lunch": "Öğle yemeği", "snack": "Ara öğün", "dinner": "Akşam yemeği" },
-    "pickerTitle": { "breakfast": "Kahvaltı saati", "lunch": "Öğle yemeği saati", "snack": "Ara öğün saati", "dinner": "Akşam yemeği saati" },
+    "slots": {
+      "breakfast": "Kahvaltı",
+      "lunch": "Öğle yemeği",
+      "snack": "Ara öğün",
+      "dinner": "Akşam yemeği"
+    },
+    "pickerTitle": {
+      "breakfast": "Kahvaltı saati",
+      "lunch": "Öğle yemeği saati",
+      "snack": "Ara öğün saati",
+      "dinner": "Akşam yemeği saati"
+    },
     "ramadan": "Ramazan modu (iftar ve sahur saatleri)",
     "cancel": "Vazgeç",
-    "picker": { "hourUp": "Saati artır", "hourDown": "Saati azalt", "minuteUp": "Dakikayı artır", "minuteDown": "Dakikayı azalt" }
+    "picker": {
+      "hourUp": "Saati artır",
+      "hourDown": "Saati azalt",
+      "minuteUp": "Dakikayı artır",
+      "minuteDown": "Dakikayı azalt"
+    }
   },
   "obstacles": {
     "title": "Seni en çok ne zorluyor?",
@@ -25,5 +40,18 @@
       "sweets": "Tatlıdan vazgeçemiyorum",
       "cooking": "Ne pişireceğimi bilmiyorum"
     }
+  },
+  "healthSync": {
+    "title": "Hareketini de takip edelim mi?",
+    "subtitle": "Sağlık uygulamasından adım ve egzersiz verini okuruz. Haftalık planını gerçek hareketine göre ayarlarız.",
+    "sampleLabel": "Örnek gün",
+    "sampleStepsValue": "6.240",
+    "sampleSteps": "adım",
+    "sampleWalkingValue": "35 dk",
+    "sampleWalking": "yürüyüş",
+    "sampleNote": "Yaktığın kaloriyi günlük hedefine geri eklemeyiz. Böylece planın şaşmaz.",
+    "connect": "Sağlık verisini bağla",
+    "denied": "İzin verilmedi. Ayarlar'dan Sağlık iznini açabilirsin.",
+    "unavailable": "Bu telefonda sağlık verisi henüz bağlanamıyor."
   }
 }

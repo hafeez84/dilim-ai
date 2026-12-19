@@ -13,6 +13,7 @@ import { AppState, StyleSheet, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { OfflineScreen } from '@/components/OfflineScreen';
 import { Sheet } from '@/components/Sheet';
+import { useHealthSync } from '@/lib/health';
 import '@/lib/i18n';
 import { useReminders } from '@/lib/notifications';
 import { showOffline, useOfflineGate, useQueuedPhotos, type QueuedPhoto } from '@/lib/offlineQueue';
@@ -54,6 +55,7 @@ function Routes() {
   // client renews it, so the welcome screen must not show meanwhile).
   const queued = useOfflineGate();
   useReminders(ready && planSaved); // after the stack below is mounted: a tap may navigate
+  useHealthSync(ready && planSaved); // the same open: health data since the last sync, silently
   const storedSession = useStoredSessionOffline(ready && !signedIn);
   const pathname = usePathname();
   const sendQueued = useCallback(
@@ -119,6 +121,8 @@ function Routes() {
           <Stack.Screen name="setup/notifications" />
           <Stack.Screen name="setup/meal-times" />
           <Stack.Screen name="setup/obstacles" />
+          {/* Health data (board 14, story 11). */}
+          <Stack.Screen name="setup/health-sync" />
           {/* What the dietitian knows (board 26). */}
           <Stack.Screen name="dietitian-notes" />
           {/* Weigh-in, weekly review, target reached, badges, weight history (boards 35, 36, 93, 37, 38). */}
@@ -171,8 +175,9 @@ function Routes() {
           <Stack.Screen name="profile/theme" />
           {/* Story 10: Ramadan mode (board 61). */}
           <Stack.Screen name="profile/ramadan" />
-          {/* Story 13: invite a friend (board 63). */}
+          {/* Story 13: invite a friend (board 63) and the home-screen widgets (board 66). */}
           <Stack.Screen name="profile/invite" />
+          <Stack.Screen name="profile/widgets" />
         </Stack.Protected>
         {/* Story 13: invite link lands here (works signed out or signed in). */}
         <Stack.Screen name="invite" />

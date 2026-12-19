@@ -35,7 +35,10 @@ no times are shown and no iftar or sahur reminder is scheduled until the owner s
 user story 12 (groups: the list, private groups with an invite link, the feed, comments,
 reporting and blocking; built on 19 December 2026 through free models, the architect's own reading
 of the first half of that code is done, D84; a group's own menu, boards 125 to 127, D88), the
-invitation part of user story 13 (board 63 and the link, D87; no reward yet), and the evaluation sets for advice, safety, chat and menus
+invitation part of user story 13 (board 63 and the link, D87; no reward yet) and its widget screen
+(board 66; the native widget is not built), user story 11 behind a development provider (health
+data, board 14, burned calories in the day's target, D89; no real HealthKit or Health Connect yet),
+and the evaluation sets for advice, safety, chat and menus
 (`evals/`, never run against a real model).
 Everything that calls the model was walked against a stub: no real plate has been analysed, no
 real menu built and no real answer judged yet. `build-state/STATE.md` is the live board of the build.

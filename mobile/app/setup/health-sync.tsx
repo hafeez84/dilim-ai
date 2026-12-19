@@ -1,0 +1,91 @@
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { StyleSheet, Text, View } from 'react-native';
+
+import { Button } from '@/components/Button';
+import { Card } from '@/components/Card';
+import { Screen, ScreenTitle } from '@/components/Screen';
+import { localToday } from '@/lib/day';
+import { getHealthProvider, setHealthConnected, syncHealthNow } from '@/lib/health';
+import { useSession } from '@/lib/session';
+import { colors, fontFamily, radius, space, typography } from '@/theme/tokens';
+
+const goBack = () => (router.canGoBack() ? router.back() : router.replace('/profile'));
+
+/**
+ * Board 14 Saglik: connect the phone's health data (story 11). The real permission sheet is the
+ * phone's own (board 74); the dev provider grants at once. On connect we mark it connected and run
+ * the first sync, then go back. In a release build no provider exists yet, so we only explain that.
+ */
+export default function HealthSyncScreen() {
+  const { t } = useTranslation(['setup', 'common']);
+  const { session, timeZone } = useSession();
+  const userId = session?.user.id;
+  const provider = getHealthProvider();
+  const [connecting, setConnecting] = useState(false);
+  const [denied, setDenied] = useState(false);
+
+  const connect = async () => {
+    if (!provider || !userId || !timeZone) return;
+    setDenied(false);
+    setConnecting(true);
+    const permission = await provider.requestPermission().catch(() => 'denied' as const);
+    if (permission !== 'granted') {
+      setConnecting(false);
+      setDenied(true);
+      return;
+    }
+    await setHealthConnected(userId, true);
+    // First sync (silent failure is handled inside; next open retries).
+    await syncHealthNow(userId, localToday(timeZone)).catch(() => undefined);
+    setConnecting(false);
+    goBack();
+  };
+
+  return (
+    <Screen
+      back={{ label: t('common:actions.back'), onPress: goBack }}
+      footer={
+        <View style={styles.actions}>
+          {provider ? (
+            <Button label={t('setup:healthSync.connect')} onPress={() => void connect()} loading={connecting} disabled={!userId} />
+          ) : (
+            <Text style={styles.message}>{t('setup:healthSync.unavailable')}</Text>
+          )}
+          {denied && <Text style={styles.message}>{t('setup:healthSync.denied')}</Text>}
+          <Button label={t('common:actions.notNow')} variant="text" onPress={goBack} />
+        </View>
+      }
+    >
+      <ScreenTitle title={t('setup:healthSync.title')} subtitle={t('setup:healthSync.subtitle')} />
+
+      <Card style={styles.sample}>
+        <Text style={styles.sampleLabel}>{t('setup:healthSync.sampleLabel')}</Text>
+        <View style={styles.stats}>
+          <View style={styles.stat}>
+            <Text style={styles.statValue}>{t('setup:healthSync.sampleStepsValue')}</Text>
+            <Text style={styles.statLabel}>{t('setup:healthSync.sampleSteps')}</Text>
+          </View>
+          <View style={styles.stat}>
+            <Text style={styles.statValue}>{t('setup:healthSync.sampleWalkingValue')}</Text>
+            <Text style={styles.statLabel}>{t('setup:healthSync.sampleWalking')}</Text>
+          </View>
+        </View>
+        <Text style={styles.note}>{t('setup:healthSync.sampleNote')}</Text>
+      </Card>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  actions: { gap: space.md },
+  sample: { gap: space.xl, padding: space.x3, borderRadius: radius.card },
+  sampleLabel: { ...typography.label, color: colors.textMuted },
+  stats: { flexDirection: 'row', gap: space.lg },
+  stat: { flex: 1, gap: space.xxs },
+  statValue: { fontFamily: fontFamily[700], fontSize: 32, lineHeight: 35.2, letterSpacing: -0.64, color: colors.text },
+  statLabel: { ...typography.note, fontFamily: fontFamily[500], color: colors.textMuted },
+  note: { ...typography.note, lineHeight: 19.5, color: colors.textMuted },
+  message: { ...typography.bodySmall, color: colors.textMuted, textAlign: 'center' },
+});

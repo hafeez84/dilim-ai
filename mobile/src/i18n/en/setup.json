@@ -9,11 +9,26 @@
   "mealTimes": {
     "title": "When do you eat your meals?",
     "subtitle": "We set your menu and reminders to these times.",
-    "slots": { "breakfast": "Breakfast", "lunch": "Lunch", "snack": "Snack", "dinner": "Dinner" },
-    "pickerTitle": { "breakfast": "Breakfast time", "lunch": "Lunch time", "snack": "Snack time", "dinner": "Dinner time" },
+    "slots": {
+      "breakfast": "Breakfast",
+      "lunch": "Lunch",
+      "snack": "Snack",
+      "dinner": "Dinner"
+    },
+    "pickerTitle": {
+      "breakfast": "Breakfast time",
+      "lunch": "Lunch time",
+      "snack": "Snack time",
+      "dinner": "Dinner time"
+    },
     "ramadan": "Ramadan mode (iftar and sahur times)",
     "cancel": "Cancel",
-    "picker": { "hourUp": "Increase hour", "hourDown": "Decrease hour", "minuteUp": "Increase minutes", "minuteDown": "Decrease minutes" }
+    "picker": {
+      "hourUp": "Increase hour",
+      "hourDown": "Decrease hour",
+      "minuteUp": "Increase minutes",
+      "minuteDown": "Decrease minutes"
+    }
   },
   "obstacles": {
     "title": "What do you find hardest?",
@@ -25,5 +40,18 @@
       "sweets": "I can't give up sweets",
       "cooking": "I don't know what to cook"
     }
+  },
+  "healthSync": {
+    "title": "Track your movement too?",
+    "subtitle": "We read your steps and exercise from your health app. We adjust your weekly plan to how much you really move.",
+    "sampleLabel": "Example day",
+    "sampleStepsValue": "6,240",
+    "sampleSteps": "steps",
+    "sampleWalkingValue": "35 min",
+    "sampleWalking": "walking",
+    "sampleNote": "We don't add the calories you burn back to your daily goal. That keeps your plan steady.",
+    "connect": "Connect health data",
+    "denied": "Permission wasn't given. You can turn on Health access in Settings.",
+    "unavailable": "Health data can't be connected on this phone yet."
   }
 }

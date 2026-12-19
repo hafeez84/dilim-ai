@@ -107,12 +107,12 @@ function Profile({ data: { profile: p, account, streak }, back }: { data: Data; 
             onPress={go('/profile/reminders')}
           />
           {/* Board 14 belongs to story 11 (T149), D33; nothing is connected before it. */}
-          <ListRow label={t('rows.health')} height={ROW_HEIGHT_PROFILE} />
+          <ListRow label={t('rows.health')} height={ROW_HEIGHT_PROFILE} onPress={go('/setup/health-sync')} />
           <ListRow label={t('rows.history')} height={ROW_HEIGHT_PROFILE} onPress={go('/weight-history')} />
           <ListRow label={t('rows.badges')} value={t(streak === 1 ? 'values.daysOne' : 'values.days', { count: streak })} height={ROW_HEIGHT_PROFILE} onPress={go('/badges')} />
           <ListRow label={t('rows.groups')} height={ROW_HEIGHT_PROFILE} onPress={go('/groups')} />
           {/* Board 66 belongs to story 13 (T156), D33. */}
-          <ListRow label={t('rows.widgets')} height={ROW_HEIGHT_PROFILE} />
+          <ListRow label={t('rows.widgets')} height={ROW_HEIGHT_PROFILE} onPress={go('/profile/widgets')} />
         </ListGroup>
 
         <ListGroup heading={t('sections.app')} cornerRadius={radius.panel}>

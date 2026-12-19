@@ -36,6 +36,8 @@ the harness can do once the owner has provided what the gate names.
 - [ ] The safety parameters of `contracts/rules.md` are signed off: minimum intakes, the largest
       deficits, restricted mode, the conditions that allow no deficit, the rapid-loss rule, the
       under-eating rule. Evidence: the dietitian's signature on the parameter table. Owner.
+- [ ] Burned calories: with the preference on, logged exercise adds its full calories to the
+      day's target with no upper limit (D89). Evidence: the dietitian's line on whether a cap is needed.
 - [ ] The decisions taken provisionally during the build are confirmed or changed: protein of
       0.8 g per kg with heart or kidney disease (D54) and the menu's upper protein limit for those
       users (D62); the meal budget's upper limit of 1.5 times the planned share; protein and
@@ -80,6 +82,12 @@ the harness can do once the owner has provided what the gate names.
       `EXPO_ACCESS_TOKEN`, `EMAIL_API_KEY`, `WEATHER_API_KEY`) and **`DEV_PURCHASES`,
       `AI_STUB` and `WEATHER_STUB` are not set** (D66: with `DEV_PURCHASES` any signed-in user
       can write their own subscription).
+- [ ] Health data works on real phones: the HealthKit and Health Connect providers are written
+      behind `mobile/src/lib/health.ts` (only a development provider exists, D89), the HealthKit
+      entitlement and the stores' health-data declarations are in place, and board 74's system
+      sheet is seen on a phone. Owner (accounts), then Build.
+- [ ] The home-screen widget exists as a native target on both platforms (T156): only its screen
+      and its data are built (`mobile/app/profile/widgets.tsx`, `mobile/src/lib/widgetData.ts`).
 - [ ] Links people share work for someone who does not have the app: the invitation
       (`dilimai://invite?code=…`, D87) and a private group's link (`dilimai://groups/join?token=…`)
       use the app's own scheme and open nothing without the app. A web page on the owner's domain
