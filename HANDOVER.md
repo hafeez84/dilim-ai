@@ -39,7 +39,8 @@ The session's scratch folder is gone with the session; the two scripts worth kee
   **No real model call has ever been made.**
 - Nothing more can be built and verified without the owner. `build-state/STATE.md`, "Next", lists
   what is needed, in the order that unblocks the most.
-- The harness is stopped. Do not start it unless the owner asks.
+- The harness is stopped. Do not start it unless the owner asks. The week's usage stood at 76% when this
+  file was finished, one point over the owner's last stop line (75%): the export itself cost it.
 
 ## The owner's instructions, in order (the later one wins)
 
@@ -125,7 +126,9 @@ free models' work was one the gate passed: a button that read "join", a screen p
 down, a confirmation invisible to a screen reader, an invite code erased by the next answer. So:
 
 1. **The gate**: `bash scripts/check.sh --db` before a commit that touches the database,
-   `bash scripts/check.sh` otherwise. It must end with "all checks passed".
+   `bash scripts/check.sh` otherwise. It must end with "all checks passed". Both forms need the local
+   stack and the functions running: with them stopped, six server tests fail ("136 passed, 6
+   failed") for that reason alone, as happened on the commit that added this file.
 2. **Every screen beside its board**:
    `python3 scripts/shot.py ROUTE OUT.png --wait 4`, then
    `python3 scripts/compare.py OUT.png <BoardFile>=<shot.png> …` puts board and app side by side;
