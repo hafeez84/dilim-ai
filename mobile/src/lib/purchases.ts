@@ -14,7 +14,7 @@ import { config } from './config';
 import { localToday, wallClock } from './day';
 import { formatNumber, type Lang, type Units } from './format';
 import { addDays, guaranteeRows, parsePeriod, trialFor, type Eligibility, type Period, type SubscriptionRow } from './purchaseState';
-import { dayLogs, guarantee, guaranteeStart, PARAMS, type Guarantee, type IsoDate, type MealSlot } from './rules';
+import { dayLogs, guarantee, guaranteeStart, PARAMS, recordedOnTime, type Guarantee, type IsoDate, type MealSlot } from './rules';
 import { useSession } from './session';
 import { supabase } from './supabase';
 
@@ -346,18 +346,18 @@ export async function loadGuarantee(timeZone: string): Promise<GuaranteeView | n
       .from('plans')
       .select('start_date, created_at, deficit_kcal, start_weight_kg')
       .overrideTypes<{ start_date: IsoDate; created_at: string; deficit_kcal: number; start_weight_kg: number }[], { merge: false }>(),
-    supabase.from('weigh_ins').select('local_date, weight_kg').overrideTypes<{ local_date: IsoDate; weight_kg: number }[], { merge: false }>(),
-    supabase.from('meals').select('local_date, slot').gte('local_date', startedOn).lte('local_date', lastDay).overrideTypes<{ local_date: IsoDate; slot: MealSlot }[], { merge: false }>(),
+    supabase.from('weigh_ins').select('local_date, weight_kg, created_at').overrideTypes<{ local_date: IsoDate; weight_kg: number; created_at: string }[], { merge: false }>(),
+    supabase.from('meals').select('local_date, slot, created_at').gte('local_date', startedOn).lte('local_date', lastDay).overrideTypes<{ local_date: IsoDate; slot: MealSlot; created_at: string }[], { merge: false }>(),
     supabase.from('guarantee_claims').select('amount, currency, status').maybeSingle().overrideTypes<GuaranteeClaim | null, { merge: false }>(),
     unitsOf(),
   ]);
   const failed = plans.error ?? weighIns.error ?? meals.error ?? claim.error;
   if (failed) throw failed;
-  // Exactly as the server's claim computes it (D70), so the screen and a claim cannot disagree.
-  const rows = guaranteeRows(plans.data ?? [], weighIns.data ?? []);
+  // Exactly as the server's claim computes it (D70, D109: only records written on their own day), so the screen and a claim cannot disagree.
+  const rows = guaranteeRows(plans.data ?? [], (weighIns.data ?? []).filter(recordedOnTime));
   const start = guaranteeStart(rows.plans, rows.weighIns, startedOn);
   if (!start) return null;
-  const standing = guarantee({ deficitKcal: start.deficitKcal }, startedOn, start.startKg10, dayLogs(meals.data ?? [], new Map()), rows.weighIns, localToday(timeZone));
+  const standing = guarantee({ deficitKcal: start.deficitKcal }, startedOn, start.startKg10, dayLogs((meals.data ?? []).filter(recordedOnTime), new Map()), rows.weighIns, localToday(timeZone));
   const firstPayment = sub.first_amount !== null && sub.currency ? { amount: sub.first_amount, currency: sub.currency } : null;
   return { standing, goal: goalOf(start.deficitKcal), units, claim: claim.data, firstPayment };
 }

@@ -162,12 +162,12 @@ export async function checkSubscription(userId: string, now = new Date()): Promi
   }
 }
 
-/** 429 `daily_limit` once the route's calls of the last 24 hours reach its cap (`cap`, by default
+/** 429 `daily_limit` once the route has had `cap` requests in the last 24 hours (`cap`, by default
  * config.dailyCaps; none: no check); the error carries the cap as `limit`, which the app shows
- * (board 90). The slot is taken here, before the model call (reserve_ai_call, 0013), so parallel
- * calls cannot pass the cap; the row the call writes afterwards replaces the reservation. The
- * window is a rolling 24 hours of the server's clock: the user's time zone, which the user may
- * change, plays no part. */
+ * (board 90). Every accepted check is one request, kept for 24 hours (reserve_ai_call, 0016):
+ * whatever the request then does (cache hit, several model calls) it counts once, and parallel
+ * calls cannot pass the cap. The window is a rolling 24 hours of the server's clock: the user's
+ * time zone, which the user may change, plays no part. */
 export async function checkDailyCap(
   userId: string,
   route: Route,

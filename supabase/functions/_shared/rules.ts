@@ -338,6 +338,16 @@ export function daysBetween(from: IsoDate, to: IsoDate): number {
   return dayNumber(to) - dayNumber(from);
 }
 
+/** The guarantee counts a meal or a weigh-in only when it was written within a day of the day it
+ * names: `created_at` from the start of the day before to the end of the day after, UTC (a user
+ * can write any `local_date`, D101; the window fits UTC-12 to UTC+14 logging on the day itself).
+ * One rule for the server's claim and the guarantee screen. */
+export function recordedOnTime(row: { local_date: IsoDate; created_at: string }): boolean {
+  const day = Date.parse(`${row.local_date}T00:00:00Z`);
+  const at = Date.parse(row.created_at);
+  return at >= day - 86_400_000 && at < day + 2 * 86_400_000;
+}
+
 export function addDays(date: IsoDate, days: number): IsoDate {
   return new Date((dayNumber(date) + days) * DAY_MS).toISOString().slice(0, 10);
 }

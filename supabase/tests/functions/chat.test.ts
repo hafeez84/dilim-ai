@@ -879,15 +879,8 @@ Deno.test("chat", async (t) => {
       assertEquals((await sync(fn, user.token, at("19:15"))).status, 204, "sync calls no model");
 
       const capped = await reference();
-      const row = {
-        user_id: capped.id,
-        route: "chat",
-        model: "claude-haiku-5-5",
-        latency_ms: 1,
-        ok: true,
-        local_date: await localDateOf(capped.id),
-      };
-      await admin.from("ai_calls").insert(
+      const row = { user_id: capped.id, route: "chat" };
+      await admin.from("ai_reservations").insert(
         Array.from({ length: config.dailyCaps.chat! }, () => row),
       );
       const limited = await ask(fn, capped.token);

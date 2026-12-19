@@ -36,6 +36,7 @@ import {
   planLine,
   RAMADAN_DAY,
   ramadanMealTimes,
+  recordedOnTime,
   recovery,
   roundTo,
   season,
@@ -1184,4 +1185,13 @@ Deno.test("paceForDeficit: the pace of a daily deficit, with the boundaries of t
   for (const o of paceOptions({ ...profile, goal: "gain" }, 700, 760, "2026-12-17")) {
     assertEquals(paceForDeficit(o.deficitKcal), o.pace, `gain ${o.deficitKcal}`);
   }
+});
+
+Deno.test("recordedOnTime: a record counts when written from the day before to the day after", () => {
+  const row = (created_at: string) => ({ local_date: "2026-12-10", created_at });
+  assert(recordedOnTime(row("2026-12-09T00:00:00Z")), "the day before, from its start");
+  assert(recordedOnTime(row("2026-12-10T12:00:00Z")), "the day itself");
+  assert(recordedOnTime(row("2026-12-11T23:59:59Z")), "the day after, to its end");
+  assert(!recordedOnTime(row("2026-12-08T23:59:59Z")), "two days before");
+  assert(!recordedOnTime(row("2026-12-12T00:00:00Z")), "two days after");
 });

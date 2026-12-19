@@ -17,7 +17,10 @@ tables through the Supabase client and row-level security; they have no function
   `plate` request while `profiles.free_advice_used` is false and then sets it to true.
 - The user's local date is worked out on the server from its own clock and `profiles.timezone`
   (Europe/Istanbul when unknown), so a client cannot move its daily cap to another day.
-- The daily cap counts every model call of the route, also a failed one.
+- The daily cap counts requests, not model calls: every accepted check is one request, kept for
+  24 hours (`ai_reservations`, `reserve_ai_call`), whether it then makes none (a cache hit), one or
+  several model calls (a chat message with tools), and whether it fails. `ai_calls` is the cost log
+  and is not counted (D109). The caps of `config.dailyCaps` are numbers of requests.
 - Three actions that are not model calls have a limit per user in a rolling 24 hours, counted from
   the moment the request is accepted (also when the work then fails): `account` `export` 3,
   `account` `support` 5, `barcode` 200. Over the limit: 429 `daily_limit` with `limit` set to that

@@ -192,17 +192,10 @@ Deno.test("guard", async (t) => {
       async () => {
         const cap = config.dailyCaps.label!;
         const hoursAgo = (n: number) => new Date(Date.now() - n * 3_600_000).toISOString();
-        const call = {
-          user_id: a.id,
-          route: "label",
-          model: "claude-haiku-5-5",
-          latency_ms: 1,
-          ok: true,
-          local_date: "2026-12-28",
-        };
-        await insert("ai_calls", Array.from({ length: cap - 1 }, () => call));
-        await insert("ai_calls", { ...call, created_at: hoursAgo(25) }); // outside the window
-        await insert("ai_calls", [
+        const call = { user_id: a.id, route: "label" };
+        await insert("ai_reservations", Array.from({ length: cap - 1 }, () => call));
+        await insert("ai_reservations", { ...call, created_at: hoursAgo(25) }); // outside the window
+        await insert("ai_reservations", [
           { ...call, route: "plate" },
           { ...call, user_id: (await signedIn()).id },
         ]);
@@ -283,11 +276,10 @@ Deno.test("guard", async (t) => {
         expires_at: hours(24 * 365),
       });
       assertEquals(await check(), "ok");
-      const call = { user_id: b.id, route: "label", model: "m", latency_ms: 1, ok: true };
       const cap = config.dailyCaps.label!;
       await insert(
-        "ai_calls",
-        Array.from({ length: cap }, () => ({ ...call, local_date: "2026-12-28" })),
+        "ai_reservations",
+        Array.from({ length: cap - 1 }, () => ({ user_id: b.id, route: "label" })),
       );
       assertEquals(await check(), "daily_limit");
     });

@@ -9,7 +9,7 @@
 import { assert, assertEquals, assertMatch } from "jsr:@std/assert@1.0.19";
 import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { config } from "../../functions/_shared/config.ts";
-import { createHandler, type Mail } from "../../functions/account/handler.ts";
+import { createHandler, type Mail, removeFolder } from "../../functions/account/handler.ts";
 import { admin, createReference, removeUser, signIn } from "../fixtures/reference.ts";
 
 const SUPPORT = "destek@example.com";
@@ -550,4 +550,15 @@ Deno.test("account", async (t) => {
     }
     for (const email of emails) await removeUser(email);
   }
+});
+
+Deno.test("removeFolder: files that stay after its rounds are an error (D109)", async () => {
+  const storage = {
+    // A listing that never empties: the file is "removed" and listed again.
+    list: () => Promise.resolve({ data: [{ id: "f", name: "a.jpg" }], error: null }),
+    remove: () => Promise.resolve({ data: [], error: null }),
+  };
+  let thrown: unknown;
+  await removeFolder(storage as never, "user").catch((err) => thrown = err);
+  assert(thrown, "answered success with files left");
 });

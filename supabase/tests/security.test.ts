@@ -109,6 +109,13 @@ Deno.test("security", async (t) => {
       assertEquals(listed.data?.length, 0, "public_profiles lists the blocker");
       const mine = await a.client.rpc("group_profile", { p_user: b.id });
       assertEquals(mine.data?.length, 1, "the blocker still sees the blocked person (board 98)");
+      // Both blocked each other: the blocked list (board 98) still names the person (D109).
+      const back = await b.client.from("blocks").insert({ blocker_id: b.id, blocked_id: a.id });
+      if (back.error) throw back.error;
+      const list = await a.client.from("blocked_users").select("user_id, display_name");
+      assertEquals(list.data?.map((r) => [r.user_id, r.display_name]), [[b.id, "B"]]);
+      const hidden = await a.client.rpc("group_profile", { p_user: b.id });
+      assertEquals(hidden.data?.length, 0, "group_profile still hides the blocker");
     });
 
     await t.step("5: reserve_ai_call is atomic and counts a rolling 24 hours", async () => {
@@ -117,16 +124,12 @@ Deno.test("security", async (t) => {
         admin.rpc("reserve_ai_call", { p_user_id: a.id, p_route: "plate", p_cap: 5 });
       const results = await Promise.all(Array.from({ length: 20 }, reserve));
       assertEquals(results.filter((r) => r.data === true).length, 5, "parallel calls pass the cap");
-      // A real row replaces a reservation; an old row (yesterday's date) still counts in 24 hours.
+      // A request counts for 24 hours of the server's clock, and ai_calls rows (the cost log) do not.
       const other = await user("cap2");
       const old = new Date(Date.now() - 23 * 3_600_000).toISOString();
-      await admin.from("ai_calls").insert({
+      await admin.from("ai_reservations").insert({
         user_id: other.id,
         route: "plate",
-        model: "m",
-        latency_ms: 1,
-        ok: true,
-        local_date: "2020-01-01",
         created_at: old,
       });
       const r = await admin.rpc("reserve_ai_call", {
@@ -134,7 +137,7 @@ Deno.test("security", async (t) => {
         p_route: "plate",
         p_cap: 1,
       });
-      assertEquals(r.data, false, "a call 23 hours ago counts whatever its local_date");
+      assertEquals(r.data, false, "a request 23 hours ago counts");
     });
 
     await t.step("7: exercise_logs.kcal is bounded", async () => {

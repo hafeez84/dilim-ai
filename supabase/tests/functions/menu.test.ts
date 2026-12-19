@@ -32,7 +32,6 @@ import {
 } from "../../functions/_shared/rules.ts";
 import type { WeekMenu } from "../../functions/_shared/schemas.ts";
 import { cannedMenu, fakeClient, type Sent, stubFoods } from "../../functions/_shared/stub.ts";
-import { localDateOf } from "../../functions/_shared/guard.ts";
 import { createHandler, menuFoodList, promptFor, settle } from "../../functions/menu/handler.ts";
 import { admin, createReference, RAMADAN_DATE, removeUser, signIn } from "../fixtures/reference.ts";
 
@@ -466,14 +465,7 @@ Deno.test("menu", async (t) => {
 
         // The fourth change makes no model call, so it is refused as such even at the daily cap.
         throwIf(
-          (await admin.from("ai_calls").insert({
-            user_id: deniz.id,
-            route: "menu",
-            model: "claude-sonnet-5-5",
-            ok: true,
-            latency_ms: 1,
-            local_date: await localDateOf(deniz.id),
-          })).error,
+          (await admin.from("ai_reservations").insert({ user_id: deniz.id, route: "menu" })).error,
         );
         const fourth = await post(fn, deniz.token, { action: "change" });
         assertEquals(fourth.status, 409);
@@ -668,17 +660,9 @@ Deno.test("menu", async (t) => {
         const tuesday = before.meals.find((m) => m.day === "2026-12-29" && m.slot === "dinner")!;
         const { fn, settle, sent } = withModel();
 
-        // Fill the menu route's daily cap (config.dailyCaps.menu = 5) for the user's local day.
-        const localDate = await localDateOf(deniz.id);
-        const rows = Array.from({ length: 5 }, () => ({
-          user_id: deniz.id,
-          route: "menu",
-          model: "claude-sonnet-5-5",
-          ok: true,
-          latency_ms: 1,
-          local_date: localDate,
-        }));
-        throwIf((await admin.from("ai_calls").insert(rows)).error);
+        // Fill the menu route's daily cap (config.dailyCaps.menu = 5) with requests.
+        const rows = Array.from({ length: 5 }, () => ({ user_id: deniz.id, route: "menu" }));
+        throwIf((await admin.from("ai_reservations").insert(rows)).error);
 
         const res = await post(fn, deniz.token, { action: "dislike", menu_meal_id: tuesday.id });
         assertEquals([res.status, res.code], [429, "daily_limit"]);

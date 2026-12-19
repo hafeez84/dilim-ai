@@ -277,6 +277,14 @@ first; the last weigh-in on or before day 1, otherwise that plan's start weight;
 plan. The status is then `guarantee({ deficitKcal }, startedOn, startKg10, dayLogs(meals, …),
 weighIns, today)`.
 
+### `recordedOnTime({ local_date, created_at }) → boolean`
+
+The guarantee counts a meal or a weigh-in only when it was written within a day of the day it
+names: `created_at` from the start of the day before to the end of the day after, in UTC (a user
+can write any `local_date`; the window fits UTC-12 to UTC+14 logging on the day itself). The
+`guarantee-claim` action and the guarantee screen both filter their meals and weigh-ins with it
+before `dayLogs` and `guaranteeStart` (D109).
+
 ### `streak(loggedDates, today) → days`
 
 Consecutive days with at least one logged meal, ending today if today has a meal, otherwise

@@ -631,15 +631,8 @@ Deno.test("meal-advice", async (t) => {
     await t.step("the daily cap returns daily_limit", async () => {
       const capped = await reference();
       const cap = config.dailyCaps.plate!;
-      const row = {
-        user_id: capped.id,
-        route: "plate",
-        model: "claude-haiku-5-5",
-        latency_ms: 1,
-        ok: true,
-        local_date: await localDateOf(capped.id),
-      };
-      await admin.from("ai_calls").insert(Array.from({ length: cap }, () => row));
+      const row = { user_id: capped.id, route: "plate" };
+      await admin.from("ai_reservations").insert(Array.from({ length: cap }, () => row));
       const { fn, sent } = withModel(() => REFERENCE_PLATE);
       const reply = await post(fn, capped.token, plate());
       assertEquals([reply.status, reply.code], [429, "daily_limit"]);
@@ -652,9 +645,12 @@ Deno.test("meal-advice", async (t) => {
       );
       for (const [route, body] of [["text", textBody("kumru")], ["label", labelBody()]] as const) {
         const limit = config.dailyCaps[route]!;
-        const used = (await aiCalls(capped.id)).filter((c) => c.route === route).length;
-        await admin.from("ai_calls").insert(
-          Array.from({ length: limit - used }, () => ({ ...row, route })),
+        const { count } = await admin.from("ai_reservations").select("*", {
+          count: "exact",
+          head: true,
+        }).eq("user_id", capped.id).eq("route", route);
+        await admin.from("ai_reservations").insert(
+          Array.from({ length: limit - (count ?? 0) }, () => ({ ...row, route })),
         );
         const capReply = await post(fn, capped.token, body);
         assertEquals([

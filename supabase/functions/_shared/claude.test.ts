@@ -9,7 +9,7 @@
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import Anthropic from "@anthropic-ai/sdk";
 import { chat, type ChatTool, MAX_TOOL_ROUNDS, structured } from "./claude.ts";
-import { admin, HttpError } from "./guard.ts";
+import { admin, checkDailyCap, HttpError } from "./guard.ts";
 import { ROUTES } from "./models.ts";
 import { PlateAnalysis, WeekMenu, WeekReview } from "./schemas.ts";
 import type * as T from "./schemas.ts";
@@ -468,6 +468,38 @@ Deno.test("claude", async (t) => {
         "none",
       ]);
       await lastRow(MAX_TOOL_ROUNDS + 1);
+    });
+
+    await t.step("chat: the cap counts messages, not the rows they write (D109)", async () => {
+      const tools: ChatTool[] = [{
+        definition: { name: "get_day", input_schema: { type: "object", properties: {} } },
+        run: () => Promise.resolve("{}"),
+      }];
+      const { client } = stub((body, n) =>
+        body.tool_choice?.type === "none"
+          ? { content: [text("Tamam.")], stop_reason: "end_turn" }
+          : {
+            content: [{ type: "tool_use", id: `toolu_${n}`, name: "get_day", input: {} }],
+            stop_reason: "tool_use",
+          }
+      );
+      // A user of their own, so that the other steps' rows do not count.
+      const other = await admin().auth.admin.createUser({
+        email: `claude-cap-${crypto.randomUUID()}@example.com`,
+        email_confirm: true,
+      });
+      if (other.error) throw other.error;
+      const mine = { userId: other.data.user.id, localDate: "2026-12-28" };
+      try {
+        for (let i = 0; i < 3; i++) {
+          await checkDailyCap(mine.userId, "chat", 3);
+          await chat({ ...mine, system, messages, tools, onText: () => {} }, client);
+        }
+        const limited = await checkDailyCap(mine.userId, "chat", 3).catch((err) => err);
+        assertEquals(limited.code, "daily_limit", "the 4th message");
+      } finally {
+        await admin().auth.admin.deleteUser(mine.userId);
+      }
     });
 
     await t.step("chat: a refusal is ai_unavailable and still a row", async () => {

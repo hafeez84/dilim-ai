@@ -18,8 +18,10 @@ export const config = {
     health_data: "2026-12-17",
     marketing: "2026-12-17",
   },
-  /** Model calls per user in a rolling 24 hours (agent.md, Limits per user per day), counted in
-   * ai_calls. `review` is started by cron or once a week by the user. */
+  /** Requests per user in a rolling 24 hours (agent.md, Limits per user per day), counted in
+   * ai_reservations: a chat message with tools or a menu that is asked twice is one request, not
+   * the several model calls (ai_calls rows) it makes (D109). `review` is started by cron or once
+   * a week by the user. */
   dailyCaps: { plate: 30, text: 30, label: 20, chat: 100, menu: 5, review: 5 } as Partial<
     Record<Route, number>
   >,

@@ -21,7 +21,7 @@
 import { z } from "zod";
 import { config, type ProductId } from "../_shared/config.ts";
 import { admin, checkRateLimit, handle, HttpError, json, localDateOf } from "../_shared/guard.ts";
-import { addDays, dayLogs, guarantee, guaranteeStart } from "../_shared/rules.ts";
+import { addDays, dayLogs, guarantee, guaranteeStart, recordedOnTime } from "../_shared/rules.ts";
 import { type Language, longDate } from "../_shared/templates.ts";
 import { applyTo, claimed, type StoreEvent } from "../store-webhook/handler.ts";
 
@@ -120,17 +120,21 @@ async function exportData(userId: string, mail: MailSender): Promise<Response> {
 
 // delete -------------------------------------------------------------------------------------
 
-/** Removes every file in `bucket` under `folder`, in sub-folders too: an entry without an id is a
- * folder, which is emptied first and then no longer listed. At most 20 rounds, so that a listing
- * that never empties cannot hold the worker. */
-async function removeFolder(bucket: string, folder: string, depth = 0) {
-  const storage = admin().storage.from(bucket);
+/** Removes every file under `folder`, in sub-folders too: an entry without an id is a folder,
+ * which is emptied first and then no longer listed. At most 20 rounds, so that a listing that
+ * never empties cannot hold the worker; files still there after them are an error, so that the
+ * deletion never answers success with files left. */
+export async function removeFolder(
+  storage: Pick<ReturnType<ReturnType<typeof admin>["storage"]["from"]>, "list" | "remove">,
+  folder: string,
+  depth = 0,
+) {
   for (let round = 0; round < 20 && depth < 10; round++) {
     const { data, error } = await storage.list(folder, { limit: 1000 });
     throwIf(error);
     if (!data?.length) return;
     for (const dir of data.filter((entry) => entry.id === null)) {
-      await removeFolder(bucket, `${folder}/${dir.name}`, depth + 1);
+      await removeFolder(storage, `${folder}/${dir.name}`, depth + 1);
     }
     const files = data.filter((entry) => entry.id !== null);
     if (files.length) {
@@ -138,13 +142,14 @@ async function removeFolder(bucket: string, folder: string, depth = 0) {
       throwIf(removed.error);
     }
   }
+  throw new Error(`${folder}: files left after removing`);
 }
 
 /** data-model.md, State changes, account deleted: stored photos and exports, then the auth user;
  * every table cascades from it. */
 async function deleteAccount(userId: string): Promise<Response> {
-  await removeFolder("plates", userId);
-  await removeFolder("exports", userId);
+  await removeFolder(admin().storage.from("plates"), userId);
+  await removeFolder(admin().storage.from("exports"), userId);
   const { error } = await admin().auth.admin.deleteUser(userId);
   throwIf(error);
   return json(undefined, 204);
@@ -180,14 +185,6 @@ async function support(
 // guarantee-claim ----------------------------------------------------------------------------
 
 const CLAIM = "id, created_at, started_on, amount, currency, status, resolved_at";
-
-/** A record counts for the guarantee only when it was written within a day of the day it names
- * (created_at from the day before to the day after, UTC; a user can write any local_date, D101). */
-function recordedOnTime(row: { local_date: string; created_at: string }): boolean {
-  const day = Date.parse(`${row.local_date}T00:00:00Z`);
-  const at = Date.parse(row.created_at);
-  return at >= day - 86_400_000 && at < day + 2 * 86_400_000;
-}
 
 /**
  * FR-183 to FR-185: recomputes rules.ts `guarantee` from the user's records and writes the claim
