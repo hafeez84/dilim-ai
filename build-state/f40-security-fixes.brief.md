@@ -12,3 +12,6 @@ Read `build-state/r2-security-review.md` (every finding with its proof; the revi
 
 ### Report
 Finish your notes with: each fix, the test that failed before and passes now, the summary lines of the check, and anything left open.
+
+### Running beside another builder (added by the architect)
+Package f41 uses the same local stack, Metro and an Android emulator at the same time. Therefore: **do not reset the database and do not stop, start or restart the stack or the functions.** Apply your migration with `supabase migration up` (it applies new migrations without a reset). For `config.toml`'s auth change, which needs a restart of the stack to take effect: write the change and its test, run every other test, and write in your notes exactly which test proves the auth fix; the architect restarts the stack, runs `bash scripts/check.sh --db` and that test after f41 has finished. Run `bash scripts/check.sh` without `--db`. Create test users with unique e-mails (`f40-…@example.com`) and leave the existing users alone.
