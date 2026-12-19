@@ -7,7 +7,7 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AppState, Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
@@ -63,10 +63,18 @@ export default function ScanScreen() {
   const preset = __DEV__ ? params.preset : undefined; // ?preset=board, ?preset=denied
   // From a menu meal (board 33): the photo is for that meal and its slot.
   const menu = menuPhoto(params);
-  const [permission, requestPermission] = useCameraPermissions();
+  const [permission, requestPermission, getPermission] = useCameraPermissions();
   const camera = useRef<CameraView>(null);
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
+
+  // Android does not restart the app when the permission changes in Settings: read it again on return.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void getPermission();
+    });
+    return () => sub.remove();
+  }, [getPermission]);
 
   // The first visit asks (board 75); a first "İzin Ver" shows the tips (board 75 links to 40).
   useEffect(() => {

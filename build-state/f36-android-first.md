@@ -39,6 +39,11 @@ adb reverse tcp:8081 tcp:8081
 # install the build again
 cd mobile && source ~/.nvm/nvm.sh && nvm use && export JAVA_HOME=... && npx expo run:android --no-bundler
 
+# Metro (one serves iOS and Android; only the architect normally starts it) and launching
+cd mobile && source ~/.nvm/nvm.sh && nvm use && npx expo start
+adb shell am start -a android.intent.action.VIEW \
+  -d "dilimai://?__expo_url=http%3A%2F%2F127.0.0.1%3A8081&__expo_disable_fab=1&__expo_disable_auto_launch=1&__expo_disable_onboarding=1"
+
 # reference user + sign-in
 deno run -A --quiet --config supabase/functions/deno.json supabase/tests/fixtures/reference.ts --email=deniz-android@example.com --menu --groups
 # (the app's own "Send code" sends a new code; read it from Mailpit: curl http://127.0.0.1:54324/api/v1/messages)
@@ -120,5 +125,18 @@ Yoğurt, ceviz|snack|Yoğurt|125
 - `e2e/android/README.md`: how to start the emulator, forward the ports and run the flows.
 - `e2e/android/sign-in.yaml`: the e-mail + code sign-in flow (needs the text-entry workaround
   above on this emulator).
-- Notes: this file. Emulator and app left running, signed in as `deniz-android@example.com`,
-  on the boards' story day (`?now=2026-12-28T19:34`), Today open.
+- Notes: this file.
+
+## After the walk (environment, 17:47-18:00)
+
+- The emulator process died on its own (gfxstream/GL context errors in its log). It was started
+  again in the background with `emulator -avd Dilim_AI_Pixel -no-snapshot-save -no-boot-anim
+  -no-audio -gpu swiftshader_indirect`; the app data was kept (still signed in).
+- Metro on 8081 was gone (nothing listening; the demo's Expo on 8082 is another project). The app
+  could not load its bundle ("Unable to load script"), so `npx expo start` was started again in
+  `mobile/` in the background - the architect should know a new Metro is running. With that,
+  `adb reverse` again and `am start -a android.intent.action.VIEW -d
+  "dilimai://?__expo_url=http%3A%2F%2F127.0.0.1%3A8081"` brought the app back.
+- The `?now=` dev clock is flaky to apply from a deep link when the app is already on Today; it
+  applied after opening another route and returning. The app is finally left on Today with
+  `?now=2026-12-28T19:34` (story day, Turkish, the manual entry visible).

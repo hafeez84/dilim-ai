@@ -110,7 +110,7 @@ export default function DietitianTab() {
   const toEnd = () => scroll.current?.scrollToEnd({ animated: true });
 
   return (
-    <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <View style={[styles.header, { paddingTop: insets.top + space.x3 }]}>
         <View style={styles.titles}>
           {/* The persona's title is a configuration value (D5). */}

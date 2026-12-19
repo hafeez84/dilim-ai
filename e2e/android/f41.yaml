@@ -1,0 +1,23 @@
+# f41 (D102): the keyboard leaves the field and the send button visible (Android). Starts on Today,
+# emulator with `adb shell settings put secure show_ime_with_hard_keyboard 1` so the keyboard shows.
+# The camera part is by hand: refuse the camera on /scan, press "Ayarları aç", allow it
+# (`adb shell pm grant com.dilimai.app android.permission.CAMERA`), go back: the preview shows.
+appId: com.dilimai.app
+---
+- openLink: dilimai:///dietitian
+- tapOn: "Diyetisyene yaz"
+- assertVisible: "Diyetisyene yaz"
+- takeScreenshot: f41-dietitian
+- hideKeyboard
+- openLink: dilimai:///groups
+- tapOn: "Haftada yarım kilo"
+- tapOn: "Gruba yaz"
+- assertVisible: "Gruba yaz"
+- takeScreenshot: f41-feed
+- hideKeyboard
+- tapOn:
+    text: "Yorum · 3"
+    index: 0
+- tapOn: "Yorum yaz"
+- assertVisible: "Yorum yaz"
+- takeScreenshot: f41-comments

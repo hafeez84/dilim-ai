@@ -109,7 +109,7 @@ function SheetBody({ onClose, children, title, message: text, closeLabel, gap = 
 
   // A sheet with a text field (board 51's typed sentence) rises above the keyboard.
   return (
-    <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <Pressable style={[StyleSheet.absoluteFill, styles.backdrop]} onPress={onClose} accessible={false} />
       <Animated.View
         {...(list ? {} : pan.panHandlers)}
