@@ -1,0 +1,7 @@
+appId: com.dilimai.app
+---
+- tapOn:
+    text: "Katıl"
+    index: 0
+- assertVisible: "Gruba yaz"
+- assertVisible: "Yeni başlayanlar"

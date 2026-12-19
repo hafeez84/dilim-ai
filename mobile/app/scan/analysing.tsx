@@ -76,7 +76,7 @@ export default function AnalysingScreen() {
         </View>
 
         <View style={styles.photo} accessible accessibilityRole="image" accessibilityLabel={t('analysing.photo')}>
-          {source && <Image source={source} style={styles.image} resizeMode="cover" />}
+          {source && <Image source={source} style={styles.image} resizeMode="cover" accessible={false} />}
           <View style={[styles.scanned, { height: `${percent}%` }]} />
           <View style={[styles.line, { top: `${percent}%` }]} />
         </View>

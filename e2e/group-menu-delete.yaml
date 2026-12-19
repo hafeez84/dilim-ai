@@ -1,0 +1,17 @@
+appId: com.dilimai.app
+---
+- extendedWaitUntil:
+    visible: "Gruba yaz"
+    timeout: 15000
+- tapOn: "Grup seçenekleri"
+- assertVisible: "Davet bağlantısını paylaş"
+- assertVisible: "Grubu sil"
+- assertNotVisible: "Gruptan ayrıl"
+- tapOn: "Grubu sil"
+- assertVisible: "Grup silinsin mi\\?"
+- waitForAnimationToEnd
+- takeScreenshot: popup127
+- tapOn: "Sil"
+- extendedWaitUntil:
+    visible: "Engellediklerim"
+    timeout: 10000

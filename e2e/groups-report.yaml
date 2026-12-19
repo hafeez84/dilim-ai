@@ -1,0 +1,33 @@
+appId: com.dilimai.app
+---
+- extendedWaitUntil:
+    visible: "Gruba yaz"
+    timeout: 15000
+- tapOn: "Yorum · 3"
+- assertVisible: "Yorumlar · 3"
+- tapOn:
+    text: "Seçenekler"
+    index: 0
+- tapOn: "Yorumu şikâyet et"
+- waitForAnimationToEnd
+- tapOn: "Uygunsuz içerik"
+- waitForAnimationToEnd
+- tapOn: "Şikâyeti gönder"
+- extendedWaitUntil:
+    visible: "Şikâyetin gönderildi"
+    timeout: 6000
+- waitForAnimationToEnd:
+    timeout: 4000
+- tapOn: "Kapat"
+- waitForAnimationToEnd
+- tapOn:
+    text: "Seçenekler"
+    index: 1
+- tapOn: "Gönderiyi şikâyet et"
+- waitForAnimationToEnd
+- tapOn: "Reklam ya da spam"
+- waitForAnimationToEnd
+- tapOn: "Şikâyeti gönder"
+- extendedWaitUntil:
+    visible: "Şikâyetin gönderildi"
+    timeout: 6000

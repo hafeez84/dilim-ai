@@ -1,0 +1,19 @@
+appId: com.dilimai.app
+---
+- extendedWaitUntil:
+    visible: "Grup adı"
+    timeout: 15000
+- tapOn:
+    point: "50%,21%"
+- inputText: "Ofis ekibi"
+- assertVisible: "Ofis ekibi"
+- tapOn: "Özel grup kur"
+- tapOn: "Grubu kur"
+- extendedWaitUntil:
+    visible: "Gruba git"
+    timeout: 10000
+- assertVisible: ".*groups/join.*"
+- takeScreenshot: group-created
+- tapOn: "Gruba git"
+- assertVisible: "Gruba yaz"
+- assertVisible: "Ofis ekibi"

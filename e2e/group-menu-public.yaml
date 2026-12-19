@@ -1,0 +1,11 @@
+appId: com.dilimai.app
+---
+- extendedWaitUntil:
+    visible: "Gruba yaz"
+    timeout: 15000
+- tapOn: "Grup seçenekleri"
+- assertNotVisible: "Davet bağlantısını paylaş"
+- tapOn: "Gruptan ayrıl"
+- assertVisible: "İstediğin zaman yeniden katılabilirsin."
+- tapOn: "Vazgeç"
+- assertVisible: "Gruba yaz"

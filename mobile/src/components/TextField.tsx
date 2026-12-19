@@ -174,6 +174,7 @@ export function NumberStepper(props: NumberStepperProps) {
         selectTextOnFocus
         caretHidden
         accessible={false}
+        accessibilityLabel={label}
         style={styles.hidden}
       />
     </Pressable>
@@ -223,6 +224,7 @@ export function CodeField({ value, onChangeText, accessibilityLabel, autoFocus }
     <Pressable
       onPress={() => input.current?.focus()}
       accessible
+      accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityValue={{ text: value.split('').join(' ') }}
       accessibilityActions={[{ name: 'activate' }]}
@@ -248,6 +250,7 @@ export function CodeField({ value, onChangeText, accessibilityLabel, autoFocus }
         autoFocus={autoFocus}
         caretHidden
         accessible={false}
+        accessibilityLabel={accessibilityLabel}
         style={styles.hidden}
       />
     </Pressable>

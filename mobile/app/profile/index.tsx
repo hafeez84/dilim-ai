@@ -1,6 +1,5 @@
 // Board 55 Profil: everything the user told the app, the settings and the account, one row each.
-// Rows whose screens belong to later stories are drawn and inert, with the task that wires them
-// (D33). Development only: `?preset=board`.
+// Every row opens its screen. Development only: `?preset=board`.
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -106,12 +105,12 @@ function Profile({ data: { profile: p, account, streak }, back }: { data: Data; 
             height={ROW_HEIGHT_PROFILE}
             onPress={go('/profile/reminders')}
           />
-          {/* Board 14 belongs to story 11 (T149), D33; nothing is connected before it. */}
+          {/* Board 14 (story 11): health data; only the development provider exists (D89). */}
           <ListRow label={t('rows.health')} height={ROW_HEIGHT_PROFILE} onPress={go('/setup/health-sync')} />
           <ListRow label={t('rows.history')} height={ROW_HEIGHT_PROFILE} onPress={go('/weight-history')} />
           <ListRow label={t('rows.badges')} value={t(streak === 1 ? 'values.daysOne' : 'values.days', { count: streak })} height={ROW_HEIGHT_PROFILE} onPress={go('/badges')} />
           <ListRow label={t('rows.groups')} height={ROW_HEIGHT_PROFILE} onPress={go('/groups')} />
-          {/* Board 66 belongs to story 13 (T156), D33. */}
+          {/* Board 66 (story 13): the widgets' screen; the native widget is not built. */}
           <ListRow label={t('rows.widgets')} height={ROW_HEIGHT_PROFILE} onPress={go('/profile/widgets')} />
         </ListGroup>
 

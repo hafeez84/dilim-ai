@@ -159,6 +159,7 @@ export default function ScanScreen() {
               <Pressable
                 key={name}
                 disabled={busy}
+                accessibilityRole="button"
                 onPress={() => {
                   const { uri, width, height } = Image.resolveAssetSource(name in samples ? samples[name as keyof typeof samples] : samples.reference) ?? {};
                   if (uri && width && height) void send(uri, width, height, name);

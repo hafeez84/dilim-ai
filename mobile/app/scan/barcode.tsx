@@ -114,7 +114,13 @@ export default function BarcodeScreen() {
         {SAMPLE_CODES && devStyles && !preset && (
           <View style={devStyles.row}>
             {(Object.keys(SAMPLE_CODES) as (keyof typeof SAMPLE_CODES)[]).map((name) => (
-              <Pressable key={name} disabled={busy} onPress={() => void read(SAMPLE_CODES[name])} style={devStyles.sample}>
+              <Pressable
+                key={name}
+                disabled={busy}
+                onPress={() => void read(SAMPLE_CODES[name])}
+                accessibilityRole="button"
+                style={devStyles.sample}
+              >
                 <Text style={devStyles.text}>{name}</Text>
               </Pressable>
             ))}

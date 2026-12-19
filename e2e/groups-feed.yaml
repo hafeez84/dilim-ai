@@ -1,0 +1,41 @@
+appId: com.dilimai.app
+---
+- assertVisible: "Gruba yaz"
+- tapOn: "Beğen · 0"
+- assertVisible: "Beğen · 1"
+- tapOn: "Gruba yaz"
+- inputText: "Bugun sekiz bin adim attim."
+- tapOn: "Paylaş"
+- assertVisible: "Bugun sekiz bin adim attim."
+- hideKeyboard
+- tapOn:
+    text: "Seçenekler"
+    index: 0
+- assertVisible: "Gönderin"
+- takeScreenshot: own-menu
+- tapOn: "Vazgeç"
+- tapOn:
+    text: "Seçenekler"
+    index: 1
+- assertVisible: "Elif'in gönderisi"
+- takeScreenshot: menu95
+- tapOn: "Elif'i engelle"
+- assertVisible: "Elif engellensin mi?"
+- takeScreenshot: popup97
+- tapOn: "Vazgeç"
+- tapOn:
+    text: "Seçenekler"
+    index: 1
+- tapOn: "Gönderiyi şikâyet et"
+- assertVisible: "Neden şikâyet ediyorsun?"
+- tapOn: "Reklam ya da spam"
+- tapOn: "Şikâyeti gönder"
+- assertVisible: "Şikâyetin gönderildi"
+- takeScreenshot: feed-after-report
+- tapOn: "Yorum · 3"
+- assertVisible: "Yorumlar · 3"
+- tapOn: "Yorum yaz"
+- inputText: "Ellerine saglik."
+- tapOn: "Gönder"
+- assertVisible: "Yorumlar · 4"
+- takeScreenshot: comments-after

@@ -1,0 +1,10 @@
+appId: com.dilimai.app
+---
+- tapOn:
+    text: "Seçenekler"
+    index: 0
+- assertVisible: "Elif'in gönderisi"
+- tapOn: "Elif'i engelle"
+- tapOn: "Engelle"
+- assertNotVisible: "Bu sabah menemeni.*"
+- takeScreenshot: after-block

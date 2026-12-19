@@ -6,7 +6,7 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 `specs/001-ai-dietitian-app/tasks.md`. Unfinished files are on the branch `wip/snapshot`
 (`scripts/snapshot.sh`); each running builder keeps its own notes in `build-state/<package>.md`.
 
-**Updated**: 19 December 2026, 04:04: the harness runs (D86, stop at 75% of the week); health data behind a provider, the widget screen and the translation-key test are on `main`.
+**Updated**: 19 December 2026, 05:08: the harness runs (D86, stop at 75% of the week); the accessibility test, its first fixes and the tap-through flows are on `main`.
 
 ## Done and committed (main)
 
@@ -80,16 +80,28 @@ steps, 133 app tests, 37 evaluation tests, 143 server unit tests):
   `mobile/src/i18n/keys.test.ts`, 1,043 keys and 104 prefixes in 82 files, none wrong). Proven by
   breaking the `join` key on purpose: it fails with the file, the line and the key.
 - The gate passed again on all of this (46 database tests with 379 steps, 155 app tests).
+- **Accessibility, first step of T159** (briefs `f21`, `f23`): `mobile/src/accessibility.test.ts`
+  reads every screen and component for five basics (a pressable has a role; a pressable without
+  words has a name; a text field has a name; a picture is described or hidden; text may grow). It
+  found nine gaps in the whole app; six are fixed, three stay on its open list (text that may not
+  grow: the large number of `TextField`, the digits of `TimePickerSheet`). Proven by removing a
+  role on purpose. It reads source text: a role set inside a shared component or passed by a
+  spread is not seen. Reduced motion is not looked at yet.
+- **Found by tapping and fixed** (briefs `f20`, `f22`): after leaving or deleting a group the app
+  returns to the one groups list (`router.dismissTo`); the confirmation after reporting a comment
+  was drawn outside the sheet's accessibility group and behind an open keyboard, so a screen
+  reader (and Maestro) never met it: the toast now lives inside the sheet.
+- **Tapped since**: taking a like back, deleting one's own post, reporting a comment with its
+  confirmation, "Kodu kopyala" (the simulator's clipboard held the code), leaving from the list
+  and going back. The flows are kept in `e2e/` with a guide.
 
 **Not done, and to do when work resumes:**
 - Not tapped: an invite code surviving a sign-up answer (the tap on the first question's option
-  failed three times for a reason not found; read in the code only) and a whole sign-up from an
-  invite link to a profile with `invited_by`; "Kodu kopyala" and both share sheets; "Gruba git";
-  "Engeli kaldır"; deleting one's own post or comment; reporting a comment; taking a like back.
+  failed for a reason not found; read in the code only) and a whole sign-up from an invite link to
+  a profile with `invited_by`; both share sheets; "Gruba git"; "Engeli kaldır"; deleting one's own
+  comment.
 - T157's reward and T156's native widget wait for the owner (reward decision, developer and
   RevenueCat accounts).
-- After leaving or deleting a group the app opens a second copy of the groups list instead of
-  going back to the first (`GroupMenu.tsx`, `router.replace('/groups')`): go back when possible.
 - A test user switched by `scripts/shot.py --signout` and `--signin` without restarting the app
   leaves screens that wait for the session's user empty; restart the app after switching. A
   signed-out app on the build simulator is in English (the phone's language): use the English

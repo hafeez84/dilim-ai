@@ -56,7 +56,7 @@ export function GroupMenu({ group, visible, onClose, onError }: GroupMenuProps) 
     setConfirming(null);
     try {
       await (kind === 'leave' ? leaveGroup(group.id) : deleteGroup(group.id));
-      router.replace('/groups');
+      router.dismissTo('/groups');
     } catch {
       onError();
     }

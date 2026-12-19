@@ -179,6 +179,9 @@ export default function CommentsScreen() {
             <Icon name="send" color={colors.onAccent} size={size.icon} strokeWidth={2.5} />
           </Pressable>
         </View>
+
+        {/* Inside the sheet, so the KeyboardAvoidingView lifts it above the keyboard with the composer. */}
+        <Toast message={toast} onHide={hideToast} />
       </View>
 
       <ContentMenu
@@ -188,7 +191,6 @@ export default function CommentsScreen() {
         onChanged={refresh}
         onError={() => setFailed(true)}
       />
-      <Toast message={toast} onHide={hideToast} />
     </KeyboardAvoidingView>
   );
 }

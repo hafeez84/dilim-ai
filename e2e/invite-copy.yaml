@@ -1,0 +1,7 @@
+appId: com.dilimai.app
+---
+- extendedWaitUntil:
+    visible: "Davet kodun"
+    timeout: 15000
+- tapOn: "Kodu kopyala"
+- assertVisible: "Kod kopyalandı"
