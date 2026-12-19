@@ -1322,6 +1322,46 @@
    "h": 844,
    "route": "src/components/ContentMenu.tsx, in groups/comments.tsx",
    "story": "US12"
+  },
+  {
+   "no": "133",
+   "file": "KameraKapali",
+   "title": "Camera permission refused",
+   "row": 10,
+   "w": 390,
+   "h": 844,
+   "route": "app/scan/index.tsx (camera permission refused)",
+   "story": "US2"
+  },
+  {
+   "no": "134",
+   "file": "EtiketModu",
+   "title": "Camera, label mode",
+   "row": 10,
+   "w": 390,
+   "h": 844,
+   "route": "app/scan/index.tsx (label mode)",
+   "story": "US2"
+  },
+  {
+   "no": "135",
+   "file": "BarkodBilinmiyor",
+   "title": "Camera, label mode after an unknown barcode",
+   "row": 10,
+   "w": 390,
+   "h": 844,
+   "route": "app/scan/index.tsx (label mode, unknown barcode)",
+   "story": "US6"
+  },
+  {
+   "no": "136",
+   "file": "MenuHazirlanamadi",
+   "title": "Weekly menu, could not be prepared",
+   "row": 10,
+   "w": 390,
+   "h": 844,
+   "route": "app/(tabs)/menu.tsx (failed)",
+   "story": "US4"
   }
  ]
 }
