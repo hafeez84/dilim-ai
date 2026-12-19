@@ -187,31 +187,84 @@ Deno.test("guard", async (t) => {
       await db.from("guarantee_claims").delete().eq("user_id", a.id);
     });
 
-    await t.step("daily cap: the route's calls of the user's day, at exactly the cap", async () => {
-      const cap = config.dailyCaps.label!;
-      const call = {
-        user_id: a.id,
-        route: "label",
-        model: "claude-haiku-5-5",
-        latency_ms: 1,
-        ok: true,
-        local_date: "2026-12-28",
-      };
-      await insert("ai_calls", Array.from({ length: cap - 1 }, () => call));
-      await insert("ai_calls", [
-        { ...call, local_date: "2026-12-27" },
-        { ...call, route: "plate" },
-        { ...call, user_id: (await signedIn()).id },
-      ]);
-      assertEquals(await outcome(checkDailyCap(a.id, "label", "2026-12-28")), "ok", "cap - 1");
-      await insert("ai_calls", { ...call, ok: false }); // failed calls count too
-      assertEquals(await outcome(checkDailyCap(a.id, "label", "2026-12-28")), "daily_limit");
-      const limited = await checkDailyCap(a.id, "label", "2026-12-28").catch((err) => err);
-      assertEquals(limited.extra, { limit: cap }, "the error names the cap (board 90)");
-      assertEquals(await outcome(checkDailyCap(a.id, "label", "2026-12-29")), "ok", "next day");
-      assertEquals(await outcome(checkDailyCap(a.id, "plate", "2026-12-28")), "ok", "other route");
-      assertEquals(await outcome(checkDailyCap(a.id, "review", "2026-12-28")), "ok", "no cap");
+    await t.step(
+      "daily cap: the route's calls of the last 24 hours, at exactly the cap",
+      async () => {
+        const cap = config.dailyCaps.label!;
+        const hoursAgo = (n: number) => new Date(Date.now() - n * 3_600_000).toISOString();
+        const call = {
+          user_id: a.id,
+          route: "label",
+          model: "claude-haiku-5-5",
+          latency_ms: 1,
+          ok: true,
+          local_date: "2026-12-28",
+        };
+        await insert("ai_calls", Array.from({ length: cap - 1 }, () => call));
+        await insert("ai_calls", { ...call, created_at: hoursAgo(25) }); // outside the window
+        await insert("ai_calls", [
+          { ...call, route: "plate" },
+          { ...call, user_id: (await signedIn()).id },
+        ]);
+        assertEquals(await outcome(checkDailyCap(a.id, "label")), "ok", "cap - 1");
+        // The slot is taken before the call: the next check sees the cap reached.
+        const limited = await checkDailyCap(a.id, "label").catch((err) => err);
+        assertEquals(limited.code, "daily_limit");
+        assertEquals(limited.extra, { limit: cap }, "the error names the cap (board 90)");
+        assertEquals(await outcome(checkDailyCap(a.id, "plate")), "ok", "other route");
+        assertEquals(await outcome(checkDailyCap(a.id, "label", 1000)), "ok", "another cap");
+      },
+    );
+
+    await t.step("daily cap: a changed time zone does not give a new day (D101)", async () => {
+      const b = await signedIn();
+      await insert("profiles", {
+        id: b.id,
+        sex: "male",
+        birth_date: "1996-03-14",
+        height_cm: 178,
+        workouts: "0-2",
+        goal: "lose",
+        target_weight_kg: 80.0,
+        timezone: "Pacific/Kiritimati",
+      });
+      const cap = config.dailyCaps.chat!;
+      const results = await Promise.all(
+        Array.from({ length: cap + 20 }, () => outcome(checkDailyCap(b.id, "chat"))),
+      );
+      assertEquals(results.filter((r) => r === "ok").length, cap, "parallel calls pass the cap");
+      await db.from("profiles").update({ timezone: "Pacific/Pago_Pago" }).eq("id", b.id);
+      assertEquals(await outcome(checkDailyCap(b.id, "chat")), "daily_limit");
     });
+
+    await t.step(
+      "a user without a subscription has 3 plate calls until the free advice",
+      async () => {
+        const b = await signedIn();
+        await insert("consents", {
+          user_id: b.id,
+          kind: "health_data",
+          granted: true,
+          text_version: "2026-12-17",
+        });
+        await insert("profiles", {
+          id: b.id,
+          sex: "male",
+          birth_date: "1996-03-14",
+          height_cm: 178,
+          workouts: "0-2",
+          goal: "lose",
+          target_weight_kg: 80.0,
+        });
+        const check = () => outcome(checkBeforeAi(b.id, "plate", "2026-12-28"));
+        for (let i = 0; i < config.freePlateCalls; i++) assertEquals(await check(), "ok");
+        assertEquals(await check(), "daily_limit");
+        assertEquals(
+          await outcome(checkBeforeAi(b.id, "text", "2026-12-28")),
+          "subscription_required",
+        );
+      },
+    );
 
     await t.step("the checks run in the order of api.md", async () => {
       const b = await signedIn();

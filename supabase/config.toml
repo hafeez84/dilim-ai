@@ -226,7 +226,11 @@ enabled = true
 # addresses. If disabled, only the new email is required to confirm.
 double_confirm_changes = true
 # If enabled, users need to confirm their email address before signing in.
-enable_confirmations = false
+# Dilim AI: on (D101). A password sign-up with someone else's address then gives no session, and
+# the password hook below refuses every password sign-in, so nothing it attached survives into the
+# account of the person who signs in with the code. New users get the same code mail through the
+# confirmation template.
+enable_confirmations = true
 # If enabled, users will need to reauthenticate or have logged in recently to change their password.
 secure_password_change = false
 # Controls the minimum amount of time that must pass before sending another signup confirmation or password reset email.
@@ -257,6 +261,11 @@ otp_expiry = 3600
 # Turkish, English and German, the code in the subject and the body and no link (decisions.md D18).
 # The body states the lifetime of otp_expiry above (1 hour): change both together.
 [auth.email.template.magic_link]
+subject = "Dilim AI: {{ .Token }}"
+content_path = "./supabase/templates/magic_link.html"
+
+# With enable_confirmations = true a new user's code mail is the confirmation mail: the same text.
+[auth.email.template.confirmation]
 subject = "Dilim AI: {{ .Token }}"
 content_path = "./supabase/templates/magic_link.html"
 
@@ -293,6 +302,11 @@ max_frequency = "5s"
 # [auth.hook.before_user_created]
 # enabled = true
 # uri = "pg-functions://postgres/auth/before-user-created-hook"
+
+# Dilim AI signs in by e-mail code only: every password sign-in attempt is refused (0013_security).
+[auth.hook.password_verification_attempt]
+enabled = true
+uri = "pg-functions://postgres/private/hook_refuse_password"
 
 # This hook runs before a token is issued and allows you to add additional claims based on the authentication method used.
 # [auth.hook.custom_access_token]

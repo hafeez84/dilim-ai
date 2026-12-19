@@ -371,7 +371,10 @@ Deno.test("plan-update", async (t) => {
       async () => {
         const me = await reference();
         const day = "2027-05-31";
-        const weighIn = createWeighIn({ call: () => Promise.resolve(202) });
+        const weighIn = createWeighIn({
+          call: () => Promise.resolve(202),
+          now: () => new Date("2027-12-31T12:00:00Z"),
+        });
         const reached = await post(weighIn, me.token, {
           weight_kg: 80.0,
           local_date: day,

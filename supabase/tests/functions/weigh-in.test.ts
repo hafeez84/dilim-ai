@@ -35,6 +35,7 @@ function withCalls(status: (name: string) => number = () => 202) {
       calls.push({ name, body });
       return Promise.resolve(status(name));
     },
+    now: () => new Date("2027-12-31T12:00:00Z"), // the story days lie in the future of the clock
   });
   return { calls, fn };
 }
@@ -107,6 +108,28 @@ Deno.test("weigh-in", async (t) => {
         assertEquals(calls, []);
       },
     );
+
+    await t.step("a weigh-in dated in the future is refused by the real clock (D101)", async () => {
+      const me = await reference();
+      const before = await rows(me.id);
+      const calls: unknown[] = [];
+      const fn = createHandler({ call: (name) => (calls.push(name), Promise.resolve(202)) });
+      const tomorrow = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+      const later = new Date(Date.now() + 3 * 86_400_000).toISOString().slice(0, 10);
+      for (const local_date of [later, "2027-11-20"]) {
+        const reply = await post(fn, me.token, { weight_kg: 90.9, local_date, choice: "same" });
+        assertEquals([reply.status, reply.code], [400, "invalid"], local_date);
+      }
+      assertEquals(await rows(me.id), before);
+      assertEquals(calls, []);
+      // A phone a day ahead of the server (another time zone) is allowed.
+      const ahead = await post(fn, me.token, {
+        weight_kg: 90.9,
+        local_date: tomorrow,
+        choice: "same",
+      });
+      assertEquals(ahead.status, 200);
+    });
 
     await t.step("without health-data consent nothing is stored (US8 scenario 7)", async () => {
       const me = await reference();

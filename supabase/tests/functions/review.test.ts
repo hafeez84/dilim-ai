@@ -10,6 +10,7 @@ import { assert, assertEquals, assertObjectMatch } from "jsr:@std/assert@1.0.19"
 import Anthropic from "@anthropic-ai/sdk";
 import { createClient } from "@supabase/supabase-js";
 import type { Client } from "../../functions/_shared/claude.ts";
+import { config } from "../../functions/_shared/config.ts";
 import { localDateOf } from "../../functions/_shared/guard.ts";
 import { REVIEW_TASK } from "../../functions/_shared/prompts/review.ts";
 import { SYSTEM } from "../../functions/_shared/prompts/system.ts";
@@ -376,6 +377,16 @@ Deno.test("review", async (t) => {
       const again = await post(model.fn, token, { user_id: me.id, week_start: lastWeek });
       assertEquals([again.status, again.body], [200, { status: "ready" }]);
       assertEquals(model.sent.length, 1);
+    });
+
+    await t.step("a user's review calls have a daily cap (D101)", async () => {
+      const me = await reference();
+      const token = await signIn(me.email);
+      const model = withModel(() => review(DINNER));
+      const cap = config.dailyCaps.review!;
+      const replies = [];
+      for (let i = 0; i <= cap; i++) replies.push((await post(model.fn, token, undefined)).status);
+      assertEquals(replies.slice(-1), [429]);
     });
 
     await t.step("a week before the plan began is not reviewed", async () => {

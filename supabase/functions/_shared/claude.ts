@@ -92,6 +92,8 @@ async function send<M extends Anthropic.Beta.BetaMessage>(
     local_date: who.localDate,
   });
   if (error) throw error;
+  // The row replaces the slot taken before the call (guard.ts checkDailyCap).
+  await admin().rpc("release_ai_reservation", { p_user_id: who.userId, p_route: route });
   if (failure !== null || message === undefined) {
     throw new HttpError("ai_unavailable", `${route}: ${failure}`);
   }

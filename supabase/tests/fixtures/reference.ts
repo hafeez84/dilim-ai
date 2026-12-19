@@ -878,6 +878,7 @@ async function insertDay(
   meals: readonly Meal[],
   targetKcal: number,
   ramadan = false,
+  recordedThatDay = false, // created_at on the day itself, as the guarantee counts only those
 ) {
   for (const { meal, budget, fit, advisedKcal } of planDay(meals, targetKcal, ramadan)) {
     const { data, error } = await admin.from("meals").insert({
@@ -891,6 +892,7 @@ async function insertDay(
       advised_kcal: advisedKcal,
       verdict: fit ? "eat_part" : "eat_all",
       ate_as_advised: !fit,
+      ...(recordedThatDay ? { created_at: `${date}T${meal.time}:00+03:00` } : {}),
     }).select("id").single();
     if (error) throw error;
     await insert(
@@ -1217,6 +1219,7 @@ export async function createReference(
     ? GUARANTEE[guarantee].weighIns.map(([n, kg]) => ({
       local_date: addDays(startedOn, n - 1),
       weight_kg: kg,
+      created_at: `${addDays(startedOn, n - 1)}T12:00:00+03:00`, // recorded on its own day (D101)
     }))
     : REFERENCE.weighIns.filter((w) => storyDayWeighIn || w.local_date !== STORY_DAY.date);
   await insert("weigh_ins", weighIns.map((w) => ({ user_id: id, source: "manual", ...w })));
@@ -1233,7 +1236,14 @@ export async function createReference(
     // The logged days are the last ones of the period, up to day 30 (today).
     const { logged } = GUARANTEE[guarantee];
     for (let n = 30 - logged + 1; n <= 30; n++) {
-      await insertDay(id, addDays(startedOn, n - 1), [MENEMEN, MERCIMEK], plan.target_kcal);
+      await insertDay(
+        id,
+        addDays(startedOn, n - 1),
+        [MENEMEN, MERCIMEK],
+        plan.target_kcal,
+        false,
+        true,
+      );
     }
     if (guarantee === "claimed") {
       await insert("guarantee_claims", {

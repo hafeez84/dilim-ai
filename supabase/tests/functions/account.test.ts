@@ -451,6 +451,10 @@ Deno.test("account", async (t) => {
             )).error,
           );
         }
+        // Folders below the user's folder (the policy refuses them now; older files may exist).
+        for (const path of [`${a}/sub/deep.jpg`, `${a}/sub/more/deeper.jpg`]) {
+          throwIf((await admin.storage.from("plates").upload(path, photo)).error);
+        }
         // As the app calls it: supabase-js functions.invoke must read the empty 204 without an
         // error (a content type on an empty body made it fail, though everything was deleted).
         const app = createClient(

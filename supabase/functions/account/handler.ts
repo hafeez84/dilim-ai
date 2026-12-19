@@ -120,15 +120,23 @@ async function exportData(userId: string, mail: MailSender): Promise<Response> {
 
 // delete -------------------------------------------------------------------------------------
 
-/** Removes every file in `bucket` under the folder `folder` (files lie flat in a user's folder). */
-async function removeFolder(bucket: string, folder: string) {
+/** Removes every file in `bucket` under `folder`, in sub-folders too: an entry without an id is a
+ * folder, which is emptied first and then no longer listed. At most 20 rounds, so that a listing
+ * that never empties cannot hold the worker. */
+async function removeFolder(bucket: string, folder: string, depth = 0) {
   const storage = admin().storage.from(bucket);
-  for (;;) {
+  for (let round = 0; round < 20 && depth < 10; round++) {
     const { data, error } = await storage.list(folder, { limit: 1000 });
     throwIf(error);
     if (!data?.length) return;
-    const removed = await storage.remove(data.map((file) => `${folder}/${file.name}`));
-    throwIf(removed.error);
+    for (const dir of data.filter((entry) => entry.id === null)) {
+      await removeFolder(bucket, `${folder}/${dir.name}`, depth + 1);
+    }
+    const files = data.filter((entry) => entry.id !== null);
+    if (files.length) {
+      const removed = await storage.remove(files.map((file) => `${folder}/${file.name}`));
+      throwIf(removed.error);
+    }
   }
 }
 
@@ -173,6 +181,14 @@ async function support(
 
 const CLAIM = "id, created_at, started_on, amount, currency, status, resolved_at";
 
+/** A record counts for the guarantee only when it was written within a day of the day it names
+ * (created_at from the day before to the day after, UTC; a user can write any local_date, D101). */
+function recordedOnTime(row: { local_date: string; created_at: string }): boolean {
+  const day = Date.parse(`${row.local_date}T00:00:00Z`);
+  const at = Date.parse(row.created_at);
+  return at >= day - 86_400_000 && at < day + 2 * 86_400_000;
+}
+
 /**
  * FR-183 to FR-185: recomputes rules.ts `guarantee` from the user's records and writes the claim
  * only when it is claimable. Day 1 is the local date of subscriptions.started_at; the plan in
@@ -206,13 +222,15 @@ async function claimGuarantee(
     db.from("plans").select("start_date, start_weight_kg, deficit_kcal").eq("user_id", userId)
       .order("created_at") // guaranteeStart: in the order they were created
       .overrideTypes<{ start_date: string; start_weight_kg: number; deficit_kcal: number }[]>(),
-    db.from("weigh_ins").select("local_date, weight_kg").eq("user_id", userId)
-      .order("local_date").overrideTypes<{ local_date: string; weight_kg: number }[]>(),
-    db.from("meals").select("local_date, slot").eq("user_id", userId)
+    db.from("weigh_ins").select("local_date, weight_kg, created_at").eq("user_id", userId)
+      .order("local_date").overrideTypes<
+      { local_date: string; weight_kg: number; created_at: string }[]
+    >(),
+    db.from("meals").select("local_date, slot, created_at").eq("user_id", userId)
       .gte("local_date", startedOn).lte("local_date", lastDay),
   ]);
   throwIf(plans.error ?? weighIns.error ?? meals.error);
-  const weights = weighIns.data!.map((w) => ({
+  const weights = weighIns.data!.filter(recordedOnTime).map((w) => ({
     date: w.local_date,
     weightKg10: Math.round(w.weight_kg * 10),
   }));
@@ -230,7 +248,7 @@ async function claimGuarantee(
     { deficitKcal: start.deficitKcal },
     startedOn,
     start.startKg10,
-    dayLogs(meals.data!, new Map()),
+    dayLogs(meals.data!.filter(recordedOnTime), new Map()),
     weights,
     today,
   );

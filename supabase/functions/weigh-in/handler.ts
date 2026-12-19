@@ -115,11 +115,18 @@ function throwIf(error: unknown) {
 }
 
 /** The function with `call` starting the other functions; tests pass their own. */
-export function createHandler({ call = callFunction }: { call?: Call } = {}) {
+export function createHandler(
+  { call = callFunction, now = () => new Date() }: { call?: Call; now?: () => Date } = {},
+) {
   return handle({ auth: "user", body: Body }, async ({ body, userId }) => {
     await checkConsent(userId); // US8 scenario 7: no health data is processed after withdrawal
     const db = admin();
     const date = body.local_date; // the phone's date, so the story day can be replayed
+    // Not later than tomorrow by the server's clock (a phone in a zone ahead): a date in the
+    // future would start reviews of weeks that have not happened (D101).
+    if (date > addDays(now().toISOString().slice(0, 10), 1)) {
+      throw new HttpError("invalid", "local_date is in the future");
+    }
     const [profileQ, planQ, firstQ, weighInsQ] = await Promise.all([
       db.from("profiles").select("sex, birth_date, height_cm, workouts, goal, health_conditions")
         .eq("id", userId).maybeSingle<{

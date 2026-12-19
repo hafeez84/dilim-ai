@@ -18,11 +18,14 @@ export const config = {
     health_data: "2026-12-17",
     marketing: "2026-12-17",
   },
-  /** Model calls per user and local day (agent.md, Limits per user per day), counted in
-   * ai_calls. `review` is started by cron or once a week by the user and has no cap. */
-  dailyCaps: { plate: 30, text: 30, label: 20, chat: 100, menu: 5 } as Partial<
+  /** Model calls per user in a rolling 24 hours (agent.md, Limits per user per day), counted in
+   * ai_calls. `review` is started by cron or once a week by the user. */
+  dailyCaps: { plate: 30, text: 30, label: 20, chat: 100, menu: 5, review: 5 } as Partial<
     Record<Route, number>
   >,
+  /** Plate calls a day for a user without a subscription who still has the free first advice
+   * (D101; provisional, the owner's AI cost decision). */
+  freePlateCalls: 3,
   menuChangesPerWeek: 3,
   /** Access continues this long after the store last confirmed a subscription (FR-166). The
    * database's subscription_access (0007_guarantee) holds the same 72 hours. */

@@ -162,18 +162,25 @@ export async function checkSubscription(userId: string, now = new Date()): Promi
   }
 }
 
-/** 429 `daily_limit` once the route's calls of the user's day in ai_calls reach its cap; the
- * error carries the cap as `limit`, which the app shows (board 90). */
-export async function checkDailyCap(userId: string, route: Route, localDate: string) {
-  const cap = config.dailyCaps[route];
+/** 429 `daily_limit` once the route's calls of the last 24 hours reach its cap (`cap`, by default
+ * config.dailyCaps; none: no check); the error carries the cap as `limit`, which the app shows
+ * (board 90). The slot is taken here, before the model call (reserve_ai_call, 0013), so parallel
+ * calls cannot pass the cap; the row the call writes afterwards replaces the reservation. The
+ * window is a rolling 24 hours of the server's clock: the user's time zone, which the user may
+ * change, plays no part. */
+export async function checkDailyCap(
+  userId: string,
+  route: Route,
+  cap: number | undefined = config.dailyCaps[route],
+) {
   if (cap === undefined) return;
-  const { count, error } = await admin().from("ai_calls").select("id", {
-    count: "exact",
-    head: true,
-  })
-    .eq("user_id", userId).eq("route", route).eq("local_date", localDate);
+  const { data, error } = await admin().rpc("reserve_ai_call", {
+    p_user_id: userId,
+    p_route: route,
+    p_cap: cap,
+  });
   if (error) throw error;
-  if ((count ?? 0) >= cap) {
+  if (data !== true) {
     throw new HttpError("daily_limit", `${route}: ${cap} calls a day`, { limit: cap });
   }
 }
@@ -188,16 +195,29 @@ async function freeAdviceLeft(userId: string): Promise<boolean> {
 
 /** The checks of api.md in their order. A `plate` call skips the subscription check while the
  * first plate advice of the account is free; `free` then tells the handler to call
- * spendFreeAdvice once that advice is returned (not an error, not questions). */
+ * spendFreeAdvice once that advice is returned (not an error, not questions). Without a
+ * subscription those calls are capped at config.freePlateCalls a day, so that unreadable photos
+ * cannot be sent for ever without the free advice being spent. `localDate` is no longer needed
+ * (the cap is a rolling window); callers still pass it. */
 export async function checkBeforeAi(
   userId: string,
   route: Route,
-  localDate: string,
+  _localDate: string,
 ): Promise<{ free: boolean }> {
   await checkConsent(userId);
   const free = route === "plate" && await freeAdviceLeft(userId);
-  if (!free) await checkSubscription(userId);
-  await checkDailyCap(userId, route, localDate);
+  let cap = config.dailyCaps[route];
+  if (free) {
+    try {
+      await checkSubscription(userId);
+    } catch (err) {
+      if (!(err instanceof HttpError && err.code === "subscription_required")) throw err;
+      cap = config.freePlateCalls;
+    }
+  } else {
+    await checkSubscription(userId);
+  }
+  await checkDailyCap(userId, route, cap);
   return { free };
 }
 

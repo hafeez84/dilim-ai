@@ -92,6 +92,25 @@ Deno.test("guarantee claim", async (t) => {
     );
 
     await t.step(
+      "records made today for past days do not count (D101): no claim on backdated rows",
+      async () => {
+        const faker = await user("claimable");
+        // What a user can do through the table API: the same rows, all written just now.
+        const now = new Date().toISOString();
+        for (const table of ["meals", "weigh_ins"]) {
+          const { error } = await admin.from(table).update({ created_at: now }).eq(
+            "user_id",
+            faker.id,
+          );
+          if (error) throw error;
+        }
+        const res = await claim(faker.token);
+        assertEquals(res.status, 400);
+        assertEquals((await claimsOf(faker.id)).length, 0);
+      },
+    );
+
+    await t.step(
       "a second claim returns the first and writes nothing",
       async () => {
         const first = await claimsOf(claimable.id);
