@@ -44,3 +44,4 @@ Compare with a board: `python3 scripts/compare.py /tmp/f36-cmp-<name>.png <Board
 | `reminders.yaml` | Board 15, then the Android notification popup: Allow, lands on board 13 (revoke the permission first, see the file) |
 | `f38-native.yaml` | `/profile/invite` (board 63), Android share sheet opens, back closes it, back leaves the screen |
 | `f41.yaml` | Keyboard open on the dietitian chat, the group feed and the comments sheet: field and send button visible (camera re-read is by hand, see the file) |
+| `f44.yaml` | First camera grant: popup, tips open once the preview runs, preview live after "Anladım" (reset steps in the file; the black preview was a race, D106) |

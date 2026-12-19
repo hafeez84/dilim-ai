@@ -66,6 +66,8 @@ export default function ScanScreen() {
   const [permission, requestPermission, getPermission] = useCameraPermissions();
   const camera = useRef<CameraView>(null);
   const [ready, setReady] = useState(false);
+  // Set by the first grant: the tips open once the preview runs (see onCameraReady).
+  const tipsPending = useRef(false);
   const [busy, setBusy] = useState(false);
 
   // Android does not restart the app when the permission changes in Settings: read it again on return.
@@ -76,11 +78,13 @@ export default function ScanScreen() {
     return () => sub.remove();
   }, [getPermission]);
 
-  // The first visit asks (board 75); a first "İzin Ver" shows the tips (board 75 links to 40).
+  // The first visit asks (board 75); a first "İzin Ver" shows the tips (board 75 links to 40). The
+  // tips open from onCameraReady, not here: a screen pushed in the same moment the grant mounts
+  // CameraView covers it before its surface is bound, and the preview stays black (D106).
   useEffect(() => {
     if (preset || permission?.status !== 'undetermined' || !permission.canAskAgain) return;
     void requestPermission().then((answer) => {
-      if (answer.granted) router.push('/scan/tips');
+      if (answer.granted) tipsPending.current = true;
     });
   }, [preset, permission, requestPermission]);
 
@@ -108,6 +112,14 @@ export default function ScanScreen() {
       router.push('/scan/product');
     } else if (!errorShown(result.error, true)) {
       router.push({ pathname: '/scan/failed', params: { code: 'ai_unavailable' } });
+    }
+  };
+
+  const onCameraReady = () => {
+    setReady(true);
+    if (tipsPending.current) {
+      tipsPending.current = false;
+      router.push('/scan/tips');
     }
   };
 
@@ -152,7 +164,7 @@ export default function ScanScreen() {
 
       <View style={styles.frame} accessibilityLabel={t('camera.frame')}>
         {!preset && permission?.granted && (
-          <CameraView ref={camera} style={StyleSheet.absoluteFill} facing="back" onCameraReady={() => setReady(true)} />
+          <CameraView ref={camera} style={StyleSheet.absoluteFill} facing="back" onCameraReady={onCameraReady} />
         )}
         <Svg width={348} height={498} viewBox="0 0 348 498" fill="none" style={StyleSheet.absoluteFill} accessible={false}>
           <Path d={CORNERS} stroke={colors.accent} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" />

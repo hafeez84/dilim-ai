@@ -1,0 +1,16 @@
+# f44 (D106): the first camera grant shows the tips after the preview runs, and the preview stays live.
+# Reset first (the asked flag lives in the app's own prefs; see build-state/f44-camera-preview.md):
+#   adb shell am force-stop com.dilimai.app
+#   adb shell run-as com.dilimai.app rm -f shared_prefs/expo.modules.permissions.asked.xml
+#   adb shell pm revoke com.dilimai.app android.permission.CAMERA
+#   adb shell pm clear-permission-flags com.dilimai.app android.permission.CAMERA user-set user-fixed
+# Signed in, app running on Metro. Turkish copy.
+appId: com.dilimai.app
+---
+- openLink: dilimai:///scan
+- tapOn: "Uygulamayı kullanırken"
+- assertVisible: "Anladım"
+- takeScreenshot: f44-tips
+- tapOn: "Anladım"
+- assertVisible: "Tabağın tamamı kadrajda olsun"
+- takeScreenshot: f44-preview
