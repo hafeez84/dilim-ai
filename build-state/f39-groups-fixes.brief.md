@@ -1,0 +1,26 @@
+You are a builder in the Dilim AI build harness. Project root: this folder. Read `AGENTS.md` first and follow it. Keep notes in `build-state/f39-groups-fixes.md` from the first minute: if you are cut off, another builder continues from them.
+
+## Your work package: six defects the review of the groups code found (r1, decision D100)
+
+Read `build-state/r1-groups-review.md` (the review, with file and line of each finding) and decisions D81, D84, D87 and D100 in `specs/001-ai-dietitian-app/decisions.md`. The architect checked each finding below against the code; findings 4, 8 and 9 of the review are not yours (8 was disproved on the simulator by flows `e2e/delete-own-post.yaml` and `e2e/group-menu-delete.yaml`).
+
+1. **An invite link opened before sign-in or before the plan is saved is lost** (review finding 1). `groups/join` sits inside `Stack.Protected guard={planSaved}` in `mobile/app/_layout.tsx`, so the guard redirects and the token is gone. Make the link survive: a user who opens `dilimai://groups/join?token=…` signed out, or signed in without a saved plan, lands in the group's feed once they have signed in or finished sign-up. Read first how `mobile/app/invite.tsx` keeps an invitation code across sign-up (D87) and follow the same pattern if it fits; if the token must survive the app being closed, say how. Smallest change that works; no new dependency.
+2. **"Özel grup kur" stays empty when one read fails** (finding 2): `mobile/app/groups/new.tsx` shows nothing while `hide_weight_in_groups` is unknown, and `useFocused` (`mobile/src/lib/profile.ts`) keeps it unknown forever when the read fails. Creating a group does not need that value: the form shows at once; the weight box shows when the value is known (or follow what board 69 and the codebase do elsewhere for an unknown switch; say which).
+3. **A retry after a half-done create makes a second group** (finding 3): `createGroup` in `mobile/src/lib/groups.ts` inserts, then reads `group_list`. If the read fails, the screen offers "Grubu kur" again and a second tap inserts again. A retry must not insert again once the insert succeeded.
+4. **Late answers overwrite newer ones** (finding 5): `refresh` in `mobile/app/groups/[id].tsx` and in `mobile/app/groups/comments.tsx` has no guard; give them the guard `mobile/app/groups/index.tsx` already uses (read it and copy its pattern).
+5. **The length rule counts spaces that are never sent** (findings 6 and 7): the send button uses `validPost(draft)` but `draft.trim()` is sent; check the trimmed text (and the same for comments, `validComment` or whatever the file uses), give both composers `maxLength` from the same limit, and make the `sending` guard a ref like `liking` in the same file so a double tap cannot post twice.
+6. **"Katıl" on a group one is already in shows an error** (finding 10): `joinGroup` treats the unique violation (23505) as a failure; treat it as joined, as `report()` treats its own 23505.
+
+### Files you own
+`mobile/app/_layout.tsx` (only for point 1), `mobile/app/groups/join.tsx`, `new.tsx`, `[id].tsx`, `comments.tsx`, `index.tsx` (only if point 6 needs it), `mobile/src/lib/groups.ts`, `mobile/src/lib/groupsView.ts` and its test, `mobile/src/lib/profile.ts` only if point 2 cannot be done in `new.tsx`, the screen that `invite.tsx`'s pattern needs for point 1 (say which), Maestro flows under `e2e/` with their rows in `e2e/README.md`, your notes. Touch nothing else. Other agents work at the same time on `mobile/src/lib/notifications.ts`, the reminders' i18n files and `e2e/android/`: do not touch those.
+
+### Checks
+- Tests first where a pure function changes (`groupsView.test.ts`): see them fail, then pass.
+- `bash scripts/check.sh` ends with "all checks passed" (the stack, the functions and Metro on 8081 are running; do not start, stop or reset them).
+- On the iOS simulator "iPhone 17e" (boot it with `xcrun simctl boot "iPhone 17e"` if it is shut down; never touch "iPhone 17", which is the owner's demo; read `e2e/README.md` for signing in the reference user `deniz-a@example.com` with `--groups`):
+  - point 1: sign out, open an invite link of a private group the user does not belong to (`xcrun simctl openurl "iPhone 17e" "dilimai://groups/join?token=<token>"`; read the token from the database: `docker exec supabase_db_dilim-ai psql -U postgres -d postgres -Atc "select id, invite_token from groups where …"`, check the column name), sign in, and see the group's feed open; read `group_members` afterwards. Write a Maestro flow for it if it can be driven.
+  - point 2 and 3: say how you made the failure happen (e.g. stopping the network is not allowed: the stack serves other agents; a development-only switch is not wanted either: if it cannot be shown on the simulator, prove it by a test of the function or by reading, and say so).
+  - points 4 to 6: post, delete and like in a feed and see the right state; paste 499 characters plus spaces and see the button enabled.
+
+### Report
+Finish your notes with: the files you changed and why, the tests added, the summary lines of `bash scripts/check.sh`, each point with how it was verified (seen on the simulator / test / reading only), screenshots' paths, and what was not verified.
