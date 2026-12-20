@@ -57,6 +57,13 @@ reach the app. One Metro serves everyone; only the architect starts or stops it.
 screens compares every screen with its board this way before reporting; the architect looks at
 the same side-by-side pictures before anything is committed.
 
+To see what a release build shows (code behind `__DEV__`, such as the e-mail sign-in, D115), the
+debug app must ask Metro for release JavaScript: `xcrun simctl spawn "iPhone 17e" defaults write
+com.dilimai.app RCT_enableDev -bool NO`, relaunch the app, and `defaults delete` the key afterwards
+(`npx expo start --no-dev` alone changes nothing). Linking the folder to a hosted project writes
+that project's PostgREST version to `supabase/.temp/rest-version`; if `supabase start` then asks
+for an image that does not exist, put a version the local cache has there (f50 used `v16.5`).
+
 ## Saving progress and stopping
 
 Work must be resumable at any moment, also after an abrupt stop:

@@ -706,7 +706,7 @@
   {
    "no": "71",
    "file": "Eposta",
-   "title": "E-mail",
+   "title": "E-mail (development builds only)",
    "row": 7,
    "w": 390,
    "h": 844,
@@ -716,7 +716,7 @@
   {
    "no": "72",
    "file": "EpostaKod",
-   "title": "E-mail code",
+   "title": "E-mail code (development builds only)",
    "row": 7,
    "w": 390,
    "h": 844,

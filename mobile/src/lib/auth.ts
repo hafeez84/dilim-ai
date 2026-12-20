@@ -1,5 +1,5 @@
-// Sign-in: a six-digit code by e-mail for everyone, Apple where it is switched on (decisions.md
-// D6, D26). Every function answers with a code the screens turn into a message; none throws.
+// Sign-in: Apple and Google where they are switched on; the six-digit e-mail code only in
+// development builds (decisions.md D26, D115). Every function answers with a code the screens turn into a message; none throws.
 import { isAuthApiError, isAuthRetryableFetchError } from '@supabase/supabase-js';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { Platform } from 'react-native';

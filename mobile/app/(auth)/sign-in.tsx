@@ -1,5 +1,6 @@
 // Board 70 Giris: sign-in for returning users. A session with a saved plan opens the tabs with
-// nothing asked again; one without a plan goes on to board 19 (app/(auth)/_layout.tsx).
+// nothing asked again; one without a plan goes on to board 19 (app/(auth)/_layout.tsx). Apple and
+// Google, plus the e-mail code in development builds only (D115).
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -69,7 +70,9 @@ export default function SignIn() {
         {config.authProviders.google && (
           <Button variant="provider" label={t('signIn.google')} onPress={() => void signIn('google')} loading={busy === 'google'} />
         )}
-        <Button variant="provider" label={t('signIn.email')} onPress={() => router.push('/(auth)/email')} />
+        {config.authProviders.email && (
+          <Button variant="provider" label={t('signIn.email')} onPress={() => router.push('/(auth)/email')} />
+        )}
         {error !== null && (
           <Text style={styles.error} accessibilityLiveRegion="polite">
             {t(`errors.${error}`)}

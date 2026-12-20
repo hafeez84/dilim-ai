@@ -1,5 +1,5 @@
 // Board 19 Hesap: save the plan in an account. The two required consents come first (FR-011);
-// then a session (Apple, or the e-mail code of boards 71 and 72), then onboarding-complete with the
+// then a session (Apple or Google; in development builds also the e-mail code of boards 71 and 72, D115), then onboarding-complete with the
 // answers kept on the phone, which leave it only in this call (constitution III).
 import { getCalendars } from 'expo-localization';
 import { Redirect, router } from 'expo-router';
@@ -116,7 +116,7 @@ function SignUpScreen() {
       <View style={styles.actions}>
         {apple && providerButton('apple', 'light')}
         {config.authProviders.google && providerButton('google', 'provider')}
-        {providerButton('email', 'provider')}
+        {config.authProviders.email && providerButton('email', 'provider')}
         <View style={styles.consents}>
           <Toggle variant="consent" checked={terms} onChange={setTerms} label={t('signUp.terms')} />
           <Toggle variant="consent" checked={healthData} onChange={setHealthData} label={t('signUp.healthData')} />
