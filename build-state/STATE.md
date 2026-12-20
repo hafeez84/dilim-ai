@@ -208,6 +208,9 @@ Model calls go through OpenRouter (D119): the hosted project has `OPENROUTER_API
 `AI_TIER`, so it runs free models only. A route's model is changed in the Table Editor, table
 `ai_models` (D120; https://supabase.com/dashboard/project/mdrzxulntkwnhdshapbc/editor), on the next
 call; a non-`:free` id is ignored unless `AI_TIER=paid`. Free requests are capped at 50 a day.
+Column `model` is for paying users (trial, active, grace), `model_unpaid` for everyone else (empty:
+Claude Haiku 5.5 in the paid tier, the free model in the free tier; D122, f55). f54 measured the
+three Claude models on small slices for $3.90 (`evals/RESULTS.md`).
 f53 results: text and chat work on `nvidia/nemotron-3.5-super-vl:free`; menu and review fail the
 server's checks; plate and label were not reached (the free image endpoints returned 503 or 429).
 
