@@ -19,3 +19,6 @@ No model call is needed or allowed in this package (the tests use the stub or in
 
 ### Report
 Finish your notes with the files you changed and why, the tests added, the summary lines of the gate, and what was not verified.
+
+### Stopping what you started
+Stop only the processes you started (by their PID, or `supabase stop` in this project's root for the build's stack). Never `pkill` a pattern such as "functions serve": the owner's demo runs its own functions server from `~/apps/dilim-ai-demo` and must stay up.
