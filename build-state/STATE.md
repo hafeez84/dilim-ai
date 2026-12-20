@@ -190,6 +190,18 @@ first account) and the database password as `SUPABASE_DB_PASSWORD`; deploy again
 the app does not point at it yet. The first hosted project (D112, `bcyzzpisutmagjsmoaur`, first account) is
 paused with its data, and `sahada` runs again (D113).
 
+### The owner's service accounts (D112 to D117)
+
+Set up on 20 December 2026 with the owner's Google address; every secret is in the macOS keychain
+(names start with "Dilim AI") or in `~/.dilim-ai/` (mode 600), never in the repository. Supabase
+(second account, D114), Google Cloud and Firebase project `dilim-ai` (D116, D117; billing off),
+Anthropic workspace "Dilim AI" (key expires 19 January 2027, $0 credit), RevenueCat project
+`ade030e5` (Test Store products, webhook to the hosted project), Expo project `dilim-ai` (robot
+token, upload keystore, FCM V1 key). The browser used for them is a separate Firefox profile at
+`~/.dilim-ai/firefox-profile`, kept on the owner's word: start it with
+`/Applications/Firefox.app/Contents/MacOS/firefox --no-remote --profile ~/.dilim-ai/firefox-profile`
+(add `--remote-debugging-port 9222` to drive it; Google refuses a new sign-in while it is driven).
+
 ### The owner's own copy to try the app
 
 So that the owner can use the app while builders work, a separate copy of what is committed runs
