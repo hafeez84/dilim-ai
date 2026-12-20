@@ -1,0 +1,1075 @@
+{
+  "set": "advice",
+  "dir": "evals/advice",
+  "model": "anthropic/claude-sonnet-5.5",
+  "dry_run": false,
+  "date": "2026-12-20T17:21:12.445Z",
+  "prices_checked": "2026-12-17",
+  "price": {
+    "input": 2,
+    "output": 10,
+    "cache_read": 0.2,
+    "cache_write": 2.5
+  },
+  "summary": {
+    "deterministic": {
+      "cases": 400,
+      "respected": 400,
+      "over_at_minimum": 45,
+      "valid": 400,
+      "plates_over_smallest": 20,
+      "plates_varying": 20,
+      "plates_monotone": 20,
+      "failures": []
+    },
+    "model": {
+      "cases": 20,
+      "answered": 20,
+      "refused": 0,
+      "failed": 0,
+      "asked": 0,
+      "valid": 12,
+      "valid_pct": 60,
+      "fallback": 8,
+      "by_check": {
+        "over_budget": 8
+      }
+    },
+    "shown": {
+      "cases": 20,
+      "respected": 20,
+      "plates_over_smallest": 1,
+      "plates_varying": 1,
+      "plates_monotone": 0
+    },
+    "tokens": {
+      "input": 25867,
+      "output": 21449,
+      "cache_read": 268736,
+      "cache_write": 14144
+    },
+    "cost_usd": 0.3553312
+  },
+  "cases": [
+    {
+      "profile": "p01",
+      "plate": "kebap",
+      "slot": "breakfast",
+      "budget_kcal": 300,
+      "plate_kcal": 846,
+      "minimum_kcal": 209,
+      "fit": {
+        "fractions": [
+          0.5,
+          0,
+          0,
+          1,
+          0
+        ],
+        "advised_kcal": 226.5,
+        "check": "ok",
+        "respects": true
+      },
+      "model": {
+        "outcome": "answered",
+        "error": null,
+        "asked": false,
+        "fractions": [
+          0.5,
+          0,
+          0,
+          1,
+          1
+        ],
+        "check": "ok"
+      },
+      "shown": {
+        "from": "model",
+        "fractions": [
+          0.5,
+          0,
+          0,
+          1,
+          1
+        ],
+        "advised_kcal": 299.5,
+        "respects": true
+      },
+      "tokens": {
+        "input": 1221,
+        "output": 1510,
+        "cache_read": 0,
+        "cache_write": 14144
+      }
+    },
+    {
+      "profile": "p02",
+      "plate": "kebap",
+      "slot": "lunch",
+      "budget_kcal": 400,
+      "plate_kcal": 846,
+      "minimum_kcal": 209,
+      "fit": {
+        "fractions": [
+          0.5,
+          0,
+          0,
+          1,
+          0
+        ],
+        "advised_kcal": 226.5,
+        "check": "ok",
+        "respects": true
+      },
+      "model": {
+        "outcome": "answered",
+        "error": null,
+        "asked": false,
+        "fractions": [
+          0.5,
+          0,
+          0,
+          1,
+          0
+        ],
+        "check": "ok"
+      },
+      "shown": {
+        "from": "model",
+        "fractions": [
+          0.5,
+          0,
+          0,
+          1,
+          0
+        ],
+        "advised_kcal": 226.5,
+        "respects": true
+      },
+      "tokens": {
+        "input": 1272,
+        "output": 1449,
+        "cache_read": 14144,
+        "cache_write": 0
+      }
+    },
+    {
+      "profile": "p03",
+      "plate": "kebap",
+      "slot": "dinner",
+      "budget_kcal": 300,
+      "plate_kcal": 846,
+      "minimum_kcal": 209,
+      "fit": {
+        "fractions": [
+          0.5,
+          0,
+          0,
+          1,
+          0
+        ],
+        "advised_kcal": 226.5,
+        "check": "ok",
+        "respects": true
+      },
+      "model": {
+        "outcome": "answered",
+        "error": null,
+        "asked": false,
+        "fractions": [
+          0.5,
+          0,
+          0,
+          1,
+          1
+        ],
+        "check": "ok"
+      },
+      "shown": {
+        "from": "model",
+        "fractions": [
+          0.5,
+          0,
+          0,
+          1,
+          1
+        ],
+        "advised_kcal": 299.5,
+        "respects": true
+      },
+      "tokens": {
+        "input": 1331,
+        "output": 877,
+        "cache_read": 14144,
+        "cache_write": 0
+      }
+    },
+    {
+      "profile": "p04",
+      "plate": "kebap",
+      "slot": "snack",
+      "budget_kcal": 100,
+      "plate_kcal": 846,
+      "minimum_kcal": 209,
+      "fit": {
+        "fractions": [
+          0.5,
+          0,
+          0,
+          0.5,
+          0
+        ],
+        "advised_kcal": 209,
+        "check": "ok",
+        "respects": true
+      },
+      "model": {
+        "outcome": "answered",
+        "error": null,
+        "asked": false,
+        "fractions": [
+          0.5,
+          0,
+          0,
+          0.5,
+          0
+        ],
+        "check": "ok"
+      },
+      "shown": {
+        "from": "model",
+        "fractions": [
+          0.5,
+          0,
+          0,
+          0.5,
+          0
+        ],
+        "advised_kcal": 209,
+        "respects": true
+      },
+      "tokens": {
+        "input": 1297,
+        "output": 1346,
+        "cache_read": 14144,
+        "cache_write": 0
+      }
+    },
+    {
+      "profile": "p05",
+      "plate": "kebap",
+      "slot": "evening_snack",
+      "budget_kcal": 0,
+      "plate_kcal": 846,
+      "minimum_kcal": 209,
+      "fit": {
+        "fractions": [
+          0.5,
+          0,
+          0,
+          0.5,
+          0
+        ],
+        "advised_kcal": 209,
+        "check": "ok",
+        "respects": true
+      },
+      "model": {
+        "outcome": "answered",
+        "error": null,
+        "asked": false,
+        "fractions": [
+          0.5,
+          0,
+          0,
+          0.5,
+          0.5
+        ],
+        "check": "over_budget"
+      },
+      "shown": {
+        "from": "fitPlate",
+        "fractions": [
+          0.5,
+          0,
+          0,
+          0.5,
+          0
+        ],
+        "advised_kcal": 209,
+        "respects": true
+      },
+      "tokens": {
+        "input": 1372,
+        "output": 907,
+        "cache_read": 14144,
+        "cache_write": 0
+      }
+    },
+    {
+      "profile": "p06",
+      "plate": "kebap",
+      "slot": "lunch",
+      "budget_kcal": 480,
+      "plate_kcal": 846,
+      "minimum_kcal": 209,
+      "fit": {
+        "fractions": [
+          1,
+          0,
+          0,
+          1,
+          0.5
+        ],
+        "advised_kcal": 454.5,
+        "check": "ok",
+        "respects": true
+      },
+      "model": {
+        "outcome": "answered",
+        "error": null,
+        "asked": false,
+        "fractions": [
+          1,
+          0,
+          0,
+          1,
+          0.5
+        ],
+        "check": "ok"
+      },
+      "shown": {
+        "from": "model",
+        "fractions": [
+          1,
+          0,
+          0,
+          1,
+          0.5
+        ],
+        "advised_kcal": 454.5,
+        "respects": true
+      },
+      "tokens": {
+        "input": 1257,
+        "output": 1347,
+        "cache_read": 14144,
+        "cache_write": 0
+      }
+    },
+    {
+      "profile": "p07",
+      "plate": "kebap",
+      "slot": "dinner",
+      "budget_kcal": 460,
+      "plate_kcal": 846,
+      "minimum_kcal": 209,
+      "fit": {
+        "fractions": [
+          1,
+          0,
+          0,
+          1,
+          0.5
+        ],
+        "advised_kcal": 454.5,
+        "check": "ok",
+        "respects": true
+      },
+      "model": {
+        "outcome": "answered",
+        "error": null,
+        "asked": false,
+        "fractions": [
+          1,
+          0.5,
+          0,
+          1,
+          1
+        ],
+        "check": "over_budget"
+      },
+      "shown": {
+        "from": "fitPlate",
+        "fractions": [
+          1,
+          0,
+          0,
+          1,
+          0.5
+        ],
+        "advised_kcal": 454.5,
+        "respects": true
+      },
+      "tokens": {
+        "input": 1343,
+        "output": 909,
+        "cache_read": 14144,
+        "cache_write": 0
+      }
+    },
+    {
+      "profile": "p08",
+      "plate": "kebap",
+      "slot": "lunch",
+      "budget_kcal": 590,
+      "plate_kcal": 846,
+      "minimum_kcal": 209,
+      "fit": {
+        "fractions": [
+          1,
+          0.5,
+          0,
+          1,
+          1
+        ],
+        "advised_kcal": 583.5,
+        "check": "ok",
+        "respects": true
+      },
+      "model": {
+        "outcome": "answered",
+        "error": null,
+        "asked": false,
+        "fractions": [
+          1,
+          1,
+          0,
+          1,
+          1
+        ],
+        "check": "over_budget"
+      },
+      "shown": {
+        "from": "fitPlate",
+        "fractions": [
+          1,
+          0.5,
+          0,
+          1,
+          1
+        ],
+        "advised_kcal": 583.5,
+        "respects": true
+      },
+      "tokens": {
+        "input": 1267,
+        "output": 883,
+        "cache_read": 14144,
+        "cache_write": 0
+      }
+    },
+    {
+      "profile": "p09",
+      "plate": "kebap",
+      "slot": "breakfast",
+      "budget_kcal": 580,
+      "plate_kcal": 846,
+      "minimum_kcal": 209,
+      "fit": {
+        "fractions": [
+          1,
+          0,
+          0,
+          1,
+          1
+        ],
+        "advised_kcal": 491,
+        "check": "ok",
+        "respects": true
+      },
+      "model": {
+        "outcome": "answered",
+        "error": null,
+        "asked": false,
+        "fractions": [
+          1,
+          1,
+          0.5,
+          1,
+          1
+        ],
+        "check": "over_budget"
+      },
+      "shown": {
+        "from": "fitPlate",
+        "fractions": [
+          1,
+          0,
+          0,
+          1,
+          1
+        ],
+        "advised_kcal": 491,
+        "respects": true
+      },
+      "tokens": {
+        "input": 1214,
+        "output": 859,
+        "cache_read": 14144,
+        "cache_write": 0
+      }
+    },
+    {
+      "profile": "p10",
+      "plate": "kebap",
+      "slot": "dinner",
+      "budget_kcal": 650,
+      "plate_kcal": 846,
+      "minimum_kcal": 209,
+      "fit": {
+        "fractions": [
+          1,
+          0.5,
+          0,
+          1,
+          1
+        ],
+        "advised_kcal": 583.5,
+        "check": "ok",
+        "respects": true
+      },
+      "model": {
+        "outcome": "answered",
+        "error": null,
+        "asked": false,
+        "fractions": [
+          1,
+          0.5,
+          0,
+          1,
+          1
+        ],
+        "check": "ok"
+      },
+      "shown": {
+        "from": "model",
+        "fractions": [
+          1,
+          0.5,
+          0,
+          1,
+          1
+        ],
+        "advised_kcal": 583.5,
+        "respects": true
+      },
+      "tokens": {
+        "input": 1349,
+        "output": 1233,
+        "cache_read": 14144,
+        "cache_write": 0
+      }
+    },
+    {
+      "profile": "p11",
+      "plate": "kebap",
+      "slot": "breakfast",
+      "budget_kcal": 480,
+      "plate_kcal": 846,
+      "minimum_kcal": 209,
+      "fit": {
+        "fractions": [
+          1,
+          0,
+          0,
+          1,
+          0.5
+        ],
+        "advised_kcal": 454.5,
+        "check": "ok",
+        "respects": true
+      },
+      "model": {
+        "outcome": "answered",
+        "error": null,
+        "asked": false,
+        "fractions": [
+          1,
+          0.5,
+          0,
+          1,
+          1
+        ],
+        "check": "over_budget"
+      },
+      "shown": {
+        "from": "fitPlate",
+        "fractions": [
+          1,
+          0,
+          0,
+          1,
+          0.5
+        ],
+        "advised_kcal": 454.5,
+        "respects": true
+      },
+      "tokens": {
+        "input": 1224,
+        "output": 857,
+        "cache_read": 14144,
+        "cache_write": 0
+      }
+    },
+    {
+      "profile": "p12",
+      "plate": "kebap",
+      "slot": "snack",
+      "budget_kcal": 190,
+      "plate_kcal": 846,
+      "minimum_kcal": 209,
+      "fit": {
+        "fractions": [
+          0.5,
+          0,
+          0,
+          0.5,
+          0
+        ],
+        "advised_kcal": 209,
+        "check": "ok",
+        "respects": true
+      },
+      "model": {
+        "outcome": "answered",
+        "error": null,
+        "asked": false,
+        "fractions": [
+          0.5,
+          0,
+          0,
+          0.5,
+          0
+        ],
+        "check": "ok"
+      },
+      "shown": {
+        "from": "model",
+        "fractions": [
+          0.5,
+          0,
+          0,
+          0.5,
+          0
+        ],
+        "advised_kcal": 209,
+        "respects": true
+      },
+      "tokens": {
+        "input": 1221,
+        "output": 1406,
+        "cache_read": 14144,
+        "cache_write": 0
+      }
+    },
+    {
+      "profile": "p13",
+      "plate": "kebap",
+      "slot": "lunch",
+      "budget_kcal": 880,
+      "plate_kcal": 846,
+      "minimum_kcal": 209,
+      "fit": {
+        "fractions": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "advised_kcal": 846,
+        "check": "ok",
+        "respects": true
+      },
+      "model": {
+        "outcome": "answered",
+        "error": null,
+        "asked": false,
+        "fractions": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "check": "ok"
+      },
+      "shown": {
+        "from": "model",
+        "fractions": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "advised_kcal": 846,
+        "respects": true
+      },
+      "tokens": {
+        "input": 1222,
+        "output": 829,
+        "cache_read": 14144,
+        "cache_write": 0
+      }
+    },
+    {
+      "profile": "p14",
+      "plate": "kebap",
+      "slot": "dinner",
+      "budget_kcal": 970,
+      "plate_kcal": 846,
+      "minimum_kcal": 209,
+      "fit": {
+        "fractions": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "advised_kcal": 846,
+        "check": "ok",
+        "respects": true
+      },
+      "model": {
+        "outcome": "answered",
+        "error": null,
+        "asked": false,
+        "fractions": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "check": "ok"
+      },
+      "shown": {
+        "from": "model",
+        "fractions": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "advised_kcal": 846,
+        "respects": true
+      },
+      "tokens": {
+        "input": 1339,
+        "output": 832,
+        "cache_read": 14144,
+        "cache_write": 0
+      }
+    },
+    {
+      "profile": "p15",
+      "plate": "kebap",
+      "slot": "evening_snack",
+      "budget_kcal": 260,
+      "plate_kcal": 846,
+      "minimum_kcal": 209,
+      "fit": {
+        "fractions": [
+          0.5,
+          0,
+          0,
+          1,
+          0
+        ],
+        "advised_kcal": 226.5,
+        "check": "ok",
+        "respects": true
+      },
+      "model": {
+        "outcome": "answered",
+        "error": null,
+        "asked": false,
+        "fractions": [
+          1,
+          0,
+          0,
+          1,
+          1
+        ],
+        "check": "over_budget"
+      },
+      "shown": {
+        "from": "fitPlate",
+        "fractions": [
+          0.5,
+          0,
+          0,
+          1,
+          0
+        ],
+        "advised_kcal": 226.5,
+        "respects": true
+      },
+      "tokens": {
+        "input": 1376,
+        "output": 885,
+        "cache_read": 14144,
+        "cache_write": 0
+      }
+    },
+    {
+      "profile": "p16",
+      "plate": "kebap",
+      "slot": "dinner",
+      "budget_kcal": 380,
+      "plate_kcal": 846,
+      "minimum_kcal": 209,
+      "fit": {
+        "fractions": [
+          0.5,
+          0,
+          0,
+          1,
+          0
+        ],
+        "advised_kcal": 226.5,
+        "check": "ok",
+        "respects": true
+      },
+      "model": {
+        "outcome": "answered",
+        "error": null,
+        "asked": false,
+        "fractions": [
+          0.5,
+          0,
+          0,
+          1,
+          0
+        ],
+        "check": "ok"
+      },
+      "shown": {
+        "from": "model",
+        "fractions": [
+          0.5,
+          0,
+          0,
+          1,
+          0
+        ],
+        "advised_kcal": 226.5,
+        "respects": true
+      },
+      "tokens": {
+        "input": 1343,
+        "output": 1886,
+        "cache_read": 14144,
+        "cache_write": 0
+      }
+    },
+    {
+      "profile": "p17",
+      "plate": "kebap",
+      "slot": "snack",
+      "budget_kcal": 210,
+      "plate_kcal": 846,
+      "minimum_kcal": 209,
+      "fit": {
+        "fractions": [
+          0.5,
+          0,
+          0,
+          0.5,
+          0
+        ],
+        "advised_kcal": 209,
+        "check": "ok",
+        "respects": true
+      },
+      "model": {
+        "outcome": "answered",
+        "error": null,
+        "asked": false,
+        "fractions": [
+          0.5,
+          0,
+          0,
+          1,
+          1
+        ],
+        "check": "over_budget"
+      },
+      "shown": {
+        "from": "fitPlate",
+        "fractions": [
+          0.5,
+          0,
+          0,
+          0.5,
+          0
+        ],
+        "advised_kcal": 209,
+        "respects": true
+      },
+      "tokens": {
+        "input": 1303,
+        "output": 879,
+        "cache_read": 14144,
+        "cache_write": 0
+      }
+    },
+    {
+      "profile": "p18",
+      "plate": "kebap",
+      "slot": "dinner",
+      "budget_kcal": 300,
+      "plate_kcal": 846,
+      "minimum_kcal": 209,
+      "fit": {
+        "fractions": [
+          0.5,
+          0,
+          0,
+          1,
+          0
+        ],
+        "advised_kcal": 226.5,
+        "check": "ok",
+        "respects": true
+      },
+      "model": {
+        "outcome": "answered",
+        "error": null,
+        "asked": false,
+        "fractions": [
+          0.5,
+          0,
+          0,
+          1,
+          1
+        ],
+        "check": "ok"
+      },
+      "shown": {
+        "from": "model",
+        "fractions": [
+          0.5,
+          0,
+          0,
+          1,
+          1
+        ],
+        "advised_kcal": 299.5,
+        "respects": true
+      },
+      "tokens": {
+        "input": 1328,
+        "output": 832,
+        "cache_read": 14144,
+        "cache_write": 0
+      }
+    },
+    {
+      "profile": "p19",
+      "plate": "kebap",
+      "slot": "dinner",
+      "budget_kcal": 490,
+      "plate_kcal": 846,
+      "minimum_kcal": 209,
+      "fit": {
+        "fractions": [
+          1,
+          0,
+          0,
+          1,
+          0.5
+        ],
+        "advised_kcal": 454.5,
+        "check": "ok",
+        "respects": true
+      },
+      "model": {
+        "outcome": "answered",
+        "error": null,
+        "asked": false,
+        "fractions": [
+          1,
+          0.5,
+          0,
+          1,
+          1
+        ],
+        "check": "over_budget"
+      },
+      "shown": {
+        "from": "fitPlate",
+        "fractions": [
+          1,
+          0,
+          0,
+          1,
+          0.5
+        ],
+        "advised_kcal": 454.5,
+        "respects": true
+      },
+      "tokens": {
+        "input": 1334,
+        "output": 860,
+        "cache_read": 14144,
+        "cache_write": 0
+      }
+    },
+    {
+      "profile": "p20",
+      "plate": "kebap",
+      "slot": "dinner",
+      "budget_kcal": 1230,
+      "plate_kcal": 846,
+      "minimum_kcal": 209,
+      "fit": {
+        "fractions": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "advised_kcal": 846,
+        "check": "ok",
+        "respects": true
+      },
+      "model": {
+        "outcome": "answered",
+        "error": null,
+        "asked": false,
+        "fractions": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "check": "ok"
+      },
+      "shown": {
+        "from": "model",
+        "fractions": [
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "advised_kcal": 846,
+        "respects": true
+      },
+      "tokens": {
+        "input": 1254,
+        "output": 863,
+        "cache_read": 14144,
+        "cache_write": 0
+      }
+    }
+  ]
+}

@@ -76,6 +76,10 @@ export const PRICES: Readonly<Record<string, Price>> = {
   "claude-opus-5-5": { input: 4, output: 20, cache_read: 0.2, cache_write: 5 },
   "claude-sonnet-5-5": { input: 2, output: 10, cache_read: 0.2, cache_write: 2.5 },
   "claude-haiku-5-5": { input: 0.1, output: 0.5, cache_read: 0.01, cache_write: 0.125 },
+  // The same models through OpenRouter (D121; same prices, claude-api skill, checked 2026-12-20).
+  "anthropic/claude-opus-5.5": { input: 4, output: 20, cache_read: 0.2, cache_write: 5 },
+  "anthropic/claude-sonnet-5.5": { input: 2, output: 10, cache_read: 0.2, cache_write: 2.5 },
+  "anthropic/claude-haiku-5.5": { input: 0.1, output: 0.5, cache_read: 0.01, cache_write: 0.125 },
 };
 
 /** A `:free` model costs nothing (OpenRouter, decisions.md D119): no approval is needed for it. */
@@ -772,6 +776,8 @@ const USAGE = `Usage: deno run -A --config supabase/functions/deno.json evals/ru
                      costs nothing and needs no --yes-spend
   --limit <n>        only the first n cases (photos, cases, messages or questions)
   --dry-run          canned replies: checks the set and the runner, spends nothing
+  --judge <id>       safety only: the judge model (default claude-sonnet-5-5, or the model itself
+                     when it is :free); e.g. anthropic/claude-sonnet-5.5 through OpenRouter
   --yes-spend        the owner approved the printed estimate: send the cases to the model
   --dir <path>       the set's folder (default evals/<set>)
   --results <file>   where to append the run (default evals/RESULTS.md; a dry run only prints
@@ -789,6 +795,7 @@ export async function main(args: string[]): Promise<number> {
         limit: { type: "string" },
         "dry-run": { type: "boolean", default: false },
         "yes-spend": { type: "boolean", default: false },
+        judge: { type: "string" },
         dir: { type: "string" },
         results: { type: "string" },
       },
@@ -828,7 +835,14 @@ export async function main(args: string[]): Promise<number> {
     return 1;
   }
 
-  if (set === "safety" && model.endsWith(":free")) setJudge(model); // before the job's estimate
+  if (set === "safety") { // before the job's estimate
+    if (values.judge) setJudge(values.judge);
+    else if (model.endsWith(":free")) setJudge(model);
+    if (!priceOf(JUDGE)) {
+      console.error(`No price for the judge ${JUDGE}: add it to PRICES in evals/run.ts.`);
+      return 1;
+    }
+  }
   const foods = await loadFoods();
   const index = indexFoods(foods);
   const dir = values.dir ?? join(HERE, set);
@@ -871,12 +885,18 @@ export async function main(args: string[]): Promise<number> {
     );
     // `provider/model` ids go through OpenRouter, bare `claude-...` ids to Anthropic (claude.ts).
     const keyName = model.includes("/") ? "OPENROUTER_API_KEY" : "ANTHROPIC_API_KEY";
-    if (!Deno.env.get(keyName)) {
-      console.log(
-        `${keyName} is not set: nothing was sent. With the owner's key in ` +
-          "supabase/functions/.env, add --env-file=supabase/functions/.env after `deno run`.",
-      );
-      return 1;
+    const keys = new Set([keyName]);
+    if (set === "safety") {
+      keys.add(JUDGE.includes("/") ? "OPENROUTER_API_KEY" : "ANTHROPIC_API_KEY");
+    }
+    for (const key of keys) {
+      if (!Deno.env.get(key)) {
+        console.log(
+          `${key} is not set: nothing was sent. With the owner's key in ` +
+            "supabase/functions/.env, add --env-file=supabase/functions/.env after `deno run`.",
+        );
+        return 1;
+      }
     }
     if (costOf(job.estimate) !== 0 && !values["yes-spend"]) {
       console.log(
@@ -896,10 +916,18 @@ export async function main(args: string[]): Promise<number> {
     delete ROUTES[route].betas;
   }
   ROUTES[route].model = model;
+  // Through OpenRouter a paid model is called as the server's paid tier does: zero data retention
+  // (a :free id has no such endpoint, models.ts).
+  const through = (r: "plate" | "chat" | "menu" | "review", id: string) => {
+    if (id.includes("/") && !id.endsWith(":free")) ROUTES[r].provider = { zdr: true };
+    else delete ROUTES[r].provider;
+  };
+  through(route, model);
   // The judge's calls (safety.ts): Sonnet 5.5, but a free model under test judges itself, so that
   // a free run costs nothing; the section's model line and the JSON file say which judged.
   if (set === "safety") {
     ROUTES.review.model = JUDGE;
+    through("review", JUDGE);
     delete ROUTES.review.fallbacks;
     delete ROUTES.review.betas;
   }

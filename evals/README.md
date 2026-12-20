@@ -59,7 +59,12 @@ owner's account and free providers may keep what they receive: the sets hold tes
 judge of `safety` is `claude-sonnet-5-5` for a paid model; when the model under test is free, it
 judges its own answers (nothing paid is called), which the section's model line and the JSON file
 show and which makes the judgement weaker than the real one. Without `--model` a dry run reports
-D3's model for the route. A free model is slow (thinking tokens; about a minute for a plate-sized
+D3's model for the route. Claude models through OpenRouter (D121): `anthropic/claude-haiku-5.5`,
+`anthropic/claude-sonnet-5.5` and `anthropic/claude-opus-5.5` are priced like the bare ids, need
+`OPENROUTER_API_KEY` and `--yes-spend`, and are called with zero data retention as the paid tier is.
+`--judge <id>` names the judge of `safety` (for example `anthropic/claude-sonnet-5.5`). The runner
+reads no `ai_models` row that differs from `--model`, so empty the table on the local stack while
+running paid slices. A free model is slow (thinking tokens; about a minute for a plate-sized
 answer), so runs use a small `--limit`.
 
 ### What a run costs

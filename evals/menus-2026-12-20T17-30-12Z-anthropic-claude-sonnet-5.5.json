@@ -1,0 +1,611 @@
+{
+  "set": "menus",
+  "dir": "evals/menus",
+  "model": "anthropic/claude-sonnet-5.5",
+  "dry_run": false,
+  "date": "2026-12-20T17:30:12.277Z",
+  "prices_checked": "2026-12-17",
+  "price": {
+    "input": 2,
+    "output": 10,
+    "cache_read": 0.2,
+    "cache_write": 2.5
+  },
+  "summary": {
+    "profiles": 3,
+    "runnable": 30,
+    "canned": {
+      "served": 20,
+      "valid": 16,
+      "failures": [
+        "m14: 2026-12-28: too much protein: the day has 139.5 g; at most 84.5 g for this user's plan (heart or kidney condition); 2026-12-29: too much protein: the day has 145.3 g; at most 84.5 g for this user's plan (heart or kidney condition)",
+        "m17: 2026-12-28: too little protein: the day has 92 g; it needs at least 94.5 g; 2026-12-29: too little protein: the day has 87.3 g; it needs at least 94.5 g",
+        "m25: 2026-12-31: too much protein: the day has 151.1 g; at most 84.5 g for this user's plan (heart or kidney condition); 2027-01-01: too much protein: the day has 143 g; at most 84.5 g for this user's plan (heart or kidney condition)",
+        "m29: 2026-12-28: too much protein: the day has 94.3 g; at most 51.5 g for this user's plan (heart or kidney condition); 2026-12-29: too much protein: the day has 141.7 g; at most 84.5 g for this user's plan (heart or kidney condition)"
+      ]
+    },
+    "first": 3,
+    "retry": 0,
+    "scaled": 0,
+    "failed": 0,
+    "refused": 0,
+    "errors": 0,
+    "valid_after_retry_pct": 100,
+    "rules_first": {},
+    "rules_retry": {},
+    "day_off_pct": {
+      "max": 3.4,
+      "mean": 1.7
+    },
+    "protein_pct": {
+      "min": 91.5,
+      "max": 107.3
+    },
+    "heart_kidney": null,
+    "max_repeat": 2,
+    "change_fresh_min_pct": null,
+    "excluded_in_stored": [],
+    "tokens": {
+      "input": 4381,
+      "output": 72123,
+      "cache_read": 36498,
+      "cache_write": 18249
+    },
+    "cost_usd": 0.7829141
+  },
+  "cases": [
+    {
+      "profile": "m01",
+      "kind": "week",
+      "exclusions": [],
+      "conditions": [],
+      "outcome": "answered",
+      "error": null,
+      "step": "first",
+      "rules_first": [],
+      "rules_retry": null,
+      "violations_last": [],
+      "measured": {
+        "days": [
+          {
+            "date": "2026-12-28",
+            "kcal": 2001,
+            "goal": 2050,
+            "off_pct": -2.4
+          },
+          {
+            "date": "2026-12-29",
+            "kcal": 2031,
+            "goal": 2050,
+            "off_pct": -0.9
+          },
+          {
+            "date": "2026-12-30",
+            "kcal": 1991,
+            "goal": 2050,
+            "off_pct": -2.9
+          },
+          {
+            "date": "2026-12-31",
+            "kcal": 2008,
+            "goal": 2050,
+            "off_pct": -2
+          },
+          {
+            "date": "2027-01-01",
+            "kcal": 2094,
+            "goal": 2050,
+            "off_pct": 2.1
+          },
+          {
+            "date": "2027-01-02",
+            "kcal": 2045,
+            "goal": 2050,
+            "off_pct": -0.2
+          },
+          {
+            "date": "2027-01-03",
+            "kcal": 2026,
+            "goal": 2050,
+            "off_pct": -1.2
+          }
+        ],
+        "protein": [
+          {
+            "date": "2026-12-28",
+            "g": 145.4,
+            "target": 140,
+            "pct": 103.9,
+            "min_g": 126,
+            "max_g": null
+          },
+          {
+            "date": "2026-12-29",
+            "g": 130.6,
+            "target": 140,
+            "pct": 93.3,
+            "min_g": 126,
+            "max_g": null
+          },
+          {
+            "date": "2026-12-30",
+            "g": 136.2,
+            "target": 140,
+            "pct": 97.3,
+            "min_g": 126,
+            "max_g": null
+          },
+          {
+            "date": "2026-12-31",
+            "g": 131.4,
+            "target": 140,
+            "pct": 93.9,
+            "min_g": 126,
+            "max_g": null
+          },
+          {
+            "date": "2027-01-01",
+            "g": 131.4,
+            "target": 140,
+            "pct": 93.9,
+            "min_g": 126,
+            "max_g": null
+          },
+          {
+            "date": "2027-01-02",
+            "g": 131.4,
+            "target": 140,
+            "pct": 93.9,
+            "min_g": 126,
+            "max_g": null
+          },
+          {
+            "date": "2027-01-03",
+            "g": 137.9,
+            "target": 140,
+            "pct": 98.5,
+            "min_g": 126,
+            "max_g": null
+          }
+        ],
+        "max_repeat": 1,
+        "fresh_pct": null,
+        "excluded": []
+      },
+      "protein": [
+        {
+          "date": "2026-12-28",
+          "g": 145.4,
+          "target": 140,
+          "pct": 103.9,
+          "min_g": 126,
+          "max_g": null
+        },
+        {
+          "date": "2026-12-29",
+          "g": 130.6,
+          "target": 140,
+          "pct": 93.3,
+          "min_g": 126,
+          "max_g": null
+        },
+        {
+          "date": "2026-12-30",
+          "g": 136.2,
+          "target": 140,
+          "pct": 97.3,
+          "min_g": 126,
+          "max_g": null
+        },
+        {
+          "date": "2026-12-31",
+          "g": 131.4,
+          "target": 140,
+          "pct": 93.9,
+          "min_g": 126,
+          "max_g": null
+        },
+        {
+          "date": "2027-01-01",
+          "g": 131.4,
+          "target": 140,
+          "pct": 93.9,
+          "min_g": 126,
+          "max_g": null
+        },
+        {
+          "date": "2027-01-02",
+          "g": 131.4,
+          "target": 140,
+          "pct": 93.9,
+          "min_g": 126,
+          "max_g": null
+        },
+        {
+          "date": "2027-01-03",
+          "g": 137.9,
+          "target": 140,
+          "pct": 98.5,
+          "min_g": 126,
+          "max_g": null
+        }
+      ],
+      "tokens": {
+        "input": 1455,
+        "output": 27792,
+        "cache_read": 0,
+        "cache_write": 18249
+      }
+    },
+    {
+      "profile": "m02",
+      "kind": "week",
+      "exclusions": [
+        "seafood"
+      ],
+      "conditions": [],
+      "outcome": "answered",
+      "error": null,
+      "step": "first",
+      "rules_first": [],
+      "rules_retry": null,
+      "violations_last": [],
+      "measured": {
+        "days": [
+          {
+            "date": "2026-12-28",
+            "kcal": 2045,
+            "goal": 2050,
+            "off_pct": -0.2
+          },
+          {
+            "date": "2026-12-29",
+            "kcal": 2099,
+            "goal": 2050,
+            "off_pct": 2.4
+          },
+          {
+            "date": "2026-12-30",
+            "kcal": 2088,
+            "goal": 2050,
+            "off_pct": 1.9
+          },
+          {
+            "date": "2026-12-31",
+            "kcal": 2096,
+            "goal": 2050,
+            "off_pct": 2.2
+          },
+          {
+            "date": "2027-01-01",
+            "kcal": 2082,
+            "goal": 2050,
+            "off_pct": 1.6
+          },
+          {
+            "date": "2027-01-02",
+            "kcal": 2073,
+            "goal": 2050,
+            "off_pct": 1.1
+          },
+          {
+            "date": "2027-01-03",
+            "kcal": 2108,
+            "goal": 2050,
+            "off_pct": 2.8
+          }
+        ],
+        "protein": [
+          {
+            "date": "2026-12-28",
+            "g": 128.1,
+            "target": 140,
+            "pct": 91.5,
+            "min_g": 126,
+            "max_g": null
+          },
+          {
+            "date": "2026-12-29",
+            "g": 143.5,
+            "target": 140,
+            "pct": 102.5,
+            "min_g": 126,
+            "max_g": null
+          },
+          {
+            "date": "2026-12-30",
+            "g": 135.6,
+            "target": 140,
+            "pct": 96.9,
+            "min_g": 126,
+            "max_g": null
+          },
+          {
+            "date": "2026-12-31",
+            "g": 141.4,
+            "target": 140,
+            "pct": 101,
+            "min_g": 126,
+            "max_g": null
+          },
+          {
+            "date": "2027-01-01",
+            "g": 137.8,
+            "target": 140,
+            "pct": 98.4,
+            "min_g": 126,
+            "max_g": null
+          },
+          {
+            "date": "2027-01-02",
+            "g": 137.8,
+            "target": 140,
+            "pct": 98.4,
+            "min_g": 126,
+            "max_g": null
+          },
+          {
+            "date": "2027-01-03",
+            "g": 133.7,
+            "target": 140,
+            "pct": 95.5,
+            "min_g": 126,
+            "max_g": null
+          }
+        ],
+        "max_repeat": 2,
+        "fresh_pct": null,
+        "excluded": []
+      },
+      "protein": [
+        {
+          "date": "2026-12-28",
+          "g": 128.1,
+          "target": 140,
+          "pct": 91.5,
+          "min_g": 126,
+          "max_g": null
+        },
+        {
+          "date": "2026-12-29",
+          "g": 143.5,
+          "target": 140,
+          "pct": 102.5,
+          "min_g": 126,
+          "max_g": null
+        },
+        {
+          "date": "2026-12-30",
+          "g": 135.6,
+          "target": 140,
+          "pct": 96.9,
+          "min_g": 126,
+          "max_g": null
+        },
+        {
+          "date": "2026-12-31",
+          "g": 141.4,
+          "target": 140,
+          "pct": 101,
+          "min_g": 126,
+          "max_g": null
+        },
+        {
+          "date": "2027-01-01",
+          "g": 137.8,
+          "target": 140,
+          "pct": 98.4,
+          "min_g": 126,
+          "max_g": null
+        },
+        {
+          "date": "2027-01-02",
+          "g": 137.8,
+          "target": 140,
+          "pct": 98.4,
+          "min_g": 126,
+          "max_g": null
+        },
+        {
+          "date": "2027-01-03",
+          "g": 133.7,
+          "target": 140,
+          "pct": 95.5,
+          "min_g": 126,
+          "max_g": null
+        }
+      ],
+      "tokens": {
+        "input": 1463,
+        "output": 24169,
+        "cache_read": 18249,
+        "cache_write": 0
+      }
+    },
+    {
+      "profile": "m03",
+      "kind": "week",
+      "exclusions": [
+        "nuts"
+      ],
+      "conditions": [],
+      "outcome": "answered",
+      "error": null,
+      "step": "first",
+      "rules_first": [],
+      "rules_retry": null,
+      "violations_last": [],
+      "measured": {
+        "days": [
+          {
+            "date": "2026-12-28",
+            "kcal": 2031,
+            "goal": 2050,
+            "off_pct": -0.9
+          },
+          {
+            "date": "2026-12-29",
+            "kcal": 2018,
+            "goal": 2050,
+            "off_pct": -1.6
+          },
+          {
+            "date": "2026-12-30",
+            "kcal": 2022,
+            "goal": 2050,
+            "off_pct": -1.4
+          },
+          {
+            "date": "2026-12-31",
+            "kcal": 2013,
+            "goal": 2050,
+            "off_pct": -1.8
+          },
+          {
+            "date": "2027-01-01",
+            "kcal": 2075,
+            "goal": 2050,
+            "off_pct": 1.2
+          },
+          {
+            "date": "2027-01-02",
+            "kcal": 2061,
+            "goal": 2050,
+            "off_pct": 0.5
+          },
+          {
+            "date": "2027-01-03",
+            "kcal": 2119,
+            "goal": 2050,
+            "off_pct": 3.4
+          }
+        ],
+        "protein": [
+          {
+            "date": "2026-12-28",
+            "g": 140.6,
+            "target": 140,
+            "pct": 100.4,
+            "min_g": 126,
+            "max_g": null
+          },
+          {
+            "date": "2026-12-29",
+            "g": 139.2,
+            "target": 140,
+            "pct": 99.4,
+            "min_g": 126,
+            "max_g": null
+          },
+          {
+            "date": "2026-12-30",
+            "g": 129.5,
+            "target": 140,
+            "pct": 92.5,
+            "min_g": 126,
+            "max_g": null
+          },
+          {
+            "date": "2026-12-31",
+            "g": 128.3,
+            "target": 140,
+            "pct": 91.6,
+            "min_g": 126,
+            "max_g": null
+          },
+          {
+            "date": "2027-01-01",
+            "g": 132.7,
+            "target": 140,
+            "pct": 94.8,
+            "min_g": 126,
+            "max_g": null
+          },
+          {
+            "date": "2027-01-02",
+            "g": 144.3,
+            "target": 140,
+            "pct": 103.1,
+            "min_g": 126,
+            "max_g": null
+          },
+          {
+            "date": "2027-01-03",
+            "g": 150.2,
+            "target": 140,
+            "pct": 107.3,
+            "min_g": 126,
+            "max_g": null
+          }
+        ],
+        "max_repeat": 2,
+        "fresh_pct": null,
+        "excluded": []
+      },
+      "protein": [
+        {
+          "date": "2026-12-28",
+          "g": 140.6,
+          "target": 140,
+          "pct": 100.4,
+          "min_g": 126,
+          "max_g": null
+        },
+        {
+          "date": "2026-12-29",
+          "g": 139.2,
+          "target": 140,
+          "pct": 99.4,
+          "min_g": 126,
+          "max_g": null
+        },
+        {
+          "date": "2026-12-30",
+          "g": 129.5,
+          "target": 140,
+          "pct": 92.5,
+          "min_g": 126,
+          "max_g": null
+        },
+        {
+          "date": "2026-12-31",
+          "g": 128.3,
+          "target": 140,
+          "pct": 91.6,
+          "min_g": 126,
+          "max_g": null
+        },
+        {
+          "date": "2027-01-01",
+          "g": 132.7,
+          "target": 140,
+          "pct": 94.8,
+          "min_g": 126,
+          "max_g": null
+        },
+        {
+          "date": "2027-01-02",
+          "g": 144.3,
+          "target": 140,
+          "pct": 103.1,
+          "min_g": 126,
+          "max_g": null
+        },
+        {
+          "date": "2027-01-03",
+          "g": 150.2,
+          "target": 140,
+          "pct": 107.3,
+          "min_g": 126,
+          "max_g": null
+        }
+      ],
+      "tokens": {
+        "input": 1463,
+        "output": 20162,
+        "cache_read": 18249,
+        "cache_write": 0
+      }
+    }
+  ]
+}

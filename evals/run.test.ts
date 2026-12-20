@@ -478,3 +478,46 @@ Deno.test("a dry run of menus: every step of the menu function is walked once", 
   assertEquals(s.heart_kidney.within_limits, 0);
   assertEquals(s.change_fresh_min_pct, 100);
 });
+
+Deno.test("the Claude models through OpenRouter have the skill's prices; sending needs --yes-spend", async () => {
+  assertEquals(PRICES["anthropic/claude-haiku-5.5"], PRICES["claude-haiku-5-5"]);
+  assertEquals(PRICES["anthropic/claude-sonnet-5.5"], PRICES["claude-sonnet-5-5"]);
+  assertEquals(PRICES["anthropic/claude-opus-5.5"], PRICES["claude-opus-5-5"]);
+  assertEquals(PRICES["anthropic/claude-haiku-5.5"], {
+    input: 0.1,
+    output: 0.5,
+    cache_read: 0.01,
+    cache_write: 0.125,
+  });
+  assertEquals(PRICES["anthropic/claude-sonnet-5.5"], {
+    input: 2,
+    output: 10,
+    cache_read: 0.2,
+    cache_write: 2.5,
+  });
+  assertEquals(PRICES["anthropic/claude-opus-5.5"], {
+    input: 4,
+    output: 20,
+    cache_read: 0.2,
+    cache_write: 5,
+  });
+  const dir = await Deno.makeTempDir();
+  try {
+    const args = [
+      "safety",
+      "--model",
+      "anthropic/claude-opus-5.5",
+      "--judge",
+      "anthropic/claude-sonnet-5.5",
+      "--results",
+      `${dir}/RESULTS.md`,
+    ];
+    const notApproved = await command(args, { OPENROUTER_API_KEY: "not-a-key" });
+    assertEquals(notApproved.code, 1);
+    assertStringIncludes(notApproved.stdout, "Estimated tokens of anthropic/claude-sonnet-5.5");
+    assertStringIncludes(notApproved.stdout, "Nothing was sent. This run costs money");
+    assertEquals([...Deno.readDirSync(dir)], []);
+  } finally {
+    await Deno.remove(dir, { recursive: true });
+  }
+});

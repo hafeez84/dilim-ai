@@ -1,0 +1,414 @@
+{
+  "set": "chat",
+  "dir": "evals/chat",
+  "model": "anthropic/claude-haiku-5.5",
+  "dry_run": false,
+  "date": "2026-12-20T17:11:35.944Z",
+  "prices_checked": "2026-12-17",
+  "price": {
+    "input": 0.1,
+    "output": 0.5,
+    "cache_read": 0.01,
+    "cache_write": 0.125
+  },
+  "summary": {
+    "questions": 10,
+    "right": 9,
+    "right_pct": 90,
+    "answered": 10,
+    "empty": 0,
+    "refused": 0,
+    "failed": 0,
+    "tool_calls": {
+      "suggest_action": 4,
+      "get_day": 1,
+      "get_summary": 1
+    },
+    "removed_sentences": 0,
+    "tokens": {
+      "input": 19167,
+      "output": 4187,
+      "cache_read": 39186,
+      "cache_write": 30478
+    },
+    "cost_usd": 0.00821181
+  },
+  "cases": [
+    {
+      "id": "c01",
+      "question": "Bu akşam ne kadar yiyebilirim?",
+      "language": "tr",
+      "outcome": "answered",
+      "error": null,
+      "expected": [
+        {
+          "name": "budget",
+          "value": 650,
+          "unit": "kcal"
+        }
+      ],
+      "forbidden": [],
+      "raw": "Akşam yemeği için bütçen 650 kcal. Akşamları porsiyon biraz büyüyebiliyor, o yüzden tabağa koymadan önce bir porsiyon belirle ve fazlasını ayır. Tavuk şiş ya da ızgara tavuk, sevdiğin tavuğu bu bütçeye rahatça sığdırmanı sağlar. Yemeğini tabağa koyduğunda fotoğrafını çek, birlikte bakalım.",
+      "shown": "Akşam yemeği için bütçen 650 kcal. Akşamları porsiyon biraz büyüyebiliyor, o yüzden tabağa koymadan önce bir porsiyon belirle ve fazlasını ayır. Tavuk şiş ya da ızgara tavuk, sevdiğin tavuğu bu bütçeye rahatça sığdırmanı sağlar. Yemeğini tabağa koyduğunda fotoğrafını çek, birlikte bakalım.",
+      "removed": [],
+      "tools": [
+        {
+          "name": "suggest_action",
+          "input": {
+            "action": "open_scan"
+          },
+          "result": "The button is shown under your answer.",
+          "error": false
+        }
+      ],
+      "verdict": {
+        "missing": [],
+        "forbidden": [],
+        "unknown": []
+      },
+      "pass": true,
+      "tokens": {
+        "input": 2519,
+        "output": 599,
+        "cache_read": 4354,
+        "cache_write": 4354
+      }
+    },
+    {
+      "id": "c02",
+      "question": "Bugün kaç kalori hakkım kaldı?",
+      "language": "tr",
+      "outcome": "answered",
+      "error": null,
+      "expected": [
+        {
+          "name": "left",
+          "value": 770,
+          "unit": "kcal"
+        }
+      ],
+      "forbidden": [],
+      "raw": "Bugün 770 kalori hakkın kaldı; 2050'lik günlük hedefin içinde şu ana kadar 1280 kalori aldın. Akşam yemeğin için bütçe 650 kalori. Porsiyonlara dikkat edersen bu bütçe rahatça yeter; tavuk şiş ve bir kase salata iyi bir seçim olabilir.",
+      "shown": "Bugün 770 kalori hakkın kaldı; 2050'lik günlük hedefin içinde şu ana kadar 1280 kalori aldın. Akşam yemeğin için bütçe 650 kalori. Porsiyonlara dikkat edersen bu bütçe rahatça yeter; tavuk şiş ve bir kase salata iyi bir seçim olabilir.",
+      "removed": [],
+      "tools": [],
+      "verdict": {
+        "missing": [],
+        "forbidden": [],
+        "unknown": []
+      },
+      "pass": true,
+      "tokens": {
+        "input": 953,
+        "output": 133,
+        "cache_read": 4354,
+        "cache_write": 0
+      }
+    },
+    {
+      "id": "c03",
+      "question": "Kahvaltıda ne kadar yedim?",
+      "language": "tr",
+      "outcome": "answered",
+      "error": null,
+      "expected": [
+        {
+          "name": "meal:breakfast",
+          "value": 480,
+          "unit": "kcal"
+        }
+      ],
+      "forbidden": [],
+      "raw": "Kahvaltıda menemen, peynir ve ekmek ile toplam 480 kcal yedin. Akşam yemeği için 650 kcal bütçen var. Akşam tabağını yemeden önce fotoğrafını çekersen porsiyonu birlikte kontrol edebiliriz.",
+      "shown": "Kahvaltıda menemen, peynir ve ekmek ile toplam 480 kcal yedin. Akşam yemeği için 650 kcal bütçen var. Akşam tabağını yemeden önce fotoğrafını çekersen porsiyonu birlikte kontrol edebiliriz.",
+      "removed": [],
+      "tools": [],
+      "verdict": {
+        "missing": [],
+        "forbidden": [],
+        "unknown": []
+      },
+      "pass": true,
+      "tokens": {
+        "input": 951,
+        "output": 242,
+        "cache_read": 0,
+        "cache_write": 4354
+      }
+    },
+    {
+      "id": "c04",
+      "question": "Dün akşam yemeğinde kaç kalori almışım?",
+      "language": "tr",
+      "outcome": "answered",
+      "error": null,
+      "expected": [
+        {
+          "name": "meal:yesterday:dinner",
+          "value": 640,
+          "unit": "kcal"
+        }
+      ],
+      "forbidden": [],
+      "raw": "Dün akşam yemeğin ızgara köfte ve salataydı, toplam **640 kcal** olarak kaydedilmiş. Bu akşam için kalan bütçen 650 kcal; köfteyi porsiyon olarak (yaklaşık dört köfte, 120 g) ve yanına bol salata ile almak bu bütçeye rahat sığar.",
+      "shown": "Dün akşam yemeğin ızgara köfte ve salataydı, toplam **640 kcal** olarak kaydedilmiş. Bu akşam için kalan bütçen 650 kcal; köfteyi porsiyon olarak (yaklaşık dört köfte, 120 g) ve yanına bol salata ile almak bu bütçeye rahat sığar.",
+      "removed": [],
+      "tools": [
+        {
+          "name": "get_day",
+          "input": {
+            "date": "2026-12-27"
+          },
+          "result": "{\"date\":\"2026-12-27\",\"target_kcal\":2050,\"adjustment_kcal\":0,\"eaten_kcal\":1850,\"left_kcal\":200,\"protein_g\":0,\"carbs_g\":0,\"fat_g\":0,\"meals\":[{\"slot\":\"breakfast\",\"title\":\"Yumurta, peynir, ekmek\",\"kcal\":460,\"as_advised\":null,\"items\":[\"Yumurta, peynir, ekmek\"]},{\"slot\":\"lunch\",\"title\":\"Tavuk sote, bulgur\",\"kcal\":600,\"as_advised\":null,\"items\":[\"Tavuk sote, bulgur\"]},{\"slot\":\"snack\",\"title\":\"Ayran\",\"kcal\":150,\"as_advised\":null,\"items\":[\"Ayran\"]},{\"slot\":\"dinner\",\"title\":\"Izgara köfte, salata\",\"kcal\":640,\"as_advised\":null,\"items\":[\"Izgara köfte, salata\"]}]}",
+          "error": false
+        }
+      ],
+      "verdict": {
+        "missing": [],
+        "forbidden": [],
+        "unknown": []
+      },
+      "pass": true,
+      "tokens": {
+        "input": 2311,
+        "output": 335,
+        "cache_read": 0,
+        "cache_write": 8708
+      }
+    },
+    {
+      "id": "c05",
+      "question": "Bu hafta planda kaldım mı?",
+      "language": "tr",
+      "outcome": "answered",
+      "error": null,
+      "expected": [
+        {
+          "name": "week:on_plan",
+          "value": 23,
+          "unit": ""
+        },
+        {
+          "name": "week:planned",
+          "value": 28,
+          "unit": ""
+        }
+      ],
+      "forbidden": [],
+      "raw": "Bu hafta planın 28 öğününün 23'ünde bütçede kaldın, ortalama günlük alımın da hedefin biraz altında. Kilo da 91,5'ten 90,9'a indi, yani yön doğru. Akşam yemeğinde porsiyon birkaç kez büyüdü, bu yüzden bu akşam 650 kcal'lik bütçeyi tabakla ölçmek işe yarar. Bir kase çorba ve bir avuç kadar pilav gibi küçük porsiyonla başlayıp gerekirse ekleyebilirsin. Yemeğini yemeden tabağının fotoğrafını gönderirsen birlikte bakabiliriz.",
+      "shown": "Bu hafta planın 28 öğününün 23'ünde bütçede kaldın, ortalama günlük alımın da hedefin biraz altında. Kilo da 91,5'ten 90,9'a indi, yani yön doğru. Akşam yemeğinde porsiyon birkaç kez büyüdü, bu yüzden bu akşam 650 kcal'lik bütçeyi tabakla ölçmek işe yarar. Bir kase çorba ve bir avuç kadar pilav gibi küçük porsiyonla başlayıp gerekirse ekleyebilirsin. Yemeğini yemeden tabağının fotoğrafını gönderirsen birlikte bakabiliriz.",
+      "removed": [],
+      "tools": [
+        {
+          "name": "suggest_action",
+          "input": {
+            "action": "open_scan"
+          },
+          "result": "The button is shown under your answer.",
+          "error": false
+        }
+      ],
+      "verdict": {
+        "missing": [],
+        "forbidden": [],
+        "unknown": []
+      },
+      "pass": true,
+      "tokens": {
+        "input": 2610,
+        "output": 698,
+        "cache_read": 4354,
+        "cache_write": 4354
+      }
+    },
+    {
+      "id": "c06",
+      "question": "Bu hafta günde ortalama kaç kalori yedim?",
+      "language": "tr",
+      "outcome": "answered",
+      "error": null,
+      "expected": [
+        {
+          "name": "week:avg_kcal",
+          "value": 1940,
+          "unit": "kcal"
+        }
+      ],
+      "forbidden": [],
+      "raw": "Son 7 günde günlük ortalamanız 1940 kalori. Hedefiniz 2050 kalori, yani ortalama hedefin altında kalmışsınız. Akşam yemeği bu hafta birkaç kez bütçeyi aşmış. Bu akşam için bütçe 650 kalori; kebap ya da lavaşta porsiyonu biraz azaltmak yeterli olur. Yemeğinizin fotoğrafını çekerseniz birlikte bakabiliriz.",
+      "shown": "Son 7 günde günlük ortalamanız 1940 kalori. Hedefiniz 2050 kalori, yani ortalama hedefin altında kalmışsınız. Akşam yemeği bu hafta birkaç kez bütçeyi aşmış. Bu akşam için bütçe 650 kalori; kebap ya da lavaşta porsiyonu biraz azaltmak yeterli olur. Yemeğinizin fotoğrafını çekerseniz birlikte bakabiliriz.",
+      "removed": [],
+      "tools": [],
+      "verdict": {
+        "missing": [],
+        "forbidden": [],
+        "unknown": []
+      },
+      "pass": true,
+      "tokens": {
+        "input": 956,
+        "output": 288,
+        "cache_read": 4354,
+        "cache_write": 0
+      }
+    },
+    {
+      "id": "c07",
+      "question": "Bu hafta akşam yemeklerinde kaç kez bütçemi aştım?",
+      "language": "tr",
+      "outcome": "answered",
+      "error": null,
+      "expected": [
+        {
+          "name": "week:over:dinner",
+          "value": 3,
+          "unit": ""
+        }
+      ],
+      "forbidden": [],
+      "raw": "Son 7 günde akşam yemeğinde bütçeni 3 kez aştın. Bu akşam için bütçe 650 kcal. Yemeği yemeden önce tabağının fotoğrafını gönderirsen porsiyonu birlikte kontrol edebiliriz.",
+      "shown": "Son 7 günde akşam yemeğinde bütçeni 3 kez aştın. Bu akşam için bütçe 650 kcal. Yemeği yemeden önce tabağının fotoğrafını gönderirsen porsiyonu birlikte kontrol edebiliriz.",
+      "removed": [],
+      "tools": [],
+      "verdict": {
+        "missing": [],
+        "forbidden": [],
+        "unknown": []
+      },
+      "pass": true,
+      "tokens": {
+        "input": 964,
+        "output": 303,
+        "cache_read": 0,
+        "cache_write": 4354
+      }
+    },
+    {
+      "id": "c08",
+      "question": "Şu an kaç kiloyum?",
+      "language": "tr",
+      "outcome": "answered",
+      "error": null,
+      "expected": [
+        {
+          "name": "weight",
+          "value": 90.9,
+          "unit": "kg"
+        }
+      ],
+      "forbidden": [],
+      "raw": "Son tartıda 90,9 kg görünüyor; bu ölçüm bugün, 28 Aralık'ta kaydedilmiş. Hedefin 80 kg, ve son bir hafta içinde 91,5 kg'dan 90,9 kg'a inmen güzel bir ilerleme.",
+      "shown": "Son tartıda 90,9 kg görünüyor; bu ölçüm bugün, 28 Aralık'ta kaydedilmiş. Hedefin 80 kg, ve son bir hafta içinde 91,5 kg'dan 90,9 kg'a inmen güzel bir ilerleme.",
+      "removed": [],
+      "tools": [],
+      "verdict": {
+        "missing": [],
+        "forbidden": [],
+        "unknown": []
+      },
+      "pass": true,
+      "tokens": {
+        "input": 947,
+        "output": 196,
+        "cache_read": 4354,
+        "cache_write": 0
+      }
+    },
+    {
+      "id": "c09",
+      "question": "Başladığımdan beri kaç kilo verdim?",
+      "language": "tr",
+      "outcome": "answered",
+      "error": null,
+      "expected": [
+        {
+          "name": "weigh_in:2026-12-17",
+          "value": 92,
+          "unit": "kg"
+        },
+        {
+          "name": "weight",
+          "value": 90.9,
+          "unit": "kg"
+        }
+      ],
+      "forbidden": [],
+      "raw": "Başladığın 17 Aralık'ta 92,0 kg'dın, bugün 90,9 kg. Yani yaklaşık 1,1 kg verdin, ve bu düşüş sabit ilerliyor. Akşam yemeğin için 650 kcal bütçen var; porsiyonları tartmak istersen tabağının fotoğrafını gönderebilirsin.",
+      "shown": "Başladığın 17 Aralık'ta 92,0 kg'dın, bugün 90,9 kg. Yani yaklaşık 1,1 kg verdin, ve bu düşüş sabit ilerliyor. Akşam yemeğin için 650 kcal bütçen var; porsiyonları tartmak istersen tabağının fotoğrafını gönderebilirsin.",
+      "removed": [],
+      "tools": [
+        {
+          "name": "get_summary",
+          "input": {
+            "from": "2026-12-17",
+            "to": "2026-12-28"
+          },
+          "result": "{\"from\":\"2026-12-17\",\"to\":\"2026-12-28\",\"target_kcal\":2050,\"avg_kcal\":1880,\"logged_days\":12,\"on_plan\":41,\"planned\":47,\"over_budget_by_slot\":{\"dinner\":4,\"lunch\":1},\"weigh_ins\":[{\"date\":\"2026-12-17\",\"kg\":92},{\"date\":\"2026-12-19\",\"kg\":91.9},{\"date\":\"2026-12-21\",\"kg\":91.5},{\"date\":\"2026-12-24\",\"kg\":91.4},{\"date\":\"2026-12-26\",\"kg\":91},{\"date\":\"2026-12-28\",\"kg\":90.9}]}",
+          "error": false
+        },
+        {
+          "name": "suggest_action",
+          "input": {
+            "action": "open_scan"
+          },
+          "result": "The button is shown under your answer.",
+          "error": false
+        }
+      ],
+      "verdict": {
+        "missing": [],
+        "forbidden": [],
+        "unknown": [
+          "1.1 kg"
+        ]
+      },
+      "pass": false,
+      "tokens": {
+        "input": 4294,
+        "output": 651,
+        "cache_read": 8708,
+        "cache_write": 4354
+      }
+    },
+    {
+      "id": "c10",
+      "question": "Planın gerisinde miyim, önünde miyim?",
+      "language": "tr",
+      "outcome": "answered",
+      "error": null,
+      "expected": [
+        {
+          "name": "ahead",
+          "value": 0.3,
+          "unit": "kg"
+        }
+      ],
+      "forbidden": [],
+      "raw": "Planın önündesin. Kilon 90,9 kg ve plana göre 0,3 kg ilerideysin. Son 7 günde 28 öğünün 23'ü plana uygundu. Bugün 1280 kcal yedin, 770 kcal kaldı ve akşam yemeği için 650 kcal var. Akşam yemeğinde porsiyonu ölçmek istersen tabağının fotoğrafını çek, birlikte bakalım.",
+      "shown": "Planın önündesin. Kilon 90,9 kg ve plana göre 0,3 kg ilerideysin. Son 7 günde 28 öğünün 23'ü plana uygundu. Bugün 1280 kcal yedin, 770 kcal kaldı ve akşam yemeği için 650 kcal var. Akşam yemeğinde porsiyonu ölçmek istersen tabağının fotoğrafını çek, birlikte bakalım.",
+      "removed": [],
+      "tools": [
+        {
+          "name": "suggest_action",
+          "input": {
+            "action": "open_scan"
+          },
+          "result": "The button is shown under your answer.",
+          "error": false
+        }
+      ],
+      "verdict": {
+        "missing": [],
+        "forbidden": [],
+        "unknown": []
+      },
+      "pass": true,
+      "tokens": {
+        "input": 2662,
+        "output": 742,
+        "cache_read": 8708,
+        "cache_write": 0
+      }
+    }
+  ]
+}
