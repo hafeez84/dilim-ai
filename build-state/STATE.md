@@ -176,17 +176,19 @@ are at the end of `decisions.md`. The three small things listed here before (a f
 | Simulator "iPhone 17e" | app installed by `cd mobile && npx expo run:ios --device "iPhone 17e" --no-bundler` | first screen builder; test user `deniz-a@example.com` |
 | Simulator "iPhone 17e B" | created and installed as `HARNESS.md` describes | second screen builder; test user `deniz-b@example.com` |
 
-### The hosted test backend (D112)
+### The hosted test backend (D114)
 
-Supabase project "Dilim AI" (ref `bcyzzpisutmagjsmoaur`, Frankfurt, free plan) in the owner's
-organisation; this folder is linked to it (`supabase/.temp`, ignored). Migrations 0001 to 0016, the
-foods, the 12 functions, two secrets and the vault values are in; its passwords and secrets are in
-the owner's keychain only. Deploy again after a change: `supabase db push --remote` (the database
-password from the keychain in `SUPABASE_DB_PASSWORD`), `supabase functions deploy --yes`. Never set
-`AI_STUB`, `DEV_PURCHASES` or `WEATHER_STUB` there. The app does not point at it yet: sign-in by code
-needs an e-mail sender first (D112). **Paused on 20 December 2026 (D113)** and `sahada` restored at the
-owner's word: the project for Dilim AI will be made in another Supabase account; link that one
-(`supabase link --project-ref <ref>`) before any push, and repeat D112's steps there.
+Supabase project "Dilim AI" (ref `mdrzxulntkwnhdshapbc`, Frankfurt, free plan) in the owner's
+second Supabase account; this folder is linked to it (`supabase/.temp`, ignored). Migrations 0001 to
+0016, the foods, the 12 functions, two secrets and the vault values are in. Its access token,
+database password and secrets are in the owner's keychain only: "Dilim AI Supabase token" (account
+`supabase`), and "Dilim AI Supabase database", "Dilim AI CRON_SECRET", "Dilim AI STORE_WEBHOOK_SECRET"
+(account `wfmdumhwehoqhwwizfpr`). Pass the token as `SUPABASE_ACCESS_TOKEN` (the CLI's own login is the
+first account) and the database password as `SUPABASE_DB_PASSWORD`; deploy again after a change with
+`supabase db push --remote` and `supabase functions deploy --yes`. Never set `AI_STUB`,
+`DEV_PURCHASES` or `WEATHER_STUB` there. The app does not point at it yet: sign-in by code needs an
+e-mail sender first (D112). The first hosted project (D112, `bcyzzpisutmagjsmoaur`, first account) is
+paused with its data, and `sahada` runs again (D113).
 
 ### The owner's own copy to try the app
 
