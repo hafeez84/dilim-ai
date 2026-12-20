@@ -25,6 +25,8 @@ The app is built by a small harness of agents, one phase of
 
 ## Rules of the harness
 
+- **No paid model call** (any id not ending in `:free`) until the owner says so, or in production (D123). Briefs that may call a model say "free models only".
+
 - The owner asked for decisions to be taken, not asked back. A decision that is the owner's by
   the constitution (legal texts, the dietitian's sign-off) or that spends money is taken
   provisionally, marked as such in `decisions.md`, and reported.
