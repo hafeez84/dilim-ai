@@ -599,8 +599,9 @@ a second account.
 - **FR-008**: The app MUST be usable only by people aged 18 or over.
 - **FR-009**: Answers MUST stay on the phone until the account is created, and an interrupted
   sign-up MUST resume where it stopped.
-- **FR-010**: Users MUST be able to create an account and sign in with Apple, Google or a
-  six-digit code sent by e-mail; a new code can be requested after 60 seconds.
+- **FR-010**: Users MUST be able to create an account and sign in with Apple (on the iPhone) or
+  Google (on both systems); there is no sign-in by e-mail or password (D115). Development builds
+  keep a six-digit e-mail code for testing; a release build never shows it.
 - **FR-011**: Account creation MUST require acceptance of the terms and privacy policy and a
   separate explicit consent to the processing of health data; marketing consent is optional.
   Each consent is recorded with its date and the version of the text.

@@ -100,8 +100,13 @@ the harness can do once the owner has provided what the gate names.
 - [ ] Story 7 walked in both stores' test environments (T127): trial, purchase, cancel, resume,
       expiry, restore, the unverified-subscription grace, a guarantee claim with a real refund
       request. The real path of `mobile/src/lib/purchases.ts` has never run.
-- [ ] Sign in with Apple and with Google work (they are switched off until the accounts exist,
-      D26, D28), and an e-mail code arrives in a real inbox.
+- [ ] Sign in with Apple (iPhone) and with Google (both systems) work on real phones; they are the
+      only sign-in (D115) and are switched off until the accounts exist (D26, D28). A release build
+      shows no e-mail button, and the hosted project has e-mail sign-in off.
+- [ ] Deleting an account revokes the user's Apple token (Apple's rule for apps with Sign in with
+      Apple; needs the Sign in with Apple key, D115).
+- [ ] The mail sender's domain is registered with Apple's private relay, so a user who hid the
+      address with Apple receives the export link (D115).
 - [ ] A real push arrives on a real phone for each kind the server sends; local reminders arrive
       with the app closed.
 - [ ] Voice logging recognises real speech in Turkish, English and German on a phone (D58).
