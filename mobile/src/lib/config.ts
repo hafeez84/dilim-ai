@@ -16,7 +16,14 @@ export const config = {
   guaranteeDays: 30,
   /** Sign-in providers; a button shows only when its provider is on (D26). The e-mail code is for
    * development builds only (D115). */
-  authProviders: { apple: false, google: false, email: __DEV__ },
+  authProviders: { apple: false, google: true, email: typeof __DEV__ !== 'undefined' && __DEV__ },
+  /** Google OAuth clients (decisions.md D116; IDs are not secret). The web one gives the ID token
+   * Supabase checks; the iOS one is the iPhone's; Android's client is matched by package and
+   * signing key and needs no ID here. */
+  google: {
+    webClientId: '703398994592-h8krv842gemsbqo9g24tffgqckck5j8u.apps.googleusercontent.com',
+    iosClientId: '703398994592-b9kt6n9jdpj33uiepii10l0gacv9v0m4.apps.googleusercontent.com',
+  },
   /** The e-mail code: a new one after 60 seconds (FR-010); its lifetime is `otp_expiry` in
    * supabase/config.toml, change both together. */
   emailCode: { length: 6, resendSeconds: 60, expirySeconds: 3600 },

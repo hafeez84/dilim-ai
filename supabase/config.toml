@@ -366,9 +366,12 @@ skip_nonce_check = false
 email_optional = false
 
 [auth.external.google]
-enabled = false
-client_id = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)"
+enabled = true
+# Web, iOS and Android OAuth clients, web first (D116; IDs are not secret).
+client_id = "703398994592-h8krv842gemsbqo9g24tffgqckck5j8u.apps.googleusercontent.com,703398994592-b9kt6n9jdpj33uiepii10l0gacv9v0m4.apps.googleusercontent.com,703398994592-ojuobef7quk5705pggvuhe1knvl813rf.apps.googleusercontent.com"
 secret = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)"
+# Native iOS sign-in: the iOS SDK adds its own nonce (Supabase guide "Login with Google").
+skip_nonce_check = true
 
 # Allow Solana wallet holders to sign in to your project via the Sign in with Solana (SIWS) standard.
 # You can configure "web3" rate limit in the [auth.rate_limit] section and set up [auth.captcha] if self-hosting.

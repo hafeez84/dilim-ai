@@ -1,6 +1,7 @@
 // Sign-in: Apple and Google where they are switched on; the six-digit e-mail code only in
 // development builds (decisions.md D26, D115). Every function answers with a code the screens turn into a message; none throws.
 import { isAuthApiError, isAuthRetryableFetchError } from '@supabase/supabase-js';
+import { GoogleSignin, isErrorWithCode, isSuccessResponse, statusCodes } from '@react-native-google-signin/google-signin';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { Platform } from 'react-native';
 
@@ -102,13 +103,37 @@ export async function signInWithApple(): Promise<AuthResult> {
 
 // ----------------------------------------------------------------------------------- Google
 
-// ponytail: Google's native module is added when its client IDs exist (D26); until then the flag
-// stays off and this answers like any failed sign-in.
-export const signInWithGoogle = async (): Promise<AuthResult> => fail('unknown');
+let googleConfigured = false;
+
+/**
+ * Google's sheet, then a Supabase session from its ID token (Supabase guide "Login with Google",
+ * React Native). The web client ID is what makes Google issue a token Supabase accepts; the iOS
+ * client ID is read by the iOS SDK; Android needs none (D116).
+ */
+export async function signInWithGoogle(): Promise<AuthResult> {
+  try {
+    if (!googleConfigured) {
+      GoogleSignin.configure({ webClientId: config.google.webClientId, iosClientId: config.google.iosClientId });
+      googleConfigured = true;
+    }
+    await GoogleSignin.hasPlayServices();
+    const response = await GoogleSignin.signIn();
+    if (!isSuccessResponse(response)) return fail('cancelled');
+    const token = response.data.idToken;
+    if (!token) return fail('unknown');
+    const { error } = await supabase.auth.signInWithIdToken({ provider: 'google', token });
+    if (error) return fail(codeOf(error));
+    return { ok: true, givenName: response.data.user.givenName ?? undefined };
+  } catch (e) {
+    return fail(isErrorWithCode(e) && e.code === statusCodes.SIGN_IN_CANCELLED ? 'cancelled' : 'unknown');
+  }
+}
 
 // --------------------------------------------------------------------------------- sign-out
 
 export async function signOut(): Promise<AuthResult> {
+  // So the next sign-in can choose another Google account; a failure here changes nothing.
+  if (config.authProviders.google) await GoogleSignin.signOut().catch(() => undefined);
   const { error } = await supabase.auth.signOut();
   return error ? fail(codeOf(error)) : ok;
 }

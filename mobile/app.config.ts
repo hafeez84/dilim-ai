@@ -63,6 +63,10 @@ export default (): ExpoConfig => withAppleSignInFlag({
     ['expo-secure-store', { faceIDPermission: false }],
     ['expo-splash-screen', { backgroundColor: canvas }],
     ...(config.authProviders.apple ? ['expo-apple-authentication'] : []),
+    // Google's iOS URL scheme is the iOS client ID reversed (D116).
+    ...(config.authProviders.google
+      ? [['@react-native-google-signin/google-signin', { iosUrlScheme: `com.googleusercontent.apps.${config.google.iosClientId.replace('.apps.googleusercontent.com', '')}` }] as [string, object]]
+      : []),
     // Stills only. The camera and microphone texts come from ios.infoPlist and locales/; the
     // microphone is for voice logging (D58), so `microphonePermission: false` would delete its text.
     ['expo-camera', { recordAudioAndroid: false }],
