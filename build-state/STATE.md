@@ -184,8 +184,9 @@ foods, the 12 functions, two secrets and the vault values are in; its passwords 
 the owner's keychain only. Deploy again after a change: `supabase db push --remote` (the database
 password from the keychain in `SUPABASE_DB_PASSWORD`), `supabase functions deploy --yes`. Never set
 `AI_STUB`, `DEV_PURCHASES` or `WEATHER_STUB` there. The app does not point at it yet: sign-in by code
-needs an e-mail sender first (D112). The owner's project `sahada` was paused to make room (restore
-it from the dashboard).
+needs an e-mail sender first (D112). **Paused on 20 December 2026 (D113)** and `sahada` restored at the
+owner's word: the project for Dilim AI will be made in another Supabase account; link that one
+(`supabase link --project-ref <ref>`) before any push, and repeat D112's steps there.
 
 ### The owner's own copy to try the app
 
