@@ -23,6 +23,8 @@ export default (): ExpoConfig => withAppleSignInFlag({
   name: config.productName,
   slug: config.slug,
   scheme: config.scheme,
+  owner: config.expo.owner,
+  extra: { eas: { projectId: config.expo.projectId } },
   version: '1.0.0',
   platforms: ['ios', 'android'],
   orientation: 'portrait',
@@ -51,6 +53,8 @@ export default (): ExpoConfig => withAppleSignInFlag({
   },
   android: {
     package: config.bundleId,
+    // Firebase's file stays out of the repository (D117): set only when the variable names it.
+    ...(process.env.GOOGLE_SERVICES_JSON ? { googleServicesFile: process.env.GOOGLE_SERVICES_JSON } : {}),
     adaptiveIcon: {
       backgroundColor: canvas,
       foregroundImage: './assets/android-icon-foreground.png',

@@ -24,6 +24,9 @@ export const config = {
     webClientId: '703398994592-h8krv842gemsbqo9g24tffgqckck5j8u.apps.googleusercontent.com',
     iosClientId: '703398994592-b9kt6n9jdpj33uiepii10l0gacv9v0m4.apps.googleusercontent.com',
   },
+  /** The owner's Expo account and project (decisions.md D117; not secret). The project id lets
+   * getExpoPushTokenAsync find the project. */
+  expo: { owner: 'h.qasemy', projectId: 'ce2a1838-f582-4341-bf8c-87e15db9159f' },
   /** The e-mail code: a new one after 60 seconds (FR-010); its lifetime is `otp_expiry` in
    * supabase/config.toml, change both together. */
   emailCode: { length: 6, resendSeconds: 60, expirySeconds: 3600 },

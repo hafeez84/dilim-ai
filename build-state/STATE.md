@@ -201,6 +201,9 @@ token, upload keystore, FCM V1 key). The browser used for them is a separate Fir
 `~/.dilim-ai/firefox-profile`, kept on the owner's word: start it with
 `/Applications/Firefox.app/Contents/MacOS/firefox --no-remote --profile ~/.dilim-ai/firefox-profile`
 (add `--remote-debugging-port 9222` to drive it; Google refuses a new sign-in while it is driven).
+The app knows the Expo project (f52); an Android build gets Firebase's file only with
+`GOOGLE_SERVICES_JSON=$HOME/.dilim-ai/google-services.json` (see `mobile/.env.example`), and with it a
+real push reached the emulator through Expo on 20 December 2026.
 
 ### The owner's own copy to try the app
 

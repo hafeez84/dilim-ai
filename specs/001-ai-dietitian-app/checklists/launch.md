@@ -112,6 +112,8 @@ the harness can do once the owner has provided what the gate names.
       address with Apple receives the export link (D115).
 - [ ] A real push arrives on a real phone for each kind the server sends; local reminders arrive
       with the app closed.
+- [ ] Android shows the app's own small notification icon (expo-notifications `icon`); f52's test push
+      showed a plain circle.
 - [ ] Voice logging recognises real speech in Turkish, English and German on a phone (D58).
 - [ ] The whole of `quickstart.md` has been run on an iPhone and on an Android phone (T166).
       **Android has never been built** (D13): expect work.
