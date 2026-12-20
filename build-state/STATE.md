@@ -204,6 +204,12 @@ token, upload keystore, FCM V1 key). The browser used for them is a separate Fir
 The app knows the Expo project (f52); an Android build gets Firebase's file only with
 `GOOGLE_SERVICES_JSON=$HOME/.dilim-ai/google-services.json` (see `mobile/.env.example`), and with it a
 real push reached the emulator through Expo on 20 December 2026.
+Model calls go through OpenRouter (D119): the hosted project has `OPENROUTER_API_KEY` and no
+`AI_TIER`, so it runs free models only. A route's model is changed in the Table Editor, table
+`ai_models` (D120; https://supabase.com/dashboard/project/mdrzxulntkwnhdshapbc/editor), on the next
+call; a non-`:free` id is ignored unless `AI_TIER=paid`. Free requests are capped at 50 a day.
+f53 results: text and chat work on `nvidia/nemotron-3.5-super-vl:free`; menu and review fail the
+server's checks; plate and label were not reached (the free image endpoints returned 503 or 429).
 
 ### The owner's own copy to try the app
 
