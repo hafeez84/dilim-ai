@@ -186,8 +186,8 @@ database password and secrets are in the owner's keychain only: "Dilim AI Supaba
 (account `wfmdumhwehoqhwwizfpr`). Pass the token as `SUPABASE_ACCESS_TOKEN` (the CLI's own login is the
 first account) and the database password as `SUPABASE_DB_PASSWORD`; deploy again after a change with
 `supabase db push --remote` and `supabase functions deploy --yes`. Never set `AI_STUB`,
-`DEV_PURCHASES` or `WEATHER_STUB` there. The app does not point at it yet: sign-in by code needs an
-e-mail sender first (D112). The first hosted project (D112, `bcyzzpisutmagjsmoaur`, first account) is
+`DEV_PURCHASES` or `WEATHER_STUB` there. E-mail sign-in is off there (D115) and Google is on (D116);
+the app does not point at it yet. The first hosted project (D112, `bcyzzpisutmagjsmoaur`, first account) is
 paused with its data, and `sahada` runs again (D113).
 
 ### The owner's own copy to try the app

@@ -103,6 +103,9 @@ the harness can do once the owner has provided what the gate names.
 - [ ] Sign in with Apple (iPhone) and with Google (both systems) work on real phones; they are the
       only sign-in (D115) and are switched off until the accounts exist (D26, D28). A release build
       shows no e-mail button, and the hosted project has e-mail sign-in off.
+- [ ] Google: an Android OAuth client for the Play signing key's SHA-1, the Apple team id on the iOS
+      client, and the Google Auth Platform app published out of Testing (branding verified if
+      Google asks) (D116).
 - [ ] Deleting an account revokes the user's Apple token (Apple's rule for apps with Sign in with
       Apple; needs the Sign in with Apple key, D115).
 - [ ] The mail sender's domain is registered with Apple's private relay, so a user who hid the
