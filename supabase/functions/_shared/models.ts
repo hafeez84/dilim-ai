@@ -125,3 +125,34 @@ export function chooseRoute(
       : { ...plain, model: id },
   };
 }
+
+/** The two model columns of an ai_models row (D120, D122); null means the tier's default. */
+export interface ModelRow {
+  model?: string | null;
+  model_unpaid?: string | null;
+}
+
+/**
+ * The route's configuration for one user (decisions.md D122). `paying` is `subscription_access`
+ * being active or grace. A paying user gets the row's `model`, anyone else its `model_unpaid`;
+ * both go through `chooseRoute`'s guard. In the paid tier a non-paying user's default is Claude
+ * Haiku 5.5 (the route's own effort, tokens and streaming, no fallback); in the free tier it is
+ * the free model, as for everyone.
+ */
+export function forUser(
+  route: Route,
+  base: RouteConfig,
+  row: ModelRow | null | undefined,
+  paying: boolean,
+  tier: "free" | "paid",
+  openrouter: boolean,
+  anthropicKey: boolean,
+): { config: RouteConfig; refused?: string } {
+  let start = base;
+  if (tier === "paid" && !paying) {
+    const { fallbacks: _f, betas: _b, provider: _p, model: _m, ...shape } = base;
+    const { model, provider } = routesFor(tier, openrouter).plate; // a Haiku route
+    start = { ...shape, model, ...(provider ? { provider } : {}) };
+  }
+  return chooseRoute(route, start, paying ? row?.model : row?.model_unpaid, tier, anthropicKey);
+}

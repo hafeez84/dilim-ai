@@ -336,9 +336,10 @@ No policy for users (not readable from the app). Index: `(user_id, route, local_
 |---|---|---|
 | route | text | primary key; plate, text, label, chat, menu or review |
 | model | text | not empty; an OpenRouter id (`provider/model`, `:free` in the free tier) or a bare `claude-...` id |
+| model_unpaid | text | null, or not empty; the model for users without access (D122); null is Claude Haiku 5.5 in the paid tier, the free model in the free tier |
 | updated_at | timestamptz | default now() |
 
-The model of each route (D120), seeded with `nvidia/nemotron-3.5-super-vl:free`. Row-level security
+The model of each route (D120; `model` is for users with access, D122), seeded with `nvidia/nemotron-3.5-super-vl:free`. Row-level security
 without a policy and no privilege for the app's roles: only the server (service role) reads it, on
 every model call. No row, or a failed read, means the code's default for the tier.
 

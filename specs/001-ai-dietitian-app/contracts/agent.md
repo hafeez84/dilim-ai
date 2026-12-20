@@ -277,6 +277,15 @@ when `models.ts` is written; where a model does not take a parameter, `models.ts
   warning naming the route and the id is logged. In the paid tier `provider/model` runs through
   OpenRouter with zero data retention and `claude-...` straight to Anthropic when its key is set.
   A model that fails a route's checks shows as `ai_unavailable`; change the row back.
+- **The model by the user's plan (D122)**: `ai_models` has two columns, `model` (users with access:
+  `subscription_access` is `active` or `grace`) and `model_unpaid` (everyone else: the free first
+  advice, an ended trial, never subscribed, a guarantee claim). `model_unpaid` null means the tier's
+  default: Claude Haiku 5.5 in the paid tier (the route's own effort, tokens and streaming, no
+  fallback), the free model in the free tier. Each call reads the route's row and the user's access
+  once (`routeConfig` in `claude.ts`, the choice is `forUser` in `models.ts`); no cache, and a
+  failed access read counts as no access. In the free tier both columns pass the same guard: only
+  `:free` ids, a Claude id is refused with a warning and the free default answers. Calls made with
+  an injected client (tests, stubs) use the code's defaults and read nothing.
 - What the free model accepted through the Messages endpoint (tried 20 December 2026):
   `output_config.effort` and `output_config.format`, strict tools, `tool_choice`, `cache_control`,
   thinking blocks with an empty signature sent back in a tool turn. It refused `provider.zdr` (no

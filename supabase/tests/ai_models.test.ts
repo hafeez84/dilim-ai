@@ -1,4 +1,4 @@
-// The table ai_models (migration 0017, decisions.md D120) is server only: neither anon nor a
+// The table ai_models (migrations 0017 and 0018, decisions.md D120) is server only: neither anon nor a
 // signed-in user reads or writes it; the service role finds the six routes.
 //
 //   deno test -A --config supabase/functions/deno.json supabase/tests/ai_models.test.ts
@@ -25,23 +25,31 @@ Deno.test("ai_models: only the service role reads or writes it", async () => {
       }),
     };
     for (const [who, db] of Object.entries(clients)) {
-      const read = await db.from("ai_models").select("model");
+      const read = await db.from("ai_models").select("model, model_unpaid");
       assert(read.error !== null || read.data?.length === 0, `${who} read the table`);
       const insert = await db.from("ai_models").insert({ route: "plate", model: "x:free" });
       assert(insert.error !== null, `${who} inserted`);
       const update = await db.from("ai_models").update({ model: "evil" }).eq("route", "plate")
         .select();
       assert(update.error !== null || update.data?.length === 0, `${who} updated`);
+      const unpaid = await db.from("ai_models").update({ model_unpaid: "evil" }).eq(
+        "route",
+        "plate",
+      )
+        .select();
+      assert(unpaid.error !== null || unpaid.data?.length === 0, `${who} updated model_unpaid`);
       const del = await db.from("ai_models").delete().eq("route", "plate").select();
       assert(del.error !== null || del.data?.length === 0, `${who} deleted`);
     }
-    const { data, error } = await admin.from("ai_models").select("route, model").order("route");
+    const { data, error } = await admin.from("ai_models").select("route, model, model_unpaid")
+      .order("route");
     assertEquals(error, null);
     assertEquals(
       data!.map((r) => r.route),
       ["chat", "label", "menu", "plate", "review", "text"],
     );
     assert(data!.every((r) => typeof r.model === "string" && r.model.length > 0));
+    assert(data!.every((r) => r.model_unpaid === null), "nothing seeded for non-paying users");
   } finally {
     await removeUser(email);
   }

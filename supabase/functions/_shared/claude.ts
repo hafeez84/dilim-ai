@@ -10,7 +10,7 @@ import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import type { z } from "zod";
 import { env } from "./config.ts";
 import { admin, HttpError } from "./guard.ts";
-import { chooseRoute, type Route, type RouteConfig, ROUTES, tierOf } from "./models.ts";
+import { forUser, type Route, type RouteConfig, ROUTES, tierOf } from "./models.ts";
 
 type Beta = typeof Anthropic.Beta.prototype;
 
@@ -36,20 +36,31 @@ function anthropic(model: string): Client {
 }
 
 let readFailureLogged = false;
-/** The route's configuration, chosen on every call: the model of its ai_models row when there is
- * one and models.ts allows it (D120), else the code's default. A failed read is the default. */
-async function routeConfig(route: Route): Promise<RouteConfig> {
-  const { data, error } = await admin().from("ai_models").select("model").eq("route", route)
-    .maybeSingle();
-  if (error && !readFailureLogged) {
-    readFailureLogged = true;
-    console.warn(`ai_models could not be read, using the defaults: ${error.message}`);
+/** The route's configuration for this user, chosen on every call: one read of the route's
+ * ai_models row and one of `subscription_access` (D120, D122). The row's `model` is for a user
+ * with access (active or grace), its `model_unpaid` for anyone else; models.ts guards both. A
+ * failed read is the default. */
+async function routeConfig(route: Route, userId: string): Promise<RouteConfig> {
+  const db = admin();
+  const [row, access] = await Promise.all([
+    db.from("ai_models").select("model, model_unpaid").eq("route", route).maybeSingle(),
+    db.rpc("subscription_access", { p_user_id: userId }),
+  ]);
+  for (const { error } of [row, access]) {
+    if (error && !readFailureLogged) {
+      readFailureLogged = true;
+      console.warn(`ai_models or subscription_access could not be read: ${error.message}`);
+    }
   }
-  const { config, refused } = chooseRoute(
+  // A failed access read is no access: the cheaper model, never the dearer by mistake.
+  const paying = access.data === "active" || access.data === "grace";
+  const { config, refused } = forUser(
     route,
     ROUTES[route],
-    data?.model,
+    row.data,
+    paying,
     tierOf(Deno.env.get("AI_TIER")),
+    Boolean(Deno.env.get("OPENROUTER_API_KEY")),
     Boolean(Deno.env.get("ANTHROPIC_API_KEY")),
   );
   if (refused) console.warn(`ai_models: ${refused}`);
@@ -151,7 +162,7 @@ export async function structured<S extends z.ZodType>(
   client?: Client,
 ): Promise<z.output<S>> {
   // A client passed in is a stub or a test's: the route's default, no table read (D120).
-  const config = client ? ROUTES[call.route] : await routeConfig(call.route);
+  const config = client ? ROUTES[call.route] : await routeConfig(call.route, call.userId);
   const api = client ?? anthropic(config.model);
   const format = betaZodOutputFormat(call.schema);
   // The SDK throws when a reply does not parse; null instead keeps the usage for the row.
@@ -208,7 +219,7 @@ export async function chat(
   const tools = call.tools.map((tool) => ({ ...tool.definition, strict: true }));
   let text = "";
   for (let round = 0;; round++) {
-    const config = client ? ROUTES.chat : await routeConfig("chat");
+    const config = client ? ROUTES.chat : await routeConfig("chat", call.userId);
     const api = client ?? anthropic(config.model);
     const params = {
       ...request(config, call.system, messages),
