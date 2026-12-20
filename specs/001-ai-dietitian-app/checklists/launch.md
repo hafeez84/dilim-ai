@@ -106,6 +106,8 @@ the harness can do once the owner has provided what the gate names.
 - [ ] Google: an Android OAuth client for the Play signing key's SHA-1, the Apple team id on the iOS
       client, and the Google Auth Platform app published out of Testing (branding verified if
       Google asks) (D116).
+- [ ] The production project has `AI_TIER=paid` (Claude with zero data retention); no real user's data
+      ever reaches a free model (D119).
 - [ ] Deleting an account revokes the user's Apple token (Apple's rule for apps with Sign in with
       Apple; needs the Sign in with Apple key, D115).
 - [ ] The mail sender's domain is registered with Apple's private relay, so a user who hid the
