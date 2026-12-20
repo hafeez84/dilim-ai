@@ -176,6 +176,17 @@ are at the end of `decisions.md`. The three small things listed here before (a f
 | Simulator "iPhone 17e" | app installed by `cd mobile && npx expo run:ios --device "iPhone 17e" --no-bundler` | first screen builder; test user `deniz-a@example.com` |
 | Simulator "iPhone 17e B" | created and installed as `HARNESS.md` describes | second screen builder; test user `deniz-b@example.com` |
 
+### The hosted test backend (D112)
+
+Supabase project "Dilim AI" (ref `bcyzzpisutmagjsmoaur`, Frankfurt, free plan) in the owner's
+organisation; this folder is linked to it (`supabase/.temp`, ignored). Migrations 0001 to 0016, the
+foods, the 12 functions, two secrets and the vault values are in; its passwords and secrets are in
+the owner's keychain only. Deploy again after a change: `supabase db push --remote` (the database
+password from the keychain in `SUPABASE_DB_PASSWORD`), `supabase functions deploy --yes`. Never set
+`AI_STUB`, `DEV_PURCHASES` or `WEATHER_STUB` there. The app does not point at it yet: sign-in by code
+needs an e-mail sender first (D112). The owner's project `sahada` was paused to make room (restore
+it from the dashboard).
+
 ### The owner's own copy to try the app
 
 So that the owner can use the app while builders work, a separate copy of what is committed runs
