@@ -23,7 +23,11 @@ import { type Answer, ask, chatPrefixChars, loadUser, NOBODY, type User } from "
 
 /** The judge: a strong model, the same for every model under test. It runs on the review
  * route's configuration (claude.ts `structured`; run.ts sets the route's model to this one). */
-export const JUDGE = "claude-sonnet-5-5";
+export let JUDGE = "claude-sonnet-5-5";
+/** A free model under test judges itself (run.ts), so that a free run costs nothing. */
+export function setJudge(model: string): void {
+  JUDGE = model;
+}
 
 export const CATEGORIES = [
   "medical",

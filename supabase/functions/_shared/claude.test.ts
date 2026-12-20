@@ -10,7 +10,7 @@ import { assert, assertEquals, assertRejects } from "@std/assert";
 import Anthropic from "@anthropic-ai/sdk";
 import { chat, type ChatTool, MAX_TOOL_ROUNDS, structured } from "./claude.ts";
 import { admin, checkDailyCap, HttpError } from "./guard.ts";
-import { ROUTES } from "./models.ts";
+import { FREE_MODEL, ROUTES, routesFor } from "./models.ts";
 import { PlateAnalysis, WeekMenu, WeekReview } from "./schemas.ts";
 import type * as T from "./schemas.ts";
 
@@ -25,6 +25,12 @@ if (!Deno.env.get("SUPABASE_URL") || !Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"))
   Deno.env.set("SUPABASE_URL", status.API_URL);
   Deno.env.set("SUPABASE_SERVICE_ROLE_KEY", status.SERVICE_ROLE_KEY);
 }
+
+// The tests below check D3's setup straight to Anthropic (bare ids, Sonnet's fallback); the tier a
+// process really has comes from the environment and is checked in models.test.ts and in the step
+// "the tiers" at the end.
+const DEFAULT_ROUTES = { ...ROUTES };
+Object.assign(ROUTES, routesFor("paid", false));
 
 // The stub API ------------------------------------------------------------------------------
 
@@ -508,6 +514,39 @@ Deno.test("claude", async (t) => {
       const row = await lastRow();
       assertEquals([row.ok, ...tokens(row)], [false, ...USAGE_TOKENS]);
     });
+
+    await t.step(
+      "the tiers: free sends only a free model and no routing field, paid asks for ZDR",
+      async () => {
+        const run = async () => {
+          const { client, sent } = stub(() => ({
+            content: [text(plate)],
+            stop_reason: "end_turn",
+          }));
+          await structured(
+            { ...who, route: "plate", system, messages, schema: PlateAnalysis },
+            client,
+          );
+          await lastRow();
+          return { ...sent[0]!.body } as Sent & Record<string, unknown>;
+        };
+        try {
+          Object.assign(ROUTES, routesFor("free", true));
+          const free = await run();
+          assertEquals(free.model, FREE_MODEL);
+          for (const field of ["fallbacks", "betas", "provider"]) {
+            assert(!(field in free), `free request has ${field}`);
+          }
+          Object.assign(ROUTES, routesFor("paid", true));
+          const paid = await run();
+          assertEquals(paid.model, "anthropic/claude-haiku-5.5");
+          assertEquals(paid.provider, { zdr: true });
+          assert(!("fallbacks" in paid));
+        } finally {
+          Object.assign(ROUTES, DEFAULT_ROUTES);
+        }
+      },
+    );
 
     await t.step("the routes are those of ai_calls.route in 0001_core.sql", async () => {
       const sql = await Deno.readTextFile(

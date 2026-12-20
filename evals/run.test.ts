@@ -202,7 +202,12 @@ async function command(args: string[], env: Record<string, string> = {}) {
   const out = await new Deno.Command(Deno.execPath(), {
     args: ["run", "-A", "--config", "supabase/functions/deno.json", "evals/run.ts", ...args],
     cwd: ROOT,
-    env: { ANTHROPIC_API_KEY: "", ANTHROPIC_BASE_URL: "http://127.0.0.1:9", ...env },
+    env: {
+      ANTHROPIC_API_KEY: "",
+      OPENROUTER_API_KEY: "",
+      ANTHROPIC_BASE_URL: "http://127.0.0.1:9",
+      ...env,
+    },
     stdout: "piped",
     stderr: "piped",
   }).output();
@@ -301,6 +306,14 @@ Deno.test("a paid run prints its estimate and stops without a key or without --y
   } finally {
     await Deno.remove(dir, { recursive: true });
   }
+});
+
+Deno.test("a :free model costs nothing and needs no approval, only the OpenRouter key", async () => {
+  const args = ["plates", "--model", "nvidia/nemotron-3.5-super-vl:free", "--dir"];
+  const noKey = await command([...args, "evals/plates/sample"]);
+  assertEquals(noKey.code, 1);
+  assertStringIncludes(noKey.stdout, "Estimated cost: $0.00");
+  assertStringIncludes(noKey.stdout, "OPENROUTER_API_KEY is not set: nothing was sent");
 });
 
 Deno.test("the set is checked before anything is sent", async () => {

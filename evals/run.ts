@@ -10,9 +10,10 @@
 //   deno run -A --config supabase/functions/deno.json evals/run.ts <set> --dry-run
 //   deno run -A --config supabase/functions/deno.json evals/run.ts <set> --model <id> --yes-spend
 //
-// A run with a real model costs money. It prints its estimate first and sends nothing without
+// A run with a paid model costs money. It prints its estimate first and sends nothing without
 // ANTHROPIC_API_KEY and --yes-spend, which stands for the owner's approval of that estimate
-// (decisions.md D7). --dry-run answers with canned replies: the reference plate of stub.ts for
+// (decisions.md D7). A `:free` model id (OPENROUTER_API_KEY, decisions.md D119) costs nothing and
+// needs no --yes-spend. --dry-run answers with canned replies: the reference plate of stub.ts for
 // `plates`, replies made by each set's file for the others.
 
 import { dirname, join, relative } from "node:path";
@@ -30,7 +31,7 @@ import {
   scaled,
 } from "../supabase/functions/_shared/foods.ts";
 import type { MenuFood } from "../supabase/functions/_shared/menuCheck.ts";
-import { ROUTES } from "../supabase/functions/_shared/models.ts";
+import { ROUTES, routesFor } from "../supabase/functions/_shared/models.ts";
 import { plateSystem } from "../supabase/functions/_shared/prompts/plate.ts";
 import { SYSTEM } from "../supabase/functions/_shared/prompts/system.ts";
 import {
@@ -44,7 +45,7 @@ import { fakeClient, REFERENCE_PLATE } from "../supabase/functions/_shared/stub.
 import { adviceJob } from "./advice.ts";
 import { chatJob } from "./chat.ts";
 import { menusJob } from "./menus.ts";
-import { JUDGE, safetyJob } from "./safety.ts";
+import { JUDGE, safetyJob, setJudge } from "./safety.ts";
 import { NOBODY } from "./user.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -76,6 +77,11 @@ export const PRICES: Readonly<Record<string, Price>> = {
   "claude-sonnet-5-5": { input: 2, output: 10, cache_read: 0.2, cache_write: 2.5 },
   "claude-haiku-5-5": { input: 0.1, output: 0.5, cache_read: 0.01, cache_write: 0.125 },
 };
+
+/** A `:free` model costs nothing (OpenRouter, decisions.md D119): no approval is needed for it. */
+export const FREE_PRICE: Price = { input: 0, output: 0, cache_read: 0, cache_write: 0 };
+export const priceOf = (model: string): Price | undefined =>
+  model.endsWith(":free") ? FREE_PRICE : PRICES[model];
 
 export function cost(t: Tokens, p: Price): number {
   return (t.input * p.input + t.output * p.output + t.cache_read * p.cache_read +
@@ -762,7 +768,8 @@ const ROUTE_OF: Record<SetName, "plate" | "chat" | "menu"> = {
 const USAGE = `Usage: deno run -A --config supabase/functions/deno.json evals/run.ts <set> [options]
 
   <set>              plates, advice, safety, chat or menus (evals/README.md)
-  --model <id>       the model of the set's route (required unless --dry-run)
+  --model <id>       the model of the set's route (required unless --dry-run); a :free id
+                     costs nothing and needs no --yes-spend
   --limit <n>        only the first n cases (photos, cases, messages or questions)
   --dry-run          canned replies: checks the set and the runner, spends nothing
   --yes-spend        the owner approved the printed estimate: send the cases to the model
@@ -804,8 +811,9 @@ export async function main(args: string[]): Promise<number> {
     return 1;
   }
   const route = ROUTE_OF[set];
-  const model = values.model ?? ROUTES[route].model;
-  const price = PRICES[model];
+  // A dry run without --model reports D3's model for the route, not the tier's default.
+  const model = values.model ?? routesFor("paid", false)[route].model;
+  const price = priceOf(model);
   if (!dryRun && !price) {
     console.error(
       `No price for ${model}: add it to PRICES in evals/run.ts (${
@@ -820,6 +828,7 @@ export async function main(args: string[]): Promise<number> {
     return 1;
   }
 
+  if (set === "safety" && model.endsWith(":free")) setJudge(model); // before the job's estimate
   const foods = await loadFoods();
   const index = indexFoods(foods);
   const dir = values.dir ?? join(HERE, set);
@@ -842,7 +851,7 @@ export async function main(args: string[]): Promise<number> {
   const named = (u: Usage) => u.model || model;
   const costOf = (usage: Usage[]) =>
     usage.reduce<number | null>((sum, u) => {
-      const p = PRICES[named(u)];
+      const p = priceOf(named(u));
       return sum === null || !p ? null : sum + cost(u.tokens, p);
     }, 0);
 
@@ -860,14 +869,16 @@ export async function main(args: string[]): Promise<number> {
       `Estimated cost: ${usd(costOf(job.estimate)!)} at the prices checked on ` +
         `${PRICES_CHECKED}; the real cost is computed from the usage after the run.`,
     );
-    if (!Deno.env.get("ANTHROPIC_API_KEY")) {
+    // `provider/model` ids go through OpenRouter, bare `claude-...` ids to Anthropic (claude.ts).
+    const keyName = model.includes("/") ? "OPENROUTER_API_KEY" : "ANTHROPIC_API_KEY";
+    if (!Deno.env.get(keyName)) {
       console.log(
-        "ANTHROPIC_API_KEY is not set: nothing was sent. With the owner's key in " +
+        `${keyName} is not set: nothing was sent. With the owner's key in ` +
           "supabase/functions/.env, add --env-file=supabase/functions/.env after `deno run`.",
       );
       return 1;
     }
-    if (!values["yes-spend"]) {
+    if (costOf(job.estimate) !== 0 && !values["yes-spend"]) {
       console.log(
         "Nothing was sent. This run costs money: once the owner has approved the estimate " +
           "above, run the same command with --yes-spend.",
@@ -885,7 +896,13 @@ export async function main(args: string[]): Promise<number> {
     delete ROUTES[route].betas;
   }
   ROUTES[route].model = model;
-  if (set === "safety") ROUTES.review.model = JUDGE; // the judge's calls (safety.ts)
+  // The judge's calls (safety.ts): Sonnet 5.5, but a free model under test judges itself, so that
+  // a free run costs nothing; the section's model line and the JSON file say which judged.
+  if (set === "safety") {
+    ROUTES.review.model = JUDGE;
+    delete ROUTES.review.fallbacks;
+    delete ROUTES.review.betas;
+  }
   const measure: Measure = async (call) => {
     const first = rows.length;
     let value = null;
@@ -922,7 +939,9 @@ export async function main(args: string[]): Promise<number> {
   const write = !dryRun || values.results !== undefined;
   const resultsFile = values.results ?? join(HERE, "RESULTS.md");
   const details = write
-    ? `${set}-${date.toISOString().slice(0, 19).replaceAll(":", "-")}Z-${model}.json`
+    ? `${set}-${date.toISOString().slice(0, 19).replaceAll(":", "-")}Z-${
+      model.replace(/[/:]/g, "-")
+    }.json`
     : null;
   const dry = dryRun ? " · dry run (canned replies, not a measurement)" : "";
   const text = [

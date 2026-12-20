@@ -1,4 +1,4 @@
-// Canned model replies (decisions.md D29, D37, D48): with AI_STUB=1 and no ANTHROPIC_API_KEY, the
+// Canned model replies (decisions.md D29, D37, D48): with AI_STUB=1 and no model key (ANTHROPIC_API_KEY or OPENROUTER_API_KEY), the
 // plate, text, label, chat, review and menu routes answer from the cases below (plate, text, label
 // and chat chosen by the request header x-stub-case), so the plate flow, the chat and the notes
 // can be walked on the simulator without a key and without spending money (D7). The barcode
@@ -356,7 +356,8 @@ const LABEL_CASES: Record<string, LabelReading> = {
 
 /** True when the stub answers instead of the real model. */
 function stubbing(): boolean {
-  return Deno.env.get("AI_STUB") === "1" && !Deno.env.get("ANTHROPIC_API_KEY");
+  return Deno.env.get("AI_STUB") === "1" && !Deno.env.get("ANTHROPIC_API_KEY") &&
+    !Deno.env.get("OPENROUTER_API_KEY");
 }
 
 /** The plate stub case of this request, or null when the real model answers. */

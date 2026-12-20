@@ -260,6 +260,28 @@ when `models.ts` is written; where a model does not take a parameter, `models.ts
 - Whether a cheaper model is good enough for a route is decided by the evaluation sets below and
   by the owner; see `research.md` for the cost per user of each option.
 
+### Tiers, OpenRouter and changing a model (D119, D120)
+
+- Model calls go through OpenRouter's Messages endpoint (`https://openrouter.ai/api`, the key as a
+  bearer token) when the model id is `provider/model`; a bare `claude-...` id goes to Anthropic
+  with `ANTHROPIC_API_KEY`. `AI_TIER` is `free` unless it is exactly `paid`.
+- **Free** (default): every route uses `nvidia/nemotron-3.5-super-vl:free`; the request has no
+  fallback list, no beta header and no `provider` field. Free providers may keep what they receive:
+  test data only. **Paid** (production only): D3's routes as `anthropic/claude-haiku-5.5` and
+  `anthropic/claude-sonnet-5.5` with `provider.zdr = true`; OpenRouter's endpoint rejects
+  `fallbacks: "default"`, so no server-side fallback goes through it.
+- **Changing a model without a deploy or an app build**: Supabase dashboard, Table Editor, table
+  `ai_models`, edit the `model` of a route. It takes effect on the next model call (the server reads
+  the row on every call; no cache). Effort, `max_tokens` and streaming stay in `models.ts`. Unless
+  `AI_TIER` is `paid`, an id that does not end in `:free` is ignored: the default answers and a
+  warning naming the route and the id is logged. In the paid tier `provider/model` runs through
+  OpenRouter with zero data retention and `claude-...` straight to Anthropic when its key is set.
+  A model that fails a route's checks shows as `ai_unavailable`; change the row back.
+- What the free model accepted through the Messages endpoint (tried 20 December 2026):
+  `output_config.effort` and `output_config.format`, strict tools, `tool_choice`, `cache_control`,
+  thinking blocks with an empty signature sent back in a tool turn. It refused `provider.zdr` (no
+  free endpoint retains nothing), so ZDR is a paid-tier field only.
+
 ## Memory
 
 | What | Where | Lifetime |

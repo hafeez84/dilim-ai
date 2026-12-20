@@ -10,7 +10,7 @@ import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import type { z } from "zod";
 import { env } from "./config.ts";
 import { admin, HttpError } from "./guard.ts";
-import { type Route, ROUTES } from "./models.ts";
+import { chooseRoute, type Route, type RouteConfig, ROUTES, tierOf } from "./models.ts";
 
 type Beta = typeof Anthropic.Beta.prototype;
 
@@ -19,9 +19,41 @@ export interface Client {
   beta: { messages: Pick<Beta["messages"], "parse" | "stream"> };
 }
 
-let realClient: Anthropic | undefined;
-function anthropic(): Client {
-  return realClient ??= new Anthropic({ apiKey: env("ANTHROPIC_API_KEY") });
+let openrouterClient: Anthropic | undefined;
+let anthropicClient: Anthropic | undefined;
+/** `provider/model` ids go through OpenRouter, which takes Anthropic's Messages format at its own
+ * base URL with the key as a bearer token (decisions.md D119); a bare `claude-...` id goes to
+ * Anthropic. */
+function anthropic(model: string): Client {
+  if (model.includes("/")) {
+    return openrouterClient ??= new Anthropic({
+      apiKey: null,
+      authToken: env("OPENROUTER_API_KEY"),
+      baseURL: "https://openrouter.ai/api",
+    });
+  }
+  return anthropicClient ??= new Anthropic({ apiKey: env("ANTHROPIC_API_KEY") });
+}
+
+let readFailureLogged = false;
+/** The route's configuration, chosen on every call: the model of its ai_models row when there is
+ * one and models.ts allows it (D120), else the code's default. A failed read is the default. */
+async function routeConfig(route: Route): Promise<RouteConfig> {
+  const { data, error } = await admin().from("ai_models").select("model").eq("route", route)
+    .maybeSingle();
+  if (error && !readFailureLogged) {
+    readFailureLogged = true;
+    console.warn(`ai_models could not be read, using the defaults: ${error.message}`);
+  }
+  const { config, refused } = chooseRoute(
+    route,
+    ROUTES[route],
+    data?.model,
+    tierOf(Deno.env.get("AI_TIER")),
+    Boolean(Deno.env.get("ANTHROPIC_API_KEY")),
+  );
+  if (refused) console.warn(`ai_models: ${refused}`);
+  return config;
 }
 
 /** System block 1 (the dietitian, shared by all routes) and block 2 (the route's task and food
@@ -38,13 +70,18 @@ export interface CallFor {
   localDate: string;
 }
 
-function request(route: Route, system: SystemBlocks, messages: Anthropic.Beta.BetaMessageParam[]) {
-  const { model, effort, max_tokens, fallbacks, betas } = ROUTES[route];
+function request(
+  config: RouteConfig,
+  system: SystemBlocks,
+  messages: Anthropic.Beta.BetaMessageParam[],
+) {
+  const { model, effort, max_tokens, fallbacks, betas, provider } = config;
   return {
     model,
     max_tokens,
     ...(fallbacks ? { fallbacks } : {}),
     ...(betas ? { betas: [...betas] } : {}),
+    ...(provider ? { provider } : {}),
     output_config: { effort },
     system: [
       { type: "text" as const, text: system.shared, cache_control: { type: "ephemeral" as const } },
@@ -60,6 +97,7 @@ function request(route: Route, system: SystemBlocks, messages: Anthropic.Beta.Be
  * cache writes, each in its own column. */
 async function send<M extends Anthropic.Beta.BetaMessage>(
   route: Route,
+  config: RouteConfig,
   who: CallFor,
   run: () => Promise<M>,
   valid: (message: M) => boolean = () => true,
@@ -82,7 +120,7 @@ async function send<M extends Anthropic.Beta.BetaMessage>(
   const { error } = await admin().from("ai_calls").insert({
     user_id: who.userId,
     route,
-    model: message?.model ?? ROUTES[route].model,
+    model: message?.model ?? config.model,
     input_tokens: usage?.input_tokens ?? 0,
     output_tokens: usage?.output_tokens ?? 0,
     cache_read_tokens: usage?.cache_read_input_tokens ?? 0,
@@ -110,8 +148,11 @@ export async function structured<S extends z.ZodType>(
     messages: Anthropic.Beta.BetaMessageParam[];
     schema: S;
   },
-  client: Client = anthropic(),
+  client?: Client,
 ): Promise<z.output<S>> {
+  // A client passed in is a stub or a test's: the route's default, no table read (D120).
+  const config = client ? ROUTES[call.route] : await routeConfig(call.route);
+  const api = client ?? anthropic(config.model);
   const format = betaZodOutputFormat(call.schema);
   // The SDK throws when a reply does not parse; null instead keeps the usage for the row.
   const lenient = {
@@ -124,15 +165,16 @@ export async function structured<S extends z.ZodType>(
       }
     },
   };
-  const base = request(call.route, call.system, call.messages);
+  const base = request(config, call.system, call.messages);
   const params = { ...base, output_config: { ...base.output_config, format: lenient } };
   const message = await send(
     call.route,
+    config,
     call,
     () =>
-      ROUTES[call.route].stream
-        ? client.beta.messages.stream(params).finalMessage()
-        : client.beta.messages.parse(params),
+      config.stream
+        ? api.beta.messages.stream(params).finalMessage()
+        : api.beta.messages.parse(params),
     (m) => m.parsed_output !== null,
   );
   return message.parsed_output as z.output<S>; // send has rejected a null
@@ -160,21 +202,23 @@ export async function chat(
     tools: ChatTool[];
     onText: (delta: string) => void;
   },
-  client: Client = anthropic(),
+  client?: Client,
 ): Promise<string> {
   const messages = [...call.messages];
   const tools = call.tools.map((tool) => ({ ...tool.definition, strict: true }));
   let text = "";
   for (let round = 0;; round++) {
+    const config = client ? ROUTES.chat : await routeConfig("chat");
+    const api = client ?? anthropic(config.model);
     const params = {
-      ...request("chat", call.system, messages),
+      ...request(config, call.system, messages),
       tools,
       tool_choice: { type: round < MAX_TOOL_ROUNDS ? "auto" as const : "none" as const },
     };
     // A round's text continues the previous round's: a space between them unless one is there.
     let join = text !== "" && !/\s$/.test(text);
-    const message = await send("chat", call, () => {
-      const stream = client.beta.messages.stream(params);
+    const message = await send("chat", config, call, () => {
+      const stream = api.beta.messages.stream(params);
       stream.on("text", (part) => {
         const delta = join && !/^\s/.test(part) ? ` ${part}` : part;
         join = false;

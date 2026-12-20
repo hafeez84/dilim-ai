@@ -8,6 +8,7 @@
 import { assert, assertEquals, assertObjectMatch } from "jsr:@std/assert@1.0.19";
 import { config } from "../../functions/_shared/config.ts";
 import { localDateOf } from "../../functions/_shared/guard.ts";
+import { ROUTES } from "../../functions/_shared/models.ts";
 import { plateSystem } from "../../functions/_shared/prompts/plate.ts";
 import { SYSTEM } from "../../functions/_shared/prompts/system.ts";
 import { foodList } from "../../functions/_shared/foods.ts";
@@ -161,7 +162,7 @@ Deno.test("meal-advice", async (t) => {
       async () => {
         assertEquals(referenceModel.sent.length, 1);
         const { model, system, messages } = referenceModel.sent[0]!;
-        assertEquals(model, "claude-haiku-5-5");
+        assertEquals(model, ROUTES.plate.model);
         const { data: foods } = await admin.from("foods").select("slug").is("owner_id", null)
           .not("slug", "is", null); // the food list; barcode products have no slug
         assertEquals(system.length, 2);

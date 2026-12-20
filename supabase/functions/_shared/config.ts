@@ -56,6 +56,8 @@ export type ProductId = keyof typeof config.products;
 /** The variables of supabase/functions/.env.example, and those the platform sets itself. */
 export type EnvName =
   | "ANTHROPIC_API_KEY"
+  | "OPENROUTER_API_KEY"
+  | "AI_TIER"
   | "EXPO_ACCESS_TOKEN"
   | "CRON_SECRET"
   | "STORE_WEBHOOK_SECRET"

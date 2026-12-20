@@ -49,6 +49,19 @@ their own files (`advice.ts`, `safety.ts`, `chat.ts`, and `menus.ts` for the men
 that are right for most cases and wrong once in each way a check can catch, so a dry run shows every
 check fail at least once. Its numbers say that the runner works, not how good a model is.
 
+### Free models (D119)
+
+A model id that ends in `:free` (OpenRouter, for example `nvidia/nemotron-3.5-super-vl:free`) costs
+nothing: the runner's estimate is $0.00 and `--yes-spend` is not needed. It needs
+`OPENROUTER_API_KEY` instead of `ANTHROPIC_API_KEY` (any `provider/model` id goes through
+OpenRouter, a bare `claude-...` id to Anthropic). OpenRouter allows 1,000 free requests a day on the
+owner's account and free providers may keep what they receive: the sets hold test data only. The
+judge of `safety` is `claude-sonnet-5-5` for a paid model; when the model under test is free, it
+judges its own answers (nothing paid is called), which the section's model line and the JSON file
+show and which makes the judgement weaker than the real one. Without `--model` a dry run reports
+D3's model for the route. A free model is slow (thinking tokens; about a minute for a plate-sized
+answer), so runs use a small `--limit`.
+
 ### What a run costs
 
 By the runner's estimate, at the prices of 2026-12-17 in `evals/run.ts`; the real cost is computed

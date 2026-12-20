@@ -330,6 +330,18 @@ Policy: insert and select own rows.
 
 No policy for users (not readable from the app). Index: `(user_id, route, local_date)`.
 
+### ai_models
+
+| Field | Type | Rules |
+|---|---|---|
+| route | text | primary key; plate, text, label, chat, menu or review |
+| model | text | not empty; an OpenRouter id (`provider/model`, `:free` in the free tier) or a bare `claude-...` id |
+| updated_at | timestamptz | default now() |
+
+The model of each route (D120), seeded with `nvidia/nemotron-3.5-super-vl:free`. Row-level security
+without a policy and no privilege for the app's roles: only the server (service role) reads it, on
+every model call. No row, or a failed read, means the code's default for the tier.
+
 ## Community tables (User Story 12)
 
 | Table | Fields | Policy |
