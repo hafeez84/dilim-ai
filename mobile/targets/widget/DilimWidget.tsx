@@ -1,0 +1,80 @@
+// Board 66 (story 13, FR-140): the home-screen widget on iOS (WidgetKit through expo-widgets).
+// The small widget is board 66's left tile (the calories left), the medium one its whole row (the
+// left tile and the next meal with "Tabağı çek"). Every text and number comes in the props, written
+// by src/lib/widget.ts from Today (widgetData.ts); nothing is computed or translated here.
+// The function below runs in the widget's own runtime: no hooks, no imports, no top-level names
+// (expo-widgets' rules), so board 66's colours are repeated inside it. Android: DilimWidget.android.tsx.
+import { HStack, Link, Spacer, Text, VStack } from '@expo/ui/swift-ui';
+import { background, containerBackground, font, foregroundStyle, frame, padding, shapes, widgetURL } from '@expo/ui/swift-ui/modifiers';
+import { createWidget, type WidgetEnvironment } from 'expo-widgets';
+
+import { config } from '../../src/lib/config';
+import { widgetProps, type WidgetProps } from '../../src/lib/widgetData';
+
+const DilimWidget = (p: WidgetProps, env: WidgetEnvironment) => {
+  'widget';
+  // tokens.ts: canvas, card, line, accent, onAccent, textMuted, text.
+  const canvas = '#0F1110';
+  const card = '#181D1B';
+  const line = '#2A302D';
+  const accent = '#A3E635';
+  const onAccent = '#0F1110';
+  const muted = '#9CA3A0';
+  const ink = '#F4F5F4';
+  const fill = frame({ maxWidth: Infinity, maxHeight: Infinity });
+  // Board 66's card: radius 28 with a 1-point line, drawn as the line's shape behind the card's.
+  const tile = (content: React.JSX.Element, inner: ReturnType<typeof frame>[]) => (
+    <VStack modifiers={[padding({ all: 1 }), background(line, shapes.roundedRectangle({ cornerRadius: 28 }))]}>
+      <VStack modifiers={[...inner, background(card, shapes.roundedRectangle({ cornerRadius: 27 }))]}>{content}</VStack>
+    </VStack>
+  );
+  const left = (
+    <VStack spacing={4}>
+      <Text modifiers={[font({ size: 40, weight: 'bold' }), foregroundStyle(accent)]}>{p.left}</Text>
+      <Text modifiers={[font({ size: 12, weight: 'medium' }), foregroundStyle(muted)]}>{p.leftLabel}</Text>
+    </VStack>
+  );
+
+  // Signed out or without a plan: the name, and a tap opens the app.
+  if (p.left === '') {
+    return (
+      <VStack modifiers={[fill, containerBackground(card, 'widget'), widgetURL(p.todayUrl)]}>
+        <Text modifiers={[font({ size: 17, weight: 'bold' }), foregroundStyle(accent)]}>{p.name}</Text>
+      </VStack>
+    );
+  }
+  // The small widget is the left tile itself; the system gives it its shape.
+  if (env.widgetFamily !== 'systemMedium') {
+    return <VStack modifiers={[fill, containerBackground(card, 'widget'), widgetURL(p.todayUrl)]}>{left}</VStack>;
+  }
+  const next = (
+    <VStack alignment="leading">
+      {p.meal !== '' ? <Text modifiers={[font({ size: 13, weight: 'semibold' }), foregroundStyle(ink)]}>{p.meal}</Text> : <Spacer />}
+      <Spacer />
+      {p.budget !== '' ? <Text modifiers={[font({ size: 12 }), foregroundStyle(muted)]}>{p.budget}</Text> : <Spacer />}
+      <Spacer />
+      <Link destination={p.cameraUrl}>
+        <Text
+          modifiers={[
+            font({ size: 13, weight: 'semibold' }),
+            foregroundStyle(onAccent),
+            frame({ maxWidth: Infinity }),
+            frame({ height: 40 }),
+            background(accent, shapes.roundedRectangle({ cornerRadius: 12 })),
+          ]}
+        >
+          {p.snap}
+        </Text>
+      </Link>
+    </VStack>
+  );
+  return (
+    <HStack spacing={12} modifiers={[fill, containerBackground(canvas, 'widget'), widgetURL(p.todayUrl)]}>
+      {tile(left, [frame({ width: 148 }), frame({ maxHeight: Infinity })])}
+      {tile(next, [padding({ all: 16 }), fill])}
+    </HStack>
+  );
+};
+
+/** Before the app has written anything (a fresh install): the empty widget. */
+export default createWidget('DilimWidget', DilimWidget, widgetProps(null, () => '', String, { name: config.productName, scheme: config.scheme }));

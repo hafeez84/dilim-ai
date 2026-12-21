@@ -3,6 +3,7 @@ import type { ExpoConfig } from 'expo/config';
 import { type ConfigPlugin, withEntitlementsPlist } from 'expo/config-plugins';
 
 import tr from './locales/tr.json';
+import trProfile from './src/i18n/tr/profile.json';
 import { config } from './src/lib/config';
 import { colors } from './src/theme/tokens';
 
@@ -90,6 +91,19 @@ export default (): ExpoConfig => withAppleSignInFlag({
       isIosReducedAccuracyByDefault: true,
       isIosBackgroundLocationEnabled: false,
       isAndroidBackgroundLocationEnabled: false,
+    }],
+    // The home-screen widget of board 66 (story 13, FR-140): targets/widget/, fed by src/lib/widget.ts
+    // through the App Group (iOS) and the app's own storage (Android). The gallery text is Turkish.
+    ['expo-widgets', {
+      groupIdentifier: `group.${config.bundleId}`,
+      enableAndroid: true,
+      widgets: [{
+        name: 'DilimWidget',
+        displayName: config.productName,
+        description: trProfile.widget.title,
+        ios: { supportedFamilies: ['systemSmall', 'systemMedium'], initialLayout: 'targets/widget/DilimWidget.tsx' },
+        android: { minWidth: 250, minHeight: 110, targetCellWidth: 4, targetCellHeight: 2, initialLayout: 'targets/widget/DilimWidget.android.tsx' },
+      }],
     }],
   ],
   experiments: { typedRoutes: true },

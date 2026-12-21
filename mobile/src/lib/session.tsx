@@ -6,6 +6,7 @@ import { appLanguage } from './format';
 import { changeLanguage } from './i18n';
 import { sessionIsGone } from './sessionGone';
 import { supabase } from './supabase';
+import { clearWidget } from './widget';
 
 type SessionState = {
   /** True until the stored session is read and, for a signed-in user, whether the plan is saved. */
@@ -49,6 +50,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     const { data } = supabase.auth.onAuthStateChange((_event, next) => {
       setSession(next);
       if (next) return;
+      clearWidget(); // the home-screen widget shows no one's numbers once signed out
       void changeLanguage(appLanguage(null, getLocales()[0]?.languageCode)); // signed out: the phone's language
       setBooted(true); // nothing else to wait for
     });

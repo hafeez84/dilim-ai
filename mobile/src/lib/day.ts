@@ -10,6 +10,7 @@ import { fastTimes, rememberRamadan } from './ramadan';
 import { chooseRamadanSlot, chooseSlot, mealBudget, minutesOf, openRamadanSlots, PARAMS, ramadanMealTimes, streak, type IsoDate, type MealSlot, type MealTimes, type RamadanTimes } from './rules';
 import { useSession } from './session';
 import { supabase } from './supabase';
+import { pushWidget } from './widget';
 
 type Grams = { protein: number; carbs: number; fat: number };
 
@@ -231,6 +232,8 @@ export function useTodayState(now?: string): TodayState {
         if (!current) return;
         setToday(fresh);
         setFailedLoad(false);
+        // The home-screen widget follows every fresh day (story 13, board 66).
+        pushWidget(fresh, devNow(devClock) ?? wallClock(new Date(), timeZone ?? 'Europe/Istanbul'));
         void AsyncStorage.setItem(storageKey(userId), JSON.stringify(fresh)).catch(() => undefined);
       })
       .catch(() => {

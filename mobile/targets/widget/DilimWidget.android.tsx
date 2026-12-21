@@ -1,0 +1,75 @@
+// Board 66 (story 13, FR-140): the home-screen widget on Android (an app widget drawn with Glance
+// through expo-widgets). One 4×2 widget: board 66's row, the calories left and the next meal with
+// "Tabağı çek". Android tells the widget nothing of its size, so there is no small variant as on
+// iOS (DilimWidget.tsx). Every text and number comes in the props (src/lib/widget.ts); the function
+// runs in the widget's own runtime: no hooks, no imports, no top-level names.
+import { Box, Column, Row, Spacer, Text } from '@expo/ui/jetpack-compose';
+import { background, cornerRadius, fillMaxHeight, fillMaxSize, fillMaxWidth, height, openURL, paddingAll, width } from '@expo/ui/jetpack-compose/modifiers';
+import { createWidget } from 'expo-widgets';
+
+import { config } from '../../src/lib/config';
+import { widgetProps, type WidgetProps } from '../../src/lib/widgetData';
+
+const DilimWidget = (p: WidgetProps) => {
+  'widget';
+  // tokens.ts: canvas/onAccent, card, line, accent, textMuted, text.
+  const card = '#181D1B';
+  const line = '#2A302D';
+  const accent = '#A3E635';
+  const onAccent = '#0F1110';
+  const muted = '#9CA3A0';
+  const ink = '#F4F5F4';
+
+  // Signed out or without a plan: the name, and a tap opens the app.
+  if (p.left === '') {
+    return (
+      <Box contentAlignment="center" modifiers={[fillMaxSize(), background(card), cornerRadius(28), openURL(p.todayUrl)]}>
+        <Text color={accent} style={{ fontSize: 17, fontWeight: '700' }}>
+          {p.name}
+        </Text>
+      </Box>
+    );
+  }
+  // Board 66's cards: radius 28 and a 1 dp line, drawn as the line's box around the card's.
+  return (
+    <Row modifiers={[fillMaxSize()]}>
+      <Box modifiers={[width(150), fillMaxHeight(), background(line), cornerRadius(28), paddingAll(1), openURL(p.todayUrl)]}>
+        <Column horizontalAlignment="center" verticalArrangement="center" modifiers={[fillMaxSize(), background(card), cornerRadius(27)]}>
+          <Text color={accent} style={{ fontSize: 40, fontWeight: '700' }}>
+            {p.left}
+          </Text>
+          <Spacer modifiers={[height(4)]} />
+          <Text color={muted} style={{ fontSize: 12, fontWeight: '500' }}>
+            {p.leftLabel}
+          </Text>
+        </Column>
+      </Box>
+      <Spacer modifiers={[width(12)]} />
+      <Box modifiers={[fillMaxWidth(), fillMaxHeight(), background(line), cornerRadius(28), paddingAll(1), openURL(p.todayUrl)]}>
+        {/* Glance has no space-between: the texts at the top, the shortcut in a full-size box
+            aligned to the bottom over them. */}
+        <Box modifiers={[fillMaxSize(), background(card), cornerRadius(27), paddingAll(15)]}>
+          <Column>
+            <Text color={ink} style={{ fontSize: 13, fontWeight: '600' }} maxLines={1}>
+              {p.meal}
+            </Text>
+            <Spacer modifiers={[height(8)]} />
+            <Text color={muted} style={{ fontSize: 12 }} maxLines={1}>
+              {p.budget}
+            </Text>
+          </Column>
+          <Box contentAlignment="bottomCenter" modifiers={[fillMaxSize()]}>
+            <Box contentAlignment="center" modifiers={[fillMaxWidth(), height(40), background(accent), cornerRadius(12), openURL(p.cameraUrl)]}>
+              <Text color={onAccent} style={{ fontSize: 13, fontWeight: '600' }}>
+                {p.snap}
+              </Text>
+            </Box>
+          </Box>
+        </Box>
+      </Box>
+    </Row>
+  );
+};
+
+/** Before the app has written anything (a fresh install): the empty widget. */
+export default createWidget('DilimWidget', DilimWidget, widgetProps(null, () => '', String, { name: config.productName, scheme: config.scheme }));
