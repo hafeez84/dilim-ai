@@ -147,6 +147,17 @@ has an accessibility label of its own is found by that label, not by its text).
 
 ## Next
 
+**Where to continue (end of 20 December 2026, D112 to D123):** read decisions D112 to D123 first.
+Standing rules: no paid model call until the owner says so or production (D123); never delete
+`~/.dilim-ai/firefox-profile` (the owner's signed-in accounts); stop only processes you started
+(the demo runs its own functions server). Open items, in order:
+1. After OpenRouter's daily reset: the free model on plate photo and label (f53 got 503/429), then
+   the full free evaluation sets once the account holds $10 (cap 1,000 a day instead of 50).
+2. Menus and reviews fail on the free model: try another `:free` id in `ai_models` (D120).
+3. The owner: one real Google sign-in on the demo, the RevenueCat confirmation mail, Anthropic or
+   OpenRouter credit, real plate photos for `evals/plates`.
+4. Apple Developer and Play Console accounts (Apple sign-in, iOS push, store products).
+
 Nothing can be built further without the owner. In the order that unblocks the most:
 1. **An Anthropic API key and the approval of the evaluation cost** (T161, T163): nothing that
    calls the model has ever run against a real model. First the evaluation sets, then the models
