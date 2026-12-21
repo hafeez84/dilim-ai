@@ -2,16 +2,18 @@
 //
 //   deno test -A _shared/models.test.ts
 
-import { assert, assertEquals } from "@std/assert";
+import { assert, assertEquals, assertThrows } from "@std/assert";
 import { chooseRoute, forUser, FREE_MODEL, type Route, routesFor, tierOf } from "./models.ts";
 
 const ROUTE_NAMES: Route[] = ["plate", "text", "label", "chat", "menu", "review"];
 
-Deno.test("the tier is free unless AI_TIER is exactly paid", () => {
-  for (const value of [undefined, "", "free", "Paid", "paid ", "1", "production"]) {
-    assertEquals(tierOf(value), "free", String(value));
-  }
+Deno.test("the tier is free when AI_TIER is unset, empty or free, paid when paid, else an error", () => {
+  for (const value of [undefined, "", "free"]) assertEquals(tierOf(value), "free", String(value));
   assertEquals(tierOf("paid"), "paid");
+  // a typo must not send real users' health data to free providers
+  for (const value of ["Paid", "paid ", " paid", "FREE", "1", "prod", "production"]) {
+    assertThrows(() => tierOf(value), Error, "AI_TIER", JSON.stringify(value));
+  }
 });
 
 Deno.test("free: only the free model, nothing that lets OpenRouter pick a paid one", () => {

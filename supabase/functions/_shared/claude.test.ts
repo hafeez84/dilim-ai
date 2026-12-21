@@ -8,7 +8,7 @@
 
 import { assert, assertEquals, assertRejects } from "@std/assert";
 import Anthropic from "@anthropic-ai/sdk";
-import { chat, type ChatTool, MAX_TOOL_ROUNDS, structured } from "./claude.ts";
+import { chat, type ChatTool, MAX_TOOL_ROUNDS, routeConfig, structured } from "./claude.ts";
 import { admin, checkDailyCap, HttpError } from "./guard.ts";
 import { FREE_MODEL, ROUTES, routesFor } from "./models.ts";
 import { PlateAnalysis, WeekMenu, WeekReview } from "./schemas.ts";
@@ -558,5 +558,117 @@ Deno.test("claude", async (t) => {
     });
   } finally {
     await db.auth.admin.deleteUser(userId);
+  }
+});
+
+// routeConfig (D120, D122) through a stand-in database client: no table is read or written -----
+
+type Read = { data: unknown; error: { message: string } | null };
+
+function standIn(row: Read, access: Read) {
+  const asked: { table?: string; route?: string; rpc?: string; user?: string } = {};
+  const db = {
+    from: (table: string) => ({
+      select: () => ({
+        eq: (_column: string, route: string) => ({
+          maybeSingle: () => {
+            Object.assign(asked, { table, route });
+            return Promise.resolve(row);
+          },
+        }),
+      }),
+    }),
+    rpc: (name: string, args: { p_user_id: string }) => {
+      Object.assign(asked, { rpc: name, user: args.p_user_id });
+      return Promise.resolve(access);
+    },
+  } as unknown as Parameters<typeof routeConfig>[2];
+  return { db, asked };
+}
+
+const ok = (data: unknown): Read => ({ data, error: null });
+const failed: Read = { data: null, error: { message: "boom" } };
+const ROW = ok({ model: "claude-opus-5-5", model_unpaid: "claude-sonnet-5-5" });
+
+async function withEnv<T>(env: Record<string, string | undefined>, run: () => Promise<T>) {
+  const before = Object.keys(env).map((k) => [k, Deno.env.get(k)] as const);
+  for (const [k, v] of Object.entries(env)) {
+    v === undefined ? Deno.env.delete(k) : Deno.env.set(k, v);
+  }
+  try {
+    return await run();
+  } finally {
+    for (const [k, v] of before) v === undefined ? Deno.env.delete(k) : Deno.env.set(k, v);
+  }
+}
+
+const PAID = { AI_TIER: "paid", ANTHROPIC_API_KEY: "k", OPENROUTER_API_KEY: undefined };
+
+Deno.test("routeConfig reads the route's row and the user's access, and picks the model by access", async () => {
+  await withEnv(PAID, async () => {
+    for (const [state, model] of [["active", "claude-opus-5-5"], ["grace", "claude-opus-5-5"]]) {
+      const { db, asked } = standIn(ROW, ok(state));
+      assertEquals((await routeConfig("menu", "user-1", db)).model, model, state);
+      assertEquals(asked, {
+        table: "ai_models",
+        route: "menu",
+        rpc: "subscription_access",
+        user: "user-1",
+      });
+    }
+    for (const state of ["claimed", "none", null, "unknown"]) {
+      const { db } = standIn(ROW, ok(state));
+      assertEquals((await routeConfig("menu", "u", db)).model, "claude-sonnet-5-5", String(state));
+    }
+  });
+});
+
+Deno.test("routeConfig: a failed or missing read is the default, never the dearer model by mistake", async () => {
+  const quiet = console.warn;
+  console.warn = () => {};
+  try {
+    await withEnv(PAID, async () => {
+      // access unreadable: not paying, so the row's model_unpaid (not its dearer model), and
+      // without a row the non-paying default of the paid tier (Haiku)
+      assertEquals(
+        (await routeConfig("menu", "u", standIn(ROW, failed).db)).model,
+        "claude-sonnet-5-5",
+      );
+      const noAccess = await routeConfig("menu", "u", standIn(ok(null), failed).db);
+      assertEquals(noAccess.model, "claude-haiku-5-5");
+      assertEquals(noAccess.fallbacks, undefined);
+      // row unreadable or missing: a paying user gets the route's default, anyone else Haiku
+      for (const row of [failed, ok(null)]) {
+        assertEquals(
+          (await routeConfig("menu", "u", standIn(row, ok("active")).db)).model,
+          ROUTES.menu.model,
+        );
+        assertEquals(
+          (await routeConfig("menu", "u", standIn(row, ok("none")).db)).model,
+          "claude-haiku-5-5",
+        );
+      }
+    });
+  } finally {
+    console.warn = quiet;
+  }
+});
+
+Deno.test("routeConfig in the free tier: free models for everyone; a wrong AI_TIER throws", async () => {
+  const base = { ANTHROPIC_API_KEY: undefined, OPENROUTER_API_KEY: "k" };
+  await withEnv({ ...base, AI_TIER: undefined }, async () => {
+    for (const state of ["active", "none"]) {
+      const row = ok({ model: "anthropic/claude-opus-5.5", model_unpaid: "other:free" });
+      const { model } = await routeConfig("plate", "u", standIn(row, ok(state)).db);
+      // a paid id in the table is refused; the unpaid free id is accepted
+      assertEquals(model, state === "active" ? ROUTES.plate.model : "other:free", state);
+    }
+  });
+  for (const AI_TIER of ["Paid", "prod", "paid "]) {
+    await withEnv({ ...base, AI_TIER }, async () => {
+      const { db, asked } = standIn(ROW, ok("active"));
+      await assertRejects(() => routeConfig("plate", "u", db), Error, "AI_TIER");
+      assertEquals(asked, {}); // before any read
+    });
   }
 });

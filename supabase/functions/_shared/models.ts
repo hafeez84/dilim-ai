@@ -12,7 +12,8 @@
 //   server-side fallback: a declined request stays declined, so it is left out there.
 //
 // Two tiers and two ways to reach the model (decisions.md D119):
-// - `AI_TIER` is `free` whenever it is not exactly `paid`. Free: every route uses FREE_MODEL, a
+// - `AI_TIER` is `free` when unset, empty or `free`, `paid` when `paid`; any other value is an
+//   error at the first model call (tierOf). Free: every route uses FREE_MODEL, a
 //   `:free` id, and the request carries no fallback list, no beta and no `provider` field, so
 //   OpenRouter cannot route it to a paid model.
 // - `paid` (the production project only): D3's routes, with OpenRouter's zero-data-retention
@@ -77,10 +78,21 @@ export function routesFor(
   } as Record<Route, RouteConfig>;
 }
 
-/** The tier of this process: `free` unless AI_TIER is exactly `paid`. */
-export const tierOf = (value: string | undefined): "free" | "paid" =>
-  value === "paid" ? "paid" : "free";
-export const TIER = tierOf(Deno.env.get("AI_TIER"));
+/**
+ * The tier of a value of AI_TIER: unset, empty or `free` is free, `paid` is paid, anything else
+ * (`Paid`, `prod`, a trailing space) throws: a typo on the production project must not send real
+ * users' health data to free providers (decisions.md D125).
+ */
+export const tierOf = (value: string | undefined): "free" | "paid" => {
+  if (!value || value === "free") return "free";
+  if (value === "paid") return "paid";
+  throw new Error(
+    `AI_TIER is ${JSON.stringify(value)}: set it to "free" or "paid", or leave it unset`,
+  );
+};
+// ROUTES is built when this file loads, which must not fail: a wrong value gives the free routes
+// here and the error at the first model call (claude.ts routeConfig) and in the runner.
+export const TIER = Deno.env.get("AI_TIER") === "paid" ? "paid" : "free";
 
 /** True when model calls go through OpenRouter. */
 export const OPENROUTER = Boolean(Deno.env.get("OPENROUTER_API_KEY"));

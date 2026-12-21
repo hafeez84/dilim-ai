@@ -264,7 +264,9 @@ when `models.ts` is written; where a model does not take a parameter, `models.ts
 
 - Model calls go through OpenRouter's Messages endpoint (`https://openrouter.ai/api`, the key as a
   bearer token) when the model id is `provider/model`; a bare `claude-...` id goes to Anthropic
-  with `ANTHROPIC_API_KEY`. `AI_TIER` is `free` unless it is exactly `paid`.
+  with `ANTHROPIC_API_KEY`. `AI_TIER` unset, empty or `free` is the free tier, `paid` the
+  paid tier; any other value (`Paid`, `prod`, a trailing space) is an error at the first model call
+  and in `evals/run.ts` (D125), never a silent fall to the free providers.
 - **Free** (default): every route uses `nvidia/nemotron-3.5-super-vl:free`; the request has no
   fallback list, no beta header and no `provider` field. Free providers may keep what they receive:
   test data only. **Paid** (production only): D3's routes as `anthropic/claude-haiku-5.5` and

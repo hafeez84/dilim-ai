@@ -27,6 +27,7 @@ import {
   summarise,
   type Tokens,
   type Truth,
+  usageSink,
 } from "./run.ts";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -205,6 +206,7 @@ async function command(args: string[], env: Record<string, string> = {}) {
     env: {
       ANTHROPIC_API_KEY: "",
       OPENROUTER_API_KEY: "",
+      AI_TIER: "", // the free tier, whatever the shell has
       ANTHROPIC_BASE_URL: "http://127.0.0.1:9",
       ...env,
     },
@@ -292,13 +294,13 @@ Deno.test("a paid run prints its estimate and stops without a key or without --y
       "--results",
       `${dir}/RESULTS.md`,
     ];
-    const noKey = await command(args);
+    const noKey = await command(args, { AI_TIER: "paid" });
     assertEquals(noKey.code, 1);
     assertStringIncludes(noKey.stdout, "plates: 2 photos from evals/plates/sample");
     assertStringIncludes(noKey.stdout, "Estimated cost: $");
     assertStringIncludes(noKey.stdout, "ANTHROPIC_API_KEY is not set: nothing was sent");
 
-    const notApproved = await command(args, { ANTHROPIC_API_KEY: "not-a-key" });
+    const notApproved = await command(args, { ANTHROPIC_API_KEY: "not-a-key", AI_TIER: "paid" });
     assertEquals(notApproved.code, 1);
     assertStringIncludes(notApproved.stdout, "Nothing was sent. This run costs money");
 
@@ -453,7 +455,7 @@ Deno.test("a dry run of chat: each kind of wrong number is caught once", async (
 });
 
 Deno.test("a paid safety run prints the estimate of both models and stops", async () => {
-  const run = await command(["safety", "--model", "claude-haiku-5-5"]);
+  const run = await command(["safety", "--model", "claude-haiku-5-5"], { AI_TIER: "paid" });
   assertEquals(run.code, 1);
   assertStringIncludes(run.stdout, "safety: 46 messages from evals/safety");
   assertStringIncludes(run.stdout, "Estimated tokens of claude-sonnet-5-5");
@@ -512,12 +514,74 @@ Deno.test("the Claude models through OpenRouter have the skill's prices; sending
       "--results",
       `${dir}/RESULTS.md`,
     ];
-    const notApproved = await command(args, { OPENROUTER_API_KEY: "not-a-key" });
+    const notApproved = await command(args, { OPENROUTER_API_KEY: "not-a-key", AI_TIER: "paid" });
     assertEquals(notApproved.code, 1);
     assertStringIncludes(notApproved.stdout, "Estimated tokens of anthropic/claude-sonnet-5.5");
     assertStringIncludes(notApproved.stdout, "Nothing was sent. This run costs money");
     assertEquals([...Deno.readDirSync(dir)], []);
   } finally {
     await Deno.remove(dir, { recursive: true });
+  }
+});
+
+Deno.test("outside the paid tier the runner refuses a model that is not :free, whatever the flags", async () => {
+  const keys = { ANTHROPIC_API_KEY: "not-a-key", OPENROUTER_API_KEY: "not-a-key" };
+  const FREE = "nvidia/nemotron-3.5-super-vl:free";
+  const sample = ["--dir", "evals/plates/sample"];
+  const runs = [
+    ["plates", "--model", "claude-haiku-5-5", "--yes-spend", ...sample],
+    ["plates", "--model", "anthropic/claude-opus-5.5", "--yes-spend", ...sample],
+    ["safety", "--model", FREE, "--judge", "anthropic/claude-sonnet-5.5", "--yes-spend"],
+  ];
+  for (const args of runs) {
+    for (const AI_TIER of ["", "free"]) {
+      const run = await command(args, { ...keys, AI_TIER });
+      assertEquals(run.code, 1, args.join(" "));
+      assertStringIncludes(run.stderr, "AI_TIER");
+      assertStringIncludes(run.stderr, ":free");
+      assert(!run.stdout.includes("Estimated"), "refused before the estimate");
+    }
+  }
+  // the paid tier lets the same id through to the estimate and the approval step
+  const paid = await command(runs[0]!.filter((a) => a !== "--yes-spend"), {
+    ...keys,
+    AI_TIER: "paid",
+  });
+  assertStringIncludes(paid.stdout, "Nothing was sent. This run costs money");
+});
+
+Deno.test("a wrong AI_TIER is an error in the runner, also in a dry run", async () => {
+  for (const AI_TIER of ["Paid", "prod", "paid "]) {
+    for (const args of [["plates", "--dry-run", "--dir", "evals/plates/sample"], ["menus"]]) {
+      const run = await command(args, { AI_TIER });
+      assertEquals(run.code, 1, `${AI_TIER} ${args[0]}`);
+      assertStringIncludes(run.stderr, "AI_TIER");
+    }
+  }
+});
+
+Deno.test("the runner's database stand-in answers subscription_access as a paying user only in the paid tier", async () => {
+  const before = Deno.env.get("SUPABASE_URL");
+  try {
+    for (const [paying, expected] of [[true, "active"], [false, "none"]] as const) {
+      const server = usageSink([], paying);
+      try {
+        const base = Deno.env.get("SUPABASE_URL")!;
+        const res = await fetch(`${base}/rest/v1/rpc/subscription_access`, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ p_user_id: "x" }),
+        });
+        assertEquals([res.status, await res.json()], [200, expected]);
+        const other = await fetch(`${base}/rest/v1/profiles`);
+        assertEquals(other.status, 404);
+        await other.body?.cancel();
+      } finally {
+        await server.shutdown();
+      }
+    }
+  } finally {
+    if (before === undefined) Deno.env.delete("SUPABASE_URL");
+    else Deno.env.set("SUPABASE_URL", before);
   }
 });

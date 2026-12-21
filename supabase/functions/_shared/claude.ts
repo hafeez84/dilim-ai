@@ -40,8 +40,12 @@ let readFailureLogged = false;
  * ai_models row and one of `subscription_access` (D120, D122). The row's `model` is for a user
  * with access (active or grace), its `model_unpaid` for anyone else; models.ts guards both. A
  * failed read is the default. */
-async function routeConfig(route: Route, userId: string): Promise<RouteConfig> {
-  const db = admin();
+export async function routeConfig(
+  route: Route,
+  userId: string,
+  db: Pick<ReturnType<typeof admin>, "from" | "rpc"> = admin(),
+): Promise<RouteConfig> {
+  const tier = tierOf(Deno.env.get("AI_TIER")); // throws on a wrong value, before any read
   const [row, access] = await Promise.all([
     db.from("ai_models").select("model, model_unpaid").eq("route", route).maybeSingle(),
     db.rpc("subscription_access", { p_user_id: userId }),
@@ -59,7 +63,7 @@ async function routeConfig(route: Route, userId: string): Promise<RouteConfig> {
     ROUTES[route],
     row.data,
     paying,
-    tierOf(Deno.env.get("AI_TIER")),
+    tier,
     Boolean(Deno.env.get("OPENROUTER_API_KEY")),
     Boolean(Deno.env.get("ANTHROPIC_API_KEY")),
   );

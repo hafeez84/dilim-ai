@@ -12,7 +12,7 @@ import { createClient } from "@supabase/supabase-js";
 import type { Client } from "../../functions/_shared/claude.ts";
 import { config } from "../../functions/_shared/config.ts";
 import { localDateOf } from "../../functions/_shared/guard.ts";
-import { ROUTES } from "../../functions/_shared/models.ts";
+import { FREE_MODEL } from "../../functions/_shared/models.ts";
 import { REVIEW_TASK } from "../../functions/_shared/prompts/review.ts";
 import { SYSTEM } from "../../functions/_shared/prompts/system.ts";
 import { addDays, mondayOf, roundTo } from "../../functions/_shared/rules.ts";
@@ -246,7 +246,7 @@ Deno.test("review", async (t) => {
         await post(model.fn, SECRET, cron);
         assertEquals(model.sheetsTo, ["2026-12-28"]);
         const sent = model.sent[0]!;
-        assertEquals(sent.model, ROUTES.review.model);
+        assertEquals(sent.model, FREE_MODEL); // the free tier's one model: tests run with AI_TIER unset
         assertEquals(sent.system.map((b) => b.text), [SYSTEM, REVIEW_TASK]);
         assert(sent.system.every((b) => b.cache_control !== undefined));
         const text = String(sent.messages[0]!.content);

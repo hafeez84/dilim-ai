@@ -31,7 +31,7 @@ import {
   scaled,
 } from "../supabase/functions/_shared/foods.ts";
 import type { MenuFood } from "../supabase/functions/_shared/menuCheck.ts";
-import { ROUTES, routesFor } from "../supabase/functions/_shared/models.ts";
+import { ROUTES, routesFor, tierOf } from "../supabase/functions/_shared/models.ts";
 import { plateSystem } from "../supabase/functions/_shared/prompts/plate.ts";
 import { SYSTEM } from "../supabase/functions/_shared/prompts/system.ts";
 import {
@@ -592,11 +592,17 @@ interface UsageRow {
  * claude.ts writes one ai_calls row per model call through guard.ts `admin()`. The runner needs
  * no database: SUPABASE_URL points at this stand-in, which accepts exactly that insert and keeps
  * the rows, the run's token counts. admin() keeps the first URL it sees, so this is started once
- * per process; the CLI is one run per process.
+ * per process; the CLI is one run per process. It also answers `subscription_access` (claude.ts
+ * routeConfig): as a paying user (`active`) when `paying`, which is the paid tier, so that the
+ * model under test is the one that answers; otherwise `none`.
  */
-function usageSink(rows: UsageRow[]) {
+export function usageSink(rows: UsageRow[], paying = false) {
   const server = Deno.serve({ hostname: "127.0.0.1", port: 0, onListen() {} }, async (req) => {
-    if (req.method !== "POST" || new URL(req.url).pathname !== "/rest/v1/ai_calls") {
+    const path = new URL(req.url).pathname;
+    if (req.method === "POST" && path === "/rest/v1/rpc/subscription_access") {
+      return Response.json(paying ? "active" : "none");
+    }
+    if (req.method !== "POST" || path !== "/rest/v1/ai_calls") {
       return new Response("the evaluation runner has no database", { status: 404 });
     }
     rows.push(await req.json());
@@ -804,6 +810,14 @@ export async function main(args: string[]): Promise<number> {
     console.error(`${err instanceof Error ? err.message : err}\n\n${USAGE}`);
     return 1;
   }
+  // A wrong AI_TIER stops the runner as it stops the server (decisions.md D125).
+  let tier;
+  try {
+    tier = tierOf(Deno.env.get("AI_TIER"));
+  } catch (err) {
+    console.error(err instanceof Error ? err.message : err);
+    return 1;
+  }
   const { values, positionals } = parsed;
   const set = positionals[0] as SetName;
   if (positionals.length !== 1 || !SETS.includes(set)) {
@@ -820,6 +834,17 @@ export async function main(args: string[]): Promise<number> {
   const route = ROUTE_OF[set];
   // A dry run without --model reports D3's model for the route, not the tier's default.
   const model = values.model ?? routesFor("paid", false)[route].model;
+  // D123 as code: outside the paid tier no model id that is not :free is sent to, the judge's
+  // included, whatever the flags; --yes-spend only approves the cost of a paid run.
+  const refuseNotFree = (id: string) => {
+    if (dryRun || tier === "paid" || id.endsWith(":free")) return false;
+    console.error(
+      `${id} is not a :free model and AI_TIER is not paid: nothing was sent. Use a :free id, ` +
+        "or set AI_TIER=paid on the production project only (decisions.md D123).",
+    );
+    return true;
+  };
+  if (refuseNotFree(model)) return 1;
   const price = priceOf(model);
   if (!dryRun && !price) {
     console.error(
@@ -842,6 +867,7 @@ export async function main(args: string[]): Promise<number> {
       console.error(`No price for the judge ${JUDGE}: add it to PRICES in evals/run.ts.`);
       return 1;
     }
+    if (refuseNotFree(JUDGE)) return 1;
   }
   const foods = await loadFoods();
   const index = indexFoods(foods);
@@ -908,7 +934,7 @@ export async function main(args: string[]): Promise<number> {
   }
 
   const rows: UsageRow[] = [];
-  const sink = usageSink(rows);
+  const sink = usageSink(rows, tier === "paid");
   // models.ts: "changing a route's model is a one-line change". A server-side fallback would answer
   // with another model, so a model other than the route's own is measured without it.
   if (model !== ROUTES[route].model) {
