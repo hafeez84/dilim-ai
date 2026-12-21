@@ -53,6 +53,8 @@ export default (): ExpoConfig => withAppleSignInFlag({
   },
   android: {
     package: config.bundleId,
+    // Health Connect reads (story 11): the three types board 74 names.
+    permissions: ['android.permission.health.READ_STEPS', 'android.permission.health.READ_EXERCISE', 'android.permission.health.READ_WEIGHT'],
     // Firebase's file stays out of the repository (D117): set only when the variable names it.
     ...(process.env.GOOGLE_SERVICES_JSON ? { googleServicesFile: process.env.GOOGLE_SERVICES_JSON } : {}),
     adaptiveIcon: {
@@ -91,6 +93,15 @@ export default (): ExpoConfig => withAppleSignInFlag({
       isIosBackgroundLocationEnabled: false,
       isAndroidBackgroundLocationEnabled: false,
     }],
+    // Health data (story 11, board 74): read steps, workouts and weight; nothing written, nothing
+    // in the background. Health Connect needs Android 8 (API 26).
+    ['@kingstinct/react-native-healthkit', {
+      NSHealthShareUsageDescription: tr.ios.NSHealthShareUsageDescription,
+      NSHealthUpdateUsageDescription: false,
+      background: false,
+    }],
+    'react-native-health-connect',
+    ['expo-build-properties', { android: { minSdkVersion: 26 } }],
   ],
   experiments: { typedRoutes: true },
 });

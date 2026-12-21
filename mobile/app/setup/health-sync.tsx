@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -7,24 +7,30 @@ import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { Screen, ScreenTitle } from '@/components/Screen';
 import { localToday } from '@/lib/day';
-import { getHealthProvider, setHealthConnected, syncHealthNow } from '@/lib/health';
+import { getHealthProvider, type HealthProvider, setHealthConnected, syncHealthNow } from '@/lib/health';
 import { useSession } from '@/lib/session';
 import { colors, fontFamily, radius, space, typography } from '@/theme/tokens';
 
 const goBack = () => (router.canGoBack() ? router.back() : router.replace('/profile'));
 
 /**
- * Board 14 Saglik: connect the phone's health data (story 11). The real permission sheet is the
- * phone's own (board 74); the dev provider grants at once. On connect we mark it connected and run
- * the first sync, then go back. In a release build no provider exists yet, so we only explain that.
+ * Board 14 Saglik: connect the phone's health data (story 11). The permission sheet is the phone's
+ * own (board 74); the dev provider grants at once. On connect we mark it connected and run the first
+ * sync, then go back. A refusal keeps the screen with its line (Android; iOS never tells, D89). A
+ * phone without a health store only gets that explained.
  */
 export default function HealthSyncScreen() {
   const { t } = useTranslation(['setup', 'common']);
   const { session, timeZone } = useSession();
   const userId = session?.user.id;
-  const provider = getHealthProvider();
+  // undefined while the phone is asked whether it has a health store.
+  const [provider, setProvider] = useState<HealthProvider | null>();
   const [connecting, setConnecting] = useState(false);
   const [denied, setDenied] = useState(false);
+
+  useEffect(() => {
+    void getHealthProvider().then(setProvider);
+  }, []);
 
   const connect = async () => {
     if (!provider || !userId || !timeZone) return;
@@ -48,8 +54,13 @@ export default function HealthSyncScreen() {
       back={{ label: t('common:actions.back'), onPress: goBack }}
       footer={
         <View style={styles.actions}>
-          {provider ? (
-            <Button label={t('setup:healthSync.connect')} onPress={() => void connect()} loading={connecting} disabled={!userId} />
+          {provider !== null ? (
+            <Button
+              label={t('setup:healthSync.connect')}
+              onPress={() => void connect()}
+              loading={connecting}
+              disabled={!userId || !provider}
+            />
           ) : (
             <Text style={styles.message}>{t('setup:healthSync.unavailable')}</Text>
           )}

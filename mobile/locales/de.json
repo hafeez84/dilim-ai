@@ -3,6 +3,7 @@
     "NSCameraUsageDescription": "Wir brauchen die Kamera, damit wir die Speisen auf deinem Teller erkennen und Portionen vorschlagen können.",
     "NSMicrophoneUsageDescription": "Wir brauchen das Mikrofon, damit wir die Speisen aufschreiben können, die du nennst. Deine Stimme bleibt auf deinem Handy.",
     "NSSpeechRecognitionUsageDescription": "Die Spracherkennung deines Handys macht aus dem, was du sagst, Text. Deine Stimme bleibt auf deinem Handy.",
-    "NSLocationWhenInUseUsageDescription": "Dein ungefährer Standort wird verwendet, um das Design und deine Wasserempfehlung an das Wetter in deiner Stadt anzupassen."
+    "NSLocationWhenInUseUsageDescription": "Dein ungefährer Standort wird verwendet, um das Design und deine Wasserempfehlung an das Wetter in deiner Stadt anzupassen.",
+    "NSHealthShareUsageDescription": "Wir lesen deine Schritte, Trainings und dein Gewicht, um deinen Plan an deine tatsächliche Bewegung anzupassen."
   }
 }
