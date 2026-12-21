@@ -1,6 +1,6 @@
 // Board 71 Eposta: the address the code goes to, for sign-up (from board 19) and sign-in (from 70).
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -17,6 +17,12 @@ export default function Email() {
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<AuthErrorCode | null>(null);
+
+  // A release build has no e-mail sign-in (D115): the link to this screen leads to the welcome screen.
+  useEffect(() => {
+    if (!config.authProviders.email) router.replace('/');
+  }, []);
+  if (!config.authProviders.email) return null;
 
   async function send() {
     if (busy) return;

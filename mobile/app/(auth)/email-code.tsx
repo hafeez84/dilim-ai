@@ -30,6 +30,12 @@ export default function EmailCode() {
 
   const wait = resendWait(email, now);
 
+  // A release build has no e-mail sign-in (D115): the link to this screen leads to the welcome screen.
+  useEffect(() => {
+    if (!config.authProviders.email) router.replace('/');
+  }, []);
+  if (!config.authProviders.email) return null;
+
   async function verify() {
     if (busy) return;
     if (code.length < length) return setError('incomplete_code');

@@ -51,6 +51,7 @@ export function resendWait(email: string, now = Date.now()): number {
  * boards 71 and 72 does not hit the server's limit).
  */
 export async function sendEmailCode(email: string): Promise<AuthResult> {
+  if (!config.authProviders.email) return fail('unknown');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail('invalid_email');
   if (resendWait(email) > 0) return ok;
   const { error } = await supabase.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
@@ -62,6 +63,7 @@ export async function sendEmailCode(email: string): Promise<AuthResult> {
 /** Signs in with the code. The server gives one answer for a wrong and an expired code; the
  * code's age tells them apart. */
 export async function verifyEmailCode(email: string, code: string): Promise<AuthResult> {
+  if (!config.authProviders.email) return fail('unknown');
   const { error } = await supabase.auth.verifyOtp({ email, token: code, type: 'email' });
   if (!error) {
     lastCode = null;
@@ -127,13 +129,4 @@ export async function signInWithGoogle(): Promise<AuthResult> {
   } catch (e) {
     return fail(isErrorWithCode(e) && e.code === statusCodes.SIGN_IN_CANCELLED ? 'cancelled' : 'unknown');
   }
-}
-
-// --------------------------------------------------------------------------------- sign-out
-
-export async function signOut(): Promise<AuthResult> {
-  // So the next sign-in can choose another Google account; a failure here changes nothing.
-  if (config.authProviders.google) await GoogleSignin.signOut().catch(() => undefined);
-  const { error } = await supabase.auth.signOut();
-  return error ? fail(codeOf(error)) : ok;
 }

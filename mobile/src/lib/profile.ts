@@ -3,6 +3,7 @@
 // `profiles` (D17, D40); consents are appended rows; export, delete and support are `account`.
 // profileView.ts holds the pure, tested parts.
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import * as Notifications from 'expo-notifications';
 import { router, useIsFocused } from 'expo-router';
 import * as SecureStore from 'expo-secure-store';
@@ -227,7 +228,12 @@ export async function setConsent(userId: string, kind: ConsentKind, granted: boo
 
 /** The file is e-mailed as a link that works until `expires_at`. */
 export const requestExport = () => callFunction<{ expires_at: string }>('account', { action: 'export' });
-export const deleteAccount = () => callFunction<null>('account', { action: 'delete' });
+/** After the server has deleted the account, Google's access to this app is revoked (D116). */
+export async function deleteAccount() {
+  const answer = await callFunction<null>('account', { action: 'delete' });
+  if (answer.ok) await leaveGoogle(true);
+  return answer;
+}
 export const sendSupport = (message: string) => callFunction<null>('account', { action: 'support', message });
 
 /** What the app keeps on the phone for a user: Today's copy and plate photos waiting to be sent
@@ -243,10 +249,22 @@ async function forgetDevice() {
   ]);
 }
 
+/** Google's session on this phone: cleared so the next sign-in can pick another account. Not
+ * signed in with Google, or no network: nothing happens and the sign-out goes on (D116). */
+async function leaveGoogle(revoke: boolean): Promise<void> {
+  if (!config.authProviders.google) return;
+  try {
+    await (revoke ? GoogleSignin.revokeAccess() : GoogleSignin.signOut());
+  } catch {
+    // Not configured, not signed in with Google, or no network: the sign-out goes on.
+  }
+}
+
 /** Board 64 "Çıkış yap", and the end of a deletion (whose session no longer exists on the server:
  * only the phone's copy is dropped); then the welcome screen. */
 export async function signOutHere(scope: 'global' | 'local' = 'global'): Promise<void> {
   await forgetDevice().catch(() => undefined);
+  await leaveGoogle(false);
   const { error } = await supabase.auth.signOut({ scope });
   if (error) await supabase.auth.signOut({ scope: 'local' }); // offline: still signed out here
   // The guards of app/_layout.tsx drop the signed-in screens; the screens opened over them go too.
