@@ -5,7 +5,7 @@
 // The function below runs in the widget's own runtime: no hooks, no imports, no top-level names
 // (expo-widgets' rules), so board 66's colours are repeated inside it. Android: DilimWidget.android.tsx.
 import { HStack, Link, Spacer, Text, VStack } from '@expo/ui/swift-ui';
-import { background, containerBackground, font, foregroundStyle, frame, padding, shapes, widgetURL } from '@expo/ui/swift-ui/modifiers';
+import { background, containerBackground, font, foregroundStyle, frame, lineLimit, minimumScaleFactor, padding, shapes, widgetURL } from '@expo/ui/swift-ui/modifiers';
 import { createWidget, type WidgetEnvironment } from 'expo-widgets';
 
 import { config } from '../../src/lib/config';
@@ -49,7 +49,7 @@ const DilimWidget = (p: WidgetProps, env: WidgetEnvironment) => {
   }
   const next = (
     <VStack alignment="leading">
-      {p.meal !== '' ? <Text modifiers={[font({ size: 13, weight: 'semibold' }), foregroundStyle(ink)]}>{p.meal}</Text> : <Spacer />}
+      {p.meal !== '' ? <Text modifiers={[font({ size: 13, weight: 'semibold' }), foregroundStyle(ink), lineLimit(1), minimumScaleFactor(0.7)]}>{p.meal}</Text> : <Spacer />}
       <Spacer />
       {p.budget !== '' ? <Text modifiers={[font({ size: 12 }), foregroundStyle(muted)]}>{p.budget}</Text> : <Spacer />}
       <Spacer />

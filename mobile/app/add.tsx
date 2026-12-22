@@ -71,7 +71,7 @@ export default function AddSheet() {
   };
 
   return (
-    <Sheet visible onClose={() => router.back()} title={t('title')} closeLabel={t('close')} gap={space.xl}>
+    <Sheet visible onClose={() => (router.canGoBack() ? router.back() : router.replace('/'))} title={t('title')} closeLabel={t('close')} gap={space.xl}>
       <Pressable
         onPress={() => router.replace('/scan')}
         accessibilityRole="button"

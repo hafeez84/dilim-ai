@@ -28,7 +28,7 @@ const tips: readonly { icon: IconName; text: string }[] = [
 export default function TipsScreen() {
   const { t } = useTranslation('scan');
   return (
-    <Screen footer={<Button label={t('tips.ok')} onPress={() => router.back()} />}>
+    <Screen footer={<Button label={t('tips.ok')} onPress={() => (router.canGoBack() ? router.back() : router.replace('/scan'))} />}>
       <View style={styles.image} accessible accessibilityRole="image" accessibilityLabel={t('tips.image')}>
         <SvgXml xml={ADANA} width="100%" height="100%" />
       </View>

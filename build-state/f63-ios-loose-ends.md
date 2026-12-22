@@ -1,0 +1,21 @@
+# f63 notes
+- started 2026-12-22; sim iPhone 17e (6B3E1ED2). 'iPhone 17e B' is booted by someone else, untouched.
+- pt1 deletion: tapped via e2e/f63/delete-account.yaml; ended on welcome (03-after-delete.png); session null; relaunch shot 04
+- pt1 DONE: user count 0 in auth.users, relaunch on welcome (04). flow e2e/f63/delete-account.yaml
+- widgets exist on home page 3 of sim (reach via edit mode: longPress 50%,38% then tap Done leaves you on that page). 05-today etc. user f63-w@example.com signed in.
+- pt2: EN widget ok (07-widget-en). route Today is '/', not /today. helpers /tmp/gow.yaml /tmp/gotoday.sh (recreate if lost)
+- pt2 DE ok (08-widget-de): German 'Teller fotografieren' wraps to 2 lines in medium pill but fits
+- pt3 logged 'Menemen' manual (slot snack by clock; I set slot=breakfast in DB). widget DE shows 'Mittagessen 13...' TRUNCATED (10-widget-after-breakfast.png) -> defect, check TR too
+- DEFECT: medium widget meal line truncated (TR 'Öğle yemeği 13...', DE too; 11-widget-tr-before-fix.png). FIX: lineLimit(1)+minimumScaleFactor(0.7) in mobile/targets/widget/DilimWidget.tsx; rebuilding ios (xcodebuild via expo run:ios --no-bundler)
+- fix verified TR (12-widget-tr-after-fix). now pt3 'all logged'
+- pt3 DONE: after breakfast -> Öğle 13:00/680 (before fix shot 11); lunch logged -> Ara öğün 16:30/270 (13); snack -> Akşam 19:30/980 (14); all logged -> tile shows empty tile with only 'Tabağı çek' (16) = widgetData next:null. Widget refreshes only when Today loads (DB edits by SQL need app relaunch). cleanup: meals rows 'f63 *' on user f63-w
+- pt4 next: health board 14
+- pt4 DONE: empty Health on 17e: connect -> iOS sheet (18), Turn On All+Allow -> back to /profile, NO rows added (activity_days only fixture 28 Dec row), no error; reopening screen shows same connect screen (20): no connected state on board 14 by design
+- pt5 next: groups. user f63-g@example.com
+- pt5: groups-new.yaml PASSED incl Gruba git -> feed
+- pt5 menu share sheet OK (22-menu-share-sheet; link dilimai://groups/join?token, Copy/Reminders/More; tap above closes). maestro screenshot omits system sheet -> use simctl
+- pt5 create-screen share sheet OK (23), close + Gruba git OK. next: delete own comment (needs a post: write one first)
+- pt5 delete-own-comment.yaml PASSED (Vazgeç keeps, Sil removes)
+- pt6 DEFECT: cold dilimai:///scan -> camera card (tips push first); close X does nothing: 'GO_BACK was not handled' (28-cold-scan-after-close). fixing with canGoBack fallback replace('/')
+- edited app/scan/index.tsx:136, app/add.tsx:74, app/scan/tips.tsx:31 (canGoBack fallback; shared with f62? small)
+- pt6 fix verified: cold /scan -> tips -> camera -> X -> Today (29); cold /add -> sheet over empty backdrop (30) -> Kapat -> Today (31). running gate

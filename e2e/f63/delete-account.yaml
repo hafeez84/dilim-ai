@@ -1,0 +1,8 @@
+appId: com.dilimai.app
+---
+- tapOn: "Hesabımı ve verilerimi sil"
+- waitForAnimationToEnd
+- tapOn: "Hesabı sil"
+- extendedWaitUntil:
+    visible: "Start"
+    timeout: 20000

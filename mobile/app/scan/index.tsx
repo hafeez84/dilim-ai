@@ -21,6 +21,7 @@ import { formatNumber } from '@/lib/format';
 import { menuPhoto } from '@/lib/menuWeek';
 import { useLang } from '@/lib/onboardingStore';
 import { slotName } from '@/lib/ramadan';
+import { scanSlot } from '@/lib/scanView';
 import { devNow, preparePhoto, startScan } from '@/lib/scanFlow';
 import { colors, fontFamily, radius, size, space, typography } from '@/theme/tokens';
 
@@ -133,7 +134,7 @@ export default function ScanScreen() {
     }
   };
 
-  const close = { label: t('close'), onPress: () => router.back() };
+  const close = { label: t('close'), onPress: () => (router.canGoBack() ? router.back() : router.replace('/')) };
 
   // Refused: the system asks only once, so the way forward is the phone's settings or typing the
   // meal (FR-028).
@@ -146,9 +147,8 @@ export default function ScanScreen() {
     );
   }
 
-  // The menu meal's slot, else Today's next meal; the budget is Today's, so only for its own slot.
-  const slot = menu?.slot ?? today?.next?.slot ?? 'snack';
-  const next = today?.next?.slot === slot ? today.next : undefined;
+  // The menu meal's slot, else the slot the server will choose (D1); the budget is Today's next meal's.
+  const { slot, budget } = scanSlot(menu?.slot ?? undefined, today ?? undefined);
   return (
     <View style={[styles.screen, { paddingTop: insets.top + size.screenTop, paddingBottom: Math.max(insets.bottom, size.screenBottom) }]}>
       <View style={styles.header}>
@@ -157,7 +157,7 @@ export default function ScanScreen() {
           <Text style={styles.title} accessibilityRole="header">
             {slotName(t, `slots.${slot}`, slot)}
           </Text>
-          {next && <Text style={styles.subtitle}>{t('camera.budget', { kcal: formatNumber(next.budget, lang) })}</Text>}
+          {budget !== undefined && <Text style={styles.subtitle}>{t('camera.budget', { kcal: formatNumber(budget, lang) })}</Text>}
         </View>
         <RoundButton label={t('camera.tips')} text="?" onPress={() => router.push('/scan/tips')} />
       </View>
