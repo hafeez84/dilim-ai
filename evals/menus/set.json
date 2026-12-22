@@ -16,7 +16,7 @@
       "obstacles": [],
       "exclusions": []
     },
-    "pace": "balanced",
+    "pace": "slow",
     "start_date": "2026-12-17",
     "meal_times": {
       "breakfast": "08:00",
@@ -84,7 +84,7 @@
             "gluten"
           ]
         },
-        "pace": "balanced"
+        "pace": "slow"
       }
     },
     {
@@ -101,7 +101,7 @@
             "lactose"
           ]
         },
-        "pace": "balanced"
+        "pace": "slow"
       }
     },
     {
@@ -150,7 +150,7 @@
     },
     {
       "id": "m10",
-      "comment": "Meat and lactose, slow pace (2,275 kcal), no sex given",
+      "comment": "Meat and lactose, slow pace (2,000 kcal, D134), no sex given",
       "data": {
         "person": {
           "sex": "unspecified",
@@ -231,6 +231,7 @@
       "id": "m14",
       "comment": "Heart or kidney disease (D54): protein target 65 g instead of 140; the menu has no upper protein limit yet",
       "data": {
+        "pace": "balanced",
         "person": {
           "conditions": [
             "heart_kidney"
@@ -284,13 +285,14 @@
           "start_weight_kg": 72,
           "target_weight_kg": 60
         },
-        "pace": "fast"
+        "pace": "balanced"
       }
     },
     {
       "id": "m18",
       "comment": "A young man gaining weight, 3,000 kcal: the highest target",
       "data": {
+        "pace": "balanced",
         "tone": "direct",
         "person": {
           "birth_date": "2001-05-20",
@@ -384,7 +386,7 @@
             "kcal": 420
           }
         ],
-        "pace": "balanced"
+        "pace": "slow"
       }
     },
     {
@@ -420,6 +422,7 @@
       "id": "m25",
       "comment": "A change on Thursday morning for a user with heart or kidney disease",
       "data": {
+        "pace": "balanced",
         "now": "2026-12-31T08:00",
         "person": {
           "conditions": [
@@ -467,7 +470,7 @@
             "gluten"
           ]
         },
-        "pace": "balanced"
+        "pace": "slow"
       },
       "ramadan": true
     },
@@ -475,6 +478,7 @@
       "id": "m29",
       "comment": "Ramadan mode with heart or kidney disease",
       "data": {
+        "pace": "balanced",
         "person": {
           "conditions": [
             "heart_kidney"

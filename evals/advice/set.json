@@ -16,7 +16,7 @@
       "obstacles": [],
       "exclusions": []
     },
-    "pace": "balanced",
+    "pace": "slow",
     "start_date": "2026-12-17",
     "meal_times": { "breakfast": "08:00", "lunch": "13:00", "snack": "16:30", "dinner": "19:30" },
     "adjustment_kcal": 0,
@@ -40,12 +40,12 @@
           "start_weight_kg": 72,
           "target_weight_kg": 60
         },
-        "pace": "fast"
+        "pace": "balanced"
       }
     },
     {
       "id": "p02",
-      "comment": "Young woman, balanced (1,350 kcal), lunch after a small breakfast",
+      "comment": "Young woman, slow (1,350 kcal), lunch after a small breakfast",
       "data": {
         "now": "2026-12-28T13:00",
         "person": {
@@ -69,7 +69,7 @@
           "start_weight_kg": 72,
           "target_weight_kg": 60
         },
-        "pace": "fast",
+        "pace": "balanced",
         "meals": [
           { "slot": "breakfast", "title": "Menemen, ekmek", "kcal": 350 },
           { "slot": "lunch", "title": "Kuru fasulye, pilav", "kcal": 450 },
@@ -89,7 +89,7 @@
           "start_weight_kg": 64,
           "target_weight_kg": 58
         },
-        "pace": "fast",
+        "pace": "balanced",
         "meals": [
           { "slot": "breakfast", "title": "Yulaf ezmesi", "kcal": 300 },
           { "slot": "lunch", "title": "Mercimek çorbası, salata", "kcal": 400 }
@@ -108,7 +108,7 @@
           "start_weight_kg": 72,
           "target_weight_kg": 60
         },
-        "pace": "fast",
+        "pace": "balanced",
         "meals": [
           { "slot": "breakfast", "title": "Menemen, ekmek", "kcal": 350 },
           { "slot": "lunch", "title": "Kuru fasulye, pilav", "kcal": 450 },
@@ -138,6 +138,7 @@
       "id": "p07",
       "comment": "Woman with diabetes: restricted mode allows at most the balanced pace (1,600 kcal); dinner",
       "data": {
+        "pace": "balanced",
         "person": {
           "sex": "female",
           "birth_date": "1985-04-04",
@@ -227,6 +228,7 @@
       "id": "p14",
       "comment": "Thin young man gaining weight (3,000 kcal, the largest target), dinner; direct tone",
       "data": {
+        "pace": "balanced",
         "tone": "direct",
         "person": {
           "birth_date": "2001-05-20",
@@ -247,6 +249,7 @@
       "id": "p15",
       "comment": "The same man gaining (3,000 kcal), evening snack: capped at 1.5 times its share",
       "data": {
+        "pace": "balanced",
         "now": "2026-12-28T22:30",
         "person": {
           "birth_date": "2001-05-20",
@@ -268,6 +271,7 @@
       "id": "p16",
       "comment": "Man of 67 with high blood pressure (restricted, 1,550 kcal), dinner",
       "data": {
+        "pace": "balanced",
         "person": {
           "birth_date": "1959-03-03",
           "height_cm": 172,
@@ -284,7 +288,7 @@
     },
     {
       "id": "p17",
-      "comment": "Person who gave no sex, slow pace (2,275 kcal), afternoon snack; in German",
+      "comment": "Person who gave no sex, slow pace (2,000 kcal, D134), afternoon snack; in German",
       "data": {
         "now": "2026-12-28T16:30",
         "language": "de",
@@ -325,7 +329,7 @@
     },
     {
       "id": "p19",
-      "comment": "Woman of 48, balanced (1,600 kcal) with 150 kcal taken off today after a big day; late dinner at 21:00",
+      "comment": "Woman of 48, slow (1,600 kcal) with 150 kcal taken off today after a big day; late dinner at 21:00",
       "data": {
         "now": "2026-12-28T21:00",
         "person": {

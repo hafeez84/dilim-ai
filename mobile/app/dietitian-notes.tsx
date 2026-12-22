@@ -119,7 +119,7 @@ export default function DietitianNotesScreen() {
   const back = { label: t('back', { ns: 'common', keyPrefix: 'actions' }), onPress: () => router.back() };
   if (!known) return <Screen back={back} title={t('notes.title')} headerGap={HEADER_GAP}>{null}</Screen>;
 
-  const pace = paceForDeficit(known.deficitKcal);
+  const pace = paceForDeficit(known.deficitKcal, known.health.length > 0);
   const left = known.targetKg10 !== null && known.weightKg10 !== null ? Math.max(0, (known.deficitKcal >= 0 ? 1 : -1) * (known.weightKg10 - known.targetKg10)) : null;
   /** "80 kg": the board writes a whole target without its decimal. */
   const target = (kg10: number) => formatWeight(kg10, known.units, lang, true);

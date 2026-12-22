@@ -265,7 +265,7 @@ Deno.test("user context of the reference user on the story day, without identity
       protein_g: 140,
       carbs_g: 220,
       fat_g: 68,
-      pace: "balanced",
+      pace: "slow", // 550 since D134
       target_date: "2027-06-03",
       day: 12,
       ahead_kg: 0.3,
@@ -417,7 +417,7 @@ Deno.test("after a plan change at a weigh-in, the week and the day number carry 
       protein_g: grams.protein,
       carbs_g: grams.carbs,
       fat_g: grams.fat,
-      pace: "fast",
+      pace: "balanced", // 750 since D134
       target_date: "2027-04-19",
       day: 12,
       ahead_kg: 0,

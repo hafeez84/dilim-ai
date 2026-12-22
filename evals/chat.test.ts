@@ -25,7 +25,7 @@ Deno.test("the base user is Deniz on the story day, as the server's context show
   const { context } = byId("c01").user;
   // the numbers of boards 21 and 24 and of agent.md's example
   assertObjectMatch(context, {
-    plan: { target_kcal: 2050, protein_g: 140, pace: "balanced", day: 12, ahead_kg: 0.3 },
+    plan: { target_kcal: 2050, protein_g: 140, pace: "slow", day: 12, ahead_kg: 0.3 },
     today: {
       eaten_kcal: 1280,
       left_kcal: 770,

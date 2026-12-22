@@ -50,7 +50,7 @@ const deniz: OnboardingAnswers = {
   goal: 'lose',
   targetKg10: 800,
   healthConditions: [],
-  pace: 'balanced',
+  pace: 'slow', // 550 kcal, board 10 (D134)
 };
 /** rules_check.py, board 87; 70.0 kg gives board 85's 2,000 kcal. */
 const gainer: OnboardingAnswers = {
@@ -66,7 +66,7 @@ const gainer: OnboardingAnswers = {
 };
 const presets: Record<string, OnboardingAnswers> = {
   reference: deniz,
-  restricted: { ...deniz, healthConditions: ['hypertension'] },
+  restricted: { ...deniz, healthConditions: ['hypertension'], pace: 'balanced' }, // board 84
   keep: { ...deniz, goal: 'keep', targetKg10: undefined, pace: undefined },
   gain: gainer,
   pregnant: { ...gainer, goal: 'lose', weightKg10: 700, targetKg10: 640, healthConditions: ['pregnancy_breastfeeding'], pace: undefined },

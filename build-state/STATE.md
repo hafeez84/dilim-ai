@@ -216,6 +216,10 @@ Built with React Native's own `Animated` (`mobile/src/theme/motion.ts`, `src/lib
 
 `mobile/src/components/Character.tsx`: the mark with a face, on the welcome screen, on the end of the sign-up bar and on plan ready; seen on the iPhone simulator in English and Turkish. Open: not run on Android (the character overhanging the bar and the dots' clipping are the risks), German and large text not looked at, options enter as one block, the owner has not judged the face.
 
+### The paces (D134, f74, 22 December 2026)
+
+Slow 550, balanced 750, fast the largest allowed; restricted mode as before. Open: the seeded group "Haftada yarım kilo" still says "dengeli plan yapanlar" (migration 0010, boards Gruplar and GrupDetay, `rls.test.ts`): half a kilo a week is now the slow plan, a new migration and the two boards are needed; the store's plan-ready screenshots carry the old name; plan-ready, profile and the dietitian's notes were not looked at on a simulator with the new names; eval profiles p17 and m10 moved from 275 to 550.
+
 ### The hosted test backend (D114)
 
 On 22 December 2026 (D129, D130): the Ramadan times are in (`supabase db push --remote --include-seed --yes`, 2,349 rows), the functions were deployed again and one weather refresh filled all 81 cities from MET Norway. The keychain entries need their account: `-a supabase` for the token, `-a wfmdumhwehoqhwwizfpr` for the database password and the secrets.

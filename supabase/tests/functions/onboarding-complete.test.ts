@@ -29,7 +29,7 @@ const REQUEST = {
   obstacles: ["portions"],
   exclusions: ["seafood"],
   meal_times: { breakfast: "08:00", lunch: "13:00", snack: "16:30", dinner: "19:30" },
-  pace: "balanced",
+  pace: "slow", // 550 kcal (D134)
   consents: { terms: "2026-12-17", health_data: "2026-12-17", marketing: false },
   local_date: "2026-12-17",
   timezone: "Europe/Istanbul",
@@ -286,7 +286,11 @@ Deno.test("onboarding-complete", async (t) => {
       const plan = expectedPlan(body);
       assertEquals(plan.deficit_kcal, -275);
       const reply = await post(user.token, body);
-      assertEquals([reply.status, reply.body], [200, { plan, menu_status: "none", invited: false }]);
+      assertEquals([reply.status, reply.body], [200, {
+        plan,
+        menu_status: "none",
+        invited: false,
+      }]);
 
       const r = await rows(user.id);
       assertObjectMatch(r.plans[0], { target_weight_kg: 70, deficit_kcal: -275 });
@@ -302,7 +306,8 @@ Deno.test("onboarding-complete", async (t) => {
       "heart or kidney disease: 0.8 g of protein per kg of the target (D54)",
       async () => {
         const user = await newUser();
-        const body = { ...REQUEST, health_conditions: ["heart_kidney"] };
+        // restricted mode keeps 550 as balanced (D134)
+        const body = { ...REQUEST, health_conditions: ["heart_kidney"], pace: "balanced" };
         const plan = expectedPlan(body);
         // 0.8 × 80 kg = 64 → 65 g; carbohydrate takes the difference
         assertObjectMatch(plan, { target_kcal: 2050, protein_g: 65, carbs_g: 295, fat_g: 68 });
@@ -352,8 +357,13 @@ Deno.test("onboarding-complete", async (t) => {
 
       // own code: inviter calls again with their own code (idempotent call) -> not linked to self
       const self = await post(inviter.token, { ...REQUEST, invite_code: code });
-      assertEquals([self.status, (self.body as { invited?: boolean }).invited], [200, false], "own code");
-      const inviterAfter = await admin.from("profiles").select("invited_by").eq("id", inviter.id).single();
+      assertEquals(
+        [self.status, (self.body as { invited?: boolean }).invited],
+        [200, false],
+        "own code",
+      );
+      const inviterAfter = await admin.from("profiles").select("invited_by").eq("id", inviter.id)
+        .single();
       if (inviterAfter.error) throw inviterAfter.error;
       assertEquals(inviterAfter.data.invited_by, null, "own code leaves invited_by null");
 
@@ -387,7 +397,7 @@ Deno.test("onboarding-complete", async (t) => {
       const user = await newUser();
       const near = { ...REQUEST, target_weight_kg: 91.5 };
       const refused = await post(user.token, near);
-      assertEquals([refused.status, refused.code], [400, "invalid"], "balanced is not offered");
+      assertEquals([refused.status, refused.code], [400, "invalid"], "slow is not offered");
 
       const body = { ...near, pace: "keep" };
       const plan = expectedPlan(body);

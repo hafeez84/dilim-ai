@@ -65,7 +65,7 @@ its screens match their boards.
    80.0 kg, no health condition. (Set the phone's date to 17 December 2026 to match the dates.)
 2. Check the target weight screen (12 kg; 29.0 to 25.2) and the pace screen against the table in
    contracts/rules.md, `paceOptions`.
-3. Choose Dengeli: the plan follows at once (2,050 kcal; 140, 220, 68 g; 3 June 2027), with no
+3. Choose Yavaş: the plan follows at once (2,050 kcal; 140, 220, 68 g; 3 June 2027), with no
    further question.
 4. Try to create the account without the two required boxes: not possible. Tick them, sign up.
 5. After sign-up Today offers the first plate free. Open the menu tab: the exclusions question

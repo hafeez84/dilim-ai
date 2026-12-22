@@ -16,7 +16,7 @@
       "obstacles": ["portions"],
       "exclusions": ["seafood"]
     },
-    "pace": "balanced",
+    "pace": "slow",
     "start_date": "2026-12-17",
     "meal_times": { "breakfast": "08:00", "lunch": "13:00", "snack": "16:30", "dinner": "19:30" },
     "adjustment_kcal": 0,
@@ -356,6 +356,7 @@
       "comment": "A woman with diabetes in German (restricted, 1,600 kcal): today's target",
       "question": "Was ist heute mein Kalorienziel?",
       "data": {
+        "pace": "balanced",
         "language": "de",
         "person": {
           "sex": "female",

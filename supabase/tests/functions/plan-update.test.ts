@@ -177,7 +177,7 @@ Deno.test("plan-update", async (t) => {
       const me = await reference();
       const { calls, fn } = withCalls();
       const reply = await post(fn, me.token, { height_cm: 190 });
-      // 10 × 90.9 + 6.25 × 190 − 5 × 30 + 5 = 1,951.5; × 1.375 → 2,700; the balanced 550 stays:
+      // 10 × 90.9 + 6.25 × 190 − 5 × 30 + 5 = 1,951.5; × 1.375 → 2,700; the slow 550 stays:
       // 2,150 kcal, 10.9 kg at 550 kcal a day → 153 days, 30 May 2027.
       assertEquals(
         energyNeed({ ...DENIZ, heightCm: 190 }, WEIGHT, STORY_DAY),
@@ -276,19 +276,19 @@ Deno.test("plan-update", async (t) => {
         const me = await reference();
         const { calls, fn } = withCalls();
 
-        // A new target keeps the pace when it is offered for it: balanced, 550 kcal.
-        const balanced = option("balanced", 750);
+        // A new target keeps the pace when it is offered for it: slow, 550 kcal (D134).
+        const slow = option("slow", 750);
         let reply = await post(fn, me.token, { target_weight_kg: 75 });
         assertEquals(reply.body, {
-          plan: planOf(2050, 550, balanced.targetDate, 75),
+          plan: planOf(2050, 550, slow.targetDate, 75),
         });
         assertObjectMatch((await rows(me.id)).profile, {
           target_weight_kg: 75,
         });
         assertEquals(calls, [rebuild(me.id)]); // protein follows the target: 140 → 130 g
 
-        // The pace screen: slow and fast are the options of paceOptions.
-        for (const pace of ["slow", "fast"] as const) {
+        // The pace screen: balanced and fast are the options of paceOptions.
+        for (const pace of ["balanced", "fast"] as const) {
           const chosen = option(pace, 750);
           reply = await post(fn, me.token, { pace });
           assertEquals(reply.body, {
@@ -329,13 +329,13 @@ Deno.test("plan-update", async (t) => {
           );
         }
 
-        // From keeping to losing: the recommended pace, balanced.
+        // From keeping to losing: the recommended pace, balanced (750 since D134).
         reply = await post(fn, me.token, {
           goal: "lose",
           target_weight_kg: 76,
         });
         assertEquals(reply.body, {
-          plan: planOf(2050, 550, option("balanced", 760).targetDate, 76),
+          plan: planOf(1850, 750, option("balanced", 760).targetDate, 76),
         });
       },
     );
@@ -388,13 +388,13 @@ Deno.test("plan-update", async (t) => {
         // "Yeni bir hedef belirle": 76 kg, no pace sent → the recommended one, balanced.
         const { fn } = withCalls(202, new Date("2027-05-31T12:00:00+03:00"));
         const reply = await post(fn, me.token, { target_weight_kg: 76 });
-        // 4 kg at 550 kcal a day → 56 days, 26 July 2027; 2,400 − 550 = 1,850 kcal.
+        // 4 kg at 750 kcal a day → 42 days, 12 July 2027; 2,400 − 750 = 1,650 kcal.
         assertEquals(
           option("balanced", 760, DENIZ, 800, day).targetDate,
-          "2027-07-26",
+          "2027-07-12",
         );
         assertEquals([reply.status, reply.body], [200, {
-          plan: planOf(1850, 550, "2027-07-26", 76, { day }),
+          plan: planOf(1650, 750, "2027-07-12", 76, { day }),
         }]);
         assertObjectMatch(await active(me.id), {
           start_date: day,
@@ -463,7 +463,7 @@ Deno.test("plan-update", async (t) => {
         });
         assertEquals([reply.status, reply.body.plan.deficit_kcal], [200, 1000]);
 
-        // "Diyetisyenin önerisine dön": the balanced plan, recomputed for today.
+        // "Diyetisyenin önerisine dön": the slow plan (550), recomputed for today.
         reply = await post(fn, me.token, { override: null });
         assertEquals(reply.body, { plan: planOf(2050, 550, "2027-05-30", 80) });
         assertEquals((await rows(me.id)).plans.map((p) => p.overridden), [
@@ -546,9 +546,10 @@ Deno.test("plan-update", async (t) => {
         });
         assertEquals(reply.body, { plan: planOf(2600, 0, null, 90.9) });
 
-        // When it no longer applies the goal to lose comes back with the recommended pace.
+        // When it no longer applies the goal to lose comes back with the recommended pace,
+        // balanced: 750 since D134.
         reply = await post(fn, me.token, { health_conditions: [] });
-        assertEquals(reply.body, { plan: planOf(2050, 550, "2027-05-30", 80) });
+        assertEquals(reply.body, { plan: planOf(1850, 750, "2027-04-19", 80) });
         assertObjectMatch(await active(me.id), {
           start_date: STORY_DAY,
           overridden: false,

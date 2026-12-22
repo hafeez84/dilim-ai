@@ -480,7 +480,7 @@ export function contextFrom(
       protein_g: plan.protein_g,
       carbs_g: plan.carbs_g,
       fat_g: plan.fat_g,
-      pace: paceForDeficit(plan.deficit_kcal),
+      pace: paceForDeficit(plan.deficit_kcal, profile.health_conditions.length > 0),
       target_date: plan.target_date,
       day: daysBetween(firstStart, date) + 1,
       ahead_kg: aheadKg(line, Math.round(weightKg * 10), date),

@@ -47,7 +47,7 @@ function Profile({ data: { profile: p, account, streak }, back }: { data: Data; 
   const lang = useLang();
   const go = (href: Href) => () => router.push(href);
   const name = p.display_name ?? '';
-  const pace = paceForDeficit(p.plan.deficitKcal);
+  const pace = paceForDeficit(p.plan.deficitKcal, p.healthConditions.length > 0);
   const subscription = subscriptionLine(account.subscription, new Date());
   const remindersOn = Object.values(p.reminders).some(Boolean);
   const [toast, hideToast] = useReturnToast();

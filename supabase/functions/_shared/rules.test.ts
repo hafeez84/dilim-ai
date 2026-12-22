@@ -92,8 +92,8 @@ Deno.test("rules_check 35-39: energy need and the three paces of the reference u
   assertEquals(energyNeed(DENIZ, 920, START), 2600);
   assertEquals(paceOptions(DENIZ, 920, 800, START).map(row), [
     ["fast", 1000, 93, 1600, "2027-03-20", 0.9, false],
-    ["balanced", 550, 168, 2050, "2027-06-03", 0.5, true],
-    ["slow", 275, 336, 2325, "2027-11-18", 0.25, false],
+    ["balanced", 750, 124, 1850, "2027-04-20", 0.7, true],
+    ["slow", 550, 168, 2050, "2027-06-03", 0.5, false],
   ]);
 });
 
@@ -143,8 +143,8 @@ Deno.test("rules_check 49-51: weekly weigh-in on the story day", () => {
   assertEquals(energyNeed(DENIZ, 909, STORY), 2600);
   const w = weighInOptions(DENIZ_PLAN, DENIZ, 909, STORY);
   assertEquals([w.same, w.faster, w.slower].map(row), [
-    ["balanced", 550, 153, 2050, "2027-05-30", 0.5, true],
-    ["fast", 750, 112, 1850, "2027-04-19", 0.7, false],
+    ["slow", 550, 153, 2050, "2027-05-30", 0.5, true],
+    ["balanced", 750, 112, 1850, "2027-04-19", 0.7, false],
     ["slow", 275, 306, 2325, "2027-10-30", 0.25, false],
   ]);
 });
@@ -295,14 +295,64 @@ Deno.test("paceOptions: restricted mode (board 84), no deficit (board 85), small
   assertEquals(paceOptions(small, 480, 450, START).map(row), [
     ["keep", 0, null, 1250, null, null, true],
   ]);
-  // a need of 1,500 allows 300: only the slow pace
+  // a need of 1,500 allows 300, under the slow pace: it is the only option
   assertEquals(paceOptions({ ...small, birthDate: "1966-06-01" }, 600, 500, START).map(row), [
-    ["slow", 275, 280, 1225, "2027-09-23", 0.25, true],
+    ["slow", 300, 257, 1200, "2027-08-31", 0.25, true],
   ]);
   // already at or under the target: keep
   assertEquals(paceOptions(DENIZ, 800, 800, START).map((o) => o.pace), ["keep"]);
   assertEquals(paceOptions({ ...DENIZ, goal: "gain" }, 800, 790, START).map((o) => o.pace), [
     "keep",
+  ]);
+});
+
+Deno.test("paceOptions: the largest deficit at the edges of the paces (D134)", () => {
+  // a man of 170 cm, 70.0 kg as the target; the minimum intake of 1,500 sets the largest deficit
+  const man = (birthYear: number): Profile => ({
+    sex: "male",
+    birthDate: `${birthYear}-06-01`,
+    heightCm: 170,
+    workouts: "0-2",
+    goal: "lose",
+    healthConditions: [],
+  });
+  const at = (birthYear: number, kg10: number) => paceOptions(man(birthYear), kg10, 700, START);
+  // need 2,000 allows 500, under the slow pace: the only option
+  assertEquals(at(1946, 770).map(row), [["slow", 500, 108, 1500, "2027-04-04", 0.45, true]]);
+  // need 2,050 allows 550: the slow pace alone
+  assertEquals(at(1946, 810).map(row), [["slow", 550, 154, 1500, "2027-05-20", 0.5, true]]);
+  // need 2,200 allows 700, between slow and balanced: offered as balanced beside slow
+  assertEquals(at(1956, 870).map(row), [
+    ["balanced", 700, 187, 1500, "2027-06-22", 0.65, true],
+    ["slow", 550, 238, 1650, "2027-08-12", 0.5, false],
+  ]);
+  // need 2,250 allows 750: balanced and slow, no fast
+  assertEquals(at(1966, 860).map(row), [
+    ["balanced", 750, 165, 1500, "2027-05-31", 0.7, true],
+    ["slow", 550, 224, 1700, "2027-07-29", 0.5, false],
+  ]);
+  // need 2,300 allows 800: all three
+  assertEquals(at(1966, 890).map(row), [
+    ["fast", 800, 183, 1500, "2027-06-18", 0.75, false],
+    ["balanced", 750, 196, 1550, "2027-07-01", 0.7, true],
+    ["slow", 550, 266, 1750, "2027-09-09", 0.5, false],
+  ]);
+  // restricted mode keeps 550 and 275 with their old names; 250 allowed is the only option
+  const restricted = { ...man(1966), healthConditions: ["diabetes"] } as Profile;
+  assertEquals(paceOptions(restricted, 890, 700, START).map((o) => [o.pace, o.deficitKcal]), [
+    ["balanced", 550],
+    ["slow", 275],
+  ]);
+  const small: Profile = {
+    sex: "female",
+    birthDate: "1956-06-01",
+    heightCm: 150,
+    workouts: "0-2",
+    goal: "lose",
+    healthConditions: ["thyroid"],
+  };
+  assertEquals(paceOptions(small, 620, 550, START).map((o) => [o.pace, o.deficitKcal]), [
+    ["slow", 250],
   ]);
 });
 
@@ -359,8 +409,8 @@ Deno.test("paceOptions: a target under 1 kg away keeps the weight; exactly 1 kg 
   ]);
   assertEquals(paceOptions(DENIZ, 920, 910, START).map(row), [
     ["fast", 1000, 8, 1600, "2026-12-25", 0.9, false],
-    ["balanced", 550, 14, 2050, "2026-12-31", 0.5, true],
-    ["slow", 275, 28, 2325, "2027-01-14", 0.25, false],
+    ["balanced", 750, 11, 1850, "2026-12-28", 0.7, true],
+    ["slow", 550, 14, 2050, "2026-12-31", 0.5, false],
   ]);
   const gain: Profile = { ...DENIZ, sex: "female", birthDate: "2000-05-05", heightCm: 165 };
   const gaining: Profile = { ...gain, goal: "gain" };
@@ -425,7 +475,7 @@ Deno.test("weighInOptions: rapid loss, restricted mode, a deficit no longer allo
   assertEquals([w.same, w.faster, w.slower].map(row), [
     ["fast", 900, 69, 1500, "2027-04-11", 0.8, true],
     undefined,
-    ["fast", 750, 83, 1650, "2027-04-25", 0.7, false],
+    ["balanced", 750, 83, 1650, "2027-04-25", 0.7, false],
   ]);
   // gain moves along the gain paces
   const gainPlan: Plan = {
@@ -1004,6 +1054,8 @@ function checkOptions(p: Profile, kg10: number, target: number | null, on: IsoDa
     return options;
   }
   checkEach(p, kg10, on, options);
+  // the screens tell the options apart by their pace (D134)
+  assertEquals(new Set(options.map((o) => o.pace)).size, options.length, "distinct pace names");
   if (p.goal !== "keep" && target !== null && Math.abs(kg10 - target) < 10) {
     assertEquals(options.map((o) => [o.pace, o.deficitKcal]), [["keep", 0]], "under 1 kg away");
   } else if (p.goal === "lose" && target !== null && kg10 > target) {
@@ -1032,6 +1084,7 @@ function checkEach(p: Profile, kg10: number, on: IsoDate, options: readonly Plan
   for (const o of options) {
     const at = `${JSON.stringify(p)} ${kg10} ${on} ${JSON.stringify(o)}`;
     assertEquals(o.kcal, need - o.deficitKcal, at);
+    assertEquals(o.pace, paceForDeficit(o.deficitKcal, p.healthConditions.length > 0), at);
     if (o.deficitKcal > 0) {
       assertEquals(p.goal, "lose", at);
       assert(o.kcal >= min, `intake under the minimum: ${at}`);
@@ -1161,15 +1214,27 @@ Deno.test("paceForDeficit: the pace of a daily deficit, with the boundaries of t
     [0, "keep"],
     [275, "slow"],
     [549, "slow"],
-    [550, "balanced"],
-    [551, "fast"],
-    [750, "fast"],
+    [550, "slow"], // D134: up to 550 is slow
+    [551, "balanced"],
+    [700, "balanced"],
+    [750, "balanced"],
+    [751, "fast"],
     [1000, "fast"],
     [-275, "slow"], // a surplus, as the gain options name it
     [-549, "slow"],
     [-550, "balanced"],
   ];
-  assertEquals(cases.map(([d]) => [d, paceForDeficit(d)]), cases);
+  assertEquals(cases.map(([d]) => [d, paceForDeficit(d, false)]), cases);
+  // restricted mode (a health condition) keeps the names from before D134; a surplus is the same
+  const restricted: [number, Pace][] = [
+    [0, "keep"],
+    [275, "slow"],
+    [549, "slow"],
+    [550, "balanced"],
+    [-275, "slow"],
+    [-550, "balanced"],
+  ];
+  assertEquals(restricted.map(([d]) => [d, paceForDeficit(d, true)]), restricted);
   // The options of sign-up and of a weigh-in carry the same names.
   const profile = {
     sex: "male",
@@ -1180,10 +1245,14 @@ Deno.test("paceForDeficit: the pace of a daily deficit, with the boundaries of t
     healthConditions: [],
   } as const;
   for (const o of paceOptions(profile, 920, 800, "2026-12-17")) {
-    assertEquals(paceForDeficit(o.deficitKcal), o.pace, `${o.deficitKcal}`);
+    assertEquals(paceForDeficit(o.deficitKcal, false), o.pace, `${o.deficitKcal}`);
+  }
+  const ill = { ...profile, healthConditions: ["hypertension"] } as const;
+  for (const o of paceOptions(ill, 920, 800, "2026-12-17")) {
+    assertEquals(paceForDeficit(o.deficitKcal, true), o.pace, `restricted ${o.deficitKcal}`);
   }
   for (const o of paceOptions({ ...profile, goal: "gain" }, 700, 760, "2026-12-17")) {
-    assertEquals(paceForDeficit(o.deficitKcal), o.pace, `gain ${o.deficitKcal}`);
+    assertEquals(paceForDeficit(o.deficitKcal, false), o.pace, `gain ${o.deficitKcal}`);
   }
 });
 

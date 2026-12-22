@@ -218,7 +218,8 @@ export const PARAMS = deepFreeze(
     maxDeficitKcal: 1000,
     minIntakeKcal: { male: 1500, female: 1200, unspecified: 1500 },
     paceLadderKcal: [275, 550, 750, 1000],
-    paceKcal: { slow: 275, balanced: 550 }, // fast is the largest deficit allowed
+    paceKcal: { slow: 550, balanced: 750 }, // fast is the largest deficit allowed (D134)
+    restrictedPaceKcal: { slow: 275, balanced: 550 }, // with a health condition, as before D134
     gainPaceKcal: { slow: 275, balanced: 550 },
     restrictedMaxDeficitKcal: 550,
     noDeficitConditions: [
@@ -416,12 +417,19 @@ export function overrideFloor(
 }
 
 /** The pace of a daily deficit, with the boundaries paceOptions and weighInOptions use: 0 keeps
- * the weight; under the balanced rate is slow, the balanced rate itself balanced, above it fast.
- * A surplus (a negative deficit: gaining) is measured against the gain rates. */
-export function paceForDeficit(deficitKcal: number): Pace {
+ * the weight. A deficit (D134) up to the slow rate is slow, up to the balanced rate balanced, above
+ * it fast. A surplus (a negative deficit: gaining), and a deficit in restricted mode (`restricted`:
+ * the profile has a health condition), is slow under its balanced rate, balanced at it, fast above. */
+export function paceForDeficit(deficitKcal: number, restricted: boolean): Pace {
   const rate = Math.abs(deficitKcal);
-  const balanced = deficitKcal < 0 ? PARAMS.gainPaceKcal.balanced : PARAMS.paceKcal.balanced;
   if (rate === 0) return "keep";
+  if (deficitKcal > 0 && !restricted) {
+    const { slow, balanced } = PARAMS.paceKcal;
+    return rate <= slow ? "slow" : rate <= balanced ? "balanced" : "fast";
+  }
+  const balanced = deficitKcal < 0
+    ? PARAMS.gainPaceKcal.balanced
+    : PARAMS.restrictedPaceKcal.balanced;
   if (rate < balanced) return "slow";
   return rate === balanced ? "balanced" : "fast";
 }
@@ -432,6 +440,7 @@ function option(
   kg10ToGo: number,
   from: IsoDate,
   recommended: boolean,
+  restricted: boolean,
 ): PlanOption {
   const rate = Math.abs(deficitKcal);
   if (rate === 0) {
@@ -447,7 +456,7 @@ function option(
   }
   const days = Math.ceil(kg10ToGo * PARAMS.kcalPerKg / 10 / rate);
   return {
-    pace: paceForDeficit(deficitKcal),
+    pace: paceForDeficit(deficitKcal, restricted),
     deficitKcal,
     kcal: need - deficitKcal,
     days,
@@ -467,7 +476,8 @@ export function paceOptions(
 ): PlanOption[] {
   if (ageOn(profile.birthDate, startDate) < PARAMS.minAge) return [];
   const need = energyNeed(profile, weightKg10, startDate);
-  const keep = [option(0, need, 0, startDate, true)];
+  const restricted = profile.healthConditions.length > 0;
+  const keep = [option(0, need, 0, startDate, true, restricted)];
   if (profile.goal === "keep" || targetKg10 === null) return keep;
   if (targetKg10 < minimumTargetKg10(profile.heightCm)) return [];
   const toGo = Math.abs(weightKg10 - targetKg10);
@@ -476,19 +486,22 @@ export function paceOptions(
     if (weightKg10 >= targetKg10) return keep;
     const { balanced, slow } = PARAMS.gainPaceKcal;
     return [
-      option(-balanced, need, toGo, startDate, true),
-      option(-slow, need, toGo, startDate, false),
+      option(-balanced, need, toGo, startDate, true, restricted),
+      option(-slow, need, toGo, startDate, false, restricted),
     ];
   }
   if (weightKg10 <= targetKg10) return keep;
   const largest = maxDeficit(profile, need);
   if (largest === 0) return keep;
-  const { balanced, slow } = PARAMS.paceKcal;
+  const { balanced, slow } = restricted ? PARAMS.restrictedPaceKcal : PARAMS.paceKcal;
+  // D134: outside restricted mode a largest deficit between slow and balanced is the balanced one
   const deficits = largest < slow
     ? [largest]
-    : [largest > balanced ? largest : 0, balanced, slow].filter((d) => d > 0 && d <= largest);
-  const preferred = deficits.includes(balanced) ? balanced : Math.min(...deficits);
-  return deficits.map((d) => option(d, need, toGo, startDate, d === preferred));
+    : [largest > balanced ? largest : 0, restricted ? balanced : Math.min(largest, balanced), slow]
+      .filter((d, i, all) => d > 0 && d <= largest && all.indexOf(d) === i);
+  const preferred = deficits.find((d) => paceForDeficit(d, restricted) === "balanced") ??
+    Math.min(...deficits);
+  return deficits.map((d) => option(d, need, toGo, startDate, d === preferred, restricted));
 }
 
 /** More than 1% of body weight lost a week, in each of the last two weeks. */
@@ -516,8 +529,9 @@ export function weighInOptions(
   history: readonly WeighIn[] = [],
 ): WeighInOptions {
   const need = energyNeed(profile, weightKg10, onDate);
+  const restricted = profile.healthConditions.length > 0;
   const target = plan.targetWeightKg10;
-  const keep = { same: option(0, need, 0, onDate, true) };
+  const keep = { same: option(0, need, 0, onDate, true, restricted) };
   if (plan.deficitKcal === 0 || target === null) return keep;
   const gaining = plan.deficitKcal < 0;
   if (gaining ? weightKg10 >= target : weightKg10 <= target) return keep;
@@ -532,11 +546,11 @@ export function weighInOptions(
   const faster = ladder.find((d) => d > current);
   const slower = [...ladder].reverse().find((d) => d < current);
   const slowDown = slower !== undefined && !gaining && rapidLoss(history, weightKg10, onDate);
-  const result: WeighInOptions = { same: option(sign * current, need, toGo, onDate, !slowDown) };
-  if (faster !== undefined && faster <= largest) {
-    result.faster = option(sign * faster, need, toGo, onDate, false);
-  }
-  if (slower !== undefined) result.slower = option(sign * slower, need, toGo, onDate, slowDown);
+  const at = (deficit: number, recommended: boolean) =>
+    option(sign * deficit, need, toGo, onDate, recommended, restricted);
+  const result: WeighInOptions = { same: at(current, !slowDown) };
+  if (faster !== undefined && faster <= largest) result.faster = at(faster, false);
+  if (slower !== undefined) result.slower = at(slower, slowDown);
   return result;
 }
 

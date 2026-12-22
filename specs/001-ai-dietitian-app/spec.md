@@ -37,7 +37,7 @@ The acceptance scenarios use the sample user drawn on the screens.
 | Height, start weight, target | 178 cm, 92.0 kg, 80.0 kg (BMI 29.0 to 25.2) |
 | Workouts per week | 0-2 |
 | Plan start | Thursday 17 December 2026 |
-| Chosen pace | Dengeli (balanced): 2,050 kcal a day, protein 140 g, carbohydrate 220 g, fat 68 g |
+| Chosen pace | Yavaş (slow, D134): 2,050 kcal a day, protein 140 g, carbohydrate 220 g, fat 68 g |
 | Meals | Kahvaltı 08:00, Öğle 13:00, Ara öğün 16:30, Akşam 19:30 |
 | Menu exclusions, obstacle | Seafood; "Porsiyonu ayarlayamıyorum" |
 | Story day | Monday 28 December 2026, weight 90.9 kg |
@@ -67,11 +67,11 @@ confirm the plan is still there after reinstalling the app and signing in.
 **Acceptance Scenarios**:
 
 1. **Given** the reference answers, **When** the pace screen opens, **Then** it shows Hızlı
-   (93 days, 1,600 kcal a day, about 0.9 kg a week, target date 20 March 2027), Dengeli (168 days,
-   2,050 kcal, about 0.5 kg a week, 3 June 2027, marked recommended and preselected) and Yavaş
-   (336 days, 2,325 kcal, about 0.25 kg a week, 18 November 2027), plus the sentence that states
+   (93 days, 1,600 kcal a day, about 0.9 kg a week, target date 20 March 2027), Dengeli (124 days,
+   1,850 kcal, about 0.7 kg a week, 20 April 2027, marked recommended and preselected) and Yavaş
+   (168 days, 2,050 kcal, about 0.5 kg a week, 3 June 2027; D134), plus the sentence that states
    the safety limits.
-2. **Given** Dengeli is chosen, **When** the plan is ready, **Then** it shows 12 kg to lose by
+2. **Given** Yavaş is chosen, **When** the plan is ready, **Then** it shows 12 kg to lose by
    3 June 2027, 2,050 kcal a day, protein 140 g, carbohydrate 220 g and fat 68 g.
 3. **Given** the target weight screen, **When** 80.0 kg is entered, **Then** it shows the
    difference (12 kg) and the body mass index moving from 29.0 to 25.2; a target that would put
@@ -585,8 +585,8 @@ a second account.
 - **FR-002**: The app MUST calculate the user's daily energy need from sex, age, height, weight
   and workout frequency with a documented formula.
 - **FR-003**: For weight loss the app MUST offer up to three paces: the fastest safe pace, a
-  balanced pace of about 0.5 kg a week (recommended and preselected) and a slow pace of about
-  0.25 kg a week, each with days, target date, daily calories and weekly rate.
+  balanced pace of about 0.7 kg a week (recommended and preselected) and a slow pace of about
+  0.5 kg a week (D134; with a health condition 0.5 and 0.25), each with days, target date, daily calories and weekly rate.
 - **FR-004**: No plan may exceed a daily deficit of 1,000 kcal or go below the minimum daily
   intake for the user. A pace that would break a limit is not offered.
 - **FR-005**: The app MUST derive daily protein, carbohydrate and fat targets from the calorie

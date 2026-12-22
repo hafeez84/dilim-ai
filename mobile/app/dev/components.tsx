@@ -89,28 +89,28 @@ const plans = [
   {
     title: 'Dengeli',
     badge: { label: 'Önerilen', tone: 'solid' },
-    figure: '168 gün',
-    detail: 'Hedef tarih: 3 Haziran 2027',
-    note: 'Günde 2.050 kcal · haftada yaklaşık 0,5 kg',
+    figure: '124 gün',
+    detail: 'Hedef tarih: 20 Nisan 2027',
+    note: 'Günde 1.850 kcal · haftada yaklaşık 0,7 kg',
   },
   {
     title: 'Yavaş',
     badge: { label: 'En kolay', tone: 'info' },
-    figure: '336 gün',
-    detail: 'Hedef tarih: 18 Kasım 2027',
-    note: 'Günde 2.325 kcal · haftada yaklaşık 0,25 kg',
+    figure: '168 gün',
+    detail: 'Hedef tarih: 3 Haziran 2027',
+    note: 'Günde 2.050 kcal · haftada yaklaşık 0,5 kg',
   },
 ] as const;
 
 /** show=plan: board 10 Plan. */
 function PlanBoard() {
-  const [pace, setPace] = useState('Dengeli');
+  const [pace, setPace] = useState('Yavaş');
   return (
     <Screen
       back={{ ...back, onPress: () => router.setParams({ show: 'base' }) }}
       progress={1}
       headerGap={space.x3}
-      footer={<Button label="Dengeli planla devam et" onPress={noop} />}
+      footer={<Button label="Yavaş planla devam et" onPress={noop} />}
     >
       <View style={styles.planBlock}>
         <ScreenTitle title="Hedefine ne kadar hızlı ulaşmak istersin?" subtitle="92 kg'dan 80 kg'a inmek için üç yol var." />

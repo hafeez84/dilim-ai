@@ -1,6 +1,6 @@
 // The reference user of spec.md ("Reference profile"): Deniz, male, born 14 March 1996, 178 cm,
-// 92.0 kg to 80.0 kg, 0-2 workouts, the balanced plan started on 17 December 2026, the six
-// weigh-ins of board 38 up to the story day (90.9 kg on 28 December 2026), terms and health-data
+// 92.0 kg to 80.0 kg, 0-2 workouts, the slow plan (550 kcal, D134) started on 17 December 2026,
+// the six weigh-ins of board 38 up to the story day (90.9 kg on 28 December 2026), terms and health-data
 // consent, a running trial (D31) and, unless asked not to, the story day before dinner: the three
 // meals of board 21, and the water, walk and steps of board 54. On request (`history`, D39) also the ten logged days before it, 18 to 27
 // December, with four dinners over budget: the story day is then the 11th day in a row; with it
@@ -76,7 +76,7 @@ export const REFERENCE = {
     exclusions: ["seafood"],
   },
   startDate: "2026-12-17",
-  pace: "balanced",
+  pace: "slow", // 550 kcal, 2,050 kcal a day (D134)
   /** Board 38 (Kilo geçmişi); the first is the start weight. */
   weighIns: [
     { local_date: "2026-12-17", weight_kg: 92.0 },

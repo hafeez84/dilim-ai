@@ -56,7 +56,7 @@ Writes the profile, consents, first weigh-in and plan, and starts the first menu
   "weight_kg": 92.0, "goal": "lose", "target_weight_kg": 80.0,
   "health_conditions": [], "obstacles": ["portions"], "exclusions": ["seafood"],
   "meal_times": {"breakfast": "08:00", "lunch": "13:00", "snack": "16:30", "dinner": "19:30"},
-  "pace": "balanced",
+  "pace": "slow",
   "consents": {"terms": "2026-12-17", "health_data": "2026-12-17", "marketing": false},
   "local_date": "2026-12-17", "timezone": "Europe/Istanbul", "language": "tr"
 }
