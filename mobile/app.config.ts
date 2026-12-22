@@ -4,6 +4,7 @@ import { type ConfigPlugin, withEntitlementsPlist } from 'expo/config-plugins';
 
 import tr from './locales/tr.json';
 import trProfile from './src/i18n/tr/profile.json';
+import { withHealthPrivacyLink } from './plugins/withHealthPrivacyLink';
 import { config } from './src/lib/config';
 import { colors } from './src/theme/tokens';
 
@@ -20,7 +21,7 @@ const withAppleSignInFlag: ConfigPlugin = (expo) =>
         return mod;
       });
 
-export default (): ExpoConfig => withAppleSignInFlag({
+export default (): ExpoConfig => withHealthPrivacyLink(withAppleSignInFlag({
   name: config.productName,
   slug: config.slug,
   scheme: config.scheme,
@@ -118,4 +119,4 @@ export default (): ExpoConfig => withAppleSignInFlag({
     ['expo-build-properties', { android: { minSdkVersion: 26 } }],
   ],
   experiments: { typedRoutes: true },
-});
+}));

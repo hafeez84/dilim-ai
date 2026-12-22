@@ -1,0 +1,23 @@
+# f62
+- NOW: step 1 (HC privacy link intent)
+- step1: plugin mobile/plugins/withHealthPrivacyLink.ts + app.config.ts wrap; prebuild ran (cleared android, keystore kept/restored; copy in scratchpad f62-debug.keystore). NEXT: build, start emulator, prove
+- step1 DONE-ish: fix proven via am start PrivacyLinkActivity signed-out (welcome, no blank) and signed-in (privacy notice) s1-*.png; trying real HC sheet link. emulator PID 89649; sign-in user f62-a@example.com via DILIM_SIM='sdk_gphone64_arm64 - 16 - API 36' scripts/shot.py --signin; helper /private/tmp/claude-501/sh62.sh name
+- STEP 1 DONE: privacy link fixed. Files: mobile/plugins/withHealthPrivacyLink.ts (new), mobile/app.config.ts (import + wrap). Alias -> PrivacyLinkActivity (NoDisplay) -> VIEW dilimai:///profile/privacy-notice into MainActivity; rationale filter (Android<=13) moved to it too. Proven with HC manage screen "Read privacy policy" tap (shots s1-hcmanage2, s1-realLink2); signed out: lands on welcome (route is behind planSaved guard), s1-signedout-link. Rebuilt+installed (expo prebuild cleared android/, keystore identical).
+- helpers: /private/tmp/claude-501/go62.sh <route> <shotname> [wait] (router.replace via app-eval + screenshot), sh62.sh <name>. RN warning toast covers bottom: dismiss X at tap 994 2208. screen 1080x2400, shots scaled x0.417
+- signed in as f62-a@example.com (reference fixture, plan saved)
+- NEXT: walk stories (list below as walked)
+- walked sign-up screens (shots a*,b*): all 9 questions OK in EN; DEFECT? birth-date month 'Janua..' truncated in English (a3). Verify spinner long (>15s) saving plan b9
+- story1 OK (plan saved 1,950; sign-up verify took ~25s spinner). story2: camera (c*), paywall shown after first advice (c10)
+- story3 partly: trial started via paywall (dev purchase) OK; reminders time screen + picker OK, back closes sheet; notif popup not shown (permission already granted)
+- story2: camera OK, analysing OK, advice screen (g5) OK vs board? DEFECT cand D1: camera says Breakfast/460 kcal, advice header says Snack/180 (clock 01:47, stub). not investigated
+- story3: chat OK (keyboard ok), story2 meal detail OK. NEXT notes screen j1, menu, weigh-in...
+- story4: menu build (l2), change popup (m2), regenerating state (n2) OK. NEXT menu result, meal detail, then weigh-in/progress
+- story4 OK (menu, change, detail). story5 OK (progress, weigh-in save, review loading, history). NEXT story6 +sheet
+- story6: +sheet, search, food detail, add, manual(s4), voice->typing mode (t1,t2), water(s6), exercise(s7) OK. NEXT barcode/day detail/saved
+- story6 rest: barcode camera (u1), day detail (v1) OK. dev-only 'GO_BACK not handled' toast when pressing BACK at root (my test). NEXT 7,8
+- story7/8: profile, subscription (DEFECT D2: 'App Store' wording on Android in cancelNote/confirm; left, copy+board), guarantee, personal OK. NEXT language, privacy, support, theme, ramadan, groups, invite
+- themes (y_*), language, privacy, support OK. NEXT ramadan, groups, invite, widgets
+- ramadan (ra*) OK incl weather line; groups: NEXT join+post as f62-b then check as f62-a
+- groups: join, 2 users see each other's post, (ga*). NEXT like/comment result, invite link, health, widgets screen, account deletion, gate
+- invite link (signed in: ignored->Today; signed out: welcome, no visible invite cue), account deletion OK (-> welcome). NEXT: gate check.sh, then report. Not walked: export download, notifications popup, health sheet permissions flow beyond step1, Maestro flows not added
+- DONE: gate all checks passed (195 mobile tests). plugin tsc fix (/// <reference types=node/>, alias.$?). Emulator PID 89649 stopped. Report delivered.
