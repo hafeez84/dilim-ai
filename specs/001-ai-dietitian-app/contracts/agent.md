@@ -141,6 +141,14 @@ Processing in `meal-advice`:
    fractions come from `fitPlate` and the explanation from the template for that pattern.
 5. Totals, macros, verdict and `left_after_kcal` are computed in code.
 
+**Added by D138 (22 December 2026).** `quality` is `no_food` for anything that is not real food
+in front of the camera: a drawing, a screen, a printed menu, a package front. `questions` holds at
+most one question, and only when one of its answers would change a fraction of the advice (the
+model is given the meal's budget); bread or a sugared drink that usually accompanies the plate
+and is not in the frame is a valid subject of that one question. The evaluation of plates scores,
+beside items and amounts, whether the advice the rules compute from the model's answer differs
+from the advice they compute from the true plate.
+
 ### `LabelReading`
 
 The values as printed on the label; code scales them to the portion and turns salt into sodium
@@ -184,6 +192,13 @@ On failure the model is called once more with the list of violations. If it fail
 in an offending meal are scaled by a factor between 0.8 and 1.2 to meet the calories. If the menu
 is still invalid, `weekly_menus.status` becomes failed, the previous menu stays, and a change is
 not counted.
+
+**Added by D138 (22 December 2026).** Each dish line the model receives carries its sodium. The
+prompt asks for: the lower-salt dishes for a user with high blood pressure or a heart or kidney
+condition; a vegetable dish every day; a source of calcium every day for a user who excludes
+lactose. These are measured by `evals/menus.ts` (`sodium_mg` a day, days with a vegetable dish,
+days with a calcium source, the most frequent snack) and are **not** reasons to refuse a menu.
+Breakfast does not count toward the repetition limit of `menuCheck`.
 
 ### `WeekReview`
 
