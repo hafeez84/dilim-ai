@@ -348,9 +348,9 @@ route so it matches `design/screens/<Board>.html` and reproduces its links".
 
 **Independent Test**: quickstart.md, scenario US11
 
-- [ ] T148 [US11] Implement `mobile/src/lib/health.ts`: read steps, workouts and weight, optionally write meals, on both platforms
-- [ ] T149 [US11] Build screen 14 in `mobile/app/setup/health-sync.tsx`, opened from the profile row, with the system sheet of board 74; on app open write `activity_days` and `weigh_ins` (source health, no duplicates); apply `profiles.add_burned` in `mobile/src/lib/day.ts`
-- [ ] T150 [US11] Compare boards 14 and 74 with the running app and run the `specs/001-ai-dietitian-app/quickstart.md` scenario US11
+- [x] T148 [US11] Implement `mobile/src/lib/health.ts`: read steps, workouts and weight, optionally write meals, on both platforms
+- [x] T149 [US11] Build screen 14 in `mobile/app/setup/health-sync.tsx`, opened from the profile row, with the system sheet of board 74; on app open write `activity_days` and `weigh_ins` (source health, no duplicates); apply `profiles.add_burned` in `mobile/src/lib/day.ts`
+- [x] T150 [US11] Compare boards 14 and 74 with the running app and run the `specs/001-ai-dietitian-app/quickstart.md` scenario US11
 
 ---
 
@@ -374,7 +374,7 @@ route so it matches `design/screens/<Board>.html` and reproduces its links".
 
 **Independent Test**: quickstart.md, scenario US13
 
-- [ ] T156 [US13] Build the widget as native targets under `mobile/targets/widget/` for both platforms, fed by `mobile/src/lib/widgetData.ts`, and screen 66 in `mobile/app/profile/widgets.tsx`
+- [x] T156 [US13] Build the widget as native targets under `mobile/targets/widget/` for both platforms, fed by `mobile/src/lib/widgetData.ts`, and screen 66 in `mobile/app/profile/widgets.tsx`
 - [ ] T157 [US13] Build screen 63 in `mobile/app/profile/invite.tsx`; accept an invite code at sign-up in `supabase/functions/onboarding-complete/index.ts` (`profiles.invited_by`); grant the configured reward through the purchases provider
 - [ ] T158 [US13] Compare boards 63 and 66 with the running app and run the `specs/001-ai-dietitian-app/quickstart.md` scenario US13
 

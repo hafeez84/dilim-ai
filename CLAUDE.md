@@ -43,8 +43,10 @@ data, board 14, burned calories in the day's target, D89; no real HealthKit or H
 and the evaluation sets for advice, safety, chat and menus
 (`evals/`, never run against a real model).
 On 19 December afternoon (D90 to D101): smaller fixes and boards 128 to 136 drawn from the app; **the first Android build** (D97, D98: it built with no change, the main screens and the reminders' notification channel work on the emulator `Dilim_AI_Pixel`); the groups code read and six defects fixed (D100); a security review whose holes are fixed (D101, D104, D105: sign-in by e-mail code only, AI caps reserved before the call, limits on mail and lookups); two Android defects fixed (D102); after it, the purchase id, the stale session, the blank screen without a plan and the camera's tips (D106 to D110). The harness stopped at D111. On 20 December 2026 a hosted test backend was created on the owner's Supabase account (D112) and paused the same day (D113); it now lives in the owner's second Supabase account (D114, `build-state/STATE.md` has the keychain names); sign-in from the app there waits for an e-mail sender.
-Everything that calls the model was walked against a stub: no real plate has been analysed, no
-real menu built and no real answer judged yet. `build-state/STATE.md` is the live board of the build.
+On 21 and 22 December 2026 (D124 to D127; builders on Opus and Sonnet): the native home-screen widget on both platforms (T156) and real HealthKit and Health Connect, read only (T148 to T150), both proven on the simulator and the emulator only; Android walked story by story and its findings fixed; a review of 20 December's code and its fixes; **the mark and the app icon are a slice of an apple** (D126; board 00), no longer the plate with one portion set aside. 157 of 167 tasks are ticked.
+Everything that calls the model was walked against a stub, except f54's small paid slices and the
+free model's chat and safety slices (`evals/RESULTS.md`): no real plate has been analysed and no
+real menu served to a user yet; free models cannot do the photo, menu and review routes (f56). `build-state/STATE.md` is the live board of the build.
 
 | Where | What |
 |---|---|

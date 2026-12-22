@@ -6,7 +6,7 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 `specs/001-ai-dietitian-app/tasks.md`. Unfinished files are on the branch `wip/snapshot`
 (`scripts/snapshot.sh`); each running builder keeps its own notes in `build-state/<package>.md`.
 
-**Updated**: 19 December 2026, 21:00: the harness is stopped (D111, week 31% of the owner's 35% line); everything that needs no owner is done; the demo copy shows everything committed.
+**Updated**: 22 December 2026: D124 to D127 (widget, health data, the apple mark, Android walked); see "Next" for what these two days did and left. The demo copy is still at `b24dc38` and does not show them. Earlier: 19 December 2026, 21:00, the harness stopped (D111).
 
 ## Done and committed (main)
 
@@ -151,9 +151,29 @@ has an accessibility label of its own is found by that label, not by its text).
 Standing rules: no paid model call until the owner says so or production (D123); never delete
 `~/.dilim-ai/firefox-profile` (the owner's signed-in accounts); stop only processes you started
 (the demo runs its own functions server). Open items, in order:
-1. After OpenRouter's daily reset: the free model on plate photo and label (f53 got 503/429), then
-   the full free evaluation sets once the account holds $10 (cap 1,000 a day instead of 50).
-2. Menus and reviews fail on the free model: try another `:free` id in `ai_models` (D120).
+**21 and 22 December 2026 (D124 to D127; packages f56 to f66, r5):** builders were Claude Code
+agents on Opus and Sonnet, up to five at once. Done and pushed: the review of 20 December's code (r5)
+and its fixes (f58 no e-mail sign-in outside development, sign-out leaves Google; f59 the evaluation
+runner obeys the tier, a wrong `AI_TIER` fails loudly); the home-screen widget on both platforms
+(f57, T156); real HealthKit and Health Connect, read only (f60, f61, T148 to T150); Health Connect's
+privacy link (f62); Android walked story by story (f62) and its findings fixed (f64: Google Play
+named on Android, the birth date's month, the camera's slot); iOS loose ends tapped (f63: account
+deletion to the welcome screen, the widget in three languages, story 12's untapped items, a cold
+start on the camera can be closed); the mark and the app icon are a slice of an apple (D126, f65).
+Each package's notes are `build-state/f5x` and `f6x`; screenshots of f62 to f64 and f66 are local
+only. The gate with a reset passed after the health merge (49 database tests, 395 steps).
+Known and open after these days: on iOS the health screen shows no sign of being connected when the
+Health store is empty (board 14 has no connected state); the widget refreshes only when Today loads
+and Android shows a placeholder after a force-stop; the slow first sign-up on a loaded machine was
+measured, no cause in our code (f64); not walked on Android: a barcode result, saved foods, export,
+the permission popups, the back gesture against each board; `router.back()` without a fallback
+remains on sheets that need a scan result. Real phones and signed builds: nothing of the widget or
+of health data has been seen there.
+
+1. ~~The free model on plate photo and label, the full free sets~~: tried by f56. The free cap is
+   50 a day until 5 credits are **bought** on OpenRouter; every free image model refused (503, 429).
+2. ~~Another `:free` id for menus and reviews~~: none answered; the one that does cannot finish a
+   menu (f56). These four routes need paid calls (D123 is the owner's to lift).
 3. The owner: one real Google sign-in on the demo, the RevenueCat confirmation mail, Anthropic or
    OpenRouter credit, real plate photos for `evals/plates`.
 4. Apple Developer and Play Console accounts (Apple sign-in, iOS push, store products).
