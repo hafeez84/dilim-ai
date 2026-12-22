@@ -1,6 +1,7 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text } from 'react-native';
 
 import { Icon, type IconName } from '@/components/Icon';
+import { Pressable } from '@/components/Motion';
 import { colors, fontFamily, radius, size } from '@/theme/tokens';
 
 /** The "?" of board 22, 18/600. */
@@ -22,7 +23,7 @@ export function RoundButton({ label, onPress, icon, text }: RoundButtonProps) {
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+      style={[styles.button]}
     >
       {icon ? <Icon name={icon} color={colors.text} size={size.icon} /> : <Text style={styles.text}>{text}</Text>}
     </Pressable>
@@ -40,6 +41,5 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     backgroundColor: colors.card,
   },
-  pressed: { opacity: 0.8 },
   text: { ...mark, color: colors.text },
 });

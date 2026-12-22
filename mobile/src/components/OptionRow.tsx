@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
+import { Pressable } from '@/components/Motion';
 import { colors, pills, radius, size, space, typography } from '@/theme/tokens';
 
 // Heights from the boards: 60 for a label (02, 07), 68 with a second line (03), 56 in the longer
@@ -47,7 +48,7 @@ export function OptionRow({ label, description, selected, onPress, multiple = fa
       onPress={onPress}
       accessibilityRole={multiple ? 'checkbox' : 'radio'}
       accessibilityState={{ checked: selected }}
-      style={({ pressed }) => [styles.row, { minHeight }, selected ? styles.on : styles.off, pressed && styles.pressed]}
+      style={[styles.row, { minHeight }, selected ? styles.on : styles.off]}
     >
       <View style={styles.rowText}>
         <Text style={[selected ? typography.optionSelected : typography.option, styles.text]}>{label}</Text>
@@ -73,7 +74,7 @@ export function OptionTile({ label, selected, onPress, height = 64 }: OptionTile
       onPress={onPress}
       accessibilityRole="checkbox"
       accessibilityState={{ checked: selected }}
-      style={({ pressed }) => [styles.tile, { minHeight: height }, selected ? styles.on : styles.off, pressed && styles.pressed]}
+      style={[styles.tile, { minHeight: height }, selected ? styles.on : styles.off]}
     >
       <Text style={selected ? [typography.buttonSecondary, styles.accent] : [typography.row, styles.text]}>{label}</Text>
     </Pressable>
@@ -111,7 +112,7 @@ export function OptionCard({ title, badge, figure, detail, note, selected, onPre
       onPress={onPress}
       accessibilityRole="radio"
       accessibilityState={{ checked: selected }}
-      style={({ pressed }) => [styles.card, selected ? styles.on : styles.off, pressed && styles.pressed]}
+      style={[styles.card, selected ? styles.on : styles.off]}
     >
       <View style={styles.cardTop}>
         <View style={styles.cardTitle}>
@@ -156,7 +157,6 @@ const styles = StyleSheet.create({
   badge: { paddingVertical: BADGE_PADDING_Y, paddingHorizontal: space.ml, borderRadius: radius.pill },
   on: { borderWidth: size.borderSelected, borderColor: colors.accent, backgroundColor: colors.selected },
   off: { borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
-  pressed: { opacity: 0.8 },
   text: { color: colors.text },
   muted: { color: colors.textMuted },
   accent: { color: colors.accent },

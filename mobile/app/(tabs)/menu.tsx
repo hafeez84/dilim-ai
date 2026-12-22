@@ -8,12 +8,13 @@
 import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Animated, Easing, Pressable, ScrollView, StyleSheet, Text, View, useAnimatedValue } from 'react-native';
+import { Animated, Easing, ScrollView, StyleSheet, Text, View, useAnimatedValue } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
+import { Pressable, Pulse, placeholder } from '@/components/Motion';
 import { Sheet } from '@/components/Sheet';
 import { formatLongDate, formatNumber, type Lang } from '@/lib/format';
 import { askMenu, errorShown, loadWeek, menuErrorKey, menuToday, useMenuDone, type Week } from '@/lib/menu';
@@ -123,7 +124,7 @@ function LiveMenu() {
     return errorShown(answer.error) ? null : menuErrorKey(answer.error);
   };
 
-  if (shown === undefined) return <View style={styles.screen} />;
+  if (shown === undefined) return <MenuLoading />;
   return (
     <MenuScreen
       weekStart={weekStart}
@@ -138,6 +139,28 @@ function LiveMenu() {
       onRetry={() => void askMenu({ action: 'generate' }).then((answer) => (answer.ok || !errorShown(answer.error)) && refresh())}
       openMeal={(meal) => router.push({ pathname: '/menu/[mealId]', params: { mealId: meal.id } })}
     />
+  );
+}
+
+/** Board 32's layout as plain shapes while the week loads (D131): title, the seven days, a day's meals, the changes card. */
+function MenuLoading() {
+  const insets = useSafeAreaInsets();
+  return (
+    <Pulse style={[styles.screen, { paddingTop: insets.top + TOP }]}>
+      <View style={styles.header}>
+        <View style={[placeholder, loading.title]} />
+        <View style={[placeholder, loading.subtitle]} />
+      </View>
+      <View style={styles.content}>
+        <View style={styles.days}>
+          {Array.from({ length: 7 }, (_, i) => (
+            <View key={i} style={[placeholder, loading.day]} />
+          ))}
+        </View>
+        <View style={[placeholder, loading.meals]} />
+        <View style={[placeholder, loading.changes]} />
+      </View>
+    </Pulse>
   );
 }
 
@@ -218,7 +241,7 @@ function MenuScreen({ weekStart, today, week, failed, renews, problem, onChange,
                   accessibilityRole="button"
                   accessibilityState={{ selected: on }}
                   accessibilityLabel={formatLongDate(d, lang)}
-                  style={({ pressed }) => [styles.day, on ? styles.dayOn : styles.dayOff, pressed && styles.pressed]}
+                  style={[styles.day, on ? styles.dayOn : styles.dayOff]}
                 >
                   <Text style={[on ? typography.tabCurrent : typography.tab, { color: on ? colors.onAccent : colors.textMuted }]}>{t(`days.${dayKeys[i] ?? 'mon'}`)}</Text>
                   <Text style={[dayNumber, { fontFamily: fontFamily[on ? 700 : 600], color: on ? colors.onAccent : colors.text }]}>{Number(d.slice(8))}</Text>
@@ -267,7 +290,7 @@ function MealLine({ meal, week, lang, last, fasting, onPress }: { meal: MenuMeal
   const { t } = useTranslation('menu');
   const logged = week.logged.has(meal.id);
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [styles.row, !last && styles.rowLine, pressed && styles.pressed]}>
+    <Pressable onPress={onPress} accessibilityRole="button" style={[styles.row, !last && styles.rowLine]}>
       {/* The boards draw each dish; the app has no drawing per food, so the bowl of Today's rows. */}
       <View style={styles.thumb}>
         <Icon name="bowl" color={colors.textMuted} size={size.icon} />
@@ -311,7 +334,7 @@ function ChangesCard({ left, renews, onPress }: { left: number; renews: string; 
         disabled={usedUp}
         accessibilityRole="button"
         accessibilityState={{ disabled: usedUp }}
-        style={({ pressed }) => [styles.changeButton, usedUp && styles.changeButtonOff, pressed && styles.pressed]}
+        style={[styles.changeButton, usedUp && styles.changeButtonOff]}
       >
         <Icon name="refresh" color={usedUp ? DISABLED_TEXT : colors.onAccent} size={size.iconSmall} />
         <Text style={[styles.changeButtonText, usedUp && styles.changeButtonTextOff]}>{t('change.button')}</Text>
@@ -443,7 +466,6 @@ const styles = StyleSheet.create({
   screen: { flex: 1, gap: space.xl, paddingHorizontal: size.screenSide, backgroundColor: colors.canvas },
   fill: { flex: 1 },
   content: { gap: space.xl, paddingBottom: space.lg },
-  pressed: { opacity: 0.8 },
   header: { gap: space.xs },
   title: { ...typography.greeting, color: colors.text },
   subtitle: { ...subtitleText, color: colors.textMuted },
@@ -526,4 +548,13 @@ const styles = StyleSheet.create({
   pillText: { fontFamily: fontFamily[500], fontSize: 13, lineHeight: 16.9, color: colors.textMuted },
   retry: { alignSelf: 'stretch' },
   error: { ...typography.note, textAlign: 'center', color: colors.carbs },
+});
+
+// The placeholders' sizes: board 32's title lines, day chips, four meal rows and the changes card.
+const loading = StyleSheet.create({
+  title: { width: 160, height: 24 },
+  subtitle: { width: 240, height: 14 },
+  day: { flex: 1, height: DAY_HEIGHT, borderRadius: radius.control },
+  meals: { height: ROW_HEIGHT * 4 + space.xs, borderRadius: radius.card },
+  changes: { height: size.touch + 2 * space.xl, borderRadius: radius.card },
 });

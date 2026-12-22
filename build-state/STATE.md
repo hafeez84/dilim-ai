@@ -208,6 +208,10 @@ are at the end of `decisions.md`. The three small things listed here before (a f
 | Simulator "iPhone 17e" | app installed by `cd mobile && npx expo run:ios --device "iPhone 17e" --no-bundler` | first screen builder; test user `deniz-a@example.com` |
 | Simulator "iPhone 17e B" | created and installed as `HARNESS.md` describes | second screen builder; test user `deniz-b@example.com` |
 
+### Motion (D131, f71, 22 December 2026)
+
+Built with React Native's own `Animated` (`mobile/src/theme/motion.ts`, `src/lib/motion.ts`, `src/components/Motion.tsx`) and seen on the iPhone simulator only. Open: about 45 screens still use React Native's plain `Pressable` (swap the import for `@/components/Motion`); nothing was run on Android; a card leaving Today still jumps; the moving numbers run on the JavaScript thread and stutter once on a cold start. The simplification pass of the screens the owner asked for the same day is not started: review each flow, then boards, then code.
+
 ### The hosted test backend (D114)
 
 On 22 December 2026 (D129, D130): the Ramadan times are in (`supabase db push --remote --include-seed --yes`, 2,349 rows), the functions were deployed again and one weather refresh filled all 81 cities from MET Norway. The keychain entries need their account: `-a supabase` for the token, `-a wfmdumhwehoqhwwizfpr` for the database password and the secrets.

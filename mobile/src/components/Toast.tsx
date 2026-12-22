@@ -3,6 +3,7 @@ import { AccessibilityInfo, Animated, StyleSheet, Text, useAnimatedValue } from 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
+import { Grow } from '@/components/Motion';
 import { useReduceMotion } from '@/lib/motion';
 import { colors, radius, size, space, typography } from '@/theme/tokens';
 
@@ -58,7 +59,12 @@ export function Toast({ message, onHide, neutral = false }: ToastProps) {
         },
       ]}
     >
-      {!neutral && <Icon name="check" color={colors.onAccent} size={size.iconSmall} strokeWidth={2.5} />}
+      {/* The tick grows in once with the pill (D131, board 49's meal logged). */}
+      {!neutral && (
+        <Grow>
+          <Icon name="check" color={colors.onAccent} size={size.iconSmall} strokeWidth={2.5} />
+        </Grow>
+      )}
       <Text style={styles.text}>{message}</Text>
     </Animated.View>
   );

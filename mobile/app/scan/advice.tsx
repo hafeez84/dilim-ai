@@ -3,9 +3,10 @@
 import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
+import { Enter, Grow, Pressable } from '@/components/Motion';
 import { RoundButton } from '@/components/RoundButton';
 import { Screen } from '@/components/Screen';
 import { formatNumber } from '@/lib/format';
@@ -80,7 +81,7 @@ export default function AdviceScreen() {
               disabled={busy !== null}
               accessibilityRole="button"
               accessibilityState={{ busy: busy === 'all' }}
-              style={({ pressed }) => [styles.secondary, styles.ateAll, pressed && styles.pressed]}
+              style={[styles.secondary, styles.ateAll]}
             >
               <Text style={[styles.secondaryText, styles.text]}>{t('advice.ateAll')}</Text>
             </Pressable>
@@ -88,7 +89,7 @@ export default function AdviceScreen() {
               onPress={() => router.push('/scan/fix')}
               disabled={busy !== null}
               accessibilityRole="button"
-              style={({ pressed }) => [styles.secondary, pressed && styles.pressed]}
+              style={[styles.secondary]}
             >
               <Text style={[styles.secondaryText, styles.accent]}>{t('advice.fix')}</Text>
             </Pressable>
@@ -138,7 +139,7 @@ export default function AdviceScreen() {
 
         <View style={[styles.card, styles.items]}>
           {advice.items.map((item, i) => (
-            <ItemRow key={`${item.name}-${i}`} item={item} last={i === advice.items.length - 1} n={n} />
+            <ItemRow key={`${item.name}-${i}`} item={item} index={i} last={i === advice.items.length - 1} n={n} />
           ))}
         </View>
 
@@ -156,11 +157,12 @@ export default function AdviceScreen() {
   );
 }
 
-function ItemRow({ item, last, n }: { item: AdviceItem; last: boolean; n: (value: number) => string }) {
+/** One food of the plate; the rows enter one after another and each chip grows in after its row (D131). */
+function ItemRow({ item, index, last, n }: { item: AdviceItem; index: number; last: boolean; n: (value: number) => string }) {
   const { t } = useTranslation('scan');
   const { tone, key } = pill(item.advised_fraction);
   return (
-    <View style={[styles.item, !last && styles.itemLine]}>
+    <Enter index={index} style={[styles.item, !last && styles.itemLine]}>
       <View style={styles.itemText}>
         <Text style={styles.itemName}>{item.name}</Text>
         <Text style={styles.itemPortion}>
@@ -168,12 +170,12 @@ function ItemRow({ item, last, n }: { item: AdviceItem; last: boolean; n: (value
         </Text>
       </View>
       <View style={styles.itemEnd}>
-        <View style={[styles.pill, { backgroundColor: tone.background }]}>
+        <Grow index={index + 1} style={[styles.pill, { backgroundColor: tone.background }]}>
           <Text style={[styles.pillText, { color: tone.color }]}>{t(key)}</Text>
-        </View>
+        </Grow>
         <Text style={styles.itemKcal}>{t('advice.kcal', { kcal: n(advisedItemKcal(item)) })}</Text>
       </View>
-    </View>
+    </Enter>
   );
 }
 
@@ -232,5 +234,4 @@ const styles = StyleSheet.create({
   secondaryText: secondary,
   text: { color: colors.text },
   accent: { color: colors.accent },
-  pressed: { opacity: 0.8 },
 });

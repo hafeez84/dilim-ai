@@ -1,6 +1,7 @@
-import { Image, Pressable, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
+import { Image, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
 
 import { Icon } from '@/components/Icon';
+import { Pressable } from '@/components/Motion';
 import { colors, radius, space, typography } from '@/theme/tokens';
 
 // Board 21: rows 50 high with a 40-point thumbnail.
@@ -22,7 +23,7 @@ type MealRowProps = {
 /** One of today's meals (board 21). */
 export function MealRow({ title, subtitle, trailing, onPress, image }: MealRowProps) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+    <Pressable onPress={onPress} accessibilityRole="button" style={[styles.row]}>
       {image ? (
         <Image source={image} style={styles.thumb} accessible={false} />
       ) : (
@@ -43,7 +44,6 @@ export function MealRow({ title, subtitle, trailing, onPress, image }: MealRowPr
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.lg, minHeight: ROW_HEIGHT },
-  pressed: { opacity: 0.8 },
   thumb: { width: THUMB, height: THUMB, flexShrink: 0, borderRadius: radius.thumb },
   placeholder: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.dialog },
   text: { flex: 1, minWidth: 0, gap: space.hair },

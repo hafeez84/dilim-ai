@@ -2,6 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
 import { formatNumber, type Lang } from '@/lib/format';
+import { useTween } from '@/lib/motion';
 import { colors, space, typography } from '@/theme/tokens';
 
 // The ring of board 21: 150 points, radius 65, 12-point stroke, starting at 12 o'clock.
@@ -26,9 +27,17 @@ type CalorieSummaryProps = {
   accessibilityLabel: string;
 };
 
-/** Eaten at the left, the ring with what is left, the target at the right (board 21). */
-export function CalorieSummary({ eaten, left, target, lang, labels, accessibilityLabel }: CalorieSummaryProps) {
-  const share = target > 0 ? Math.min(1, Math.max(0, eaten / target)) : 0;
+/**
+ * Eaten at the left, the ring with what is left, the target at the right (board 21). The ring and
+ * the three numbers move from the values shown before to the new ones (D131; from zero when the
+ * screen first appears); the last frame shows exactly the numbers given.
+ */
+export function CalorieSummary({ eaten: eatenTo, left: leftTo, target: targetTo, lang, labels, accessibilityLabel }: CalorieSummaryProps) {
+  const eaten = useTween(eatenTo);
+  const left = useTween(leftTo);
+  const target = useTween(targetTo);
+  // The ring moves on its own: both numbers rising from zero together would keep their ratio.
+  const share = useTween(targetTo > 0 ? Math.min(1, Math.max(0, eatenTo / targetTo)) : 0);
   const leftText = formatNumber(left, lang);
   return (
     <View style={styles.row}>
@@ -56,7 +65,8 @@ export function CalorieSummary({ eaten, left, target, lang, labels, accessibilit
           )}
         </Svg>
         <View style={styles.centre}>
-          <Text style={[leftText.length > 4 ? numberSmall : typography.number, styles.text]} numberOfLines={1} adjustsFontSizeToFit>
+          {/* The size follows the final number, so it does not jump while the number moves. */}
+          <Text style={[formatNumber(leftTo, lang).length > 4 ? numberSmall : typography.number, styles.text]} numberOfLines={1} adjustsFontSizeToFit>
             {leftText}
           </Text>
           <Text style={styles.caption} numberOfLines={1} adjustsFontSizeToFit>

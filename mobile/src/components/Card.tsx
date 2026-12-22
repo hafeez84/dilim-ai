@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
+import { Pressable } from '@/components/Motion';
 import { colors, radius, space } from '@/theme/tokens';
 
 type CardProps = {
@@ -23,7 +24,7 @@ export function Card({ children, style, onPress, accessibilityLabel }: CardProps
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      style={({ pressed }) => [styles.card, style, pressed && styles.pressed]}
+      style={[styles.card, style]}
     >
       {children}
     </Pressable>
@@ -38,5 +39,4 @@ const styles = StyleSheet.create({
     borderRadius: radius.card,
     backgroundColor: colors.card,
   },
-  pressed: { opacity: 0.8 },
 });

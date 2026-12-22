@@ -3,13 +3,15 @@
 // the streak (the database's streak()) and the estimated arrival (rules.ts, from the latest weight).
 import { router } from 'expo-router';
 import { Trans, useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Line, Path, Text as SvgText } from 'react-native-svg';
 
 import { Icon } from '@/components/Icon';
+import { Pressable } from '@/components/Motion';
 import { formatNumber, formatShortDate, formatWeight, shownWeight, weightNumber, weightUnit, type Lang, type Units } from '@/lib/format';
 import { inCase } from '@/lib/onboardingFlow';
+import { useTween } from '@/lib/motion';
 import { useLang } from '@/lib/onboardingStore';
 import { dayMonth, journeyFigures, loadJourney, loadStreak, useFocusLoad, type Journey } from '@/lib/progress';
 import { BOX, chart, type Point } from '@/lib/progressView';
@@ -67,12 +69,12 @@ function Progress({ journey, streak }: { journey: Journey; streak: number }) {
               {number(latest.weightKg10)} <Text style={styles.weightUnit}>{weightUnit(units)}</Text>
             </Text>
           </View>
-          <Pressable onPress={() => router.push('/weigh-in')} accessibilityRole="button" style={({ pressed }) => [styles.weighIn, pressed && styles.pressed]}>
+          <Pressable onPress={() => router.push('/weigh-in')} accessibilityRole="button" style={[styles.weighIn]}>
             <Text style={styles.weighInText}>{t('tab.weighIn')}</Text>
           </Pressable>
         </View>
         <View style={styles.track} accessible accessibilityLabel={t('tab.progressBar', { percent: Math.round(share * 100) })}>
-          <View style={[styles.fill, { width: `${share * 100}%` }]} />
+          <Fill share={share} />
         </View>
         <View style={styles.wayRow}>
           <Text style={[styles.way, styles.lost, (gaining ? change > 0 : change < 0) && styles.plain]}>
@@ -86,7 +88,7 @@ function Progress({ journey, streak }: { journey: Journey; streak: number }) {
 
       <View style={[styles.card, styles.chartCard]}>
         <View style={styles.chartHead}>
-          <Pressable onPress={() => router.push('/weight-history')} accessibilityRole="link" style={({ pressed }) => [styles.chartLink, pressed && styles.pressed]}>
+          <Pressable onPress={() => router.push('/weight-history')} accessibilityRole="link" style={[styles.chartLink]}>
             <Text style={styles.chartTitle} accessibilityRole="header">
               {t('tab.chart.title')}
             </Text>
@@ -130,7 +132,7 @@ function Progress({ journey, streak }: { journey: Journey; streak: number }) {
       </View>
 
       <View style={styles.tiles}>
-        <Pressable onPress={() => router.push('/badges')} accessibilityRole="button" style={({ pressed }) => [styles.tile, pressed && styles.pressed]}>
+        <Pressable onPress={() => router.push('/badges')} accessibilityRole="button" style={[styles.tile]}>
           <Text style={styles.tileLabel}>{t('tab.streak')}</Text>
           <Text style={styles.tileValue}>{t(streak === 1 ? 'tab.days.one' : 'tab.days.other', { count: streak })}</Text>
         </Pressable>
@@ -143,6 +145,12 @@ function Progress({ journey, streak }: { journey: Journey; streak: number }) {
   );
 }
 
+/** The bar of the way to the target; it fills from where it stood (from zero on the first load, D131). */
+function Fill({ share }: { share: number }) {
+  const shown = useTween(share);
+  return <View style={[styles.fill, { width: `${shown * 100}%` }]} />;
+}
+
 type ChartProps = { journey: Journey; segments: ReturnType<typeof journeyFigures>['segments']; units: Units; lang: Lang; label: string };
 
 /** Board 34's chart: grid, axis, the dashed plan line, the weigh-ins with the latest filled. It is
@@ -152,6 +160,16 @@ function WeightChart({ journey, segments, units, lang, label }: ChartProps) {
   const c = chart(journey.weighIns.map(shown), segments.map((s) => ({ ...s, from: shown(s.from), to: shown(s.to) })));
   const points = c.weights;
   const latest = points[points.length - 1];
+  // The weight line draws in from the first weigh-in (D131); each point shows once the line reaches it.
+  const along: number[] = [];
+  let length = 0;
+  points.forEach((p, i) => {
+    const before = points[i - 1];
+    if (before) length += Math.hypot(p.x - before.x, p.y - before.y);
+    along.push(length);
+  });
+  const drawn = length * useTween(1);
+  const reached = (i: number) => (along[i] ?? 0) <= drawn;
   const text = { fill: colors.textMuted, fontFamily: fontFamily[400], fontSize: 12 };
   return (
     <Svg width="100%" height={BOX.height} viewBox={`0 0 ${BOX.width} ${BOX.height}`} accessible accessibilityRole="image" accessibilityLabel={label}>
@@ -169,13 +187,13 @@ function WeightChart({ journey, segments, units, lang, label }: ChartProps) {
           strokeWidth={2.5}
           strokeLinecap="round"
           strokeLinejoin="round"
+          strokeDasharray={[length, length]}
+          strokeDashoffset={length - drawn}
           fill="none"
         />
       )}
-      {points.slice(0, -1).map((p) => (
-        <Circle key={`${p.x}-${p.y}`} cx={p.x} cy={p.y} r={3.5} fill={colors.card} stroke={colors.accent} strokeWidth={2} />
-      ))}
-      {latest && <Circle cx={latest.x} cy={latest.y} r={5.5} fill={colors.accent} />}
+      {points.slice(0, -1).map((p, i) => reached(i) && <Circle key={`${p.x}-${p.y}`} cx={p.x} cy={p.y} r={3.5} fill={colors.card} stroke={colors.accent} strokeWidth={2} />)}
+      {latest && reached(points.length - 1) && <Circle cx={latest.x} cy={latest.y} r={5.5} fill={colors.accent} />}
       {c.grid.map((g) => (
         <SvgText key={g.kg10} x={4} y={g.y + 4} {...text}>
           {formatNumber(g.kg10 / 10, lang, g.kg10 % 10 === 0 ? 0 : 1)}
@@ -206,7 +224,6 @@ const styles = StyleSheet.create({
   weightUnit: { ...unitText, color: colors.textMuted },
   weighIn: { height: 44, justifyContent: 'center', paddingHorizontal: CARD_PADDING, borderRadius: radius.controlSmall, backgroundColor: colors.accent },
   weighInText: { ...typography.itemTitle, color: colors.onAccent },
-  pressed: { opacity: 0.8 },
   track: { height: BAR, borderRadius: radius.pill, backgroundColor: colors.line },
   fill: { height: BAR, borderRadius: radius.pill, backgroundColor: colors.accent },
   wayRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: space.md },

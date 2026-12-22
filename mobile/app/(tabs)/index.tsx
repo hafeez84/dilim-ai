@@ -6,7 +6,7 @@
 import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { useEffect, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/Button';
@@ -15,6 +15,7 @@ import { Card } from '@/components/Card';
 import { Icon, type IconName } from '@/components/Icon';
 import { MacroBars } from '@/components/MacroBars';
 import { MealRow } from '@/components/MealRow';
+import { Enter, Pressable, Pulse, placeholder } from '@/components/Motion';
 import { Notice } from '@/components/Notice';
 import { useTodayState, type Today } from '@/lib/day';
 import { formatNumber, formatWeekdayDate } from '@/lib/format';
@@ -44,8 +45,8 @@ export default function TodayScreen() {
   const { now } = useLocalSearchParams<{ now?: string }>();
   const { today, failed, retry } = useTodayState(now);
   const lock = usePaywall();
-  // Until the stored copy or the database answers (well under a second) the canvas stays empty.
-  if (!today && !failed) return <View style={styles.screen} />;
+  // Until the stored copy or the database answers (well under a second): the day's shapes, pulsing (D131).
+  if (!today && !failed) return <TodayLoading />;
   // The first load failed with nothing stored: board 128, with the way to load again (D91).
   if (!today) return <TodayFailed onRetry={retry} />;
   return <TodayView today={today} lock={lock} />;
@@ -58,6 +59,36 @@ function TodayFailed({ onRetry }: { onRetry: () => void }) {
     <Notice icon="alert" title={t('failed.title')} text={t('failed.text')}>
       <Button label={t('failed.retry')} onPress={onRetry} />
     </Notice>
+  );
+}
+
+/** Today's layout as plain shapes while the day loads (D131): header, the day card, the next meal, two meals. */
+function TodayLoading() {
+  const insets = useSafeAreaInsets();
+  return (
+    <Pulse style={[styles.screen, styles.content, { paddingTop: insets.top + TOP }]}>
+      <View style={styles.header}>
+        <View style={styles.greeting}>
+          <View style={[placeholder, loading.date]} />
+          <View style={[placeholder, loading.hello]} />
+        </View>
+        <View style={styles.headerEnd}>
+          <View style={[placeholder, loading.streak]} />
+          <View style={[placeholder, loading.avatar]} />
+        </View>
+      </View>
+      <View style={[placeholder, loading.dayCard]} />
+      <View style={[placeholder, loading.next]} />
+      <View style={styles.meals}>
+        <View style={[placeholder, loading.title]} />
+        {[0, 1].map((i) => (
+          <View key={i} style={loading.meal}>
+            <View style={[placeholder, loading.thumb]} />
+            <View style={[placeholder, loading.line]} />
+          </View>
+        ))}
+      </View>
+    </Pulse>
   );
 }
 
@@ -133,6 +164,24 @@ function TodayView({ today, lock }: { today: Today; lock: Lock }) {
     return t('theme:first.body', { first: sentence, budget: number(budget) });
   };
 
+  // Board 102 or 123 while locked, nothing after a guarantee claim, board 27 on the first day, then the next meal.
+  const nextCard =
+    lock === 'offer' || lock === 'renew' ? (
+      <LockedCard renew={lock === 'renew'} />
+    ) : lock === 'closed' ? null : firstDay ? (
+      <NextCard title={t('first.title')} body={t('first.body')} snapLabel={t('snap')} onSnap={snap} />
+    ) : (
+      today.next && (
+        <NextCard
+          title={t(today.ramadan ? `ramadan:next.${today.next.slot}` : `next.${today.next.slot}`)}
+          time={today.next.time}
+          body={nextBody(today.next.slot, today.next.budget)}
+          snapLabel={t('snap')}
+          onSnap={snap}
+        />
+      )
+    );
+
   return (
     <ScrollView
       style={styles.screen}
@@ -163,7 +212,7 @@ function TodayView({ today, lock }: { today: Today; lock: Lock }) {
             onPress={() => router.push('/badges')}
             accessibilityRole="button"
             accessibilityLabel={today.streak > 0 ? t('streak.label', { count: today.streak }) : t('streak.none')}
-            style={({ pressed }) => [styles.streak, pressed && styles.pressed]}
+            style={[styles.streak]}
           >
             <Icon name="flame" color={today.streak > 0 ? colors.accent : colors.textMuted} size={14} />
             <Text style={[styles.streakText, today.streak === 0 && styles.muted]}>
@@ -177,6 +226,7 @@ function TodayView({ today, lock }: { today: Today; lock: Lock }) {
       </View>
 
       {/* Board 21 links the whole card to the day's details (board 54). */}
+      <Enter>
       <Card
         style={[styles.dayCard, theme && { borderColor: colors.seasonLine[theme.season] }]}
         onPress={() => router.push({ pathname: '/day/[date]', params: { date: today.date } })}
@@ -199,43 +249,32 @@ function TodayView({ today, lock }: { today: Today; lock: Lock }) {
           lang={lang}
         />
       </Card>
+      </Enter>
 
-      {lock === 'offer' || lock === 'renew' ? (
-        <LockedCard renew={lock === 'renew'} />
-      ) : lock === 'closed' ? null : firstDay ? (
-        <NextCard title={t('first.title')} body={t('first.body')} snapLabel={t('snap')} onSnap={snap} />
-      ) : (
-        today.next && (
-          <NextCard
-            title={t(today.ramadan ? `ramadan:next.${today.next.slot}` : `next.${today.next.slot}`)}
-            time={today.next.time}
-            body={nextBody(today.next.slot, today.next.budget)}
-            snapLabel={t('snap')}
-            onSnap={snap}
-          />
-        )
-      )}
+      {nextCard && <Enter index={1}>{nextCard}</Enter>}
 
-      <View style={today.meals.length > 0 ? styles.meals : styles.mealsEmpty}>
+      <Enter index={2} style={today.meals.length > 0 ? styles.meals : styles.mealsEmpty}>
         <Text style={[styles.mealsTitle, today.meals.length > 0 && styles.mealsTitleGap]} accessibilityRole="header">
           {t('meals')}
         </Text>
         {today.meals.length > 0 ? (
           today.meals.map((meal) => (
-            <MealRow
-              key={meal.id}
-              title={meal.title}
-              subtitle={t('mealSubtitle', { slot: slotName(t, `slots.${meal.slot}`, meal.slot, today.ramadan), time: meal.time })}
-              trailing={t('kcal', { value: number(meal.kcal) })}
-              onPress={() => router.push({ pathname: '/meal/[id]', params: { id: meal.id } })}
-            />
+            // A meal logged while Today stays open enters by itself; the others stay where they are.
+            <Enter key={meal.id}>
+              <MealRow
+                title={meal.title}
+                subtitle={t('mealSubtitle', { slot: slotName(t, `slots.${meal.slot}`, meal.slot, today.ramadan), time: meal.time })}
+                trailing={t('kcal', { value: number(meal.kcal) })}
+                onPress={() => router.push({ pathname: '/meal/[id]', params: { id: meal.id } })}
+              />
+            </Enter>
           ))
         ) : (
           <View style={styles.empty}>
             <Text style={styles.emptyText}>{t('empty')}</Text>
           </View>
         )}
-      </View>
+      </Enter>
     </ScrollView>
   );
 }
@@ -257,7 +296,7 @@ function NextCard({ title, time, body, snapLabel, onSnap }: NextCardProps) {
         </View>
         <Text style={styles.nextBody}>{body}</Text>
       </View>
-      <Pressable onPress={onSnap} accessibilityRole="button" style={({ pressed }) => [styles.snap, pressed && styles.pressed]}>
+      <Pressable onPress={onSnap} accessibilityRole="button" style={[styles.snap]}>
         <Icon name="camera" color={colors.accent} size={size.icon} />
         <Text style={styles.snapText}>{snapLabel}</Text>
       </Pressable>
@@ -277,7 +316,7 @@ function LockedCard({ renew }: { renew: boolean }) {
         <Text style={styles.lockedTitle}>{t(`${key}.title`)}</Text>
         {(!renew || price) && <Text style={styles.lockedBody}>{t(`${key}.body`, { price })}</Text>}
       </View>
-      <Pressable onPress={() => router.push('/paywall')} accessibilityRole="button" style={({ pressed }) => [styles.lockedButton, pressed && styles.pressed]}>
+      <Pressable onPress={() => router.push('/paywall')} accessibilityRole="button" style={[styles.lockedButton]}>
         <Text style={styles.lockedButtonText}>{t(`${key}.start`)}</Text>
       </Pressable>
     </View>
@@ -339,7 +378,6 @@ const styles = StyleSheet.create({
   lockedBody: { ...typography.bodySmall, color: colors.textSoft },
   lockedButton: { alignItems: 'center', justifyContent: 'center', minHeight: size.touch, borderRadius: radius.controlSmall, backgroundColor: colors.accent },
   lockedButtonText: { ...typography.buttonSecondary, color: colors.onAccent },
-  pressed: { opacity: 0.8 },
   meals: { gap: space.xs },
   mealsEmpty: { gap: space.md },
   mealsTitle: { ...typography.itemTitle, color: colors.text },
@@ -355,4 +393,22 @@ const styles = StyleSheet.create({
     borderRadius: radius.panel,
   },
   emptyText: { ...typography.bodySmall, textAlign: 'center', color: colors.textMuted },
+});
+
+// The placeholders' sizes: the lines of the header, the day card with ring and bars (board 21's
+// 150-point ring, 16 padding, three bars), the next-meal card and two meal rows.
+const DAY_CARD_HEIGHT = 266;
+const NEXT_CARD_HEIGHT = 154;
+const THUMB = 40;
+const loading = StyleSheet.create({
+  date: { width: 150, height: 12 },
+  hello: { width: 190, height: 24 },
+  streak: { width: 72, height: size.touch, borderRadius: radius.pill },
+  avatar: { width: size.touch, height: size.touch, borderRadius: radius.pill },
+  dayCard: { height: DAY_CARD_HEIGHT, borderRadius: radius.card },
+  next: { height: NEXT_CARD_HEIGHT, borderRadius: radius.card },
+  title: { width: 100, height: 14, marginBottom: space.sm },
+  meal: { flexDirection: 'row', alignItems: 'center', gap: space.lg, height: 50 },
+  thumb: { width: THUMB, height: THUMB },
+  line: { flex: 1, height: 14 },
 });

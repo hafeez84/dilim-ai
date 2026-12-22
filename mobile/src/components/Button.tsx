@@ -1,5 +1,6 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text, type TextStyle, type ViewStyle } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, type TextStyle, type ViewStyle } from 'react-native';
 
+import { Pressable } from '@/components/Motion';
 import { colors, radius, size, space, typography } from '@/theme/tokens';
 
 /** Text of a disabled button (boards 110 GarantiDurum, 91 MenuHakBitti); not in the tokens. */
@@ -39,7 +40,7 @@ export function Button({ label, onPress, variant = 'primary', disabled = false, 
       accessibilityLabel={label}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: disabled || loading, busy: loading }}
-      style={({ pressed }) => [styles.base, look.container, disabled && look.filled && styles.disabled, pressed && styles.pressed]}
+      style={[styles.base, look.container, disabled && look.filled && styles.disabled]}
     >
       {loading ? <ActivityIndicator color={color} /> : <Text style={[look.text, styles.label, { color }]}>{label}</Text>}
     </Pressable>
@@ -108,5 +109,4 @@ const styles = StyleSheet.create({
   },
   label: { textAlign: 'center' },
   disabled: { borderWidth: 0, backgroundColor: colors.line },
-  pressed: { opacity: 0.8 },
 });
