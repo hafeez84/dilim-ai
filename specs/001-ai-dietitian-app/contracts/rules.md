@@ -31,7 +31,7 @@ that a registered dietitian must confirm before launch.
 | Maximum daily deficit | 1,000 kcal | yes |
 | Minimum daily intake with a deficit | men 1,500, women 1,200, not given 1,500 kcal | yes |
 | Pace ladder (daily deficit) | 275, 550, 750, 1,000 kcal | yes |
-| Onboarding paces | slow 275, balanced 550, fast = largest allowed | yes |
+| Onboarding paces | slow 550, balanced 750, fast = largest allowed; in restricted mode slow 275, balanced 550 (D134) | yes |
 | Gain paces (daily surplus) | slow 275, balanced 550 kcal | yes |
 | Largest deficit in restricted mode | 550 kcal | yes |
 | Conditions that allow no deficit | pregnancy or breastfeeding, eating-disorder history | yes |
@@ -78,9 +78,13 @@ Reference: 92.0 kg, 178 cm, age 30, male, 0-2 workouts → 2,600. At 90.9 kg →
 capped at 550. For conditions that allow no deficit, and when `maxDeficit < 100`, the result is a
 single option that keeps the weight.
 
-Options are the distinct values among fast (`maxDeficit`, only when above 550), balanced (550)
-and slow (275) that do not exceed `maxDeficit`. When `maxDeficit` is under 275 the only option is
-`maxDeficit`. The recommended option is balanced when present, otherwise the slowest.
+Options are the distinct values among fast (`maxDeficit`, only when above 750), balanced (750)
+and slow (550) that do not exceed `maxDeficit`; when `maxDeficit` is between 550 and 750 (above
+550, not above 750) it is offered as the balanced option beside slow. When `maxDeficit` is under
+550 the only option is `maxDeficit`. In restricted mode the options are as before D134: balanced
+(550) and slow (275) that do not exceed `maxDeficit`, and `maxDeficit` alone when it is under 275.
+Each option carries its pace name, `paceForDeficit(deficit, restricted)`. The recommended option
+is balanced when present, otherwise the slowest.
 
 For each option: `days = ceil(kgToLose10 × 770 / deficit)`, `targetDate = startDate + days`,
 `kcal = energyNeed − deficit`, `weeklyKg = roundTo(deficit × 7 / 7700, 0.05)`.
@@ -88,8 +92,8 @@ For each option: `days = ceil(kgToLose10 × 770 / deficit)`, `targetDate = start
 | Reference (17 December 2026, 12 kg to lose) | Days | kcal | Date | kg a week |
 |---|---|---|---|---|
 | fast (1,000) | 93 | 1,600 | 20 March 2027 | 0.9 |
-| balanced (550) | 168 | 2,050 | 3 June 2027 | 0.5 |
-| slow (275) | 336 | 2,325 | 18 November 2027 | 0.25 |
+| balanced (750) | 124 | 1,850 | 20 April 2027 | 0.7 |
+| slow (550) | 168 | 2,050 | 3 June 2027 | 0.5 |
 
 For the goal "gain" the same function returns two options with a surplus of 275 and 550. For
 "keep" it returns one option with `kcal = energyNeed` and no date. When the target is less than
@@ -203,11 +207,15 @@ the reduction for each of the next days: at most 10% of the target and at most 5
 
 Reference: 80 kcal over at 90.9 kg → 20 minutes, or tomorrow 1,970 kcal.
 
-### `paceForDeficit(deficitKcal) → pace`
+### `paceForDeficit(deficitKcal, restricted) → pace`
 
 The name of a plan's pace, for every place that shows or tells it: 0 is `keep`; a deficit (or,
 negative, a surplus) below the balanced rate of 550 is `slow`, exactly 550 is `balanced`, above
-it is `fast`. So 275 and 549 are slow, 551, 750 and 1,000 are fast, −275 is slow, −550 balanced.
+it is `fast`: this holds for a surplus and, in restricted mode (`restricted`: the profile has a
+health condition), for a deficit. So −275 is slow, −550 balanced; restricted 275 is slow and 550
+balanced. A deficit outside restricted mode (D134): up to 550 is `slow`, above 550 and up to 750
+is `balanced`, above 750 is `fast`. So 275 and 550 are slow, 551, 700 and 750 balanced, 751 and
+1,000 fast.
 
 ### `planLine(plan, onDate) → kg` and `aheadKg(plan, weightKg10, onDate)`
 

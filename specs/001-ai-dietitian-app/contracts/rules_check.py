@@ -34,9 +34,9 @@ def fit_plate(items, budget):
 born, start, story = date(1996, 3, 14), date(2026, 12, 17), date(2026, 12, 28)
 T = tdee("male", born, 178, 920, "0-2", start); assert T == 2600, T
 max_def = min(1000, T - MIN_INTAKE["male"]); assert max_def == 1000
-for name, d, days, kcal, when in (("hizli", max_def, 93, 1600, date(2027, 3, 20)), ("dengeli", 550, 168, 2050, date(2027, 6, 3)), ("yavas", 275, 336, 2325, date(2027, 11, 18))):
+for name, d, days, kcal, when in (("hizli", max_def, 93, 1600, date(2027, 3, 20)), ("dengeli", 750, 124, 1850, date(2027, 4, 20)), ("yavas", 550, 168, 2050, date(2027, 6, 3))):
     n = days_for(120, d); assert (n, T - d, start + timedelta(n)) == (days, kcal, when), (name, n, T - d, start + timedelta(n))
-assert [round(round_to(d * 7 / 7700, 0.05), 2) for d in (1000, 550, 275)] == [0.9, 0.5, 0.25]
+assert [round(round_to(d * 7 / 7700, 0.05), 2) for d in (1000, 750, 550)] == [0.9, 0.7, 0.5]
 assert macros(2050, 80) == (140, 220, 68), macros(2050, 80)
 assert macros(2050, 80, ("heart_kidney",)) == (65, 295, 68), macros(2050, 80, ("heart_kidney",))
 assert round(92 / 1.78**2, 1) == 29.0 and round(80 / 1.78**2, 1) == 25.2
