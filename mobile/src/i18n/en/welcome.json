@@ -14,6 +14,6 @@
   "body": "Not the same list for everyone. It builds a plan around your weight, your goal and your habits, and when you photograph your plate it tells you how much of it to eat. It knows Turkish cuisine.",
   "offer": "{{questions}} questions, about {{minutes}} minutes. Your first plate advice is free.\nThen {{trialDays}} days free, after that {{price}} TL a year.\n{{guaranteeDays}}-day results guarantee: no results, your money back.",
   "start": "Start",
-  "signIn": "I already have an account",
+  "signIn": "I have an account",
   "disclaimer": "Dilim AI does not replace medical advice. If you have a health condition, talk to your doctor first."
 }

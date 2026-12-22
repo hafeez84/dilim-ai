@@ -14,6 +14,6 @@
   "body": "Herkese aynı liste değil. Kilona, hedefine ve alışkanlıklarına göre plan kurar, tabağını çekince ne kadarını yiyeceğini söyler. Türk mutfağını tanır.",
   "offer": "{{questions}} soru, yaklaşık {{minutes}} dakika. İlk tabak önerin ücretsiz.\nDevamı {{trialDays}} gün ücretsiz, sonra yılda {{price}} TL.\n{{guaranteeDays}} gün sonuç garantisi: etkisini görmezsen paran iade.",
   "start": "Başla",
-  "signIn": "Zaten hesabım var",
+  "signIn": "Hesabım var",
   "disclaimer": "Dilim AI tıbbi tavsiye yerine geçmez. Bir sağlık sorunun varsa önce hekimine danış."
 }

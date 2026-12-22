@@ -8,14 +8,13 @@ import { useTranslation } from 'react-i18next';
 import { Animated, ScrollView, StyleSheet, Text, useAnimatedValue, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { Character, type CharacterHandle } from '@/components/Character';
-import { Enter, Grow } from '@/components/Motion';
+import { Enter, Grow, Pressable } from '@/components/Motion';
 import { config } from '@/lib/config';
 import { formatNumber, languages } from '@/lib/format';
 import { useReduceMotion } from '@/lib/motion';
-import { OnboardingProvider, resumeHref, useOnboarding } from '@/lib/onboardingStore';
+import { hrefOf } from '@/lib/onboardingStore';
 import { easeIn, easeOut, motion } from '@/theme/motion';
 import { colors, pills, radius, size, space, typography } from '@/theme/tokens';
 
@@ -26,17 +25,8 @@ const PILL_PADDING_Y = 3;
 const timing = motion.welcome;
 
 export default function Welcome() {
-  return (
-    <OnboardingProvider>
-      <WelcomeScreen />
-    </OnboardingProvider>
-  );
-}
-
-function WelcomeScreen() {
   const { t, i18n } = useTranslation('welcome');
   const insets = useSafeAreaInsets();
-  const { answers } = useOnboarding();
   const lang = languages.find((l) => l === i18n.language) ?? 'tr';
 
   const rows = [
@@ -103,12 +93,31 @@ function WelcomeScreen() {
             guaranteeDays: config.guaranteeDays,
           })}
         </Text>
-        {/* An interrupted sign-up continues at its first unanswered question (FR-009). */}
-        <Button label={t('start')} onPress={() => router.push(resumeHref(answers))} />
-        <Button variant="text" label={t('signIn')} onPress={() => router.push('/(auth)/sign-in')} />
+        {/* D133: "Başla" always opens question 1; earlier answers show filled in on each question. */}
+        <View style={styles.buttons}>
+          <Action label={t('signIn')} flex={lang === 'tr' ? 1 : 1.4} onPress={() => router.push('/(auth)/sign-in')} />
+          <Action primary label={t('start')} flex={1.4} onPress={() => router.push(hrefOf('sex'))} />
+        </View>
         <Text style={styles.disclaimer}>{t('disclaimer')}</Text>
       </Enter>
     </ScrollView>
+  );
+}
+
+/** One of board 01's two side-by-side buttons: 52 high, 16/600, no side padding on the board (8 here,
+ * so that a longer label never touches the edge). Board widths are 1 to 1.4; "Ich habe ein Konto"
+ * does not fit in the narrow one without wrapping, so outside Turkish the two are equally wide
+ * (the Button component pads 16 a side and has no flex, so it cannot be used here). */
+function Action({ label, primary = false, flex, onPress }: { label: string; primary?: boolean; flex: number; onPress: () => void }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={[styles.action, primary ? styles.primary : styles.secondary, { flex }]}
+    >
+      <Text style={[typography.button, styles.actionLabel, { color: primary ? colors.onAccent : colors.text }]}>{label}</Text>
+    </Pressable>
   );
 }
 
@@ -165,6 +174,11 @@ const styles = StyleSheet.create({
   // 15/1.5 and 13/1.5 on this board; the tokens' body and note use 1.45.
   body: { ...typography.body, lineHeight: 22.5, color: colors.textMuted },
   actions: { gap: space.md },
+  buttons: { flexDirection: 'row', gap: space.ml },
+  action: { minHeight: size.button, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.md, borderRadius: radius.control },
+  primary: { backgroundColor: colors.accent },
+  secondary: { borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
+  actionLabel: { textAlign: 'center' },
   offer: { ...typography.note, lineHeight: 19.5, marginBottom: space.xs, textAlign: 'center', color: colors.textSoft },
   disclaimer: { ...typography.fine, textAlign: 'center', color: colors.textMuted },
 });
