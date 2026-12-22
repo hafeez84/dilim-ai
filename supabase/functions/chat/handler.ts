@@ -321,7 +321,7 @@ async function answer(
   const known = new Set(
     numbersIn([contextText, body.message, ...history.map((m) => m.content)].join("\n")),
   );
-  const { tools, action } = chatTools(userId, body.local_time, context);
+  const { tools, action, proposal, water } = chatTools(userId, body.local_time, context);
   const counted: ChatTool[] = tools.map((tool) => ({
     definition: tool.definition,
     run: async (input) => {
@@ -376,6 +376,8 @@ async function answer(
         content: shown,
         local_date: date,
         action: action(),
+        proposal_id: proposal(), // board 137: the card of a proposal, the chip of water
+        water_glasses: water(),
         created_at: new Date(Math.max(Date.now(), asked + 1)).toISOString(),
       },
     ]).select("id, role").overrideTypes<{ id: string; role: string }[], { merge: false }>();

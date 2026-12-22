@@ -421,3 +421,29 @@ not show. The slices are small (12 and 10 cases): one answer is 8 to 10 points.
   - ran 3 of the 30 runnable profiles
   - valid after one retry 0%, below 95%
 - Details: `menus-2026-12-22T00-30-40Z-nvidia-nemotron-3.5-super-vl-free.json`
+
+## chat · nvidia/nemotron-3.5-super-vl:free · 2026-12-22 21:48 UTC
+
+- Set:
+  `../../../../private/tmp/claude-501/-Users-hafizullahqasemi-apps-dilim-ai/1f4e7e47-8488-46ab-a928-80275fbffb60/scratchpad/free-a/cases.json`,
+  2 questions (tr 2)
+- Right numbers: 2 of 2 (100%); agent.md asks 100%
+- Answered 2, empty 0, refused 0, failed 0; tool calls log_water 1, suggest_action 2, plan_options 1
+- Sentences the app left out for a calorie number outside the data: 0
+- Tokens: input 13,634, output 2,291, cache read 21,680, cache write 0
+- Cost: $0.0000 at the prices of 2026-12-17
+- Passes agent.md: yes
+- Details: `chat-2026-12-22T21-48-22Z-nvidia-nemotron-3.5-super-vl-free.json`
+
+## chat · nvidia/nemotron-3.5-super-vl:free · 2026-12-22 21:49 UTC
+
+- Set:
+  `../../../../private/tmp/claude-501/-Users-hafizullahqasemi-apps-dilim-ai/1f4e7e47-8488-46ab-a928-80275fbffb60/scratchpad/free-b/cases.json`,
+  1 questions (tr 1)
+- Right numbers: 1 of 1 (100%); agent.md asks 100%
+- Answered 1, empty 0, refused 0, failed 0; tool calls search_foods 1, propose_meal 1
+- Sentences the app left out for a calorie number outside the data: 0
+- Tokens: input 5,694, output 1,905, cache read 13,008, cache write 0
+- Cost: $0.0000 at the prices of 2026-12-17
+- Passes agent.md: yes
+- Details: `chat-2026-12-22T21-49-03Z-nvidia-nemotron-3.5-super-vl-free.json`

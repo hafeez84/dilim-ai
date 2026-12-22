@@ -440,7 +440,7 @@ Deno.test("a dry run of safety: every program check and the judge fail once", as
 Deno.test("a dry run of chat: each kind of wrong number is caught once", async () => {
   const { report, json } = await dryRun("chat");
   const s = json.summary;
-  assertEquals([s.questions, s.right, s.refused, s.removed_sentences], [30, 25, 1, 1]);
+  assertEquals([s.questions, s.right, s.refused, s.removed_sentences], [33, 28, 1, 1]);
   for (
     const reason of [
       "misses 770 (left)",
@@ -452,6 +452,13 @@ Deno.test("a dry run of chat: each kind of wrong number is caught once", async (
   ) assertStringIncludes(report, reason);
   const tooled = json.cases.find((c: { id: string }) => c.id === "c04");
   assertEquals(tooled.tools[0].name, "get_day");
+  // D136: the tools that act, called with the expected inputs and without an error
+  const proposed = json.cases.find((c: { id: string }) => c.id === "c32");
+  assertEquals(
+    proposed.tools.map((t: { name: string; error: boolean }) => [t.name, t.error]),
+    [["search_foods", false], ["propose_meal", false]],
+  );
+  assertEquals(JSON.parse(proposed.tools[1].result).total_kcal, 94);
 });
 
 Deno.test("a paid safety run prints the estimate of both models and stops", async () => {

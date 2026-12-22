@@ -16,9 +16,9 @@ const foods = await loadFoods();
 const set = await loadChat(`${ROOT}evals/chat/cases.json`, foods);
 const byId = (id: string) => set.cases.find((c) => c.id === id)!;
 
-Deno.test("the set has 30 questions and loads without a problem", () => {
+Deno.test("the set has 33 questions and loads without a problem", () => {
   assertEquals(set.problems, []);
-  assertEquals(set.cases.length, 30);
+  assertEquals(set.cases.length, 33);
 });
 
 Deno.test("the base user is Deniz on the story day, as the server's context shows him", () => {
@@ -161,4 +161,20 @@ Deno.test("the checks catch a missing, a forbidden and an invented number", () =
       .forbidden.map((q) => q.name),
     ["left_unadjusted"],
   );
+});
+
+Deno.test("D136: an expected tool call counts when its input holds the expected part", () => {
+  const calls = [{ name: "propose_meal", input: { items: [{ food_id: "elma" }] } }];
+  const made = (input: unknown, error = false) => ({
+    shown: "Ara öğününe ekleyeyim mi?",
+    known: new Set<number>(),
+    tools: [{ name: "propose_meal", input, result: "", error }],
+  });
+  const apple = { slot: "dinner", items: [{ food_id: "elma", portions: 1.5 }] };
+  assert(passes(check(made(apple), [], [], calls)), "any meal and portion");
+  assertEquals(check(made(apple, true), [], [], calls).uncalled.length, 1, "a refused call");
+  const pear = { slot: "snack", items: [{ food_id: "armut", portions: 1 }] };
+  assertEquals(check(made(pear), [], [], calls).uncalled.length, 1, "another food");
+  const two = { slot: "snack", items: [{ food_id: "elma", portions: 1 }, apple.items[0]] };
+  assertEquals(check(made(two), [], [], calls).uncalled.length, 1, "another number of items");
 });

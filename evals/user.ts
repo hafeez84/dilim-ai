@@ -7,7 +7,15 @@
 
 import { z } from "zod";
 import { chat, type ChatTool, type Client } from "../supabase/functions/_shared/claude.ts";
-import { ACTIONS, chatTools, numbersIn } from "../supabase/functions/_shared/chatTools.ts";
+import {
+  ACTIONS,
+  chatTools,
+  GLASS_ML,
+  numbersIn,
+  PACE_NAMES,
+  proposedItem,
+  ProposeInput,
+} from "../supabase/functions/_shared/chatTools.ts";
 import {
   contextFrom,
   mealKcal,
@@ -27,10 +35,12 @@ import {
   minutesOf,
   openRamadanSlots,
   openSlots,
+  paceForDeficit,
   paceOptions,
   PARAMS,
   type PlanOption,
   RAMADAN_DAY,
+  waterGoal,
 } from "../supabase/functions/_shared/rules.ts";
 import {
   DaySlot,
@@ -312,15 +322,17 @@ function parse<S extends z.ZodType>(schema: S, input: unknown): z.output<S> {
 }
 
 /**
- * The seven chat tools over the user's data instead of the database: chatTools.ts's own
+ * The ten chat tools over the user's data instead of the database: chatTools.ts's own
  * definitions, and results of the shape its tools return. Every call is added to `calls`.
- * search_foods looks in the food list only, and gives the Turkish portion label in every language.
+ * search_foods looks in the food list only, gives the Turkish portion label in every language and
+ * the food's slug as its food_id; propose_meal and log_water store nothing.
  */
 export function toolsOf(user: User, foods: readonly Food[], calls: ToolCall[]) {
   const { data, context, plan, rows, kcalByDate, macrosByDate } = user;
   const today = data.now.slice(0, 10);
   const PastDay = Day.refine((d) => d <= today, "the date is after today");
   let action: string | null = null;
+  const searched = new Set<string>();
   const runs: Record<string, (input: unknown) => unknown> = {
     get_day: (input) => {
       const { date } = parse(z.strictObject({ date: PastDay }), input);
@@ -376,18 +388,20 @@ export function toolsOf(user: User, foods: readonly Food[], calls: ToolCall[]) {
       const words = query.replace(/[^\p{L}\p{N} ]/gu, " ").replace(/\s+/g, " ").trim()
         .toLocaleLowerCase("tr");
       if (words.length < 2) throw new Error("invalid input: the query needs 2 letters or more");
-      return foods
+      const found = foods
         .filter((f) =>
           [f.name_tr, f.name_en, f.name_de].some((n) => n?.toLocaleLowerCase("tr").includes(words))
         )
-        .toSorted((a, b) => a.name_tr.length - b.name_tr.length).slice(0, 5)
-        .map((f) => ({
-          name: nameIn(f, data.language),
-          portion: `${f.portion_label_tr} (${f.portion_g} g)`,
-          kcal: f.kcal,
-          protein_g: f.protein_g,
-          own: false,
-        }));
+        .toSorted((a, b) => a.name_tr.length - b.name_tr.length).slice(0, 5);
+      for (const f of found) searched.add(f.slug);
+      return found.map((f) => ({
+        food_id: f.slug,
+        name: nameIn(f, data.language),
+        portion: `${f.portion_label_tr} (${f.portion_g} g)`,
+        kcal: f.kcal,
+        protein_g: f.protein_g,
+        own: false,
+      }));
     },
     meal_budget: (input) => {
       const { slot } = parse(z.strictObject({ slot: MealSlotSchema }), input);
@@ -416,6 +430,76 @@ export function toolsOf(user: User, foods: readonly Food[], calls: ToolCall[]) {
     suggest_action: (input) => {
       action = parse(z.strictObject({ action: z.enum(ACTIONS) }), input).action;
       return "The button is shown under your answer.";
+    },
+    plan_options: (input) => {
+      parse(z.strictObject({}), input);
+      const p = data.person;
+      const latest = data.weigh_ins.filter((w) => w.date <= today).toSorted(byDate).at(-1);
+      const options = paceOptions(
+        {
+          sex: p.sex,
+          birthDate: p.birth_date,
+          heightCm: p.height_cm,
+          workouts: p.workouts,
+          goal: p.goal,
+          healthConditions: p.conditions,
+        },
+        Math.round((latest?.kg ?? p.start_weight_kg) * 10),
+        p.target_weight_kg === null ? null : Math.round(p.target_weight_kg * 10),
+        today,
+      );
+      const names = PACE_NAMES[data.language];
+      const pace = paceForDeficit(plan.deficitKcal, p.conditions.length > 0);
+      return {
+        current: {
+          pace,
+          name: names[pace],
+          target_kcal: plan.kcal,
+          target_date: plan.targetDate,
+          overridden: false,
+        },
+        options: options.map((o) => ({
+          pace: o.pace,
+          name: names[o.pace],
+          kcal: o.kcal,
+          days: o.days,
+          target_date: o.targetDate,
+          weekly_kg: o.weeklyKg,
+          recommended: o.recommended,
+          current: o.deficitKcal === plan.deficitKcal,
+        })),
+      };
+    },
+    propose_meal: (input) => {
+      const { slot, items } = parse(ProposeInput, input);
+      const unknown = items.find((i) => !searched.has(i.food_id));
+      if (unknown) {
+        throw new Error(
+          `invalid input: ${unknown.food_id} is not a food_id search_foods returned in this answer`,
+        );
+      }
+      const budget = runs.meal_budget!({ slot });
+      const rows = items.map((i) =>
+        proposedItem(foods.find((f) => f.slug === i.food_id)!, i.portions, data.language)
+      );
+      return {
+        slot,
+        items: rows.map((r) => ({ name: r.name, portion: r.portion_label, kcal: r.kcal })),
+        total_kcal: rows.reduce((sum, r) => sum + r.kcal, 0),
+        budget,
+        note: "The card is shown under your answer. Ask in one short sentence whether to add " +
+          "it to the meal; nothing is logged until the user taps Kaydet.",
+      };
+    },
+    log_water: (input) => {
+      const { glasses } = parse(z.strictObject({ glasses: z.int().min(1).max(4) }), input);
+      const ml = context.today.water_ml + glasses * GLASS_ML;
+      return {
+        added_glasses: glasses,
+        today_glasses: Math.floor(ml / GLASS_ML),
+        today_ml: ml,
+        goal_glasses: Math.ceil(waterGoal(null) / GLASS_ML),
+      };
     },
   };
   const tools: ChatTool[] = chatTools(NOBODY, data.now, context).tools.map(({ definition }) => ({

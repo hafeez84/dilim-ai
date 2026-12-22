@@ -296,3 +296,9 @@ job is created by the migration of the story it belongs to.
 | weather | every 3 hours | calls `weather-refresh` for the cities in use |
 
 `push-jobs` and `weather-refresh` take no request body and require the secret.
+
+## Added on 22 December 2026 (D136)
+
+The app confirms a meal proposed in the chat with the database function
+`log_meal_proposal(p_proposal, p_local_date, p_eaten_at)` (data-model.md), not with an Edge
+Function. The chat function's stored messages carry `proposal_id` and `water_glasses`.

@@ -5,7 +5,7 @@
 //   deno test -A _shared/chatTools.test.ts
 
 import { assert, assertEquals, assertRejects } from "@std/assert";
-import { chatTools, kcalIn, knownKcal, numbersIn } from "./chatTools.ts";
+import { chatTools, kcalIn, knownKcal, numbersIn, portionText } from "./chatTools.ts";
 import type { UserContext } from "./context.ts";
 
 const STORY_EVENING = "2026-12-28T19:34:00+03:00";
@@ -26,7 +26,7 @@ const toolsFor = (c = context) =>
 const run = (name: string, input: unknown, c = context) =>
   toolsFor(c).tools.find((t) => t.definition.name === name)!.run(input);
 
-Deno.test("the seven tools of agent.md, each a strict schema without ids", () => {
+Deno.test("the ten tools of agent.md, each a strict schema without user or row ids", () => {
   const { tools } = toolsFor();
   assertEquals(tools.map((t) => t.definition.name), [
     "get_day",
@@ -36,6 +36,9 @@ Deno.test("the seven tools of agent.md, each a strict schema without ids", () =>
     "meal_budget",
     "remember_preference",
     "suggest_action",
+    "plan_options",
+    "propose_meal",
+    "log_water",
   ]);
   for (const { definition } of tools) {
     const schema = definition.input_schema as unknown as {
@@ -47,7 +50,8 @@ Deno.test("the seven tools of agent.md, each a strict schema without ids", () =>
     assertEquals(schema.required, Object.keys(schema.properties), "every field required");
     for (const [name, property] of Object.entries(schema.properties)) {
       assert(!/id$|user/i.test(name), `${definition.name}.${name}: no ids from the model`);
-      assertEquals(property.type, "string");
+      // propose_meal's items carry food ids the model got from search_foods (D136)
+      assert(["string", "array", "integer"].includes(property.type), `${definition.name}.${name}`);
       // Strict tool schemas take no length or number limits; code checks them.
       assertEquals([property.minLength, property.maximum], [undefined, undefined]);
     }
@@ -139,4 +143,15 @@ Deno.test("meal_budget in Ramadan mode (D78): one definition for everyone, the d
   );
   const err = await assertRejects(() => run("meal_budget", { slot: "dinner" }, fasting));
   assert((err as Error).message.includes("not a meal of this user's day"), (err as Error).message);
+});
+
+Deno.test("portionText: every number of the household portion times the portions (D136)", () => {
+  assertEquals(portionText("1 orta boy (180 g)", 1, "tr"), "1 orta boy (180 g)");
+  assertEquals(portionText("1 orta boy (180 g)", 1.5, "tr"), "1,5 orta boy (270 g)");
+  assertEquals(portionText("1 medium (180 g)", 0.5, "en"), "0.5 medium (90 g)");
+  assertEquals(portionText("1 şiş, yaklaşık 150 g", 2, "tr"), "2 şiş, yaklaşık 300 g");
+  assertEquals(
+    portionText("yarım ekmek, yaklaşık 125 g", 2, "tr"),
+    "2 × yarım ekmek, yaklaşık 125 g",
+  );
 });

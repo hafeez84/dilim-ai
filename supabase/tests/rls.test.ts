@@ -323,6 +323,21 @@ const TABLES: Table[] = [
     change: { content: "Değişti" },
   },
   {
+    // D136: a meal the chat proposed; the user logs it with log_meal_proposal, writes nothing.
+    name: "meal_proposals",
+    owner: "user_id",
+    user: ["select"],
+    row: (user_id) => ({
+      user_id,
+      local_date: "2026-12-28",
+      slot: "snack",
+      title: "Elma",
+      items: [{ name: "Elma", kcal: 94 }],
+      kcal: 94,
+    }),
+    change: { kcal: 1 },
+  },
+  {
     name: "weekly_menus",
     owner: "user_id",
     user: ["select"],
@@ -984,9 +999,20 @@ Deno.test("row-level security and checks of the core tables", async (t) => {
         () => insertB("chat_messages", { template: null }),
       ],
       [
-        "chat_messages.action open_scan, open_menu or open_weigh_in",
+        "chat_messages.action one of the five buttons",
         CHECK,
         () => updateB("chat_messages", { action: "open_shop" }),
+      ],
+      [
+        "chat_messages.water_glasses 1 to 4",
+        CHECK,
+        () => updateB("chat_messages", { water_glasses: 5 }),
+      ],
+      ["meal_proposals one open proposal per user", UNIQUE, () => insertB("meal_proposals")],
+      [
+        "meal_proposals.items 1 to 6",
+        CHECK,
+        () => insertB("meal_proposals", { state: "replaced", items: [] }),
       ],
       [
         "chat_messages.action only on the dietitian's messages",

@@ -5,13 +5,35 @@
     "one": "{{count}} meal logged today · {{kcal}} kcal",
     "other": "{{count}} meals logged today · {{kcal}} kcal"
   },
+  "water": {
+    "one": "{{count}} glass of water added",
+    "other": "{{count}} glasses of water added"
+  },
   "input": "Write to your dietitian",
   "send": "Send",
   "writing": "Typing",
   "actions": {
     "open_scan": "Snap the plate",
     "open_menu": "Weekly menu",
-    "open_weigh_in": "Weigh in"
+    "open_weigh_in": "Weigh in",
+    "open_plan": "Change pace",
+    "open_add": "Add by hand"
+  },
+  "proposal": {
+    "fix": "Edit",
+    "save": "Save",
+    "kcal": "{{kcal}} kcal",
+    "closed": "This suggestion is no longer valid.",
+    "failed": "I couldn't save it just now. Try again.",
+    "logged": {
+      "breakfast": "Added to breakfast",
+      "lunch": "Added to lunch",
+      "snack": "Added to your snack",
+      "dinner": "Added to dinner",
+      "evening_snack": "Added to your night snack",
+      "iftar": "Added to iftar",
+      "sahur": "Added to sahur"
+    }
   },
   "errors": {
     "limit": "You've used up today's questions. You can write again tomorrow. Logging meals and plate photos aren't affected.",

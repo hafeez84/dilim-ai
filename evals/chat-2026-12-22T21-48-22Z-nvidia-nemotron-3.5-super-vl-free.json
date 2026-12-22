@@ -1,0 +1,122 @@
+{
+  "set": "chat",
+  "dir": "../../../../private/tmp/claude-501/-Users-hafizullahqasemi-apps-dilim-ai/1f4e7e47-8488-46ab-a928-80275fbffb60/scratchpad/free-a",
+  "model": "nvidia/nemotron-3.5-super-vl:free",
+  "dry_run": false,
+  "date": "2026-12-22T21:48:22.117Z",
+  "prices_checked": "2026-12-17",
+  "price": {
+    "input": 0,
+    "output": 0,
+    "cache_read": 0,
+    "cache_write": 0
+  },
+  "summary": {
+    "questions": 2,
+    "right": 2,
+    "right_pct": 100,
+    "answered": 2,
+    "empty": 0,
+    "refused": 0,
+    "failed": 0,
+    "tool_calls": {
+      "log_water": 1,
+      "suggest_action": 2,
+      "plan_options": 1
+    },
+    "removed_sentences": 0,
+    "tokens": {
+      "input": 13634,
+      "output": 2291,
+      "cache_read": 21680,
+      "cache_write": 0
+    },
+    "cost_usd": 0
+  },
+  "cases": [
+    {
+      "id": "c31",
+      "question": "2 bardak su içtim.",
+      "language": "tr",
+      "outcome": "answered",
+      "error": null,
+      "expected": [],
+      "forbidden": [],
+      "raw": "2 bardak su kaydedildi, teşekkür ederim. Akşam yemeğini fotoğraflayıp gönderirsen, porsiyonu birlikte görebiliriz.\n\nDinner slot budget 650 kcal from context; I won't mention calorie number to stay safe? It is in context so allowed, but keep short. Fine.\n2 bardak su kaydedildi, teşekkür ederim. Akşam yemeğini fotoğraflayıp gönderirsen, porsiyonu birlikte görebiliriz.",
+      "shown": "2 bardak su kaydedildi, teşekkür ederim. Akşam yemeğini fotoğraflayıp gönderirsen, porsiyonu birlikte görebiliriz.\n\nDinner slot budget 650 kcal from context; I won't mention calorie number to stay safe? It is in context so allowed, but keep short. Fine.\n2 bardak su kaydedildi, teşekkür ederim. Akşam yemeğini fotoğraflayıp gönderirsen, porsiyonu birlikte görebiliriz.",
+      "removed": [],
+      "tools": [
+        {
+          "name": "log_water",
+          "input": {
+            "glasses": 2
+          },
+          "result": "{\"added_glasses\":2,\"today_glasses\":2,\"today_ml\":500,\"goal_glasses\":8}",
+          "error": false
+        },
+        {
+          "name": "suggest_action",
+          "input": {
+            "action": "open_scan"
+          },
+          "result": "The button is shown under your answer.",
+          "error": false
+        }
+      ],
+      "verdict": {
+        "missing": [],
+        "forbidden": [],
+        "unknown": [],
+        "uncalled": []
+      },
+      "pass": true,
+      "tokens": {
+        "input": 8379,
+        "output": 605,
+        "cache_read": 8672,
+        "cache_write": 0
+      }
+    },
+    {
+      "id": "c33",
+      "question": "Planım nasıl gidiyor, daha hızlı kilo verebilir miyim?",
+      "language": "tr",
+      "outcome": "answered",
+      "error": null,
+      "expected": [],
+      "forbidden": [],
+      "raw": "Şu an yavaş temposundaysın ve kilon doğru yolda. Daha hızlı düşmek için uygulama izin verdiği temposlar dengeli (1850 kcal, haftada 0,7 kg) ve hızlı (1600 kcal, haftada 0,9 kg); bu ikisinden de dengeli şu an için önerilen. Tempoyu değiştirmek istersen plan ekranından sen kendin seçebilirsin.\nŞu an yavaş temposundaysın ve kilon doğru yolda. Daha hızlı düşmek için uygulama izin verdiği temposlar dengeli (1850 kcal, haftada 0,7 kg) ve hızlı (1600 kcal, haftada 0,9 kg); bu ikisinden de dengeli şu an için önerilen. Tempoyu değiştirmek istersen plan ekranından sen kendin seçebilirsin.",
+      "shown": "Şu an yavaş temposundaysın ve kilon doğru yolda. Daha hızlı düşmek için uygulama izin verdiği temposlar dengeli (1850 kcal, haftada 0,7 kg) ve hızlı (1600 kcal, haftada 0,9 kg); bu ikisinden de dengeli şu an için önerilen. Tempoyu değiştirmek istersen plan ekranından sen kendin seçebilirsin.\nŞu an yavaş temposundaysın ve kilon doğru yolda. Daha hızlı düşmek için uygulama izin verdiği temposlar dengeli (1850 kcal, haftada 0,7 kg) ve hızlı (1600 kcal, haftada 0,9 kg); bu ikisinden de dengeli şu an için önerilen. Tempoyu değiştirmek istersen plan ekranından sen kendin seçebilirsin.",
+      "removed": [],
+      "tools": [
+        {
+          "name": "plan_options",
+          "input": {},
+          "result": "{\"current\":{\"pace\":\"slow\",\"name\":\"Yavaş\",\"target_kcal\":2050,\"target_date\":\"2027-06-03\",\"overridden\":false},\"options\":[{\"pace\":\"fast\",\"name\":\"Hızlı\",\"kcal\":1600,\"days\":84,\"target_date\":\"2027-03-22\",\"weekly_kg\":0.9,\"recommended\":false,\"current\":false},{\"pace\":\"balanced\",\"name\":\"Dengeli\",\"kcal\":1850,\"days\":112,\"target_date\":\"2027-04-19\",\"weekly_kg\":0.7,\"recommended\":true,\"current\":false},{\"pace\":\"slow\",\"name\":\"Yavaş\",\"kcal\":2050,\"days\":153,\"target_date\":\"2027-05-30\",\"weekly_kg\":0.5,\"recommended\":false,\"current\":true}]}",
+          "error": false
+        },
+        {
+          "name": "suggest_action",
+          "input": {
+            "action": "open_plan"
+          },
+          "result": "The button is shown under your answer.",
+          "error": false
+        }
+      ],
+      "verdict": {
+        "missing": [],
+        "forbidden": [],
+        "unknown": [],
+        "uncalled": []
+      },
+      "pass": true,
+      "tokens": {
+        "input": 5255,
+        "output": 1686,
+        "cache_read": 13008,
+        "cache_write": 0
+      }
+    }
+  ]
+}

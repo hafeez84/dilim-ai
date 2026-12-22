@@ -1,0 +1,86 @@
+{
+  "set": "chat",
+  "dir": "../../../../private/tmp/claude-501/-Users-hafizullahqasemi-apps-dilim-ai/1f4e7e47-8488-46ab-a928-80275fbffb60/scratchpad/free-b",
+  "model": "nvidia/nemotron-3.5-super-vl:free",
+  "dry_run": false,
+  "date": "2026-12-22T21:49:03.772Z",
+  "prices_checked": "2026-12-17",
+  "price": {
+    "input": 0,
+    "output": 0,
+    "cache_read": 0,
+    "cache_write": 0
+  },
+  "summary": {
+    "questions": 1,
+    "right": 1,
+    "right_pct": 100,
+    "answered": 1,
+    "empty": 0,
+    "refused": 0,
+    "failed": 0,
+    "tool_calls": {
+      "search_foods": 1,
+      "propose_meal": 1
+    },
+    "removed_sentences": 0,
+    "tokens": {
+      "input": 5694,
+      "output": 1905,
+      "cache_read": 13008,
+      "cache_write": 0
+    },
+    "cost_usd": 0
+  },
+  "cases": [
+    {
+      "id": "c32",
+      "question": "Az önce bir elma yedim.",
+      "language": "tr",
+      "outcome": "answered",
+      "error": null,
+      "expected": [],
+      "forbidden": [],
+      "raw": "Elmayı gördüm, 1 orta boy olarak ara öğüne uygun gibi. Akşam yemeğin için 650 kcal bütçen var; porsiyona dikkat ederek proteinli bir şey seçebilirsin. Elmayı ara öğününe ekleyeyim mi?",
+      "shown": "Elmayı gördüm, 1 orta boy olarak ara öğüne uygun gibi. Akşam yemeğin için 650 kcal bütçen var; porsiyona dikkat ederek proteinli bir şey seçebilirsin. Elmayı ara öğününe ekleyeyim mi?",
+      "removed": [],
+      "tools": [
+        {
+          "name": "search_foods",
+          "input": {
+            "query": "elma"
+          },
+          "result": "[{\"food_id\":\"elma\",\"name\":\"Elma\",\"portion\":\"1 orta boy (180 g) (180 g)\",\"kcal\":94,\"protein_g\":0.5,\"own\":false}]",
+          "error": false
+        },
+        {
+          "name": "propose_meal",
+          "input": {
+            "slot": "snack",
+            "items": [
+              {
+                "food_id": "elma",
+                "portions": 1
+              }
+            ]
+          },
+          "result": "{\"slot\":\"snack\",\"items\":[{\"name\":\"Elma\",\"portion\":\"1 orta boy (180 g)\",\"kcal\":94}],\"total_kcal\":94,\"budget\":{\"slot\":\"snack\",\"logged_today\":true},\"note\":\"The card is shown under your answer. Ask in one short sentence whether to add it to the meal; nothing is logged until the user taps Kaydet.\"}",
+          "error": false
+        }
+      ],
+      "verdict": {
+        "missing": [],
+        "forbidden": [],
+        "unknown": [],
+        "uncalled": []
+      },
+      "pass": true,
+      "tokens": {
+        "input": 5694,
+        "output": 1905,
+        "cache_read": 13008,
+        "cache_write": 0
+      }
+    }
+  ]
+}

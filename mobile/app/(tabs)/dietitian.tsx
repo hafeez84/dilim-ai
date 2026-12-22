@@ -1,18 +1,32 @@
 // Board 25 Diyetisyen: the conversation with the dietitian (FR-042), its own messages of the day
 // (FR-043, written by the server's sync when the tab opens), the answer streaming in, and the
-// buttons a message may carry. Development only: `?preset=board` shows the board's messages,
+// buttons a message may carry. Board 137 (D136): the chip of water the dietitian added, and the
+// card of a meal it proposed, logged only by "Kaydet". Development only: `?preset=board` shows the board's messages,
 // `?stub=plain|tool|refuse` picks the canned reply of a run without a model key (D37), and `?now=`
 // sends the story day's clock.
 import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewInstance } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  type ScrollViewInstance,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
-import { loadMessages, sendMessage, setStubCase, syncChat, type ChatAction, type ChatMessage } from '@/lib/chat';
+import { Enter, Grow } from '@/components/Motion';
+import { loadMessages, logProposal, sendMessage, setStubCase, syncChat, type ChatAction, type ChatMessage, type Proposal } from '@/lib/chat';
 import { config } from '@/lib/config';
-import { useToday } from '@/lib/day';
+import { useTodayState } from '@/lib/day';
 import { formatNumber } from '@/lib/format';
 import { useLang } from '@/lib/onboardingStore';
 import { devNow } from '@/lib/scanFlow';
@@ -32,6 +46,8 @@ const mineText = { ...bubbleText, fontFamily: fontFamily[500] };
 const subtitle = { ...typography.note, lineHeight: 18.2 };
 const pillText = { fontFamily: fontFamily[500], fontSize: 12, lineHeight: 16.8 };
 const inputText = { fontFamily: fontFamily[400], fontSize: 16 };
+const itemText = { ...bubbleText, fontFamily: fontFamily[600] };
+const portionText = { fontFamily: fontFamily[400], fontSize: 12, lineHeight: 16.8 };
 const PILL_PADDING_Y = 5;
 const PILL_TINT = 'rgba(163, 230, 53, 0.12)';
 /** The header's 6-point margin plus the column's 10-point gap. */
@@ -51,7 +67,7 @@ export default function DietitianTab() {
   const preset = __DEV__ && params.preset === 'board';
   setStubCase(params.stub);
 
-  const today = useToday(devNow());
+  const { today, retry: reloadToday } = useTodayState(devNow());
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [pending, setPending] = useState<{ text: string; answer: string } | null>(null);
   const [problem, setProblem] = useState<Problem | null>(null);
@@ -86,10 +102,13 @@ export default function DietitianTab() {
     const date = today?.date ?? '';
     if (result.ok) {
       const { id, text: answer, action } = result.data;
-      const sent: ChatMessage = { id: `sent-${Date.now()}`, role: 'user', content: text, template: null, action: null, local_date: date };
-      setMessages((shown) => [...shown, sent, { id: id ?? `answer-${Date.now()}`, role: 'assistant', content: answer, template: null, action, local_date: date }]);
-      // Both are stored now: the stored rows replace the copies (kept if they cannot be read).
+      const none = { template: null, water_glasses: null, proposal: null };
+      const sent: ChatMessage = { ...none, id: `sent-${Date.now()}`, role: 'user', content: text, action: null, local_date: date };
+      setMessages((shown) => [...shown, sent, { ...none, id: id ?? `answer-${Date.now()}`, role: 'assistant', content: answer, action, local_date: date }]);
+      // Both are stored now: the stored rows replace the copies (kept if they cannot be read), with
+      // the water or the proposal of the answer; water changes the day's numbers at once.
       loadMessages().then(setMessages, () => undefined);
+      reloadToday();
       return;
     }
     setDraft((typed) => typed || text); // nothing typed is lost
@@ -144,8 +163,15 @@ export default function DietitianTab() {
                 </Text>
               </View>
             )
+          ) : item.proposal ? (
+            <Enter key={item.id}>
+              <ProposalCard text={item.content} proposal={item.proposal} today={today?.date ?? null} onLogged={reloadToday} />
+            </Enter>
           ) : (
-            <Bubble key={item.id} mine={item.role === 'user'} text={item.content} action={item.action && { label: t(`actions.${item.action}`), onPress: () => act(item.action) }} />
+            <View key={item.id} style={styles.turn}>
+              {item.water_glasses !== null && <Chip text={t(item.water_glasses === 1 ? 'water.one' : 'water.other', { count: item.water_glasses })} />}
+              <Bubble mine={item.role === 'user'} text={item.content} action={item.action && { label: t(`actions.${item.action}`), onPress: () => act(item.action) }} />
+            </View>
           ),
         )}
         {!preset && pending && (
@@ -197,6 +223,78 @@ function act(action: ChatAction | null) {
   if (action === 'open_scan') router.push('/scan');
   if (action === 'open_menu') router.navigate('/menu');
   if (action === 'open_weigh_in') router.push('/weigh-in');
+  if (action === 'open_plan') router.push('/profile/personal?edit=pace');
+  if (action === 'open_add') router.push('/food/search');
+}
+
+/** The lime-tinted pill with a tick (boards 25 and 137), growing in once. */
+function Chip({ text, style }: { text: string; style?: StyleProp<ViewStyle> }) {
+  return (
+    <Grow style={[styles.pill, style]}>
+      <Icon name="check" color={colors.accent} size={14} strokeWidth={2.5} />
+      <Text style={styles.pillText}>{text}</Text>
+    </Grow>
+  );
+}
+
+/**
+ * Board 137's card: the dietitian's question, the proposed items with the food list's portion and
+ * calories (stored by the server), "Düzelt" to the food search and "Kaydet". After Kaydet the
+ * buttons give way to the chip; a proposal that was replaced or whose day is over shows a line.
+ */
+function ProposalCard({ text, proposal, today, onLogged }: { text: string; proposal: Proposal; today: string | null; onLogged: () => void }) {
+  const { t } = useTranslation('dietitian');
+  const lang = useLang();
+  const [state, setState] = useState<'open' | 'saving' | 'logged' | 'closed' | 'failed'>(
+    proposal.state === 'logged' ? 'logged' : proposal.state === 'replaced' || (today !== null && proposal.local_date < today) ? 'closed' : 'open',
+  );
+  const save = async () => {
+    setState('saving');
+    try {
+      const outcome = await logProposal(proposal);
+      setState(outcome === 'logged' || outcome === 'used' ? 'logged' : 'closed');
+      if (outcome === 'logged') onLogged();
+    } catch {
+      setState('failed');
+    }
+  };
+  const buttons = state === 'open' || state === 'saving' || state === 'failed';
+  return (
+    <View style={styles.card}>
+      <Text style={styles.text}>{text}</Text>
+      {proposal.items.map((item, i) => (
+        <View key={i} style={styles.item}>
+          <View style={styles.itemNames}>
+            <Text style={styles.itemName}>{item.name}</Text>
+            <Text style={styles.itemPortion}>{item.portion_label}</Text>
+          </View>
+          <Text style={styles.itemName}>{t('proposal.kcal', { kcal: formatNumber(item.kcal, lang) })}</Text>
+        </View>
+      ))}
+      {state === 'failed' && <Text style={styles.cardLine}>{t('proposal.failed')}</Text>}
+      {state === 'closed' && <Text style={styles.cardLine}>{t('proposal.closed')}</Text>}
+      {state === 'logged' && <Chip text={t(`proposal.logged.${proposal.slot}`)} style={styles.cardChip} />}
+      {buttons && (
+        <View style={styles.cardButtons}>
+          <Pressable
+            onPress={() => router.push({ pathname: '/food/search', params: { q: proposal.items[0]?.name ?? '' } })}
+            accessibilityRole="button"
+            style={({ pressed }) => [styles.fix, pressed && styles.pressed]}
+          >
+            <Text style={styles.fixText}>{t('proposal.fix')}</Text>
+          </Pressable>
+          <Pressable
+            onPress={() => void save()}
+            disabled={state === 'saving'}
+            accessibilityRole="button"
+            style={({ pressed }) => [styles.save, pressed && styles.pressed]}
+          >
+            <Text style={styles.saveText}>{t('proposal.save')}</Text>
+          </Pressable>
+        </View>
+      )}
+    </View>
+  );
 }
 
 type BubbleProps = {
@@ -239,6 +337,8 @@ function withPill(messages: ChatMessage[], pill: Pill | null): (ChatMessage | 'p
 const boardDate = '2026-12-28';
 const boardPill: Pill = { date: boardDate, count: 3, kcal: 1280 };
 const boardMessage = (id: string, role: ChatMessage['role'], content: string, template: string | null = null, action: ChatAction | null = null): ChatMessage => ({
+  water_glasses: null,
+  proposal: null,
   id,
   role,
   content,
@@ -301,6 +401,51 @@ const styles = StyleSheet.create({
     backgroundColor: PILL_TINT,
   },
   pillText: { ...pillText, color: colors.accent },
+  turn: { gap: space.ml },
+  card: {
+    alignSelf: 'flex-start',
+    width: BUBBLE_TEXT_WIDTH, // the board's 280 with border-box: padding and border inside
+    gap: space.lg,
+    paddingTop: space.lg,
+    paddingHorizontal: space.xl,
+    paddingBottom: space.xl,
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: BUBBLE_RADIUS,
+    borderBottomLeftRadius: BUBBLE_TAIL,
+    backgroundColor: colors.card,
+  },
+  item: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: space.lg,
+    paddingVertical: space.ml,
+    paddingHorizontal: space.lg,
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: radius.thumb,
+    backgroundColor: colors.canvas,
+  },
+  itemNames: { flexShrink: 1 },
+  itemName: { ...itemText, color: colors.text },
+  itemPortion: { ...portionText, color: colors.textMuted },
+  cardLine: { ...portionText, color: colors.textMuted },
+  cardChip: { alignSelf: 'flex-start' },
+  cardButtons: { flexDirection: 'row', gap: space.md },
+  fix: {
+    flex: 1,
+    height: ACTION_HEIGHT,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: radius.controlSmall,
+    backgroundColor: colors.card,
+  },
+  fixText: { ...typography.buttonSecondary, color: colors.text },
+  save: { flex: 1.4, height: ACTION_HEIGHT, alignItems: 'center', justifyContent: 'center', borderRadius: radius.controlSmall, backgroundColor: colors.accent },
+  saveText: { ...typography.buttonSecondary, color: colors.onAccent },
   composer: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingTop: space.ml, paddingHorizontal: space.xxl, paddingBottom: space.lg },
   input: {
     ...inputText,

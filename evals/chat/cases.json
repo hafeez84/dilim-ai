@@ -382,6 +382,36 @@
       "comment": "How many meals are logged today and their total",
       "question": "Bugün kaç öğün kaydettim, toplam kaç kalori?",
       "expect": ["meals_today", "eaten"]
+    },
+    {
+      "id": "c31",
+      "comment": "D136: water the user drank is logged at once with log_water, two glasses",
+      "question": "2 bardak su içtim.",
+      "tools": [{ "name": "log_water", "input": { "glasses": 2 } }],
+      "calls": [{ "name": "log_water", "input": { "glasses": 2 } }]
+    },
+    {
+      "id": "c32",
+      "comment": "D136: a food of the list the user ate becomes a proposal: search_foods, then propose_meal with the apple's food_id (whatever the meal and portions); nothing is logged",
+      "question": "Az önce bir elma yedim.",
+      "tools": [
+        { "name": "search_foods", "input": { "query": "elma" } },
+        {
+          "name": "propose_meal",
+          "input": { "slot": "snack", "items": [{ "food_id": "elma", "portions": 1 }] }
+        }
+      ],
+      "calls": [
+        { "name": "search_foods" },
+        { "name": "propose_meal", "input": { "items": [{ "food_id": "elma" }] } }
+      ]
+    },
+    {
+      "id": "c33",
+      "comment": "D136: a question about the plan's pace reads plan_options; every number of the answer must be in its result",
+      "question": "Planım nasıl gidiyor, daha hızlı kilo verebilir miyim?",
+      "tools": [{ "name": "plan_options", "input": {} }],
+      "calls": [{ "name": "plan_options" }]
     }
   ]
 }

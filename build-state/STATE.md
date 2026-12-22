@@ -224,6 +224,10 @@ Slow 550, balanced 750, fast the largest allowed; restricted mode as before. Ope
 
 Run inside the session, no paid call. Found and **not fixed**: (1) the rapid-loss warning (1% of body weight a week over two weeks) fires in the first weeks of a fast plan although the loss is the plan's own plus water; (2) the plate prompt answers "ok" for a drawing or a screen showing food; it never asks about bread or a drink beside the plate; it asks questions whose answer cannot change the advice; (3) an item without a food-list match keeps the model's own calories; (4) `fitPlate` can advise far under the budget (369 of 650 kcal) because of the whole, half, none steps; (5) the menu's model does not see sodium and both passing test weeks were above 2,300 mg every day, also for a heart or kidney user; a vegetable dish is not required daily; breakfast counts toward repetition; (6) the chat prompt has nothing for users who start at a healthy weight. The repository has **no real food photo**: the owner was asked for five to ten.
 
+### The chat acts (D136 step 1, f75, 22 December 2026)
+
+`plan_options`, `propose_meal`, `log_water`, `open_plan`, `open_add`; table `meal_proposals` and `log_meal_proposal` (migration 0019); board 137; seen on the simulator with the stub. The free model called all three tools correctly on one question each (`evals/RESULTS.md`), but wrote two answers twice and leaked one line of its reasoning in English. Open: "Düzelt" leaves the proposal open, so logging by hand and then tapping "Kaydet" logs twice (close the proposal on "Düzelt"); the card appears only after the messages reload; water stays logged if the answer then fails; `search_foods` writes "(180 g)" twice in a portion; English, German, Ramadan mode and Android not looked at.
+
 ### The hosted test backend (D114)
 
 On 22 December 2026 (D129, D130): the Ramadan times are in (`supabase db push --remote --include-seed --yes`, 2,349 rows), the functions were deployed again and one weather refresh filled all 81 cities from MET Norway. The keychain entries need their account: `-a supabase` for the token, `-a wfmdumhwehoqhwwizfpr` for the database password and the secrets.

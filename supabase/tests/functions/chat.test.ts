@@ -19,6 +19,7 @@ import { macros } from "../../functions/_shared/rules.ts";
 import {
   admin,
   createReference,
+  REFERENCE,
   referencePlan,
   removeUser,
   signIn,
@@ -250,7 +251,7 @@ Deno.test("chat", async (t) => {
     });
 
     await t.step(
-      "the request: two cached system blocks, seven strict tools, the context then the message",
+      "the request: two cached system blocks, ten strict tools, the context then the message",
       async () => {
         const model = withModel(() => "Tamam.");
         await ask(model.fn, deniz.token, "Bugün ne kadar kaldı?");
@@ -267,6 +268,9 @@ Deno.test("chat", async (t) => {
           ["meal_budget", true],
           ["remember_preference", true],
           ["suggest_action", true],
+          ["plan_options", true],
+          ["propose_meal", true],
+          ["log_water", true],
         ]);
         assertEquals(tool_choice, { type: "auto" });
         // The first exchange is history now; the new message comes last, after the context.
@@ -1052,5 +1056,403 @@ Deno.test("sync on a fasting day: sahur, iftar and the evening snack; nothing du
     assert(SYSTEM.includes("When profile.ramadan is true the user fasts"), "the system prompt");
   } finally {
     await removeUser(email);
+  }
+});
+
+Deno.test("chat tools that act (D136): plan_options, propose_meal and Kaydet, log_water", async (t) => {
+  const { paceOptions } = await import("../../functions/_shared/rules.ts");
+  const emails: string[] = [];
+  const reference = async (options: { storyDay?: boolean } = {}) => {
+    const email = `chat-${crypto.randomUUID()}@example.com`;
+    emails.push(email);
+    const id = await createReference(email, options);
+    return { id, email, token: await signIn(email) };
+  };
+  const userClient = (token: string) =>
+    createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: { headers: { Authorization: `Bearer ${token}` } },
+    });
+  /** The food list's row of a slug. */
+  const listFood = async (slug: string) => {
+    const { data, error } = await admin.from("foods").select().eq("slug", slug).is("owner_id", null)
+      .single();
+    if (error) throw error;
+    return data;
+  };
+  /** A model that searches `query`, then proposes `items(found ids)` for `slot`, then answers. */
+  const proposing = (
+    query: string,
+    slot: string,
+    items: (ids: string[]) => unknown[],
+    answerText = "Akşam yemeğine ekleyeyim mi?",
+  ) =>
+    withModel((sent, n) => {
+      if (n === 0) {
+        return { content: [call("t_search", "search_foods", { query })], stop_reason: "tool_use" };
+      }
+      if (n === 1) {
+        const found = JSON.parse(toolResults(sent).get("t_search")!.content) as {
+          food_id: string;
+        }[];
+        return {
+          content: [
+            call("t_propose", "propose_meal", { slot, items: items(found.map((f) => f.food_id)) }),
+          ],
+          stop_reason: "tool_use",
+        };
+      }
+      return answerText;
+    });
+  const proposalOf = async (messageId: string) => {
+    const message = await admin.from("chat_messages").select("proposal_id, water_glasses")
+      .eq("id", messageId).single();
+    if (message.error) throw message.error;
+    return message.data;
+  };
+  const dayKcal = async (userId: string, date = "2026-12-28") => {
+    const { data, error } = await admin.from("day_totals").select("kcal").eq("user_id", userId)
+      .eq("local_date", date).maybeSingle();
+    if (error) throw error;
+    return data?.kcal ?? 0;
+  };
+  const kaydet = (token: string, id: string, date = "2026-12-28") =>
+    userClient(token).rpc("log_meal_proposal", {
+      p_proposal: id,
+      p_local_date: date,
+      p_eaten_at: "2026-12-28T19:40:00+03:00",
+    });
+
+  try {
+    const deniz = await reference();
+    const other = await reference();
+    const elma = await listFood("elma");
+
+    await t.step("ten strict tools; suggest_action takes open_plan and open_add", async () => {
+      const model = withModel((_sent, n) =>
+        n === 0
+          ? {
+            content: [call("t_action", "suggest_action", { action: "open_plan" })],
+            stop_reason: "tool_use",
+          }
+          : "Plan ekranından seçebilirsin."
+      );
+      const { done } = answer(
+        (await ask(model.fn, deniz.token, "Planımı değiştirmek istiyorum.")).events,
+      );
+      assertEquals(model.sent[0]!.tools!.map((tool) => [tool.name, tool.strict]), [
+        ["get_day", true],
+        ["get_summary", true],
+        ["get_menu", true],
+        ["search_foods", true],
+        ["meal_budget", true],
+        ["remember_preference", true],
+        ["suggest_action", true],
+        ["plan_options", true],
+        ["propose_meal", true],
+        ["log_water", true],
+      ]);
+      assertEquals(done.action, "open_plan");
+      const add = withModel((_sent, n) =>
+        n === 0
+          ? {
+            content: [call("t_action", "suggest_action", { action: "open_add" })],
+            stop_reason: "tool_use",
+          }
+          : "Elle ekleyebilirsin."
+      );
+      assertEquals(
+        answer((await ask(add.fn, deniz.token, "Kumru yedim.")).events).done.action,
+        "open_add",
+      );
+    });
+
+    await t.step(
+      "plan_options: the paces of rules.ts for today, the current plan marked",
+      async () => {
+        const model = withModel((_sent, n) =>
+          n === 0
+            ? { content: [call("t_plan", "plan_options", {})], stop_reason: "tool_use" }
+            : "Şu an yavaş plandasın."
+        );
+        await ask(model.fn, deniz.token, "Planım nasıl?");
+        const result = JSON.parse(toolResults(model.sent[1]!).get("t_plan")!.content);
+        const p = REFERENCE.profile;
+        // the latest weigh-in up to the story day, 90.9 kg, and the target 80.0 kg
+        const expected = paceOptions(
+          {
+            sex: p.sex,
+            birthDate: p.birth_date,
+            heightCm: p.height_cm,
+            workouts: p.workouts,
+            goal: p.goal,
+            healthConditions: [],
+          },
+          909,
+          800,
+          "2026-12-28",
+        );
+        assertEquals(
+          result.options.map((
+            o: Record<string, unknown>,
+          ) => [o.pace, o.kcal, o.days, o.target_date, o.weekly_kg, o.recommended]),
+          expected.map((o) => [o.pace, o.kcal, o.days, o.targetDate, o.weeklyKg, o.recommended]),
+        );
+        const plan = referencePlan();
+        assertObjectMatch(result.current, {
+          pace: "slow",
+          name: "Yavaş",
+          target_kcal: plan.target_kcal,
+          target_date: plan.target_date,
+          overridden: false,
+        });
+        assertEquals(
+          result.options.filter((o: { current: boolean }) => o.current).map((o: { pace: string }) =>
+            o.pace
+          ),
+          ["slow"],
+        );
+        assertEquals(result.note, undefined);
+      },
+    );
+
+    await t.step("plan_options with a condition that allows no deficit says so", async () => {
+      const fresh = await reference({ storyDay: false });
+      await admin.from("profiles").update({ health_conditions: ["pregnancy_breastfeeding"] })
+        .eq("id", fresh.id);
+      const model = withModel((_sent, n) =>
+        n === 0
+          ? { content: [call("t_plan", "plan_options", {})], stop_reason: "tool_use" }
+          : "Doktorunla konuş."
+      );
+      await ask(model.fn, fresh.token, "Planım nasıl?");
+      const result = JSON.parse(toolResults(model.sent[1]!).get("t_plan")!.content);
+      assertEquals(result.options.map((o: { pace: string }) => o.pace), ["keep"]);
+      assert(/no weight-loss plan/.test(result.note), result.note);
+    });
+
+    let proposal = "";
+    await t.step(
+      "propose_meal: the list's names, portions and calories, the meal's budget; nothing logged",
+      async () => {
+        const before = await dayKcal(deniz.id);
+        const model = proposing("elma", "dinner", ([id]) => [{ food_id: id, portions: 1 }]);
+        const { text: streamed, done } = answer(
+          (await ask(model.fn, deniz.token, "Az önce bir elma yedim.")).events,
+        );
+        assertEquals(streamed, "Akşam yemeğine ekleyeyim mi?");
+        const result = JSON.parse(toolResults(model.sent[2]!).get("t_propose")!.content);
+        assertEquals(result.slot, "dinner");
+        assertEquals(result.items, [{
+          name: "Elma",
+          portion: elma.portion_label_tr,
+          kcal: elma.kcal,
+        }]);
+        assertEquals([result.total_kcal, elma.kcal], [94, 94], "the food list's 94 kcal");
+        assertEquals(result.budget, {
+          slot: "dinner",
+          time: "19:30",
+          budget_kcal: 650,
+          left_today_kcal: 770,
+        });
+        const stored = await proposalOf(done.message_id as string);
+        assert(stored.proposal_id, "the answer points to its proposal");
+        proposal = stored.proposal_id;
+        const row = await admin.from("meal_proposals").select().eq("id", proposal).single();
+        assertObjectMatch(row.data!, {
+          user_id: deniz.id,
+          local_date: "2026-12-28",
+          slot: "dinner",
+          title: "Elma",
+          kcal: 94,
+          state: "open",
+          meal_id: null,
+        });
+        assertEquals(await dayKcal(deniz.id), before, "nothing logged before Kaydet");
+        // the search result carries the food's id
+        assertEquals(
+          JSON.parse(toolResults(model.sent[1]!).get("t_search")!.content)[0].food_id,
+          elma.id,
+        );
+      },
+    );
+
+    await t.step("propose_meal refuses what the contract does not allow", async () => {
+      const cases: [string, string, (ids: string[]) => unknown[]][] = [
+        ["elma", "dinner", () => [{ food_id: crypto.randomUUID(), portions: 1 }]], // not searched
+        ["elma", "dinner", ([id]) => [{ food_id: id, portions: 0.7 }]], // not in halves
+        ["elma", "dinner", ([id]) => [{ food_id: id, portions: 3.5 }]], // over 3
+        ["elma", "dinner", ([id]) => Array(7).fill({ food_id: id, portions: 1 })], // over 6
+        ["elma", "dinner", () => []], // none
+        ["elma", "iftar", ([id]) => [{ food_id: id, portions: 1 }]], // not a meal of this day
+      ];
+      for (const [query, slot, items] of cases) {
+        const model = proposing(query, slot, items, "Tamam.");
+        await ask(model.fn, deniz.token, "Elma yedim.");
+        const result = toolResults(model.sent[2]!).get("t_propose")!;
+        assertObjectMatch(result, { is_error: true }, JSON.stringify(items(["x"])));
+      }
+      const open = await admin.from("meal_proposals").select("id").eq("user_id", deniz.id)
+        .eq("state", "open");
+      assertEquals(open.data!.map((p) => p.id), [proposal], "a refused proposal replaces nothing");
+    });
+
+    await t.step(
+      "Kaydet logs the proposal once, through the tables a manual entry writes",
+      async () => {
+        const before = await dayKcal(deniz.id);
+        assertEquals((await kaydet(other.token, proposal)).data, "not_found", "another user's");
+        assertEquals(await dayKcal(deniz.id), before);
+        // three taps at once: one logs, the others find it used
+        const taps = await Promise.all([1, 2, 3].map(() => kaydet(deniz.token, proposal)));
+        assertEquals(taps.map((r) => r.error), [null, null, null]);
+        assertEquals(taps.map((r) => r.data).sort(), ["logged", "used", "used"]);
+        assertEquals(await dayKcal(deniz.id), before + 94, "the day's total follows, once");
+        assertEquals((await kaydet(deniz.token, proposal)).data, "used", "a replayed request");
+        const row = await admin.from("meal_proposals").select("state, meal_id").eq("id", proposal)
+          .single();
+        const meal = await admin.from("meals")
+          .select(
+            "slot, source, title, local_date, meal_items(food_id, name, portion_label, grams, kcal, eaten_fraction, estimated)",
+          )
+          .eq("id", row.data!.meal_id).single();
+        assertObjectMatch(meal.data!, {
+          slot: "dinner",
+          source: "chat",
+          title: "Elma",
+          local_date: "2026-12-28",
+        });
+        assertEquals(meal.data!.meal_items, [{
+          food_id: elma.id,
+          name: "Elma",
+          portion_label: elma.portion_label_tr,
+          grams: Number(elma.portion_g),
+          kcal: 94,
+          eaten_fraction: 1,
+          estimated: false,
+        }]);
+        // the user reads their own proposals, writes none
+        const own = await userClient(deniz.token).from("meal_proposals").select("id");
+        assert(own.data!.some((p) => p.id === proposal));
+        const theirs = await userClient(other.token).from("meal_proposals").select("id");
+        assertEquals(theirs.data, []);
+        const write = await userClient(deniz.token).from("meal_proposals").update({ state: "open" })
+          .eq("id", proposal).select();
+        assert(write.error || write.data!.length === 0, "no update by the user");
+      },
+    );
+
+    await t.step(
+      "a new proposal replaces the open one; a proposal lapses with its day",
+      async () => {
+        const ids: string[] = [];
+        for (const portions of [1, 1.5]) {
+          const model = proposing("elma", "snack", ([id]) => [{ food_id: id, portions }]);
+          const { done } = answer(
+            (await ask(model.fn, deniz.token, "Bir elma daha yedim.")).events,
+          );
+          ids.push((await proposalOf(done.message_id as string)).proposal_id);
+          if (portions === 1.5) {
+            const result = JSON.parse(toolResults(model.sent[2]!).get("t_propose")!.content);
+            assertEquals(result.items, [{
+              name: "Elma",
+              portion: "1,5 orta boy (270 g)",
+              kcal: 141,
+            }]);
+            assertEquals(result.budget, { slot: "snack", logged_today: true });
+          }
+        }
+        assertEquals((await kaydet(deniz.token, ids[0]!)).data, "replaced");
+        assertEquals((await kaydet(deniz.token, ids[1]!, "2026-12-29")).data, "lapsed");
+        const states = await admin.from("meal_proposals").select("id, state").in("id", ids);
+        assertEquals(
+          new Map(states.data!.map((p) => [p.id, p.state])),
+          new Map([[ids[0], "replaced"], [ids[1], "open"]]),
+        );
+      },
+    );
+
+    await t.step("log_water adds 1 to 4 glasses to today and returns the day's count", async () => {
+      const model = withModel((_sent, n) =>
+        n === 0
+          ? { content: [call("t_water", "log_water", { glasses: 2 })], stop_reason: "tool_use" }
+          : "Ekledim."
+      );
+      const { done } = answer((await ask(model.fn, deniz.token, "2 bardak su içtim.")).events);
+      // the story day's 1,250 ml and two glasses of 250 ml
+      assertEquals(JSON.parse(toolResults(model.sent[1]!).get("t_water")!.content), {
+        added_glasses: 2,
+        today_glasses: 7,
+        today_ml: 1750,
+        goal_glasses: 8,
+      });
+      assertEquals((await proposalOf(done.message_id as string)).water_glasses, 2);
+      const rows = await admin.from("water_logs").select("ml").eq("user_id", deniz.id)
+        .eq("local_date", "2026-12-28");
+      assertEquals(rows.data!.reduce((sum, r) => sum + r.ml, 0), 1750);
+
+      const refused = withModel((_sent, n) =>
+        n === 0
+          ? {
+            content: [
+              call("t_five", "log_water", { glasses: 5 }),
+              call("t_zero", "log_water", { glasses: 0 }),
+              call("t_one", "log_water", { glasses: 1 }),
+              call("t_two", "log_water", { glasses: 1 }),
+            ],
+            stop_reason: "tool_use",
+          }
+          : "Tamam."
+      );
+      const second = answer((await ask(refused.fn, deniz.token, "Su içtim.")).events).done;
+      const results = toolResults(refused.sent[1]!);
+      assertObjectMatch(results.get("t_five")!, { is_error: true });
+      assertObjectMatch(results.get("t_zero")!, { is_error: true });
+      assertEquals(
+        [results.get("t_one")!.is_error, results.get("t_two")!.is_error].filter(Boolean).length,
+        1,
+        "one log_water per answer",
+      );
+      assertEquals((await proposalOf(second.message_id as string)).water_glasses, 1);
+      const after = await admin.from("water_logs").select("ml").eq("user_id", deniz.id)
+        .eq("local_date", "2026-12-28");
+      assertEquals(after.data!.reduce((sum, r) => sum + r.ml, 0), 2000);
+    });
+
+    await t.step("AI_STUB walks the new tools by the user's sentence", async () => {
+      const key = Deno.env.get("ANTHROPIC_API_KEY");
+      Deno.env.delete("ANTHROPIC_API_KEY");
+      Deno.env.set("AI_STUB", "1");
+      try {
+        const stubbed = await reference();
+        const say = async (message: string) => {
+          const { text: streamed, done } = answer(
+            (await ask(handler, stubbed.token, message)).events,
+          );
+          return { streamed, done, stored: await proposalOf(done.message_id as string) };
+        };
+        const water = await say("2 bardak su içtim.");
+        assertEquals(water.stored.water_glasses, 2);
+        assertEquals(water.streamed, "Ekledim. Akşama kadar 1 bardak daha içmeye çalış.");
+        const apple = await say("Az önce bir elma yedim.");
+        assertEquals(apple.streamed, "Ara öğününe ekleyeyim mi?");
+        const row = await admin.from("meal_proposals").select("slot, kcal, title")
+          .eq("id", apple.stored.proposal_id).single();
+        assertEquals(row.data, { slot: "snack", kcal: 94, title: "Elma" });
+        const plan = await say("Planım nasıl?");
+        assertEquals(plan.done.action, "open_plan");
+        assertEquals(
+          plan.streamed,
+          "Şu an yavaş plandasın: günde 2050 kcal. Hızını değiştirmek istersen plan ekranından seçebilirsin.",
+        );
+        // any other sentence: the plain answer, as before
+        assertEquals((await say(QUESTION)).streamed, CHAT_PLAIN);
+      } finally {
+        Deno.env.delete("AI_STUB");
+        if (key) Deno.env.set("ANTHROPIC_API_KEY", key);
+      }
+    });
+  } finally {
+    for (const email of emails) await removeUser(email);
   }
 });

@@ -6,7 +6,8 @@ import { fetch } from 'expo/fetch';
 import { apiCode, callFunction, errorOf, type ApiError, type ApiResult } from './api';
 import { byTime } from './chatOrder';
 import { readAnswer, type ChatAction } from './chatStream';
-import type { IsoDate } from './rules';
+import { mealLogged } from './notifications';
+import type { IsoDate, MealSlot } from './rules';
 import { localTime } from './scan';
 import { devNow } from './scanFlow';
 import { supabase } from './supabase';
@@ -22,6 +23,19 @@ export type ChatMessage = {
   template: string | null;
   action: ChatAction | null;
   local_date: IsoDate;
+  /** Board 137: the glasses of water the answer added (the chip). */
+  water_glasses: number | null;
+  /** Board 137: the meal the answer proposed (the card). */
+  proposal: Proposal | null;
+};
+
+/** A row of meal_proposals (D136): every number is the food list's, stored by the server. */
+export type Proposal = {
+  id: string;
+  local_date: IsoDate;
+  slot: MealSlot;
+  state: 'open' | 'logged' | 'replaced';
+  items: { name: string; portion_label: string; kcal: number }[];
 };
 
 /** ponytail: the chat shows the last 50 messages; page further back if someone asks for it. */
@@ -49,7 +63,7 @@ export const syncChat = () => callFunction<null>('chat', { sync: true, local_tim
 export async function loadMessages(): Promise<ChatMessage[]> {
   const { data, error } = await supabase
     .from('chat_messages')
-    .select('id, created_at, role, content, template, action, local_date')
+    .select('id, created_at, role, content, template, action, local_date, water_glasses, proposal:meal_proposals(id, local_date, slot, state, items)')
     .order('created_at', { ascending: false })
     .limit(HISTORY)
     .overrideTypes<(ChatMessage & { created_at: string })[], { merge: false }>();
@@ -92,4 +106,18 @@ export async function sendMessage(message: string, onText: (text: string) => voi
   const outcome = await readAnswer(response.body, onText);
   if (!outcome.ok) return failure(apiCode(outcome.code), 'error in the stream', response.status, outcome.data);
   return { ok: true, data: { id: outcome.messageId, text: outcome.text, action: outcome.action } };
+}
+
+/** What "Kaydet" did (log_meal_proposal): logged, or why not: used (logged before), replaced (a
+ * newer proposal), lapsed (its day is over), not_found. */
+export type ProposalOutcome = 'logged' | 'used' | 'replaced' | 'lapsed' | 'not_found';
+
+/** "Kaydet" on board 137: the server logs the proposal once, as a meal of its day. */
+export async function logProposal(proposal: Proposal): Promise<ProposalOutcome> {
+  const at = now();
+  const { data, error } = await supabase.rpc('log_meal_proposal', { p_proposal: proposal.id, p_local_date: at.slice(0, 10), p_eaten_at: at });
+  if (error) throw error;
+  const outcome = data as ProposalOutcome;
+  if (outcome === 'logged') mealLogged(proposal.slot, proposal.local_date);
+  return outcome;
 }

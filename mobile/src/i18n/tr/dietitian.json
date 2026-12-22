@@ -5,13 +5,35 @@
     "one": "Bugün {{count}} öğün kaydedildi · {{kcal}} kcal",
     "other": "Bugün {{count}} öğün kaydedildi · {{kcal}} kcal"
   },
+  "water": {
+    "one": "{{count}} bardak su eklendi",
+    "other": "{{count}} bardak su eklendi"
+  },
   "input": "Diyetisyene yaz",
   "send": "Gönder",
   "writing": "Yazıyor",
   "actions": {
     "open_scan": "Tabağı çek",
     "open_menu": "Haftalık menü",
-    "open_weigh_in": "Tartıl"
+    "open_weigh_in": "Tartıl",
+    "open_plan": "Hızı değiştir",
+    "open_add": "Elle ekle"
+  },
+  "proposal": {
+    "fix": "Düzelt",
+    "save": "Kaydet",
+    "kcal": "{{kcal}} kcal",
+    "closed": "Bu öneri artık geçerli değil.",
+    "failed": "Şu an kaydedemedim. Tekrar dene.",
+    "logged": {
+      "breakfast": "Kahvaltıya eklendi",
+      "lunch": "Öğle yemeğine eklendi",
+      "snack": "Ara öğüne eklendi",
+      "dinner": "Akşam yemeğine eklendi",
+      "evening_snack": "Gece ara öğününe eklendi",
+      "iftar": "İftara eklendi",
+      "sahur": "Sahura eklendi"
+    }
   },
   "errors": {
     "limit": "Bugünlük soru hakkın doldu. Yarın yeniden yazabilirsin. Öğün kaydetmek ve tabak fotoğrafı bundan etkilenmez.",

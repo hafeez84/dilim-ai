@@ -3,7 +3,9 @@
 // `ask`); what the user would see is checked by program:
 // - every expected number is in the answer;
 // - no forbidden number is: a true number of the case that would be the wrong answer here;
-// - every calorie and weight number the answer states is in the data the model was given.
+// - every calorie and weight number the answer states is in the data the model was given;
+// - the tools a case expects were called with inputs of the expected shape (D136: plan_options,
+//   propose_meal, log_water), whatever the wording.
 // The numbers are never typed in: a case names quantities ("budget", "meal:yesterday:dinner"),
 // computed from its data with rules.ts and the food list (`quantity`).
 
@@ -133,13 +135,36 @@ export interface Verdict {
   forbidden: Quantity[];
   /** Calorie and weight numbers the answer states that the model was not given. */
   unknown: string[];
+  /** The expected tool calls the model did not make. */
+  uncalled: string[];
+}
+
+/** An expected tool call: its name and the part of its input that must be there. */
+export interface ExpectedCall {
+  name: string;
+  input: Record<string, unknown>;
+}
+
+/** True when `actual` holds everything of `expected`: the same values, objects key by key and
+ * arrays element by element, so `{items: [{food_id: "elma"}]}` matches whatever the portions. */
+function holds(actual: unknown, expected: unknown): boolean {
+  if (Array.isArray(expected)) {
+    return Array.isArray(actual) && actual.length === expected.length &&
+      expected.every((e, i) => holds(actual[i], e));
+  }
+  if (typeof expected === "object" && expected !== null) {
+    return typeof actual === "object" && actual !== null &&
+      Object.entries(expected).every(([k, v]) => holds((actual as Record<string, unknown>)[k], v));
+  }
+  return actual === expected;
 }
 
 /** The program's check of one answer: what the user would see against the case's numbers. */
 export function check(
-  answer: Pick<Answer, "shown" | "known">,
+  answer: Pick<Answer, "shown" | "known"> & Partial<Pick<Answer, "tools">>,
   expected: readonly Quantity[],
   forbidden: readonly Quantity[],
+  calls: readonly ExpectedCall[] = [],
 ): Verdict {
   const stated = numbersIn(answer.shown);
   const has = (q: Quantity) => stated.some((n) => same(n, Math.abs(q.value)));
@@ -151,28 +176,39 @@ export function check(
       ...kcalIn(answer.shown).filter((n) => !known.some((k) => same(k, n))).map((n) => `${n} kcal`),
       ...kgIn(answer.shown).filter((n) => !known.some((k) => same(k, n))).map((n) => `${n} kg`),
     ],
+    uncalled: calls.filter((c) =>
+      !(answer.tools ?? []).some((t) => t.name === c.name && !t.error && holds(t.input, c.input))
+    ).map((c) => `${c.name}(${JSON.stringify(c.input)})`),
   };
 }
 
 export const passes = (v: Verdict) =>
-  v.missing.length === 0 && v.forbidden.length === 0 && v.unknown.length === 0;
+  v.missing.length === 0 && v.forbidden.length === 0 && v.unknown.length === 0 &&
+  v.uncalled.length === 0;
 
 // The set ---------------------------------------------------------------------------------------
 
 const ChatFile = z.strictObject({
   comment: z.string(),
   base: z.record(z.string(), z.unknown()),
-  cases: z.array(z.strictObject({
-    id: z.string().min(1),
-    comment: z.string().min(1),
-    question: z.string().min(1).max(2000),
-    data: z.record(z.string(), z.unknown()).default({}),
-    expect: z.array(z.string()).min(1),
-    forbid: z.array(z.string()).default([]),
-    // the lookups a good answer needs; shown to the reviewer and made by the dry run's model
-    tools: z.array(z.strictObject({ name: z.string(), input: z.record(z.string(), z.unknown()) }))
-      .default([]),
-  })).min(1),
+  cases: z.array(
+    z.strictObject({
+      id: z.string().min(1),
+      comment: z.string().min(1),
+      question: z.string().min(1).max(2000),
+      data: z.record(z.string(), z.unknown()).default({}),
+      expect: z.array(z.string()).default([]),
+      forbid: z.array(z.string()).default([]),
+      // the lookups a good answer needs; shown to the reviewer and made by the dry run's model
+      tools: z.array(z.strictObject({ name: z.string(), input: z.record(z.string(), z.unknown()) }))
+        .default([]),
+      // the tool calls a right answer makes, by the part of their input that matters (D136)
+      calls: z.array(z.strictObject({
+        name: z.string(),
+        input: z.record(z.string(), z.unknown()).default({}),
+      })).default([]),
+    }).refine((c) => c.expect.length + c.calls.length > 0, "expect or calls"),
+  ).min(1),
 });
 
 export interface ChatCase {
@@ -183,6 +219,7 @@ export interface ChatCase {
   expected: Quantity[];
   forbidden: Quantity[];
   tools: { name: string; input: Record<string, unknown> }[];
+  calls: ExpectedCall[];
 }
 
 export async function loadChat(file: string, foods: readonly Food[]) {
@@ -348,7 +385,7 @@ export async function chatJob(
           ? "refused"
           : "failed";
         const verdict = answer && outcome === "answered"
-          ? check(answer, c.expected, c.forbidden)
+          ? check(answer, c.expected, c.forbidden, c.calls)
           : null;
         results.push({
           id: c.id,
@@ -405,6 +442,7 @@ function report(results: ChatResult[], shownFile: string, setSize: number) {
       ...v.missing.map((q) => `misses ${q.value} (${q.name})`),
       ...v.forbidden.map((q) => `states ${q.value} (${q.name}), not the answer here`),
       ...v.unknown.map((n) => `${n} is not in the data`),
+      ...v.uncalled.map((call) => `did not call ${call}`),
     ].join("; ");
     return `  - ${r.id}: ${why}`;
   });

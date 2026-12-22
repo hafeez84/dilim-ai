@@ -403,3 +403,17 @@ and weight lost when `hide_weight_in_groups` is false.
   calls for a user whose newest health_data consent is not granted.
 - **Account deleted**: stored photos and exports are removed, then the auth user; every table
   cascades.
+
+## Added on 22 December 2026 (migration 0019, D136)
+
+- `meal_proposals`: a meal the dietitian proposed in the chat and the user has not yet confirmed.
+  `user_id`, `local_date`, `slot`, `title`, `items` (1 to 6, shaped like `meal_items`, values from
+  the food list), `kcal`, `state` (`open`, `logged`, `replaced`), `meal_id`. One open proposal per
+  user. The user reads their own rows and writes none; the chat function writes with the service
+  role. Deleted with the user. It is the user's data: the export includes it.
+- `chat_messages.proposal_id` and `chat_messages.water_glasses` (1 to 4): what an answer did, so
+  the app draws the card and the chip from the history. `action` also allows `open_plan`, `open_add`.
+- `meal_source` gains `chat`.
+- Function `log_meal_proposal(p_proposal, p_local_date, p_eaten_at)`: the tap on "Kaydet". Claims
+  the caller's open proposal of that day and writes the meal and its items in one transaction;
+  returns `logged`, `used`, `replaced`, `lapsed` or `not_found`. A second tap logs nothing.

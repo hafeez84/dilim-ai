@@ -5,13 +5,35 @@
     "one": "Heute {{count}} Mahlzeit erfasst · {{kcal}} kcal",
     "other": "Heute {{count}} Mahlzeiten erfasst · {{kcal}} kcal"
   },
+  "water": {
+    "one": "{{count}} Glas Wasser hinzugefügt",
+    "other": "{{count}} Gläser Wasser hinzugefügt"
+  },
   "input": "Schreib deinem Ernährungsberater",
   "send": "Senden",
   "writing": "Schreibt",
   "actions": {
     "open_scan": "Teller fotografieren",
     "open_menu": "Wochenmenü",
-    "open_weigh_in": "Wiegen"
+    "open_weigh_in": "Wiegen",
+    "open_plan": "Tempo ändern",
+    "open_add": "Selbst eintragen"
+  },
+  "proposal": {
+    "fix": "Ändern",
+    "save": "Speichern",
+    "kcal": "{{kcal}} kcal",
+    "closed": "Dieser Vorschlag gilt nicht mehr.",
+    "failed": "Ich konnte es gerade nicht speichern. Versuch es noch einmal.",
+    "logged": {
+      "breakfast": "Zum Frühstück hinzugefügt",
+      "lunch": "Zum Mittagessen hinzugefügt",
+      "snack": "Zum Snack hinzugefügt",
+      "dinner": "Zum Abendessen hinzugefügt",
+      "evening_snack": "Zum Nachtsnack hinzugefügt",
+      "iftar": "Zum Iftar hinzugefügt",
+      "sahur": "Zum Sahur hinzugefügt"
+    }
   },
   "errors": {
     "limit": "Deine Fragen für heute sind aufgebraucht. Morgen kannst du wieder schreiben. Mahlzeiten erfassen und Tellerfotos sind davon nicht betroffen.",

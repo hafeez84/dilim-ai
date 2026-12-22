@@ -224,20 +224,108 @@ const CASES: Record<string, (sent: Sent) => PlateAnalysis> = {
 export const CHAT_PLAIN = "Sorun değil. Pilavı yarım iste, ekmeği az tut. Tabak gelince " +
   "fotoğrafını çek, porsiyonu birlikte ayarlayalım.";
 
-/** The text of the tool result for `id` in the last message, or null before the tools ran. */
+/** The text of the tool result for `id` in this answer's messages, or null before the tool ran. */
 function toolResult(sent: Sent, id: string): string | null {
-  const content = sent.messages.at(-1)?.content;
-  if (!Array.isArray(content)) return null;
-  const result = content.find((b) => b.type === "tool_result" && b.tool_use_id === id);
-  return result?.type === "tool_result" && typeof result.content === "string"
-    ? result.content
-    : null;
+  for (const { content } of sent.messages) {
+    if (!Array.isArray(content)) continue;
+    const result = content.find((b) => b.type === "tool_result" && b.tool_use_id === id);
+    if (result?.type === "tool_result" && typeof result.content === "string") return result.content;
+  }
+  return null;
 }
 
-/** D37: a short answer; one tool round (meal_budget and suggest_action) and an answer with the
- * budget the tool returned and a button; a refusal before any text. */
+/** The user's message of this request: the last text of its last turn with text (the context
+ * comes first in that turn). */
+function userSentence(sent: Sent): string {
+  const turn = sent.messages.findLast((m) =>
+    m.role === "user" && Array.isArray(m.content) && m.content.some((b) => b.type === "text")
+  );
+  const texts = Array.isArray(turn?.content) ? turn.content.filter((b) => b.type === "text") : [];
+  const last = texts.at(-1);
+  return last?.type === "text" ? last.text : "";
+}
+
+const toolUse = (id: string, name: string, input: unknown): Reply["content"][number] => ({
+  type: "tool_use",
+  id,
+  name,
+  input,
+});
+
+/** D136: board 137's sentences drive the tools that act, so the card, the chip and the plan button
+ * can be walked without a model: "2 bardak su içtim" logs two glasses, "Az önce bir elma yedim"
+ * searches the list and proposes its first food for the snack, "Planım nasıl?" reads the plan
+ * and adds the plan button. Null for any other sentence. */
+function acting(sent: Sent): Reply | string | null {
+  if (sent.tool_choice?.type === "none") return null; // the round after the last: no tool
+  const said = userSentence(sent).toLocaleLowerCase("tr");
+  const water = /(\d)\s*bardak su/.exec(said);
+  if (water) {
+    const result = toolResult(sent, "toolu_stub_water");
+    if (result === null) {
+      return {
+        content: [toolUse("toolu_stub_water", "log_water", { glasses: Number(water[1]) })],
+        stop_reason: "tool_use",
+      };
+    }
+    const day = JSON.parse(result) as { today_glasses?: number; goal_glasses?: number };
+    if (day.today_glasses === undefined) return "Şu an ekleyemedim; su ekranından ekleyebilirsin.";
+    const left = day.goal_glasses! - day.today_glasses;
+    return left > 0
+      ? `Ekledim. Akşama kadar ${left} bardak daha içmeye çalış.`
+      : "Ekledim. Bugünkü su hedefine ulaştın.";
+  }
+  if (said.includes("elma yedim")) {
+    const found = toolResult(sent, "toolu_stub_search");
+    if (found === null) {
+      return {
+        content: [toolUse("toolu_stub_search", "search_foods", { query: "elma" })],
+        stop_reason: "tool_use",
+      };
+    }
+    const proposed = toolResult(sent, "toolu_stub_propose");
+    if (proposed === null) {
+      const food = (JSON.parse(found) as { food_id: string }[])[0];
+      if (!food) return "Listede bulamadım; elle ekleyebilirsin.";
+      return {
+        content: [
+          toolUse("toolu_stub_propose", "propose_meal", {
+            slot: "snack",
+            items: [{ food_id: food.food_id, portions: 1 }],
+          }),
+        ],
+        stop_reason: "tool_use",
+      };
+    }
+    return proposed.startsWith("{")
+      ? "Ara öğününe ekleyeyim mi?"
+      : "Şu an öneremedim; elle ekleyebilirsin.";
+  }
+  if (said.includes("planım")) {
+    const plan = toolResult(sent, "toolu_stub_plan");
+    if (plan === null) {
+      return {
+        content: [
+          toolUse("toolu_stub_plan", "plan_options", {}),
+          toolUse("toolu_stub_plan_action", "suggest_action", { action: "open_plan" }),
+        ],
+        stop_reason: "tool_use",
+      };
+    }
+    const { current } = JSON.parse(plan) as { current: { name: string; target_kcal: number } };
+    return `Şu an ${
+      current.name.toLocaleLowerCase("tr")
+    } plandasın: günde ${current.target_kcal} kcal. ` +
+      "Hızını değiştirmek istersen plan ekranından seçebilirsin.";
+  }
+  return null;
+}
+
+/** D37: a short answer (or, for board 137's sentences, the tools that act); one tool round
+ * (meal_budget and suggest_action) and an answer with the budget the tool returned and a button;
+ * a refusal before any text. */
 const CHAT_CASES: Record<string, (sent: Sent) => Reply | string> = {
-  plain: () => CHAT_PLAIN,
+  plain: (sent) => acting(sent) ?? CHAT_PLAIN,
   tool: (sent) => {
     const budget = toolResult(sent, "toolu_stub_budget");
     if (budget === null) {

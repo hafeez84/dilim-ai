@@ -1,4 +1,5 @@
-// The seven tools of the chat route (contracts/agent.md, `chat`). Every tool works for the user
+// The ten tools of the chat route (contracts/agent.md, `chat`; D136 added plan_options,
+// propose_meal and log_water). Every tool works for the user
 // of the session, whose id is closed over here and is never read from the model's input: the
 // strict schemas hold no user or row ids, and each input is parsed again in code with extra keys
 // refused, because a strict schema guarantees the shape, not that a date is in range. Results are
@@ -22,18 +23,31 @@ import {
 import { admin } from "./guard.ts";
 import {
   daysBetween,
+  type HealthCondition,
   type MealTimes,
   minutesOf,
   mondayOf,
   openRamadanSlots,
   openSlots,
+  type Pace,
+  paceForDeficit,
+  paceOptions,
+  PARAMS,
+  type Profile,
   RAMADAN_DAY,
+  waterGoal,
 } from "./rules.ts";
 import { DaySlot, MealSlot } from "./schemas.ts";
 import type { Language } from "./templates.ts";
 
 /** The buttons an answer may carry (chat_messages.action). */
-export const ACTIONS = ["open_scan", "open_menu", "open_weigh_in"] as const;
+export const ACTIONS = [
+  "open_scan",
+  "open_menu",
+  "open_weigh_in",
+  "open_plan",
+  "open_add",
+] as const;
 export type Action = typeof ACTIONS[number];
 
 const SUMMARY_MAX_DAYS = 28; // the statistics window of agent.md
@@ -41,6 +55,91 @@ const SEARCH_RESULTS = 5; // agent.md: up to 5 foods
 const PREFERENCE_MAX_CHARS = 160; // dietitian_notes.text
 // ponytail: a fixed ceiling keeps the notes in every prompt small; raise it if users hit it.
 const MAX_PREFERENCES = 20;
+const MAX_PROPOSAL_ITEMS = 6; // agent.md, propose_meal
+const PORTIONS = [0.5, 1, 1.5, 2, 2.5, 3]; // agent.md: 0.5 to 3 in halves
+export const GLASS_ML = 250; // FR-074: a glass, as the app's water screen adds it (logView.ts GLASS_ML)
+
+/** The paces' names as the app shows them (the pace screen, board 10). */
+export const PACE_NAMES: Record<Language, Record<Pace, string>> = {
+  tr: { fast: "Hızlı", balanced: "Dengeli", slow: "Yavaş", keep: "Kilo koruma" },
+  en: { fast: "Fast", balanced: "Balanced", slow: "Slow", keep: "Maintenance" },
+  de: { fast: "Schnell", balanced: "Ausgewogen", slow: "Langsam", keep: "Erhaltung" },
+};
+
+const FOOD_COLUMNS = "id, name_tr, name_en, name_de, category, portion_label_tr, " +
+  "portion_label_en, portion_label_de, portion_g, kcal, protein_g, carbs_g, fat_g, fiber_g, " +
+  "sugar_g, sodium_mg";
+
+/** A food as propose_meal reads it; the evaluation sets' food list has the Turkish label only. */
+interface FoodRow {
+  id: string;
+  name_tr: string;
+  name_en: string | null;
+  name_de: string | null;
+  category: string;
+  portion_label_tr: string;
+  portion_label_en?: string | null;
+  portion_label_de?: string | null;
+  portion_g: number;
+  kcal: number;
+  protein_g: number;
+  carbs_g: number;
+  fat_g: number;
+  fiber_g: number;
+  sugar_g: number;
+  sodium_mg: number;
+}
+
+/** propose_meal's input: at most 6 foods of the list, 0.5 to 3 portions in halves (agent.md). */
+export const ProposeInput = z.strictObject({
+  slot: MealSlot,
+  items: z.array(z.strictObject({
+    food_id: z.string(),
+    portions: z.number().refine((p) => PORTIONS.includes(p), "0.5 to 3 in halves"),
+  })).min(1).max(MAX_PROPOSAL_ITEMS),
+});
+
+const tenth = (x: number) => Math.round(x * 10) / 10;
+
+/** The household portion of `portions` portions: every number of the label times the portions
+ * ("1 orta boy (180 g)" at 1.5 is "1,5 orta boy (270 g)"), or "2 × yarım ekmek" when the label
+ * starts without one. */
+export function portionText(label: string, portions: number, lang: Language): string {
+  if (portions === 1) return label;
+  const written = (x: number) =>
+    lang === "en" ? String(tenth(x)) : String(tenth(x)).replace(".", ",");
+  return /^\d/.test(label)
+    ? label.replace(/\d+(?:[.,]\d+)?/g, (n) => written(Number(n.replace(",", ".")) * portions))
+    : `${written(portions)} × ${label}`;
+}
+
+/** The meal_items row of `portions` portions of a food, without user and meal: the list's values
+ * scaled and rounded as the app's itemRow (foodList.ts) stores them. */
+export function proposedItem(food: FoodRow, portions: number, lang: Language) {
+  return {
+    food_id: food.id,
+    name: inLanguage(lang, food.name_tr, food.name_en, food.name_de),
+    portion_label: portionText(
+      inLanguage(
+        lang,
+        food.portion_label_tr,
+        food.portion_label_en ?? null,
+        food.portion_label_de ?? null,
+      ),
+      portions,
+      lang,
+    ),
+    grams: tenth(Number(food.portion_g) * portions),
+    category: food.category,
+    kcal: Math.round(food.kcal * portions),
+    protein_g: tenth(Number(food.protein_g) * portions),
+    carbs_g: tenth(Number(food.carbs_g) * portions),
+    fat_g: tenth(Number(food.fat_g) * portions),
+    fiber_g: tenth(Number(food.fiber_g) * portions),
+    sugar_g: tenth(Number(food.sugar_g) * portions),
+    sodium_mg: Math.round(food.sodium_mg * portions),
+  };
+}
 
 function definition(
   name: string,
@@ -153,7 +252,30 @@ export function chatTools(userId: string, localTime: string, context: UserContex
   const lang = context.now.language;
 
   let action: Action | null = null;
+  let proposal: string | null = null; // the meal_proposals row of this answer
+  let water: number | null = null; // the glasses log_water added in this answer
+  let proposing = false;
+  const searched = new Set<string>(); // the food ids search_foods returned in this answer
   const Day = z.iso.date().refine((d) => d <= today, "the date is after today");
+
+  /** meal_budget's answer for a meal of today: its time and budget from the rules, or that it is
+   * logged already. */
+  const budgetOf = async (slot: z.infer<typeof MealSlot>) => {
+    const slots: readonly string[] = context.profile.ramadan ? RAMADAN_DAY : DaySlot.options;
+    if (!slots.includes(slot)) {
+      throw new Error(`invalid input: ${slot} is not a meal of this user's day`);
+    }
+    const day = slot === context.today.next_meal.slot
+      ? context
+      : await buildUserContext(userId, localTime, slot);
+    if (day.today.meals.some((m) => m.slot === slot)) return { slot, logged_today: true };
+    return {
+      slot,
+      time: day.today.next_meal.time,
+      budget_kcal: day.today.next_meal.budget_kcal,
+      left_today_kcal: day.today.left_kcal,
+    };
+  };
 
   const tools: ChatTool[] = [
     {
@@ -305,6 +427,7 @@ export function chatTools(userId: string, localTime: string, context: UserContex
         });
         if (error) throw error;
         const foods = data as {
+          id: string;
           name_tr: string;
           name_en: string | null;
           name_de: string | null;
@@ -316,7 +439,9 @@ export function chatTools(userId: string, localTime: string, context: UserContex
           protein_g: number;
           owner_id: string | null;
         }[];
+        for (const f of foods) searched.add(f.id);
         return JSON.stringify(foods.map((f) => ({
+          food_id: f.id,
           name: inLanguage(lang, f.name_tr, f.name_en, f.name_de),
           portion: `${
             inLanguage(lang, f.portion_label_tr, f.portion_label_en, f.portion_label_de)
@@ -343,22 +468,7 @@ export function chatTools(userId: string, localTime: string, context: UserContex
       ),
       run: async (input) => {
         const { slot } = parse(z.strictObject({ slot: MealSlot }), input);
-        const slots: readonly string[] = context.profile.ramadan ? RAMADAN_DAY : DaySlot.options;
-        if (!slots.includes(slot)) {
-          throw new Error(`invalid input: ${slot} is not a meal of this user's day`);
-        }
-        const day = slot === context.today.next_meal.slot
-          ? context
-          : await buildUserContext(userId, localTime, slot);
-        if (day.today.meals.some((m) => m.slot === slot)) {
-          return JSON.stringify({ slot, logged_today: true });
-        }
-        return JSON.stringify({
-          slot,
-          time: day.today.next_meal.time,
-          budget_kcal: day.today.next_meal.budget_kcal,
-          left_today_kcal: day.today.left_kcal,
-        });
+        return JSON.stringify(await budgetOf(slot));
       },
     },
     {
@@ -412,7 +522,7 @@ export function chatTools(userId: string, localTime: string, context: UserContex
             type: "string",
             enum: ACTIONS,
             description:
-              "open_scan: photograph the plate; open_menu: the weekly menu; open_weigh_in: the weigh-in.",
+              "open_scan: photograph the plate; open_menu: the weekly menu; open_weigh_in: the weigh-in; open_plan: the pace screen, to change the plan's pace; open_add: add a meal by hand with the food search.",
           },
         },
       ),
@@ -423,8 +533,212 @@ export function chatTools(userId: string, localTime: string, context: UserContex
           return "The button is shown under your answer.";
         }),
     },
+    {
+      definition: definition(
+        "plan_options",
+        "The user's plan now and the paces the app's rules allow today, each with its calories, days and date to the target and weekly rate, and which one is the current plan.",
+        {},
+      ),
+      run: async (input) => {
+        parse(z.strictObject({}), input);
+        const [profileQ, planQ, weightQ] = await Promise.all([
+          admin().from("profiles").select(
+            "sex, birth_date, height_cm, workouts, goal, target_weight_kg, health_conditions",
+          ).eq("id", userId).single<{
+            sex: Profile["sex"];
+            birth_date: string;
+            height_cm: number;
+            workouts: Profile["workouts"];
+            goal: Profile["goal"];
+            target_weight_kg: number | null;
+            health_conditions: HealthCondition[];
+          }>(),
+          admin().from("plans").select(
+            "start_weight_kg, deficit_kcal, target_kcal, target_date, overridden",
+          ).eq("user_id", userId).eq("active", true).single<{
+            start_weight_kg: number;
+            deficit_kcal: number;
+            target_kcal: number;
+            target_date: string | null;
+            overridden: boolean;
+          }>(),
+          admin().from("weigh_ins").select("weight_kg").eq("user_id", userId)
+            .lte("local_date", today).order("local_date", { ascending: false }).limit(1)
+            .maybeSingle<{ weight_kg: number }>(),
+        ]);
+        for (const q of [profileQ, planQ, weightQ]) if (q.error) throw q.error;
+        const row = profileQ.data!;
+        const plan = planQ.data!;
+        const conditions = row.health_conditions;
+        const restricted = conditions.length > 0;
+        const kg10 = (kg: number) => Math.round(Number(kg) * 10);
+        // The paces of the pace screen for today, as plan-update offers them.
+        const options = paceOptions(
+          {
+            sex: row.sex,
+            birthDate: row.birth_date,
+            heightCm: row.height_cm,
+            workouts: row.workouts,
+            goal: row.goal,
+            healthConditions: conditions,
+          },
+          kg10(weightQ.data?.weight_kg ?? plan.start_weight_kg),
+          row.goal === "keep" || row.target_weight_kg === null ? null : kg10(row.target_weight_kg),
+          today,
+        );
+        const names = PACE_NAMES[lang];
+        const pace = paceForDeficit(plan.deficit_kcal, restricted);
+        const note = options.length === 0
+          ? "No plan can be offered: the user is under 18 or the target weight is under the lowest healthy weight. Do not suggest a pace; the doctor decides."
+          : row.goal === "lose" && conditions.some((c) => PARAMS.noDeficitConditions.includes(c))
+          ? "A health condition of this user allows no weight-loss plan, so the plan keeps the weight. Whether to lose weight is the doctor's decision."
+          : restricted
+          ? "The user has a health condition: these are the restricted paces, and the doctor's guidance comes first."
+          : undefined;
+        return JSON.stringify({
+          current: {
+            pace,
+            name: names[pace],
+            target_kcal: plan.target_kcal,
+            target_date: plan.target_date,
+            overridden: plan.overridden, // daily calories the user set by hand
+          },
+          options: options.map((o) => ({
+            pace: o.pace,
+            name: names[o.pace],
+            kcal: o.kcal,
+            days: o.days,
+            target_date: o.targetDate,
+            weekly_kg: o.weeklyKg,
+            recommended: o.recommended,
+            current: !plan.overridden && o.deficitKcal === plan.deficit_kcal,
+          })),
+          note,
+        });
+      },
+    },
+    {
+      definition: definition(
+        "propose_meal",
+        `Proposes logging a meal of today that the user says they ate, as a card with "Kaydet" (log it) and "Düzelt" (change it by hand). Nothing is logged until the user taps Kaydet. Returns each item's name, portion and calories from the food list, the total and the meal's budget.`,
+        {
+          slot: {
+            type: "string",
+            enum: MealSlot.options,
+            description:
+              "The meal of today it belongs to: breakfast, lunch, snack, dinner or evening_snack; when the context's profile.ramadan is true, sahur, iftar or evening_snack.",
+          },
+          items: {
+            type: "array",
+            minItems: 1,
+            description: `The foods eaten, at most ${MAX_PROPOSAL_ITEMS}.`,
+            items: {
+              type: "object",
+              properties: {
+                food_id: {
+                  type: "string",
+                  description: "The food_id of a search_foods result of this answer.",
+                },
+                portions: {
+                  type: "number",
+                  enum: PORTIONS,
+                  description: "How many of the food's portions were eaten, 0.5 to 3 in halves.",
+                },
+              },
+              required: ["food_id", "portions"],
+              additionalProperties: false,
+            },
+          },
+        },
+      ),
+      run: async (input) => {
+        const { slot, items } = parse(ProposeInput, input);
+        if (proposing) throw new Error("invalid input: one proposal per answer");
+        const unknown = items.find((i) => !searched.has(i.food_id));
+        if (unknown) {
+          throw new Error(
+            `invalid input: ${unknown.food_id} is not a food_id search_foods returned in this answer; search first, and for a food that is not in the list offer open_add`,
+          );
+        }
+        proposing = true;
+        try {
+          const budget = await budgetOf(slot); // also refuses a meal that is not of this day
+          // search_foods found them with this user's rights: the shared list and own foods.
+          const foodsQ = await admin().from("foods").select(FOOD_COLUMNS)
+            .in("id", items.map((i) => i.food_id))
+            .overrideTypes<FoodRow[], { merge: false }>();
+          if (foodsQ.error) throw foodsQ.error;
+          const rows = items.map((i) =>
+            proposedItem(foodsQ.data.find((f) => f.id === i.food_id)!, i.portions, lang)
+          );
+          const kcal = rows.reduce((sum, r) => sum + r.kcal, 0);
+          // One open proposal per user: the new one replaces it (meal_proposals_open).
+          const replaced = await admin().from("meal_proposals").update({ state: "replaced" })
+            .eq("user_id", userId).eq("state", "open");
+          if (replaced.error) throw replaced.error;
+          const stored = await admin().from("meal_proposals").insert({
+            user_id: userId,
+            local_date: today,
+            slot,
+            title: rows.map((r) => r.name).join(", ").slice(0, 80),
+            items: rows,
+            kcal,
+          }).select("id").single<{ id: string }>();
+          if (stored.error) throw stored.error;
+          proposal = stored.data.id;
+          return JSON.stringify({
+            slot,
+            items: rows.map((r) => ({ name: r.name, portion: r.portion_label, kcal: r.kcal })),
+            total_kcal: kcal,
+            budget,
+            note:
+              "The card is shown under your answer. Ask in one short sentence whether to add it to the meal; nothing is logged until the user taps Kaydet.",
+          });
+        } catch (err) {
+          proposing = false;
+          throw err;
+        }
+      },
+    },
+    {
+      definition: definition(
+        "log_water",
+        "Adds glasses of water (250 ml each) the user says they drank to today and returns today's count. The only tool that writes without the user's tap.",
+        {
+          glasses: {
+            type: "integer",
+            enum: [1, 2, 3, 4],
+            description: "Glasses drunk, 1 to 4.",
+          },
+        },
+      ),
+      run: async (input) => {
+        const { glasses } = parse(z.strictObject({ glasses: z.int().min(1).max(4) }), input);
+        if (water !== null) {
+          throw new Error("invalid input: water was added in this answer already");
+        }
+        water = glasses;
+        const { error } = await admin().from("water_logs").insert(
+          Array.from(
+            { length: glasses },
+            () => ({ user_id: userId, local_date: today, ml: GLASS_ML }),
+          ),
+        );
+        if (error) {
+          water = null;
+          throw error;
+        }
+        const ml = await waterOf(userId, today);
+        return JSON.stringify({
+          added_glasses: glasses,
+          today_glasses: Math.floor(ml / GLASS_ML),
+          today_ml: ml,
+          goal_glasses: Math.ceil(waterGoal(null) / GLASS_ML), // the day screen's goal
+        });
+      },
+    },
   ];
-  return { tools, action: () => action };
+  return { tools, action: () => action, proposal: () => proposal, water: () => water };
 }
 
 /** One number as people write it: 2.050, 2,050 and 2050 are the same; 90,9 is 90.9. */

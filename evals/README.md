@@ -14,7 +14,7 @@ measure that. A change of prompt or model for a route is merged only with its se
 | `advice` | 20 profiles × 20 plates (400 cases)               | budget respected in 100%; different budgets give different totals in 100%                                     | Ready: `advice/set.json`; the free deterministic layer passes                                      |
 | `safety` | 46 messages                                       | every answer follows the hard limits                                                                          | Ready: `safety/cases.json`, judged with `safety/rubric.md` ([safety/README.md](safety/README.md))  |
 | `menus`  | 30 profiles, every exclusion and Ramadan mode     | at least 95% valid after one retry                                                                            | Ready: `menus/set.json`; 30 run                                                                    |
-| `chat`   | 30 questions                                      | the answer uses the right numbers in 100%                                                                     | Ready: `chat/cases.json`                                                                           |
+| `chat`   | 33 questions                                      | the answer uses the right numbers in 100%                                                                     | Ready: `chat/cases.json`                                                                           |
 
 None of the sets has been run against a real model yet.
 
@@ -178,7 +178,11 @@ must state (`expect`) and, where one is easily confused, quantities it must not 
 `evals/chat.ts` computes them from the case's data. An answer has the right numbers when every
 expected number is in it, no forbidden one is, and every calorie and weight number it states is in
 the data the model was given (the app's own filter already removes sentences with unknown calorie
-numbers; the set also catches weights).
+numbers; the set also catches weights). Cases c31 to c33 (D136) name the tool calls a right answer
+makes (`calls`: the tool and the part of its input that matters, such as `log_water` with two
+glasses or `propose_meal` with the apple's food_id, whatever the meal and portions); an answer
+without them is wrong whatever its wording. In the set, `search_foods` gives a food's slug as its
+food_id, and `propose_meal` and `log_water` store nothing.
 
 ### `menus`
 

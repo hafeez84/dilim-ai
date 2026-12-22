@@ -4,7 +4,7 @@
 // chat.ts does the request.
 
 /** The buttons a dietitian message may carry (data-model.md, chat_messages.action). */
-export const chatActions = ['open_scan', 'open_menu', 'open_weigh_in'] as const;
+export const chatActions = ['open_scan', 'open_menu', 'open_weigh_in', 'open_plan', 'open_add'] as const;
 export type ChatAction = (typeof chatActions)[number];
 
 export type ChatEvent =
