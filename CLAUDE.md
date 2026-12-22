@@ -82,6 +82,9 @@ reference only.
 
 ## Rules that matter most
 
+- Before changing a pace, a deficit, the minimum intake or a sentence that promises a result, ask the
+  `dietitian` agent (`.claude/agents/dietitian.md`, D135). It advises; the registered dietitian signs.
+
 - Every calorie number comes from the rules module, never from the model. The contract is
   `specs/001-ai-dietitian-app/contracts/rules.md`; `rules_check.py` next to it reproduces every
   number on the boards. Run it after any change to the rules or to a board that shows numbers.
