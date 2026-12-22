@@ -46,6 +46,8 @@ export default (): ExpoConfig => withHealthPrivacyLink(withAppleSignInFlag({
       NSMicrophoneUsageDescription: tr.ios.NSMicrophoneUsageDescription,
       NSSpeechRecognitionUsageDescription: tr.ios.NSSpeechRecognitionUsageDescription,
       CFBundleAllowMixedLocalizations: true,
+      // Only standard HTTPS and OS cryptography: exempt, so App Store Connect stops asking per build.
+      ITSAppUsesNonExemptEncryption: false,
     },
   },
   locales: {
@@ -55,6 +57,8 @@ export default (): ExpoConfig => withHealthPrivacyLink(withAppleSignInFlag({
   },
   android: {
     package: config.bundleId,
+    // Unused: expo-location adds the precise fix (the weather needs one approximate reading); the storage pair comes from a library and photos go through the camera. SYSTEM_ALERT_WINDOW is an Expo template default (overlay for the dev menu only).
+    blockedPermissions: ['android.permission.ACCESS_FINE_LOCATION', 'android.permission.READ_EXTERNAL_STORAGE', 'android.permission.WRITE_EXTERNAL_STORAGE', 'android.permission.SYSTEM_ALERT_WINDOW'],
     // Health Connect reads (story 11): the three types board 74 names.
     permissions: ['android.permission.health.READ_STEPS', 'android.permission.health.READ_EXERCISE', 'android.permission.health.READ_WEIGHT'],
     // Firebase's file stays out of the repository (D117): set only when the variable names it.

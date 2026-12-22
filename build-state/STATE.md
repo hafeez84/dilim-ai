@@ -162,6 +162,7 @@ deletion to the welcome screen, the widget in three languages, story 12's untapp
 start on the camera can be closed); the mark and the app icon are a slice of an apple (D126, f65).
 Each package's notes are `build-state/f5x` and `f6x`; screenshots of f62 to f64 and f66 are local
 only. The gate with a reset passed after the health merge (49 database tests, 395 steps).
+Later on 22 December (D128): three more widgets (f67: calories eaten, left, and both; iOS lock screen, small on Android's home screen), the store publication details in `store/app-store.md`, `store/google-play.md` and `store/screenshots.md` (f68; each starts with what waits for the owner, and f68 lists what would stop a review: Sign in with Apple off, no reviewer login, no Terms and privacy links on the paywall), and 48 framed store screenshots plus Play's feature graphic and icon in `store/screenshots/` (f69; raw captures are local only; the English and German plate, chat and groups pictures still show the stub's Turkish text and are named `_stub-turkish-text`; iOS pictures are 1206x2622 only, the iOS widget picture is the app's widget screen). f69 also blocked four unused Android permissions and set the iOS encryption declaration.
 Known and open after these days: on iOS the health screen shows no sign of being connected when the
 Health store is empty (board 14 has no connected state); the widget refreshes only when Today loads
 and Android shows a placeholder after a force-stop; the slow first sign-up on a loaded machine was

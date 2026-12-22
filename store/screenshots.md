@@ -2,7 +2,7 @@
 
 Both stores show the same eight screens in the same order, in Turkish, English and German. Words
 for the store pages are in `app-store.md` and `google-play.md`; this file is only the pictures.
-Written 22 December 2026 (package f68, task T165). Nothing here has been captured yet.
+Written 22 December 2026 (package f68, task T165). Captured by package f69 on 22 December 2026 (see the last section).
 
 ## What the next builder needs to know first
 
@@ -167,3 +167,11 @@ Written 22 December 2026 (package f68, task T165). Nothing here has been capture
 5. Open each picture next to its board; they must agree on the labels and numbers.
 6. No picture claims a result, a weight or a medical effect (see "What must not be claimed" in
    `listing.md`).
+
+## Making the pictures again (package f69)
+
+Raw captures: `python3 store/screenshots/capture.py ios|android tr|en|de` (Metro, the app signed in as the
+reference user on the device; `capture.py PLATFORM plan tr en de` last, it signs out). Framed pictures, the
+feature graphic and the Play icon, with a size check: `python3 store/screenshots/make.py` (Python, Pillow, Chrome).
+Output: `store/screenshots/{ios,android}/<lang>/NN-name.png`, `store/screenshots/play/`. English and German
+plate and chat pictures carry `_stub-turkish-text` in the name: the stub answers in Turkish; retake them with the real model.

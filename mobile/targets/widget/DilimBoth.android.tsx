@@ -3,8 +3,8 @@
 // colours (DilimWidget.android.tsx). Every text and the share come in the props (src/lib/widget.ts);
 // the function runs in the widget's own runtime: no hooks, no imports, no top-level names.
 // iOS: DilimBoth.tsx.
-import { Box, Column, Row, Spacer, Text } from '@expo/ui/jetpack-compose';
-import { background, cornerRadius, fillMaxSize, fillMaxWidth, height, openURL, paddingAll, weight } from '@expo/ui/jetpack-compose/modifiers';
+import { Box, Column, Spacer, Text } from '@expo/ui/jetpack-compose';
+import { background, cornerRadius, fillMaxSize, height, width, openURL, paddingAll } from '@expo/ui/jetpack-compose/modifiers';
 import { createWidget } from 'expo-widgets';
 
 import { config } from '../../src/lib/config';
@@ -26,9 +26,6 @@ const DilimBoth = (p: WidgetProps) => {
       </Box>
     );
   }
-  // Glance has no fractional width: the bar is two boxes weighted by the share (never 0).
-  const done = Math.max(0.01, p.share);
-  const rest = Math.max(0.01, 1 - p.share);
   return (
     <Box contentAlignment="center" modifiers={[fillMaxSize(), background(card), cornerRadius(28), paddingAll(14), openURL(p.todayUrl)]}>
       <Column>
@@ -36,10 +33,11 @@ const DilimBoth = (p: WidgetProps) => {
           {p.eatenLine}
         </Text>
         <Spacer modifiers={[height(6)]} />
-        <Row modifiers={[fillMaxWidth(), height(4), background(line), cornerRadius(2)]}>
-          <Box modifiers={[weight(done), height(4), background(accent), cornerRadius(2)]} />
-          <Box modifiers={[weight(rest), height(4)]} />
-        </Row>
+        {/* Glance here ignores fillMaxWidth(fraction) and weight (the fill never showed), so the bar is a fixed 150 wide:
+            the widget is at least 180 wide, 14 padding each side. */}
+        <Box modifiers={[width(150), height(4), background(line), cornerRadius(2)]}>
+          <Box modifiers={[width(Math.max(6, Math.round(150 * p.share))), height(4), background(accent), cornerRadius(2)]} />
+        </Box>
         <Spacer modifiers={[height(6)]} />
         <Text color={muted} style={{ fontSize: 12, fontWeight: '500' }} maxLines={1}>
           {p.leftLine}

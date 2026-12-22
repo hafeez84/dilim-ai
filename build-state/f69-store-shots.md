@@ -1,0 +1,16 @@
+# f69 notes
+- [ ] 1a blockedPermissions  [ ] 1b encryption  [ ] 1c android both widget  [ ] shots
+- 1a/1b edited (4 perms blocked, encryption false); prebuild shows removal OK. 1c: weights suspected -> nested fillMaxWidth(fraction); need emulator test
+- 1c DONE: fillMaxWidth(fraction)+weight ignored by Glance; fixed 150dp bar; proof build-state/f69-widget-both.png. Emulator Dilim_AI_Pixel pid in /tmp/emu69.pid (started by me), app rebuilt w/ blocked perms. NEXT: coarse location check, then shots
+- DILIM_SIM for android = 'sdk_gphone64_arm64 - 16 - API 36' (Metro deviceName); shot.py uses simctl so android capture needs own script
+- 1a PROVEN: manifest has FINE/READ/WRITE_EXTERNAL/SYSTEM_ALERT removed (tools:node=remove); emulator: only approximate-location dialog, theme screen shows Istanbul 2deg after geo fix. Part 1 done. Android signed in as deniz-store@example.com (code used). iOS user: use deniz-store-i@example.com
+- iOS sim 'Dilim store 6.3' UDID 742D570B-300A-4ACD-9767-1D623BBF74FF (iPhone 17 type, 1206x2622)
+- store/screenshots/capture.py started (helpers go/snap/set_lang); shots list TBD
+- capture.py run ios tr done (raw/ios/tr 8 files, need review); chat line in capture.py ugly -> clean
+- deleted 2 duplicate fixture posts in group Haftada yarim kilo (local db) for the shot; plan shot = signed-out preset route via 'capture.py PLATFORM plan tr en de' LAST
+- raw ios tr/en/de all 8 captured (widget = /profile/widgets fallback); need review of en/de + plan; then android
+- ios review ok. en/de plate+chat show stub Turkish text -> name those files *_stub-turkish-text. android demo mode set; running android captures
+- android widget shot = real home screen (capture handles). rerunning android tr/en/de after status bar fix, then 'android plan tr en de'
+- raw android tr/en/de all 8 captured; raw total ~15MB (committable). NEXT: make.py framing
+- make.py written; run + inspect
+- ALL DONE; gate passed; emulator+sim stopped. report next
