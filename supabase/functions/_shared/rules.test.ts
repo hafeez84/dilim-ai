@@ -451,7 +451,7 @@ Deno.test("weighInOptions: rapid loss, restricted mode, a deficit no longer allo
     { date: "2026-12-14", weightKg10: 1000 },
     { date: "2026-12-21", weightKg10: 985 }, // 1.5% in a week
   ];
-  const rapid = weighInOptions(plan, DENIZ, 970, STORY, history); // 1.52% in a week
+  const rapid = weighInOptions(plan, DENIZ, 970, STORY, history, "2026-11-30"); // 1.52% in a week
   assertEquals([rapid.same?.recommended, rapid.slower?.recommended], [false, true]);
   const calm = weighInOptions(DENIZ_PLAN, DENIZ, 909, STORY, [
     { date: START, weightKg10: 920 },
@@ -486,6 +486,70 @@ Deno.test("weighInOptions: rapid loss, restricted mode, a deficit no longer allo
   };
   const g = weighInOptions(gainPlan, { ...DENIZ, goal: "gain" }, 590, STORY);
   assertEquals([g.same?.deficitKcal, g.faster?.deficitKcal, g.slower], [-275, -550, undefined]);
+});
+
+// D137, rules.md "The rapid-loss warning": a woman on a plan of 950 kcal a day (0.864 kg a week;
+// 1.5 times is 1.295 kg), dieting since day 0.
+const WOMAN: Profile = {
+  sex: "female",
+  birthDate: "1996-03-14",
+  heightCm: 167,
+  workouts: "0-2",
+  goal: "lose",
+  healthConditions: [],
+};
+const DAY0 = "2026-10-05";
+const dd = (n: number) => addDays(DAY0, n);
+const FAST_PLAN: Plan = {
+  startDate: DAY0,
+  startWeightKg10: 840,
+  targetWeightKg10: 650,
+  deficitKcal: 950,
+};
+const warned = (
+  history: [number, number][],
+  on: [number, number],
+  plan: Plan = FAST_PLAN,
+  profile: Profile = WOMAN,
+  dietStart: string = DAY0,
+) => {
+  const w = weighInOptions(
+    plan,
+    profile,
+    on[1],
+    dd(on[0]),
+    history.map(([d, kg10]) => ({ date: dd(d), weightKg10: kg10 })),
+    dietStart,
+  );
+  return !w.same.recommended;
+};
+
+Deno.test("weighInOptions: rapid-loss warning reads the plan's own rate and skips two weeks (D137)", () => {
+  // the contract's four reference rows
+  assertEquals(warned([[7, 820], [14, 809]], [21, 800]), false); // 0.9 kg is under 1.295
+  assertEquals(warned([[7, 823], [14, 809]], [21, 795]), false); // the first week began on day 7
+  assertEquals(warned([[14, 809], [21, 795]], [28, 781]), true);
+  const deniz = [{ date: "2026-12-14", weightKg10: 1000 }, { date: "2026-12-21", weightKg10: 985 }];
+  assertEquals(
+    weighInOptions(DENIZ_PLAN, DENIZ, 970, STORY, deniz, "2026-11-30").slower?.recommended,
+    true,
+  ); // 1.5 times 550 is under 1%: the 1% decides, from day 14 as before
+  // one interval only: no warning
+  assertEquals(warned([[21, 795]], [28, 781]), false);
+  assertEquals(warned([], [28, 781]), false);
+  // a deficit of 550 (1.5 times its rate is 0.75 kg, under 1% of 80 kg): the 1% alone; 275 has no slower plan
+  const keepish: Plan = { ...FAST_PLAN, deficitKcal: 550 };
+  assertEquals(warned([[14, 809], [21, 795]], [28, 781], keepish), true);
+  assertEquals(warned([[14, 809], [21, 799]], [28, 789], keepish), true); // 1.0 kg is over 1%
+  assertEquals(warned([[14, 809], [21, 799]], [28, 789]), false); // but under 1.5 times the pace
+  // a plan that gains never warns
+  const gain: Plan = { ...FAST_PLAN, targetWeightKg10: 900, deficitKcal: -275 };
+  assertEquals(warned([[14, 809], [21, 795]], [28, 781], gain, { ...WOMAN, goal: "gain" }), false);
+  // the quiet period belongs to the first diet: a pace change in week 5 starts no new one
+  const changed: Plan = { ...FAST_PLAN, startDate: dd(28), startWeightKg10: 781, deficitKcal: 950 };
+  assertEquals(warned([[35, 767], [42, 753]], [49, 739], changed, WOMAN, DAY0), true);
+  // the same weights are quiet for a user whose diet began on day 28
+  assertEquals(warned([[35, 767], [42, 753]], [49, 739], changed, WOMAN, dd(28)), false);
 });
 
 Deno.test("mealBudget: smallest main meal, largest budget, Ramadan", () => {

@@ -105,7 +105,8 @@ const planOn = (plans: readonly StoredPlan[], date: IsoDate) => plans.filter((p)
 /** Board 35: the options for a weight, from rules.ts, and what the screen says around them. */
 export function weighInChoices(j: Journey, weightKg10: number) {
   const history = j.weighIns.filter((w) => w.date < j.today); // today's weigh-in is the one replaced
-  const options = weighInOptions(j.active, j.profile, weightKg10, j.today, history);
+  const dietStart = j.plans.find((p) => p.deficitKcal > 0)?.startDate; // D137: the first plan with a deficit
+  const options = weighInOptions(j.active, j.profile, weightKg10, j.today, history, dietStart);
   const week = lastWeek(history, j.today);
   const ahead = (plan: StoredPlan | undefined, kg: number, date: IsoDate) => plan !== undefined && aheadKg(plan, kg, date) > 0;
   return {

@@ -120,7 +120,9 @@ no warning. A plan without a deficit has a rate of 0, so only the 1% counts.
 | day 7: 82.0, day 14: 80.9, day 21: 80.0 (0.9 lost; under 1.295) | no (the rule before D137 warned here) |
 | day 14: 80.9, day 21: 79.5 (1.4 lost), but the week before began on day 7 | no |
 | day 14: 80.9, day 21: 79.5, day 28: 78.1 (1.4 and 1.4; both weeks begin on day 14 or later) | yes |
-| Deniz, deficit 550 (1.5 times is 0.75, under 1% of 92 kg): the threshold stays 1% of the weight | as before, from day 14 | Days and dates are computed as in `paceOptions` from `onDate` and the remaining weight.
+| Deniz, deficit 550 (1.5 times is 0.75, under 1% of 92 kg): the threshold stays 1% of the weight | as before, from day 14 |
+
+Days and dates are computed as in `paceOptions` from `onDate` and the remaining weight.
 
 | Reference (28 December 2026, 90.9 kg, 10.9 kg to go) | kcal | Arrival |
 |---|---|---|

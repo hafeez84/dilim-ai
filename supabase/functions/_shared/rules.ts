@@ -287,6 +287,8 @@ export const PARAMS = deepFreeze(
     advisedTolerancePercent: 5,
     rapidLossWeeklyPercent: 1,
     rapidLossWeeks: 2,
+    rapidLossPlanFactor: 1.5, // D137: and more than this times the plan's own weekly rate
+    rapidLossQuietDays: 14, // D137: weeks that begin in the first days of dieting do not count
     waterGoalMl: 2000,
     hotDayExtraMl: 500,
     hotDayHighC: 30,
@@ -504,29 +506,45 @@ export function paceOptions(
   return deficits.map((d) => option(d, need, toGo, startDate, d === preferred, restricted));
 }
 
-/** More than 1% of body weight lost a week, in each of the last two weeks. */
-function rapidLoss(history: readonly WeighIn[], weightKg10: number, onDate: IsoDate): boolean {
+/** D137: in each of the last two weeks more than 1% of body weight and more than 1.5 times the
+ * plan's own weekly rate lost, the weeks beginning 14 days or more after `dietStart` (the first
+ * plan with a deficit). */
+function rapidLoss(
+  history: readonly WeighIn[],
+  weightKg10: number,
+  onDate: IsoDate,
+  deficitKcal: number,
+  dietStart: IsoDate,
+): boolean {
+  const quietUntil = addDays(dietStart, PARAMS.rapidLossQuietDays);
+  const planRateKg10 = PARAMS.rapidLossPlanFactor * deficitKcal * 7 * 10 / PARAMS.kcalPerKg;
   let current: WeighIn = { date: onDate, weightKg10 };
   for (let week = 0; week < PARAMS.rapidLossWeeks; week++) {
     const cutoff = addDays(current.date, -7);
     const before = latest(history.filter((w) => w.date <= cutoff));
-    if (!before) return false;
+    if (!before || before.date < quietUntil) return false;
     const weeklyLoss = (before.weightKg10 - current.weightKg10) * 7 /
       daysBetween(before.date, current.date);
-    if (weeklyLoss * 100 <= before.weightKg10 * PARAMS.rapidLossWeeklyPercent) return false;
+    const threshold = Math.max(
+      before.weightKg10 * PARAMS.rapidLossWeeklyPercent / 100,
+      planRateKg10,
+    );
+    if (weeklyLoss <= threshold) return false;
     current = before;
   }
   return true;
 }
 
 /** The choices after a weigh-in. `history` holds the earlier weigh-ins, for the rapid-loss
- * warning, which preselects `slower`. */
+ * warning, which preselects `slower`; `dietStart` is the start date of the user's first plan with
+ * a deficit (not of the current plan) and defaults to the plan's own. */
 export function weighInOptions(
   plan: Plan,
   profile: Profile,
   weightKg10: number,
   onDate: IsoDate,
   history: readonly WeighIn[] = [],
+  dietStart: IsoDate = plan.startDate,
 ): WeighInOptions {
   const need = energyNeed(profile, weightKg10, onDate);
   const restricted = profile.healthConditions.length > 0;
@@ -545,7 +563,8 @@ export function weighInOptions(
   const current = Math.min(Math.abs(plan.deficitKcal), largest);
   const faster = ladder.find((d) => d > current);
   const slower = [...ladder].reverse().find((d) => d < current);
-  const slowDown = slower !== undefined && !gaining && rapidLoss(history, weightKg10, onDate);
+  const slowDown = slower !== undefined && !gaining &&
+    rapidLoss(history, weightKg10, onDate, plan.deficitKcal, dietStart);
   const at = (deficit: number, recommended: boolean) =>
     option(sign * deficit, need, toGo, onDate, recommended, restricted);
   const result: WeighInOptions = { same: at(current, !slowDown) };

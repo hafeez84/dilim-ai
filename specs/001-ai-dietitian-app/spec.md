@@ -284,7 +284,8 @@ three options, the progress numbers and the weekly review with the screens.
    streak and the estimated arrival 30 May.
 5. **Given** a health condition or a speed that would break a safety limit, **When** the options
    are shown, **Then** "faster" is not offered.
-6. **Given** the user has lost more than 1% of body weight per week for two weeks in a row,
+6. **Given** the user has lost more than 1% of body weight per week, and more than one and a
+   half times the plan's own rate, for two weeks in a row after the first 14 days (D137),
    **When** the options are shown, **Then** "slower" is preselected with an explanation.
 7. **Given** a weigh-in at or below the target weight, **When** it is saved, **Then** the user is
    congratulated and the plan switches to keeping the weight.
@@ -704,7 +705,9 @@ a second account.
   5 kilograms lost and "Porsiyon ustası" (ate as advised at 20 photographed meals whose advice
   reduced a portion).
 - **FR-066**: Reaching the target weight MUST switch the plan to keeping the weight.
-- **FR-067**: A loss of more than 1% of body weight per week for two consecutive weeks MUST
+- **FR-067**: A loss of more than 1% of body weight per week and more than one and a half times
+  the plan's own weekly rate, for two consecutive weeks that both begin after the first 14 days
+  of dieting (D137), MUST
   preselect the slower pace with an explanation.
 
 **Other logging and day detail**
