@@ -46,7 +46,7 @@ type Scan = {
   recognisedAs: Record<string, string>;
   /** The meal logged from this advice: logging again replaces it. */
   mealId?: string;
-  /** The menu meal the photo is taken for ("Yerken tabağı çek", board 33): the advice is asked
+  /** The menu meal the photo is taken for ("Tabağı çek", board 33): the advice is asked
    * for its slot (null: the server picks one by the clock) and the meal logged is linked to it. */
   menu?: QueuedMenu;
 };
@@ -99,8 +99,8 @@ export function startScan(image: string, stubCase?: string, menu?: Scan['menu'])
 }
 
 /** Development only (`?preset=board`): the boards' scan, so each screen can be laid beside its
- * board: the reference plate of boards 24 and 42 (as the D29 stub answers it) and the two
- * questions of board 100 with the answers it shows chosen. */
+ * board: the reference plate of boards 24 and 42 (as the D29 stub answers it) and the
+ * question of board 100. */
 export function presetScan() {
   if (!__DEV__) return;
   const item = (name: string, portion_label: string, grams: number, category: FoodCategory, kcal: number, advised_fraction: number) => ({
@@ -113,9 +113,7 @@ export function presetScan() {
     recognisedAs: {},
     questions: [
       { key: 'rice_fat', text: 'Pilav neyle pişti?', options: ['Tereyağı', 'Sıvı yağ', 'Yağsız', 'Bilmiyorum'] },
-      { key: 'shared', text: 'Bu tabak kaç kişilik?', options: ['Sadece benim', 'İki kişi', 'Daha fazla'] },
     ],
-    answers: { rice_fat: 'Tereyağı', shared: 'Sadece benim' },
     advice: {
       slot: 'dinner', title: 'Akşam yemeği', budget_kcal: 650, plate_kcal: 850, advised_kcal: 585, left_after_kcal: 185,
       verdict: 'eat_part', headline: 'Hepsini bitirme',

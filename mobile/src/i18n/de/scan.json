@@ -56,10 +56,8 @@
     "today": "Zurück zu Heute"
   },
   "question": {
-    "titleTwo": "Bei zwei Dingen war ich mir nicht sicher",
-    "titleOne": "Bei einer Sache war ich mir nicht sicher",
+    "title": "Bei einer Sache war ich mir nicht sicher",
     "text": "Wenn du antwortest, wird meine Empfehlung genauer. Wenn du es nicht weißt, überspring es.",
-    "show": "Empfehlung zeigen",
     "skip": "Überspringen, mit Schätzung weiter"
   },
   "advice": {

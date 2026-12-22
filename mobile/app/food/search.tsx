@@ -1,7 +1,7 @@
 // Boards 47 YemekAra, 49 YemekKayitli and 101 YemekAraBos: the food search. "Tümü" searches the food
 // list by name in the user's language and, with an empty query, lists the frequent foods; nothing
-// found offers an estimate from the name (FR-172). "Yemeklerim" are the user's own foods,
-// "Öğünlerim" the saved meals, "Kayıtlı" both with the barcode products the user logged (FR-071).
+// found offers an estimate from the name (FR-172). "Kayıtlı" holds the saved meals, the user's own
+// foods and the barcode products the user logged (FR-071; one tab since D139).
 // A row opens its food; its plus logs one portion into the next meal of the day at once.
 // `?tab=saved&saved=<name>` opens the saved tab with board 49's toast; `?q=` starts with a query;
 // `?from=add` makes the back button reopen the add sheet (board 47). `?pick=1` (boards 42 and 116,
@@ -19,7 +19,7 @@ import { Icon } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
 import { Toast } from '@/components/Toast';
 import { useToday } from '@/lib/day';
-import { portionOf, splitLabel, storedPortion, type Food, type Portion } from '@/lib/foodList';
+import { portionOf, searchTab, splitLabel, storedPortion, type Food, type Portion, type SearchTab } from '@/lib/foodList';
 import {
   amountText,
   errorShown,
@@ -59,8 +59,7 @@ const cardTitle = { fontFamily: fontFamily[700], fontSize: 17, lineHeight: 22.1 
 const cardText = { ...typography.bodySmall, lineHeight: 21 };
 const hint = { ...typography.note, lineHeight: 19.5 };
 
-const TABS = ['all', 'mine', 'meals', 'saved'] as const;
-type Tab = (typeof TABS)[number];
+const TABS: readonly SearchTab[] = ['all', 'saved'];
 
 /** Development only: board 47's frequent foods (from the food list, by slug) and board 49's saved
  * rows as drawn. */
@@ -93,7 +92,7 @@ export default function SearchScreen() {
   const picking = params.pick === '1';
   const preset = __DEV__ ? params.preset : undefined; // ?preset=board (47), ?preset=saved (49)
   const today = useToday(devNow());
-  const [tab, setTab] = useState<Tab>(TABS.find((x) => x === params.tab) ?? 'all');
+  const [tab, setTab] = useState(searchTab(params.tab));
   const [query, setQuery] = useState(params.q ?? '');
   const [results, setResults] = useState<{ query: string; foods: Food[] } | null>(null);
   const [frequent, setFrequent] = useState<(Food | Portion)[]>([]);
@@ -209,10 +208,8 @@ export default function SearchScreen() {
   const term = query.trim();
   const searching = term.length >= MIN_QUERY;
   const searched = searching && results?.query === term ? results.foods : null;
-  const lists: Record<Tab, Row[]> = {
+  const lists: Record<SearchTab, Row[]> = {
     all: searching ? (searched ?? []).map(foodRow) : frequent.map(frequentRow),
-    mine: saved.mine.map(foodRow),
-    meals: saved.meals.map(mealRow),
     saved: [...saved.meals.map(mealRow), ...saved.mine.map(foodRow), ...saved.products.map(productRow)],
   };
   const rows = lists[tab];
@@ -287,8 +284,7 @@ export default function SearchScreen() {
             </View>
           )}
 
-          {(tab === 'meals' || tab === 'saved') && <Text style={styles.hint}>{t('search.savedHint')}</Text>}
-          {tab === 'mine' && rows.length === 0 && <Text style={styles.hint}>{t('search.mineHint')}</Text>}
+          {tab === 'saved' && <Text style={styles.hint}>{t('search.savedHint')}</Text>}
           {failed === 'log' && <Text style={styles.error}>{t('error')}</Text>}
         </View>
       </Screen>
@@ -337,13 +333,13 @@ const styles = StyleSheet.create({
   tab: {
     height: size.touch,
     justifyContent: 'center',
-    paddingHorizontal: space.ml,
+    paddingHorizontal: space.xl,
     borderWidth: 1,
     borderColor: colors.line,
     borderRadius: radius.pill,
     backgroundColor: colors.card,
   },
-  tabOn: { paddingHorizontal: space.xl, borderWidth: 0, backgroundColor: colors.text },
+  tabOn: { borderWidth: 0, backgroundColor: colors.text },
   tabText: { ...tabText, fontFamily: fontFamily[500], color: colors.text },
   tabTextOn: { ...tabTextOn, color: colors.canvas },
   input: {

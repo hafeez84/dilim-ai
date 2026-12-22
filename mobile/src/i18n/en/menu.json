@@ -17,7 +17,7 @@
   "error": "Something went wrong. Try again.",
   "limit": "You've used today's menu requests. You can try again tomorrow.",
   "change": {
-    "title": "Tired of the menu?",
+    "title": "Remaining days",
     "left": "{{count}} changes left this week",
     "leftOne": "{{count}} change left this week",
     "button": "Change",
@@ -46,15 +46,14 @@
   "sheet": {
     "title": "Change this week's menu?",
     "message": "We'll prepare a new menu with the same calories for the remaining days. What you've eaten today stays.",
-    "left": "You have {{count}} changes this week. If you change, {{after}} will be left.",
-    "leftLast": "You have {{count}} change this week. If you change, none will be left.",
+    "left": "If you change, you'll have {{after}} left this week.",
+    "leftLast": "If you change, you'll have none left this week.",
     "confirm": "Change menu",
     "cancel": "Cancel"
   },
   "preparing": {
     "title": "Your new menu is on its way",
     "text": "We're choosing new dishes with the same calories for the remaining days. It takes about half a minute.",
-    "pill": "What you've eaten today stays",
     "label": "Preparing"
   },
   "failed": {
@@ -68,7 +67,7 @@
     "item": "{{name}}, {{portion}}",
     "kcal": "kcal",
     "note": "Your dietitian's note",
-    "snap": "Snap your plate as you eat",
+    "snap": "Snap the plate",
     "ate": "I ate it as on the menu",
     "dislike": "I didn't like this, don't suggest it again",
     "logged": "You've logged this meal"

@@ -1,10 +1,21 @@
-// The pure parts of the profile and privacy screens (boards 55 to 57, 59, 64): the age on the
-// profile card, the current consents, the subscription's line, and the steppers of the nutrition
+// The pure parts of the profile and privacy screens (boards 55 to 57, 59, 64): the profile's rows, the
+// age on the profile card, the current consents, the subscription's line, and the steppers of the nutrition
 // goals. No imports, so `deno test` runs it as it is; profile.ts reads and writes the data, and
 // the server (plan-update) decides every plan figure.
 
 /** A calendar date, "2026-12-28". */
 export type Iso = string;
+
+/** Board 55's rows by section, in order (D139): the rows of the plan a user changes first, weight
+ * history and badges only on Progress (boards 38 and 37), the widgets under "Uygulama". */
+export const PROFILE_ROWS = {
+  plan: ['target', 'pace', 'goals', 'mealTimes', 'exclusions', 'ramadan'],
+  tracking: ['reminders', 'health', 'groups'],
+  app: ['theme', 'preferences', 'language', 'widgets'],
+  account: ['subscription', 'invite', 'support', 'privacy'],
+} as const;
+export type ProfileSection = keyof typeof PROFILE_ROWS;
+export type ProfileRow = (typeof PROFILE_ROWS)[ProfileSection][number];
 
 /** Whole years on `today` (board 55: "30 yaş"). */
 export function ageOn(birthDate: Iso, today: Iso): number {

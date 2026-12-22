@@ -56,10 +56,8 @@
     "today": "Back to Today"
   },
   "question": {
-    "titleTwo": "I wasn't sure about two things",
-    "titleOne": "I wasn't sure about one thing",
+    "title": "I wasn't sure about one thing",
     "text": "If you answer, my advice will be more accurate. Skip if you don't know.",
-    "show": "Show the advice",
     "skip": "Skip, continue with my estimate"
   },
   "advice": {

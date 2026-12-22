@@ -1,5 +1,5 @@
 // Board 33 Tarif: a meal of the weekly menu with its dishes, values and the dietitian's note.
-// "Menüdeki gibi yedim" logs it as the menu has it and returns to Today; "Yerken tabağı çek" opens
+// "Menüdeki gibi yedim" logs it as the menu has it and returns to Today; "Tabağı çek" opens
 // the camera; "Bu yemeği sevmedim, bir daha önerme" (FR-178) has the meal replaced and shows the
 // replacement once it is ready. A meal already logged says so. Every number is the menu's own.
 // Development only: `?preset=board` shows the board's dinner without the database, `?preset=logged`

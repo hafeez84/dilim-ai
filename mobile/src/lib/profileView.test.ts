@@ -1,7 +1,7 @@
 // Run from the project root: deno test -A mobile/src/
 import { deepEqual, equal } from 'node:assert/strict';
 
-import { ageOn, currentConsents, renewsAfterDeletion, stepTarget, subscriptionLine, type SubscriptionRow } from './profileView.ts';
+import { ageOn, currentConsents, PROFILE_ROWS, renewsAfterDeletion, stepTarget, subscriptionLine, type SubscriptionRow } from './profileView.ts';
 
 Deno.test('age on the profile card (board 55: born 14 March 1996, 30 on the story day)', () => {
   equal(ageOn('1996-03-14', '2026-12-28'), 30);
@@ -58,4 +58,12 @@ Deno.test('board 79 warns while a subscription still renews (FR-168)', () => {
   equal(renewsAfterDeletion('none', { ...trial, status: 'expired' }), false);
   equal(renewsAfterDeletion('claimed', { ...trial, status: 'active' }), false);
   equal(renewsAfterDeletion('none', null), false);
+});
+
+Deno.test('board 55 (D139): the plan rows a user changes come first, weight history and badges are on Progress only, the widgets under the app', () => {
+  deepEqual(PROFILE_ROWS.plan.slice(0, 3), ['target', 'pace', 'goals']);
+  deepEqual(PROFILE_ROWS.tracking, ['reminders', 'health', 'groups']);
+  deepEqual(PROFILE_ROWS.app, ['theme', 'preferences', 'language', 'widgets']);
+  const all: readonly string[] = Object.values(PROFILE_ROWS).flat();
+  equal(all.includes('history') || all.includes('badges'), false);
 });

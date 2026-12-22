@@ -92,7 +92,7 @@ const adviceSlots: readonly MenuSlot[] = ['breakfast', 'lunch', 'snack', 'dinner
 
 /**
  * The menu meal a plate photo is taken for, from the camera's route (`/scan?menuMealId=…&slot=…`,
- * "Yerken tabağı çek" on board 33); undefined for a photo from Today or the plus button. The slot
+ * "Tabağı çek" on board 33); undefined for a photo from Today or the plus button. The slot
  * goes with the photo when meal-advice takes it; otherwise the server picks one by the clock.
  */
 export function menuPhoto(params: { menuMealId?: string; slot?: string }): { id: string; slot: MenuSlot | null } | undefined {

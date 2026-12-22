@@ -35,7 +35,6 @@ const SPINNER_STROKE = 6;
 /** Board 92's text is at most 300 wide and the block sits 40 points above the middle. */
 const PREPARING_TEXT_WIDTH = 300;
 const PREPARING_LIFT = 40;
-const PILL_PADDING_Y = 6;
 /** Text of the unavailable "Değiştir" (board 91), as Button's disabled text. */
 const DISABLED_TEXT = '#7B8380';
 const subtitleText = { ...typography.note, lineHeight: 18.2 };
@@ -273,7 +272,7 @@ function MenuScreen({ weekStart, today, week, failed, renews, problem, onChange,
 
       <Sheet visible={sheet} onClose={() => setSheet(false)} title={t('sheet.title')} message={t('sheet.message')} gap={space.ml + space.md}>
         <View style={styles.sheetCard}>
-          <Text style={styles.sheetText}>{left > 1 ? t('sheet.left', { count: left, after: left - 1 }) : t('sheet.leftLast', { count: left })}</Text>
+          <Text style={styles.sheetText}>{left > 1 ? t('sheet.left', { after: left - 1 }) : t('sheet.leftLast')}</Text>
           <Dots left={left} big />
         </View>
         <View style={styles.sheetActions}>
@@ -313,7 +312,7 @@ function MealLine({ meal, week, lang, last, fasting, onPress }: { meal: MenuMeal
   );
 }
 
-/** "Menüden sıkıldın mı?" with the changes left, or "Bu haftaki hakların bitti" with the renewal. */
+/** "Kalan günleri değiştir" with the changes left, or "Bu haftaki hakların bitti" with the renewal. */
 function ChangesCard({ left, renews, onPress }: { left: number; renews: string; onPress: () => void }) {
   const { t } = useTranslation('menu');
   const usedUp = left === 0;
@@ -391,9 +390,6 @@ function Preparing() {
         {t('preparing.title')}
       </Text>
       <Text style={styles.centreText}>{t('preparing.text')}</Text>
-      <View style={styles.pill}>
-        <Text style={styles.pillText}>{t('preparing.pill')}</Text>
-      </View>
     </View>
   );
 }
@@ -544,8 +540,6 @@ const styles = StyleSheet.create({
   centre: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xxl, paddingBottom: PREPARING_LIFT },
   centreTitle: { ...typography.cardTitle, textAlign: 'center', color: colors.text },
   centreText: { ...preparingText, maxWidth: PREPARING_TEXT_WIDTH, textAlign: 'center', color: colors.textMuted },
-  pill: { paddingVertical: PILL_PADDING_Y, paddingHorizontal: space.lg, borderWidth: 1, borderColor: colors.line, borderRadius: radius.pill, backgroundColor: colors.card },
-  pillText: { fontFamily: fontFamily[500], fontSize: 13, lineHeight: 16.9, color: colors.textMuted },
   retry: { alignSelf: 'stretch' },
   error: { ...typography.note, textAlign: 'center', color: colors.carbs },
 });

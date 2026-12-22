@@ -9,11 +9,11 @@
     "name": "Yemek adı",
     "portion": "Porsiyon (isteğe bağlı)",
     "kcal": "Kalori (kcal)",
-    "hint": "Ad ve kalori yeterli. Aşağıdakileri biliyorsan yaz, bilmiyorsan boş bırak.",
+    "hint": "Ad ve kalori yeterli, gerisi isteğe bağlı.",
     "protein": "Protein (g)",
     "carbs": "Karb. (g)",
     "fat": "Yağ (g)",
-    "keep": "Yemeklerime kaydet",
+    "keep": "Kayıtlılara ekle",
     "add": "Öğüne ekle",
     "onePortion": "1 porsiyon"
   },

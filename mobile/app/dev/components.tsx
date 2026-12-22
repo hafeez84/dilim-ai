@@ -409,7 +409,7 @@ function MenuSheetBoard() {
         gap={18}
       >
         <Card style={styles.changes}>
-          <Text style={styles.changesText}>Bu hafta 2 hakkın var. Değiştirirsen 1 kalır.</Text>
+          <Text style={styles.changesText}>Değiştirirsen bu hafta 1 hakkın kalır.</Text>
           <View style={styles.dots} accessible accessibilityRole="image" accessibilityLabel="3 haktan 1'i kullanıldı">
             <View style={[styles.dot, styles.dotUsed]} />
             <View style={[styles.dot, styles.dotLeft]} />

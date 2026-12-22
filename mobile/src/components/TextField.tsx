@@ -108,7 +108,8 @@ type NumberStepperProps = {
 
 /**
  * The large number between − and + (boards 05, 06, 08). Tapping the number opens the number pad,
- * so a far-away value can be typed instead of pressed step by step.
+ * so a far-away value can be typed instead of pressed step by step; the number sits on a field
+ * outline so that it looks typeable (D139). Board 35, with its line under the number, draws none.
  */
 export function NumberStepper(props: NumberStepperProps) {
   const { value, onChange, step, min, max, decimals, unit, lang, label, decreaseLabel, increaseLabel, below, format } = props;
@@ -154,7 +155,7 @@ export function NumberStepper(props: NumberStepperProps) {
         if (e.nativeEvent.actionName === 'decrement') nudge(-step);
         if (e.nativeEvent.actionName === 'activate') input.current?.focus();
       }}
-      style={styles.number}
+      style={[styles.number, below === undefined && styles.numberField]}
     >
       {/* 72 points is already large: it follows the phone's text size up to 1.3x, and a long value
           (a weight in lb: "200,4") shrinks to fit between the buttons. */}
@@ -299,6 +300,14 @@ const styles = StyleSheet.create({
   },
   middle: { flexShrink: 1, alignItems: 'center', gap: space.md },
   number: { flexShrink: 1, flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', gap: space.md },
+  numberField: {
+    flex: 1,
+    padding: space.lg,
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: radius.control,
+    backgroundColor: colors.card,
+  },
   bigNumber: { ...bigNumber, flexShrink: 1, color: colors.text },
   bigUnit: { ...bigUnit, color: colors.textMuted },
   // Receives the keyboard only; the Text beside it shows what is typed. Not hit-tested: the

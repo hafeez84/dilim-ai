@@ -35,7 +35,7 @@
   },
   "height": {
     "title": "Wie groß bist du?",
-    "subtitle": "Wir brauchen es, um deinen täglichen Kalorienbedarf zu berechnen.",
+    "subtitle": "Für deinen Kalorienbedarf. Tippe auf die Zahl, um sie einzugeben.",
     "label": "Größe",
     "decrease": "1 cm weniger",
     "increase": "1 cm mehr"
@@ -60,8 +60,8 @@
     "label": "Zielgewicht",
     "decrease": "0,5 kg weniger",
     "increase": "0,5 kg mehr",
-    "lose": "<hl>{{kg}}\u00a0kg</hl> abnehmen beginnt mit einem Plan",
-    "gain": "<hl>{{kg}}\u00a0kg</hl> zunehmen beginnt mit einem Plan",
+    "lose": "Dein Ziel: <hl>{{kg}}\u00a0kg</hl> abnehmen",
+    "gain": "Dein Ziel: <hl>{{kg}}\u00a0kg</hl> zunehmen",
     "bmiDown": "Dein Body-Mass-Index sinkt von {{from}} auf {{to}}. Der gesunde Bereich liegt zwischen {{low}} und {{high}}.",
     "bmiUp": "Dein Body-Mass-Index steigt von {{from}} auf {{to}}. Der gesunde Bereich liegt zwischen {{low}} und {{high}}.",
     "nearTitle": "Dein Ziel liegt sehr nah an deinem Gewicht",
@@ -71,7 +71,7 @@
   },
   "health": {
     "title": "Gibt es etwas, worauf wir achten sollten?",
-    "subtitle": "Dann erstellen wir deinen Plan vorsichtiger. Du kannst mehreres auswählen.",
+    "subtitle": "Du kannst mehreres auswählen.",
     "conditions": {
       "diabetes": "Diabetes",
       "hypertension": "Bluthochdruck",

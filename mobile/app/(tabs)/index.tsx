@@ -34,7 +34,6 @@ import { colors, fontFamily, radius, size, space, typography } from '@/theme/tok
 /** Today starts 36 points below the status bar (board 21), not 16 like the other screens. */
 const TOP = 36;
 const HEADER_HEIGHT = 48;
-const EMPTY_HEIGHT = 96;
 const PILL_PADDING_Y = 3;
 const WEATHER_ICON = 14;
 const DATE_MIN_SCALE = 0.8;
@@ -253,12 +252,13 @@ function TodayView({ today, lock }: { today: Today; lock: Lock }) {
 
       {nextCard && <Enter index={1}>{nextCard}</Enter>}
 
-      <Enter index={2} style={today.meals.length > 0 ? styles.meals : styles.mealsEmpty}>
-        <Text style={[styles.mealsTitle, today.meals.length > 0 && styles.mealsTitleGap]} accessibilityRole="header">
-          {t('meals')}
-        </Text>
-        {today.meals.length > 0 ? (
-          today.meals.map((meal) => (
+      {/* No meals yet: no section; the card above says what to do (board 27, D139). */}
+      {today.meals.length > 0 && (
+        <Enter index={2} style={styles.meals}>
+          <Text style={styles.mealsTitle} accessibilityRole="header">
+            {t('meals')}
+          </Text>
+          {today.meals.map((meal) => (
             // A meal logged while Today stays open enters by itself; the others stay where they are.
             <Enter key={meal.id}>
               <MealRow
@@ -268,13 +268,9 @@ function TodayView({ today, lock }: { today: Today; lock: Lock }) {
                 onPress={() => router.push({ pathname: '/meal/[id]', params: { id: meal.id } })}
               />
             </Enter>
-          ))
-        ) : (
-          <View style={styles.empty}>
-            <Text style={styles.emptyText}>{t('empty')}</Text>
-          </View>
-        )}
-      </Enter>
+          ))}
+        </Enter>
+      )}
     </ScrollView>
   );
 }
@@ -379,20 +375,7 @@ const styles = StyleSheet.create({
   lockedButton: { alignItems: 'center', justifyContent: 'center', minHeight: size.touch, borderRadius: radius.controlSmall, backgroundColor: colors.accent },
   lockedButtonText: { ...typography.buttonSecondary, color: colors.onAccent },
   meals: { gap: space.xs },
-  mealsEmpty: { gap: space.md },
-  mealsTitle: { ...typography.itemTitle, color: colors.text },
-  mealsTitleGap: { marginBottom: space.xxs },
-  empty: {
-    minHeight: EMPTY_HEIGHT,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: space.x4,
-    borderWidth: 1,
-    borderStyle: 'dashed',
-    borderColor: colors.lineStrong,
-    borderRadius: radius.panel,
-  },
-  emptyText: { ...typography.bodySmall, textAlign: 'center', color: colors.textMuted },
+  mealsTitle: { ...typography.itemTitle, marginBottom: space.xxs, color: colors.text },
 });
 
 // The placeholders' sizes: the lines of the header, the day card with ring and bars (board 21's

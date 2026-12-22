@@ -35,7 +35,6 @@
   },
   "snap": "Snap the plate",
   "meals": "Today's meals",
-  "empty": "No meals yet. They show up here once you snap your plate.",
   "failed": {
     "title": "Something went wrong",
     "text": "We couldn't load today's numbers just now. Try again in a moment.",

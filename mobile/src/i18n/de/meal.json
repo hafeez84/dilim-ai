@@ -6,8 +6,8 @@
   "notAsAdvised": "Du hast anders als empfohlen gegessen",
   "item": "{{name}}, {{portion}}",
   "edit": "Bearbeiten",
-  "save": "Mahlzeit speichern",
-  "saved": "{{name}} gespeichert",
+  "save": "Merken",
+  "saved": "{{name}} gemerkt",
   "fix": {
     "title": "Mahlzeit bearbeiten",
     "subtitle": "Ändere die Menge, die du gegessen hast. Deine Summen passen sich an.",

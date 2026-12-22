@@ -1,7 +1,7 @@
 // Run from the project root: deno test -A mobile/src/
 import { deepEqual, equal } from 'node:assert/strict';
 
-import { addedRow, adviceItemOf, amountOf, capitalized, isDrink, itemRow, joined, ownFoodRow, portionOf, storedPortion, slotNote, splitLabel, weightOf, type Food } from './foodList.ts';
+import { addedRow, adviceItemOf, amountOf, capitalized, isDrink, itemRow, joined, ownFoodRow, portionOf, searchTab, storedPortion, slotNote, splitLabel, weightOf, type Food } from './foodList.ts';
 
 // The food list's row (data/foods/foods_tr.csv).
 const soup: Food = {
@@ -104,4 +104,13 @@ Deno.test('a saved meal picked whole: each item at its portion and the share tha
   const { label: _label, ...soupItem } = portionOf(soup, 'tr');
   deepEqual(storedPortion({ ...soupItem, portion_label: '1 kase', eaten_fraction: 0.5 }), { portion: portionOf(soup, 'tr'), amount: 0.5 });
   equal(storedPortion({ ...soupItem, portion_label: null, eaten_fraction: 1 }).portion.label, '');
+});
+
+Deno.test('the search has two tabs: own foods and saved meals open "Kayıtlı", anything else "Tümü" (D139)', () => {
+  equal(searchTab('saved'), 'saved');
+  equal(searchTab('mine'), 'saved');
+  equal(searchTab('meals'), 'saved');
+  equal(searchTab(undefined), 'all');
+  equal(searchTab('all'), 'all');
+  equal(searchTab('other'), 'all');
 });

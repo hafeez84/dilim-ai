@@ -1,6 +1,7 @@
 // Board 55 Profil: everything the user told the app, the settings and the account, one row each.
-// Every row opens its screen. Development only: `?preset=board`.
+// Every row opens its screen; the rows' order is PROFILE_ROWS. Development only: `?preset=board`.
 import { router, useLocalSearchParams, type Href } from 'expo-router';
+import { Fragment, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -13,8 +14,7 @@ import { config } from '@/lib/config';
 import { formatHeight, formatNumber, formatWeight } from '@/lib/format';
 import { useLang } from '@/lib/onboardingStore';
 import { boardAccount, boardProfile, loadAccount, loadProfile, useFocused, useReturnToast, type Account, type ProfileData } from '@/lib/profile';
-import { ageOn, subscriptionLine } from '@/lib/profileView';
-import { loadStreak } from '@/lib/progress';
+import { ageOn, PROFILE_ROWS, subscriptionLine, type ProfileRow, type ProfileSection } from '@/lib/profileView';
 import { paceForDeficit, season } from '@/lib/rules';
 import { colors, fontFamily, radius, size, space, typography } from '@/theme/tokens';
 
@@ -25,14 +25,14 @@ const SECTION_GAP = 14;
 /** profiles.meal_times always holds four meals (a rule of the database). */
 const MEAL_COUNT = 4;
 
-type Data = { profile: ProfileData; account: Account; streak: number };
+type Data = { profile: ProfileData; account: Account };
 
 async function load(userId: string): Promise<Data> {
   const [profile, account] = await Promise.all([loadProfile(userId), loadAccount()]);
-  return { profile, account, streak: await loadStreak(profile.today).catch(() => 0) };
+  return { profile, account };
 }
 
-const board: Data | null = boardProfile && boardAccount ? { profile: boardProfile, account: boardAccount, streak: 11 } : null;
+const board: Data | null = boardProfile && boardAccount ? { profile: boardProfile, account: boardAccount } : null;
 
 export default function ProfileScreen() {
   const { t } = useTranslation('profile');
@@ -43,7 +43,7 @@ export default function ProfileScreen() {
   return <Profile data={data} back={back} />;
 }
 
-function Profile({ data: { profile: p, account, streak }, back }: { data: Data; back: { label: string; onPress: () => void } }) {
+function Profile({ data: { profile: p, account }, back }: { data: Data; back: { label: string; onPress: () => void } }) {
   const { t } = useTranslation('profile');
   const lang = useLang();
   const go = (href: Href) => () => router.push(href);
@@ -52,6 +52,70 @@ function Profile({ data: { profile: p, account, streak }, back }: { data: Data; 
   const subscription = subscriptionLine(account.subscription, new Date());
   const remindersOn = Object.values(p.reminders).some(Boolean);
   const [toast, hideToast] = useReturnToast();
+  const rows: Record<ProfileRow, ReactNode> = {
+    target: (
+      <ListRow
+        label={t('rows.target')}
+        value={p.targetKg10 === null ? t('values.keep') : formatWeight(p.targetKg10, p.units, lang, true)}
+        height={ROW_HEIGHT_PROFILE}
+        onPress={go('/profile/personal?edit=target')}
+      />
+    ),
+    pace: (
+      <ListRow
+        label={t('rows.pace')}
+        value={pace === 'keep' ? t('values.keepPace') : t(`onboarding:pace.names.${pace}`)}
+        height={ROW_HEIGHT_PROFILE}
+        onPress={pace === 'keep' ? undefined : go('/profile/personal?edit=pace')}
+      />
+    ),
+    goals: <ListRow label={t('rows.goals')} value={t('values.kcal', { kcal: formatNumber(p.plan.targetKcal, lang) })} height={ROW_HEIGHT_PROFILE} onPress={go('/profile/nutrition-goals')} />,
+    mealTimes: <ListRow label={t('rows.mealTimes')} value={t('values.meals', { count: MEAL_COUNT })} height={ROW_HEIGHT_PROFILE} onPress={go('/setup/meal-times')} />,
+    exclusions: (
+      <ListRow
+        label={t('rows.exclusions')}
+        value={p.exclusions.length === 0 ? t('menu:exclusions.everything') : p.exclusions.map((e) => t(`menu:exclusions.options.${e}`)).join(', ')}
+        height={ROW_HEIGHT_PROFILE}
+        onPress={go('/setup/exclusions')}
+      />
+    ),
+    ramadan: <ListRow label={t('rows.ramadan')} value={t(p.ramadanMode ? 'values.on' : 'values.off')} height={ROW_HEIGHT_PROFILE} onPress={go('/profile/ramadan')} />,
+    reminders: (
+      <ListRow
+        label={t('rows.reminders')}
+        value={t(remindersOn ? 'values.on' : 'values.off')}
+        valueTone={remindersOn ? 'accent' : 'muted'}
+        height={ROW_HEIGHT_PROFILE}
+        onPress={go('/profile/reminders')}
+      />
+    ),
+    // Board 14 (story 11): health data; only the development provider exists (D89).
+    health: <ListRow label={t('rows.health')} height={ROW_HEIGHT_PROFILE} onPress={go('/setup/health-sync')} />,
+    groups: <ListRow label={t('rows.groups')} height={ROW_HEIGHT_PROFILE} onPress={go('/groups')} />,
+    theme: (
+      <ListRow
+        label={t('rows.theme')}
+        value={p.theme === 'auto' ? t('values.themeAuto', { season: t(`values.seasons.${season(p.today)}`) }) : t(`values.themes.${p.theme}`)}
+        height={ROW_HEIGHT_PROFILE}
+        onPress={go('/profile/theme')}
+      />
+    ),
+    preferences: <ListRow label={t('rows.preferences')} value={t(`values.units.${p.units}`)} height={ROW_HEIGHT_PROFILE} onPress={go('/profile/preferences')} />,
+    language: <ListRow label={t('rows.language')} value={t(`languages.${p.language}`)} height={ROW_HEIGHT_PROFILE} onPress={go('/profile/language')} />,
+    // Board 66 (story 13): the widgets' screen.
+    widgets: <ListRow label={t('rows.widgets')} height={ROW_HEIGHT_PROFILE} onPress={go('/profile/widgets')} />,
+    subscription: (
+      <ListRow
+        label={t('rows.subscription')}
+        value={subscription === 'none' ? undefined : t(`values.subscription.${subscription}`)}
+        height={ROW_HEIGHT_PROFILE}
+        onPress={go('/profile/subscription')}
+      />
+    ),
+    invite: <ListRow label={t('rows.invite')} height={ROW_HEIGHT_PROFILE} onPress={go('/profile/invite')} />,
+    support: <ListRow label={t('rows.support')} height={ROW_HEIGHT_PROFILE} onPress={go('/profile/support')} />,
+    privacy: <ListRow label={t('rows.privacy')} height={ROW_HEIGHT_PROFILE} onPress={go('/profile/privacy')} />,
+  };
 
   return (
     <View style={styles.fill}>
@@ -74,69 +138,13 @@ function Profile({ data: { profile: p, account, streak }, back }: { data: Data; 
           <Icon name="chevronRight" color={colors.textMuted} size={size.iconSmall} />
         </Pressable>
 
-        <ListGroup heading={t('sections.plan')} cornerRadius={radius.panel}>
-          <ListRow label={t('rows.goals')} value={t('values.kcal', { kcal: formatNumber(p.plan.targetKcal, lang) })} height={ROW_HEIGHT_PROFILE} onPress={go('/profile/nutrition-goals')} />
-          <ListRow
-            label={t('rows.target')}
-            value={p.targetKg10 === null ? t('values.keep') : formatWeight(p.targetKg10, p.units, lang, true)}
-            height={ROW_HEIGHT_PROFILE}
-            onPress={go('/profile/personal?edit=target')}
-          />
-          <ListRow
-            label={t('rows.pace')}
-            value={pace === 'keep' ? t('values.keepPace') : t(`onboarding:pace.names.${pace}`)}
-            height={ROW_HEIGHT_PROFILE}
-            onPress={pace === 'keep' ? undefined : go('/profile/personal?edit=pace')}
-          />
-          <ListRow label={t('rows.mealTimes')} value={t('values.meals', { count: MEAL_COUNT })} height={ROW_HEIGHT_PROFILE} onPress={go('/setup/meal-times')} />
-          <ListRow
-            label={t('rows.exclusions')}
-            value={p.exclusions.length === 0 ? t('menu:exclusions.everything') : p.exclusions.map((e) => t(`menu:exclusions.options.${e}`)).join(', ')}
-            height={ROW_HEIGHT_PROFILE}
-            onPress={go('/setup/exclusions')}
-          />
-          <ListRow label={t('rows.ramadan')} value={t(p.ramadanMode ? 'values.on' : 'values.off')} height={ROW_HEIGHT_PROFILE} onPress={go('/profile/ramadan')} />
-        </ListGroup>
-
-        <ListGroup heading={t('sections.tracking')} cornerRadius={radius.panel}>
-          <ListRow
-            label={t('rows.reminders')}
-            value={t(remindersOn ? 'values.on' : 'values.off')}
-            valueTone={remindersOn ? 'accent' : 'muted'}
-            height={ROW_HEIGHT_PROFILE}
-            onPress={go('/profile/reminders')}
-          />
-          {/* Board 14 (story 11): health data; only the development provider exists (D89). */}
-          <ListRow label={t('rows.health')} height={ROW_HEIGHT_PROFILE} onPress={go('/setup/health-sync')} />
-          <ListRow label={t('rows.history')} height={ROW_HEIGHT_PROFILE} onPress={go('/weight-history')} />
-          <ListRow label={t('rows.badges')} value={t(streak === 1 ? 'values.daysOne' : 'values.days', { count: streak })} height={ROW_HEIGHT_PROFILE} onPress={go('/badges')} />
-          <ListRow label={t('rows.groups')} height={ROW_HEIGHT_PROFILE} onPress={go('/groups')} />
-          {/* Board 66 (story 13): the widgets' screen; the native widget is not built. */}
-          <ListRow label={t('rows.widgets')} height={ROW_HEIGHT_PROFILE} onPress={go('/profile/widgets')} />
-        </ListGroup>
-
-        <ListGroup heading={t('sections.app')} cornerRadius={radius.panel}>
-          <ListRow
-            label={t('rows.theme')}
-            value={p.theme === 'auto' ? t('values.themeAuto', { season: t(`values.seasons.${season(p.today)}`) }) : t(`values.themes.${p.theme}`)}
-            height={ROW_HEIGHT_PROFILE}
-            onPress={go('/profile/theme')}
-          />
-          <ListRow label={t('rows.preferences')} value={t(`values.units.${p.units}`)} height={ROW_HEIGHT_PROFILE} onPress={go('/profile/preferences')} />
-          <ListRow label={t('rows.language')} value={t(`languages.${p.language}`)} height={ROW_HEIGHT_PROFILE} onPress={go('/profile/language')} />
-        </ListGroup>
-
-        <ListGroup heading={t('sections.account')} cornerRadius={radius.panel}>
-          <ListRow
-            label={t('rows.subscription')}
-            value={subscription === 'none' ? undefined : t(`values.subscription.${subscription}`)}
-            height={ROW_HEIGHT_PROFILE}
-            onPress={go('/profile/subscription')}
-          />
-          <ListRow label={t('rows.invite')} height={ROW_HEIGHT_PROFILE} onPress={go('/profile/invite')} />
-          <ListRow label={t('rows.support')} height={ROW_HEIGHT_PROFILE} onPress={go('/profile/support')} />
-          <ListRow label={t('rows.privacy')} height={ROW_HEIGHT_PROFILE} onPress={go('/profile/privacy')} />
-        </ListGroup>
+        {(Object.keys(PROFILE_ROWS) as ProfileSection[]).map((section) => (
+          <ListGroup key={section} heading={t(`sections.${section}`)} cornerRadius={radius.panel}>
+            {PROFILE_ROWS[section].map((row) => (
+              <Fragment key={row}>{rows[row]}</Fragment>
+            ))}
+          </ListGroup>
+        ))}
 
         <Text style={styles.disclaimer}>{t('disclaimer', { product: config.productName })}</Text>
       </View>

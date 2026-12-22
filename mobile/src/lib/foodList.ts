@@ -212,3 +212,9 @@ export function capitalized(text: string): string {
   const upper = first === 'i' ? 'İ' : first === 'ı' ? 'I' : first.toUpperCase();
   return upper + text.slice(1);
 }
+
+/** The food search's two tabs (boards 47, 49; D139): "Tümü", and "Kayıtlı" for everything saved,
+ * which also takes the "mine" and "meals" of the former tabs "Yemeklerim" and "Öğünlerim". */
+export type SearchTab = 'all' | 'saved';
+export const searchTab = (param: string | undefined): SearchTab =>
+  param === 'saved' || param === 'mine' || param === 'meals' ? 'saved' : 'all';

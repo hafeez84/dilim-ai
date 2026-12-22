@@ -35,7 +35,7 @@
   },
   "height": {
     "title": "How tall are you?",
-    "subtitle": "We use it to calculate your daily calorie needs.",
+    "subtitle": "For your calorie needs. Tap the number to type it.",
     "label": "Height",
     "decrease": "Decrease by 1 cm",
     "increase": "Increase by 1 cm"
@@ -60,8 +60,8 @@
     "label": "Target weight",
     "decrease": "Decrease by 0.5 kg",
     "increase": "Increase by 0.5 kg",
-    "lose": "Losing <hl>{{kg}}\u00a0kg</hl> starts with a plan",
-    "gain": "Gaining <hl>{{kg}}\u00a0kg</hl> starts with a plan",
+    "lose": "Your goal: lose <hl>{{kg}}\u00a0kg</hl>",
+    "gain": "Your goal: gain <hl>{{kg}}\u00a0kg</hl>",
     "bmiDown": "Your body mass index will go down from {{from}} to {{to}}. The healthy range is {{low}} to {{high}}.",
     "bmiUp": "Your body mass index will go up from {{from}} to {{to}}. The healthy range is {{low}} to {{high}}.",
     "nearTitle": "Your target is very close to your weight",
@@ -71,7 +71,7 @@
   },
   "health": {
     "title": "Is there anything we should keep in mind?",
-    "subtitle": "We'll build your plan more carefully around it. You can choose more than one.",
+    "subtitle": "You can choose more than one.",
     "conditions": {
       "diabetes": "Diabetes",
       "hypertension": "High blood pressure",

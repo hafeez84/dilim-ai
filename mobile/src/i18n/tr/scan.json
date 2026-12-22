@@ -56,10 +56,8 @@
     "today": "Bugüne dön"
   },
   "question": {
-    "titleTwo": "İki şeyden emin olamadım",
-    "titleOne": "Bir şeyden emin olamadım",
+    "title": "Bir şeyden emin olamadım",
     "text": "Cevaplarsan önerim daha doğru olur. Bilmiyorsan geç.",
-    "show": "Öneriyi göster",
     "skip": "Geç, tahminle devam et"
   },
   "advice": {

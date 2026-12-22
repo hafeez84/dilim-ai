@@ -53,7 +53,7 @@ export interface Question {
   options: string[];
 }
 
-/** Advice, or at most two questions and no advice (FR-169). */
+/** Advice, or one question and no advice (FR-169, D138: the schema allows at most one). */
 export type MealAdviceResponse = Advice | { questions: Question[] };
 
 /** The item as it goes back with kind `items`: the response item without the advice. */

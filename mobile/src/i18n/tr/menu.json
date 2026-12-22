@@ -17,7 +17,7 @@
   "error": "Bir sorun oldu. Tekrar dene.",
   "limit": "Bugünlük menü hakkın doldu. Yarın yeniden deneyebilirsin.",
   "change": {
-    "title": "Menüden sıkıldın mı?",
+    "title": "Kalan günleri değiştir",
     "left": "Bu hafta {{count}} hak kaldı",
     "leftOne": "Bu hafta {{count}} hak kaldı",
     "button": "Değiştir",
@@ -46,15 +46,14 @@
   "sheet": {
     "title": "Bu haftanın menüsü değişsin mi?",
     "message": "Kalan günler için aynı kaloride yeni bir menü hazırlarız. Bugün yediklerin değişmez.",
-    "left": "Bu hafta {{count}} hakkın var. Değiştirirsen {{after}} kalır.",
-    "leftLast": "Bu hafta {{count}} hakkın var. Değiştirirsen bu hafta hakkın kalmaz.",
+    "left": "Değiştirirsen bu hafta {{after}} hakkın kalır.",
+    "leftLast": "Değiştirirsen bu hafta hakkın kalmaz.",
     "confirm": "Menüyü değiştir",
     "cancel": "Vazgeç"
   },
   "preparing": {
     "title": "Yeni menün hazırlanıyor",
     "text": "Kalan günler için aynı kaloride yeni yemekler seçiyoruz. Yarım dakika kadar sürer.",
-    "pill": "Bugün yediklerin değişmez",
     "label": "Hazırlanıyor"
   },
   "failed": {
@@ -68,7 +67,7 @@
     "item": "{{name}}, {{portion}}",
     "kcal": "kcal",
     "note": "Diyetisyenin notu",
-    "snap": "Yerken tabağı çek",
+    "snap": "Tabağı çek",
     "ate": "Menüdeki gibi yedim",
     "dislike": "Bu yemeği sevmedim, bir daha önerme",
     "logged": "Bu öğünü kaydettin"

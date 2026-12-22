@@ -6,7 +6,7 @@
   "notAsAdvised": "You ate differently from the advice",
   "item": "{{name}}, {{portion}}",
   "edit": "Edit",
-  "save": "Save to my meals",
+  "save": "Add to saved",
   "saved": "{{name}} saved",
   "fix": {
     "title": "Edit meal",

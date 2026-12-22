@@ -17,7 +17,7 @@
   "error": "Etwas ist schiefgelaufen. Versuch es noch einmal.",
   "limit": "Deine Menü-Anfragen für heute sind aufgebraucht. Du kannst es morgen wieder versuchen.",
   "change": {
-    "title": "Keine Lust mehr auf das Menü?",
+    "title": "Restliche Tage",
     "left": "Diese Woche noch {{count}} Wechsel",
     "leftOne": "Diese Woche noch {{count}} Wechsel",
     "button": "Ändern",
@@ -46,15 +46,14 @@
   "sheet": {
     "title": "Menü dieser Woche wechseln?",
     "message": "Wir stellen für die restlichen Tage ein neues Menü mit denselben Kalorien zusammen. Was du heute gegessen hast, bleibt.",
-    "left": "Du hast diese Woche {{count}} Wechsel. Danach hast du noch {{after}}.",
-    "leftLast": "Du hast diese Woche {{count}} Wechsel. Danach hast du keinen mehr.",
+    "left": "Wenn du wechselst, hast du diese Woche noch {{after}}.",
+    "leftLast": "Wenn du wechselst, hast du diese Woche keinen mehr.",
     "confirm": "Menü wechseln",
     "cancel": "Abbrechen"
   },
   "preparing": {
     "title": "Dein neues Menü wird erstellt",
     "text": "Wir wählen für die restlichen Tage neue Gerichte mit denselben Kalorien aus. Das dauert etwa eine halbe Minute.",
-    "pill": "Was du heute gegessen hast, bleibt",
     "label": "Wird erstellt"
   },
   "failed": {
@@ -68,7 +67,7 @@
     "item": "{{name}}, {{portion}}",
     "kcal": "kcal",
     "note": "Notiz deines Ernährungsberaters",
-    "snap": "Fotografiere deinen Teller beim Essen",
+    "snap": "Teller fotografieren",
     "ate": "Wie im Menü gegessen",
     "dislike": "Hat mir nicht geschmeckt, nicht mehr vorschlagen",
     "logged": "Du hast diese Mahlzeit eingetragen"

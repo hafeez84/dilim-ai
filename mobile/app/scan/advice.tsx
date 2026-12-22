@@ -103,7 +103,8 @@ export default function AdviceScreen() {
           <Text style={styles.headerTitle} accessibilityRole="header">
             {advice.title}
           </Text>
-          <Text style={styles.time}>{scan.takenAt.slice(11, 16)}</Text>
+          {/* No clock: the phone shows the time (D139); the space keeps the title centred. */}
+          <View style={styles.spacer} />
         </View>
 
         <View style={[styles.card, styles.adviceCard]}>
@@ -183,7 +184,7 @@ const styles = StyleSheet.create({
   column: { gap: space.lg },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', height: size.touch },
   headerTitle: { ...header, flexShrink: 1, color: colors.text },
-  time: { ...typography.caption, width: size.touch, textAlign: 'right', color: colors.textMuted },
+  spacer: { width: size.touch },
   card: { borderWidth: 1, borderColor: colors.line, borderRadius: radius.card, backgroundColor: colors.card },
   adviceCard: { gap: space.xl, padding: CARD_PADDING },
   adviceText: { gap: space.sm },

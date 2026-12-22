@@ -1,5 +1,5 @@
 // Board 50 ElleEkle: a food typed in by hand. A name and calories are enough (FR-072, scenario 12);
-// the meal is the one the clock gives (FR-030), and "Yemeklerime kaydet" keeps the food among the
+// the meal is the one the clock gives (FR-030), and "Kayıtlılara ekle" keeps the food among the
 // user's own foods. The calories and grams are the user's own figures, stored as typed.
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';

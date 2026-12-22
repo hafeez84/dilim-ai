@@ -2,7 +2,7 @@
 // "Düzenle" opens the same route with `edit=1`: board 116 OgunDuzenle, where the amount of each
 // item is changed or set to nothing, and board 117 OgunSil before the meal is deleted. "Eksik bir
 // şey ekle" there picks foods in the search (`/food/search?pick=1`), which join the meal on "Kaydet".
-// "Öğünlerime kaydet" goes on to the saved list with its toast (board 49).
+// "Kayıtlılara ekle" goes on to the saved list with its toast (board 49).
 import { router, useFocusEffect, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -296,7 +296,7 @@ function amountLabel(item: Pick<MealItem, 'portion_label' | 'grams'>, fraction: 
 
 type ActionButtonProps = { label: string; onPress: () => void; disabled?: boolean };
 
-/** Board 44's two buttons: the secondary button without side padding, so that "Öğünlerime kaydet"
+/** Board 44's two buttons: the secondary button without side padding, so that "Kayıtlılara ekle"
  * stays on one line in half the width. */
 function ActionButton({ label, onPress, disabled = false }: ActionButtonProps) {
   return (

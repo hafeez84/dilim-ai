@@ -1,7 +1,7 @@
-// Board 100 TaramaSoru: at most two one-tap questions before the advice (FR-169). Both buttons send
-// the same photo again, with the answers or with none ("Geç"); the answer then always has advice.
+// Board 100 TaramaSoru: one one-tap question before the advice (FR-169, D138). A tap on an option
+// sends the same photo again with that answer, "Geç" with none (D139); the answer then always has
+// advice.
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -9,6 +9,7 @@ import { Pressable } from '@/components/Motion';
 import { Button } from '@/components/Button';
 import { Screen } from '@/components/Screen';
 import { answer, backToToday, currentScan, presetScan } from '@/lib/scanFlow';
+import { answerOf, questionOf } from '@/lib/scanView';
 import { colors, fontFamily, radius, size, space, typography } from '@/theme/tokens';
 
 const title = { ...typography.figure, lineHeight: 29.9 };
@@ -22,9 +23,7 @@ export default function QuestionScreen() {
   const { t } = useTranslation('scan');
   const params = useLocalSearchParams<{ preset?: string }>();
   if (__DEV__ && params.preset === 'board') presetScan();
-  const scan = currentScan();
-  const questions = scan?.questions ?? [];
-  const [chosen, setChosen] = useState<Record<string, string>>(scan?.answers ?? {});
+  const question = questionOf(currentScan()?.questions);
 
   const send = (answers: Record<string, string>) => {
     answer(answers);
@@ -37,7 +36,6 @@ export default function QuestionScreen() {
       headerGap={BLOCK_GAP}
       footer={
         <View style={styles.footer}>
-          <Button label={t('question.show')} onPress={() => send(chosen)} />
           <Button variant="text" label={t('question.skip')} onPress={() => send({})} />
         </View>
       }
@@ -45,33 +43,24 @@ export default function QuestionScreen() {
       <View style={styles.block}>
         <View style={styles.intro}>
           <Text style={styles.title} accessibilityRole="header">
-            {questions.length > 1 ? t('question.titleTwo') : t('question.titleOne')}
+            {t('question.title')}
           </Text>
           <Text style={styles.text}>{t('question.text')}</Text>
         </View>
-        {questions.map((q) => (
-          <View key={q.key} style={styles.card} accessibilityRole="radiogroup" accessibilityLabel={q.text}>
+        {question && (
+          <View style={styles.card}>
             <Text style={styles.question} accessibilityRole="header">
-              {q.text}
+              {question.text}
             </Text>
             <View style={styles.options}>
-              {q.options.map((option) => {
-                const on = chosen[q.key] === option;
-                return (
-                  <Pressable
-                    key={option}
-                    onPress={() => setChosen((c) => ({ ...c, [q.key]: option }))}
-                    accessibilityRole="radio"
-                    accessibilityState={{ checked: on }}
-                    style={[styles.chip, on ? styles.on : styles.off]}
-                  >
-                    <Text style={styles.chipText}>{option}</Text>
-                  </Pressable>
-                );
-              })}
+              {question.options.map((option) => (
+                <Pressable key={option} onPress={() => send(answerOf(question, option))} accessibilityRole="button" style={styles.chip}>
+                  <Text style={styles.chipText}>{option}</Text>
+                </Pressable>
+              ))}
             </View>
           </View>
-        ))}
+        )}
       </View>
     </Screen>
   );
@@ -85,9 +74,15 @@ const styles = StyleSheet.create({
   card: { gap: space.lg, padding: space.xxl, borderWidth: 1, borderColor: colors.line, borderRadius: radius.card, backgroundColor: colors.card },
   question: { ...question, color: colors.text },
   options: { flexDirection: 'row', flexWrap: 'wrap', gap: space.md },
-  chip: { height: size.touch, justifyContent: 'center', paddingHorizontal: space.xxl, borderRadius: radius.pill },
-  on: { borderWidth: size.borderSelected, borderColor: colors.accent, backgroundColor: colors.selected },
-  off: { borderWidth: 1, borderColor: colors.line, backgroundColor: colors.canvas },
+  chip: {
+    height: size.touch,
+    justifyContent: 'center',
+    paddingHorizontal: space.xxl,
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: radius.pill,
+    backgroundColor: colors.canvas,
+  },
   chipText: { ...chip, color: colors.text },
   footer: { gap: FOOTER_GAP },
 });

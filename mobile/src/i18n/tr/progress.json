@@ -88,7 +88,7 @@
     "week": "{{range}} · diyetisyeninin değerlendirmesi",
     "weight": "Kilo",
     "avg": "Ortalama kcal",
-    "adherence": "Porsiyon uyumu",
+    "adherence": "Öneriye uyum",
     "percent": "%{{value}}",
     "wentWell": "İyi giden",
     "struggled": "Zorlandığın",

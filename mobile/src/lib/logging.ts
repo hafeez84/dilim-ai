@@ -62,7 +62,7 @@ async function loggedSlots(date: IsoDate): Promise<Set<MealSlot>> {
 /** The city's imsak and iftar of the date, or null for the rules' stand-ins (D78). */
 const fastOn = async (profile: Profile, date: IsoDate) => (await fastTimes(profile.city, date)).get(date) ?? null;
 
-/** Board 50: logs the food in the meal the clock gives (FR-030) and, with "Yemeklerime kaydet",
+/** Board 50: logs the food in the meal the clock gives (FR-030) and, with "Kayıtlılara ekle",
  * keeps it as the user's own food (FR-072), which the item then refers to. An own food of the
  * same name is updated with the new values rather than kept twice. */
 export async function logManual(item: ManualItem, keep: boolean, lang: Lang): Promise<void> {

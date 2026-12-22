@@ -14,8 +14,6 @@
   "search": {
     "title": "Add food",
     "all": "All",
-    "mine": "My foods",
-    "meals": "My meals",
     "saved": "Saved",
     "label": "What did you eat?",
     "placeholder": "What did you eat? E.g. 2 slices of su böreği",
@@ -23,12 +21,11 @@
     "row": "{{portion}} · {{kcal}} kcal",
     "mealRow": "Meal, {{count}} items · {{kcal}} kcal",
     "addRow": "Add {{name}}",
-    "savedHint": "To save a meal you eat often, tap “Save to my meals” in the meal's details.",
-    "mineHint": "Foods you add by hand with “Save to my foods” switched on are kept here.",
+    "savedHint": "To save a meal you eat often, tap “Add to saved” in the meal's details.",
     "manual": "Add by hand",
     "voice": "Say it",
     "notFound": "“{{query}}” isn't on my list",
-    "notFoundText": "I can estimate its calories from the name. You correct the amount afterwards, and I'll remember it next time.",
+    "notFoundText": "I'll estimate its calories from the name; you can correct them afterwards.",
     "estimate": "Estimate the calories",
     "estimateFailed": "I can't estimate it right now. Try again in a moment or add it by hand."
   },

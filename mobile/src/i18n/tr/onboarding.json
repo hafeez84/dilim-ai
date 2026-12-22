@@ -35,7 +35,7 @@
   },
   "height": {
     "title": "Boyun kaç?",
-    "subtitle": "Günlük kalori ihtiyacını hesaplamak için kullanırız.",
+    "subtitle": "Kalori ihtiyacın için. Rakama dokunup yaz.",
     "label": "Boy",
     "decrease": "1 cm azalt",
     "increase": "1 cm artır"
@@ -60,8 +60,8 @@
     "label": "Hedef kilo",
     "decrease": "0,5 kg azalt",
     "increase": "0,5 kg artır",
-    "lose": "<hl>{{kg}}\u00a0kg</hl> vermek bir planla başlar",
-    "gain": "<hl>{{kg}}\u00a0kg</hl> almak bir planla başlar",
+    "lose": "Hedefin: <hl>{{kg}}\u00a0kg</hl> vermek",
+    "gain": "Hedefin: <hl>{{kg}}\u00a0kg</hl> almak",
     "bmiDown": "Vücut kitle indeksin {{from}} {{to}} inecek. Sağlıklı aralık {{low}} ile {{high}} arasıdır.",
     "bmiUp": "Vücut kitle indeksin {{from}} {{to}} çıkacak. Sağlıklı aralık {{low}} ile {{high}} arasıdır.",
     "nearTitle": "Hedefin şu anki kilona çok yakın",
@@ -71,7 +71,7 @@
   },
   "health": {
     "title": "Dikkat etmemiz gereken bir durum var mı?",
-    "subtitle": "Planını buna göre daha temkinli kurarız. Birden fazla seçebilirsin.",
+    "subtitle": "Birden fazla seçebilirsin.",
     "conditions": {
       "diabetes": "Diyabet",
       "hypertension": "Yüksek tansiyon",

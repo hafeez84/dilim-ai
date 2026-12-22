@@ -14,8 +14,6 @@
   "search": {
     "title": "Yemek ekle",
     "all": "Tümü",
-    "mine": "Yemeklerim",
-    "meals": "Öğünlerim",
     "saved": "Kayıtlı",
     "label": "Ne yedin?",
     "placeholder": "Ne yedin? Örn. 2 dilim su böreği",
@@ -23,12 +21,11 @@
     "row": "{{portion}} · {{kcal}} kcal",
     "mealRow": "Öğün, {{count}} parça · {{kcal}} kcal",
     "addRow": "{{name}} ekle",
-    "savedHint": "Sık yediğin bir öğünü kaydetmek için öğün detayında “Öğünlerime kaydet”e dokun.",
-    "mineHint": "Elle eklerken “Yemeklerime kaydet”i açtığın yemekler burada durur.",
+    "savedHint": "Sık yediğin bir öğünü kaydetmek için öğün detayında “Kayıtlılara ekle”ye dokun.",
     "manual": "Elle ekle",
     "voice": "Sesle söyle",
     "notFound": "“{{query}}” listemde yok",
-    "notFoundText": "Adından yola çıkarak kalorisini tahmin edebilirim. Miktarını sonra sen düzeltirsin, ben de bir dahaki sefere hatırlarım.",
+    "notFoundText": "Adından kalorisini tahmin edeyim, sonra düzeltebilirsin.",
     "estimate": "Kalorisini tahmin et",
     "estimateFailed": "Şu an tahmin edemedim. Biraz sonra tekrar dene ya da elle ekle."
   },

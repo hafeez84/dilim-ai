@@ -1,4 +1,5 @@
-// Board 19 Hesap: save the plan in an account. The two required consents come first (FR-011);
+// Board 19 Hesap: save the plan in an account. The two required consents come first (FR-011), above
+// the buttons they unlock (D139);
 // then a session (Apple or Google; in development builds also the e-mail code of boards 71 and 72, D115), then onboarding-complete with the
 // answers kept on the phone, which leave it only in this call (constitution III).
 import { getCalendars } from 'expo-localization';
@@ -115,13 +116,15 @@ function SignUpScreen() {
     >
       <ScreenTitle title={t('signUp.title')} subtitle={t('signUp.subtitle')} />
       <View style={styles.actions}>
-        {apple && providerButton('apple', 'light')}
-        {config.authProviders.google && providerButton('google', 'provider')}
-        {config.authProviders.email && providerButton('email', 'provider')}
-        <View style={styles.consents}>
+        <View>
           <Toggle variant="consent" checked={terms} onChange={setTerms} label={t('signUp.terms')} />
           <Toggle variant="consent" checked={healthData} onChange={setHealthData} label={t('signUp.healthData')} />
           <Toggle variant="consent" checked={marketing} onChange={setMarketing} label={t('signUp.marketing')} />
+        </View>
+        <View style={styles.buttons}>
+          {apple && providerButton('apple', 'light')}
+          {config.authProviders.google && providerButton('google', 'provider')}
+          {config.authProviders.email && providerButton('email', 'provider')}
         </View>
         {error !== null && (
           <Text style={styles.error} accessibilityLiveRegion="polite">
@@ -135,7 +138,7 @@ function SignUpScreen() {
 
 const styles = StyleSheet.create({
   actions: { gap: space.ml },
-  consents: { marginTop: space.ml },
+  buttons: { gap: space.ml, marginTop: space.ml },
   // Warnings are amber on the boards (board 79).
   error: { ...typography.noteStrong, color: colors.carbs },
   disclaimer: { ...typography.fine, textAlign: 'center', color: colors.textMuted },

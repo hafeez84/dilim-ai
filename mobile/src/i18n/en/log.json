@@ -9,11 +9,11 @@
     "name": "Food name",
     "portion": "Portion (optional)",
     "kcal": "Calories (kcal)",
-    "hint": "A name and calories are enough. Fill in the rest if you know it, otherwise leave it empty.",
+    "hint": "A name and calories are enough; the rest is optional.",
     "protein": "Protein (g)",
     "carbs": "Carbs (g)",
     "fat": "Fat (g)",
-    "keep": "Save to my foods",
+    "keep": "Add to saved",
     "add": "Add to meal",
     "onePortion": "1 portion"
   },

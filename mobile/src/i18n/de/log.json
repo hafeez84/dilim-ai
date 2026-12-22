@@ -9,11 +9,11 @@
     "name": "Name des Essens",
     "portion": "Portion (optional)",
     "kcal": "Kalorien (kcal)",
-    "hint": "Name und Kalorien reichen. Trag den Rest ein, wenn du ihn kennst, sonst lass ihn leer.",
+    "hint": "Name und Kalorien reichen, der Rest ist freiwillig.",
     "protein": "Eiweiß (g)",
     "carbs": "Kohlenh. (g)",
     "fat": "Fett (g)",
-    "keep": "In meinen Speisen speichern",
+    "keep": "Merken",
     "add": "Zur Mahlzeit hinzufügen",
     "onePortion": "1 Portion"
   },
