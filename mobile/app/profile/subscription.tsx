@@ -4,7 +4,7 @@
 import { router, useIsFocused } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
@@ -34,6 +34,8 @@ import { colors, fontFamily, radius, size, space, typography } from '@/theme/tok
 
 const CANCELLED_PILL = 'rgba(244, 114, 182, 0.16)';
 const STEP = 28;
+/** i18next context: the texts name Google Play on Android (key_android), the App Store otherwise. */
+const store = Platform.OS === 'android' ? 'android' : undefined;
 
 const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
@@ -144,16 +146,16 @@ export default function SubscriptionScreen() {
                 </View>
               ))}
           </View>
-          {(state === 'trial' || state === 'active') && <Text style={styles.note}>{t('screen.cancelNote')}</Text>}
+          {(state === 'trial' || state === 'active') && <Text style={styles.note}>{t('screen.cancelNote', { context: store })}</Text>}
           {error && <Text style={styles.error}>{t(`error.${error}`)}</Text>}
         </View>
       </Screen>
 
       {/* Board 81: renewal is switched off in the store; access stays until the end date. */}
       <Sheet visible={sheet === 'cancel'} onClose={() => setSheet(null)} title={t('cancel.title')} message={t('cancel.text', { date: endDate })} gap={18}>
-        <Text style={styles.storeNote}>{t('cancel.store')}</Text>
+        <Text style={styles.storeNote}>{t('cancel.store', { context: store })}</Text>
         <View style={styles.sheetButtons}>
-          <Button variant="danger" label={t('cancel.confirm')} onPress={() => void act('cancel')} loading={busy === 'cancel'} />
+          <Button variant="danger" label={t('cancel.confirm', { context: store })} onPress={() => void act('cancel')} loading={busy === 'cancel'} />
           <Button label={t('cancel.keep')} onPress={() => setSheet(null)} />
         </View>
       </Sheet>

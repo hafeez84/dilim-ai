@@ -1,0 +1,13 @@
+# f64
+- started; D1 first
+- D1 DONE code: mobile/src/lib/scanView.ts(+test) used in mobile/app/scan/index.tsx. cause: camera used today.next (next planned meal, breakfast at 01:47) vs server chooseSlot (evening_snack). emulator shot pending
+- D2 DONE code: *_android keys in 3 subscription.json + context:store in app/profile/subscription.tsx (Play URL already in purchases.ts:271). need emulator shot; gate. NEXT D3
+- D3 DONE code: birth-date.tsx + profile/personal.tsx cell flex 1:2:1.3, SelectField adjustsFontSizeToFit (TextField.tsx). need emulator shots en/tr/de. NEXT D4 (measure) then emulator for all
+- emulator started by me PID 33773; helpers /private/tmp/claude-501/{go62,sh62}.sh (shots go to f62-shots; copy to f64-shots)
+- emulator+app up, welcome screen. test user f64-a@example.com pw f64-test-pass-1 (admin-created, no profile). measuring D4 via scripts/app-eval.mjs
+- D4 measured: onboarding-complete from emulator via adb reverse: 200-300ms warm (2.7s first cold call); so not network/stub. reading session.tsx/reset/Today
+- D4 verdict: DB gap verify->profile saved 2.2s (user f64-b) under machine load avg 50; onboarding-complete 200-300ms warm, 2.7s cold; Today reached. NO code cause found; report measurement. NEXT emulator shots D3 (profile/personal birth-date, en/tr/de), D2 (profile/subscription), D1 (scan). adb slow: machine load ~50; avoid uiautomator
+- D3 shots OK (d3-en September, d3-tr Ağustos, d3-de März layout). NEXT D2 shot, D1 shot, gate
+- D2 shots OK (d2-en, d2-sheet). f64-b has trial row (test only). NEXT D1 shot (/scan at 02:19 device time), gate, report
+- D1 shot OK (d1-scan: header Snack, no budget at 02:19). running gate -> /private/tmp/claude-501/gate64.log
+- gate passed (198 mobile tests); emulator stopped; test users deleted. DONE, report

@@ -20,6 +20,8 @@ type Parts = { day: number; month: number; year: number };
 type Field = keyof Parts;
 
 const pad = (n: number) => String(n).padStart(2, '0');
+/** The month's name is the longest value ("September"); the three cells share the row 1 : 2 : 1.3. */
+const CELL_WIDTH = { day: 1, month: 2, year: 1.3 } as const;
 const toIso = ({ day, month, year }: Parts) => `${year}-${pad(month)}-${pad(day)}`;
 const daysIn = (month: number, year: number) => new Date(Date.UTC(year, month, 0)).getUTCDate();
 /** "Mart": the month of formatLongDate ("1 Mart 2000", "1. März 2000"). */
@@ -101,7 +103,7 @@ export default function BirthDateScreen() {
       <ScreenTitle title={t('birthDate.title')} subtitle={t('birthDate.subtitle')} />
       <View style={styles.row}>
         {fields.map(({ field, value }) => (
-          <View key={field} style={styles.cell}>
+          <View key={field} style={{ flex: CELL_WIDTH[field] }}>
             <SelectField label={t(`birthDate.${field}`)} value={value} onPress={() => setOpen(field)} />
           </View>
         ))}
@@ -126,7 +128,6 @@ export default function BirthDateScreen() {
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: space.ml },
-  cell: { flex: 1 },
   list: { height: LIST_HEIGHT },
   listContent: { gap: space.ml },
   actions: { gap: space.md },

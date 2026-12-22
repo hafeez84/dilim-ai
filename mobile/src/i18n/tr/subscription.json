@@ -94,13 +94,16 @@
     "refund": "İade nasıl istenir?",
     "cancel": "Aboneliği iptal et",
     "cancelNote": "İptal işlemi App Store aboneliklerinde tamamlanır. Tek dokunuşla oraya götürürüz.",
+    "cancelNote_android": "İptal işlemi Google Play aboneliklerinde tamamlanır. Tek dokunuşla oraya götürürüz.",
     "resume": "Aboneliği sürdür"
   },
   "cancel": {
     "title": "Aboneliğini iptal et",
     "text": "İptal edersen {{date}} tarihine kadar kullanmaya devam edersin ve ücret alınmaz. Planın ve kayıtların silinmez.",
     "store": "İptal işlemi App Store'daki abonelik sayfasında tamamlanır.",
+    "store_android": "İptal işlemi Google Play'deki abonelik sayfasında tamamlanır.",
     "confirm": "App Store'da iptal et",
+    "confirm_android": "Google Play'de iptal et",
     "keep": "Vazgeç"
   },
   "refund": {

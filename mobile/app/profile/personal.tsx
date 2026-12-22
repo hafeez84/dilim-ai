@@ -374,7 +374,7 @@ function EditBirthDate({ profile, save, ...frame }: QuestionProps) {
       <View style={styles.dateBlock}>
         <View style={styles.dateRow}>
           {fields.map(({ part, value }) => (
-            <View key={part} style={styles.dateCell}>
+            <View key={part} style={{ flex: part === 'month' ? 2 : part === 'year' ? 1.3 : 1 }}>
               <SelectField label={t(`birthDate.${part}`)} value={value} onPress={() => setOpen(part)} />
             </View>
           ))}
@@ -722,7 +722,6 @@ const styles = StyleSheet.create({
   error: { ...typography.noteStrong, color: colors.carbs },
   warning: { ...typography.noteStrong, color: colors.carbs },
   dateRow: { flexDirection: 'row', gap: space.ml },
-  dateCell: { flex: 1 },
   pickList: { height: PICK_HEIGHT },
   pickContent: { gap: space.ml },
   targetBlock: { gap: 32 },

@@ -94,13 +94,16 @@
     "refund": "Wie bekomme ich eine Erstattung?",
     "cancel": "Abo kündigen",
     "cancelNote": "Gekündigt wird in deinen App-Store-Abos. Wir bringen dich mit einem Tipp dorthin.",
+    "cancelNote_android": "Gekündigt wird in deinen Google-Play-Abos. Wir bringen dich mit einem Tipp dorthin.",
     "resume": "Abo fortsetzen"
   },
   "cancel": {
     "title": "Abo kündigen",
     "text": "Wenn du kündigst, kannst du bis zum {{date}} alles weiter nutzen, und es wird nichts abgebucht. Dein Plan und deine Einträge werden nicht gelöscht.",
     "store": "Die Kündigung schließt du auf der Abo-Seite im App Store ab.",
+    "store_android": "Die Kündigung schließt du auf der Abo-Seite in Google Play ab.",
     "confirm": "Im App Store kündigen",
+    "confirm_android": "In Google Play kündigen",
     "keep": "Abbrechen"
   },
   "refund": {

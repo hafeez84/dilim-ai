@@ -74,7 +74,7 @@ export function SelectField({ label, value, onPress }: SelectFieldProps) {
         accessibilityLabel={`${label}, ${value}`}
         style={({ pressed }) => [styles.select, pressed && styles.pressed]}
       >
-        <Text style={styles.selectValue} numberOfLines={1}>
+        <Text style={styles.selectValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
           {value}
         </Text>
         <Icon name="chevronDown" color={colors.text} size={14} strokeWidth={2.5} />

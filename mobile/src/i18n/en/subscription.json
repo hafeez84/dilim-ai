@@ -94,13 +94,16 @@
     "refund": "How do I get a refund?",
     "cancel": "Cancel subscription",
     "cancelNote": "Cancelling is done in your App Store subscriptions. We take you there in one tap.",
+    "cancelNote_android": "Cancelling is done in your Google Play subscriptions. We take you there in one tap.",
     "resume": "Keep my subscription"
   },
   "cancel": {
     "title": "Cancel your subscription",
     "text": "If you cancel, you can keep using everything until {{date}} and you won't be charged. Your plan and your logs are not deleted.",
     "store": "Cancelling is completed on the App Store's subscription page.",
+    "store_android": "Cancelling is completed on Google Play's subscription page.",
     "confirm": "Cancel in the App Store",
+    "confirm_android": "Cancel in Google Play",
     "keep": "Never mind"
   },
   "refund": {
