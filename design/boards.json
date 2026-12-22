@@ -549,7 +549,7 @@
    "title": "Profile and settings",
    "row": 6,
    "w": 390,
-   "h": 1380,
+   "h": 1210,
    "route": "app/profile/index.tsx",
    "story": "US8"
   },
