@@ -1,0 +1,11 @@
+# f82 deps + seed
+- started. A: 6 alerts = plist 3.1.1 (<5.0.1), css-what 6.2.2 x3 (<8.1.0), minimatch 10.2.6 x2 (only 10.2.6 vulnerable; 3.1.5 and 11.0.13 outside ranges)
+- B: not started
+- decisions A: plist LEAVE (3.1.1 has XML parser only, no binary parser = flaw absent; simple-plist uses bplist-parser; build-time prebuild only; v5 is ESM-only jump, prebuild unverifiable)
+- css-what: override 8.1.0 (diffed parse() on 24 selectors vs 6.2.2: 0 diffs, same exports); ships in app via react-native-svg->css-select (SvgXml in app/scan/tips.tsx), selectors are our static SVG, no style tag
+- minimatch: scoped override @expo/fingerprint -> 11.0.13 (only 10.2.6 vulnerable; fingerprint uses Minimatch class; build-time). NOT global (eslint needs 3.x)
+- next: edit mobile/package.json overrides, npm install --package-lock-only, npm ci, expo install --check, check.sh, exports
+- overrides applied in package.json + lock updated in place (npm install). next: verify
+- exports ios+android ok, scratch deleted; npm ci ok in scratch copy; expo install --check: 3 pre-existing outdated (expo-router, splash-screen, widgets), unrelated
+- B: wrote 0021_group_text_slow_plan.sql, edited rls.test.ts:1916; next: migration up, deno test, check.sh
+- DONE: all verified, gate passed, report next

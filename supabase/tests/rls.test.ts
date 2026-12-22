@@ -1913,7 +1913,7 @@ const BOARD_67 = [
   { name: "Yeni başlayanlar", description: "ilk haftalar, ilk sorular" },
   { name: "Hafif Türk mutfağı", description: "ev yemekleri, hafif tarifler" },
   { name: "Ramazan'da dengeli beslenme", description: "iftar ve sahur fikirleri" },
-  { name: "Haftada yarım kilo", description: "dengeli plan yapanlar" },
+  { name: "Haftada yarım kilo", description: "yavaş plan yapanlar" },
 ];
 
 type Attempt = () => PromiseLike<{ error: { code: string } | null }>;
