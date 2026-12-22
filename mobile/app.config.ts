@@ -60,7 +60,7 @@ export default (): ExpoConfig => withHealthPrivacyLink(withAppleSignInFlag({
     // Firebase's file stays out of the repository (D117): set only when the variable names it.
     ...(process.env.GOOGLE_SERVICES_JSON ? { googleServicesFile: process.env.GOOGLE_SERVICES_JSON } : {}),
     adaptiveIcon: {
-      backgroundColor: canvas,
+      backgroundColor: colors.accent,
       foregroundImage: './assets/android-icon-foreground.png',
       monochromeImage: './assets/android-icon-monochrome.png',
     },
