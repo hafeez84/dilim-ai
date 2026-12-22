@@ -4,8 +4,9 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, StyleSheet, Text, View } from 'react-native';
 
+import { Pressable } from '@/components/Motion';
 import { BrandMark } from '@/components/BrandMark';
 import { Button } from '@/components/Button';
 import { Screen, ScreenTitle } from '@/components/Screen';
@@ -50,7 +51,7 @@ export default function SignIn() {
             <Pressable
               onPress={() => void Linking.openURL(`mailto:${config.supportEmail}`)}
               accessibilityRole="link"
-              style={({ pressed }) => [styles.help, pressed && styles.pressed]}
+              style={styles.help}
             >
               <Text style={styles.helpText}>{tp('support.cantSignIn')}</Text>
             </Pressable>
@@ -92,5 +93,4 @@ const styles = StyleSheet.create({
   error: { ...typography.noteStrong, color: colors.carbs },
   help: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   helpText: { ...typography.bodySmallStrong, color: colors.textMuted },
-  pressed: { opacity: 0.8 },
 });

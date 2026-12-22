@@ -7,9 +7,10 @@
 import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Pressable } from '@/components/Motion';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { formatNumber, formatWeekdayDate } from '@/lib/format';
@@ -108,7 +109,7 @@ function Hero() {
         onPress={() => router.back()}
         accessibilityRole="button"
         accessibilityLabel={t('meal.back')}
-        style={({ pressed }) => [styles.back, { top: insets.top + space.xxl }, pressed && styles.pressed]}
+        style={[styles.back, { top: insets.top + space.xxl }]}
       >
         <Icon name="back" color={colors.text} size={size.icon} />
       </Pressable>
@@ -215,7 +216,7 @@ function MealView({ loaded, waiting, error, onError, onDislike }: MealViewProps)
               disabled={locked}
               accessibilityRole="button"
               accessibilityState={{ busy: busy === 'dislike' || waiting }}
-              style={({ pressed }) => [styles.dislike, pressed && styles.pressed]}
+              style={styles.dislike}
             >
               {busy === 'dislike' || waiting ? (
                 <ActivityIndicator color={colors.textMuted} />
@@ -257,7 +258,6 @@ const boardMeal: Loaded | null = __DEV__
 
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.canvas },
-  pressed: { opacity: 0.8 },
   hero: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.dialog },
   back: {
     position: 'absolute',

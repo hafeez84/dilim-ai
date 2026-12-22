@@ -14,6 +14,7 @@ import {
 import { fileURLToPath } from "node:url";
 import { indexFoods } from "../supabase/functions/_shared/foods.ts";
 import {
+  adviceScore,
   type Estimate,
   estimates,
   jpegInfo,
@@ -40,22 +41,51 @@ Deno.test("names are compared in Turkish lower case without accents or punctuati
 
 Deno.test("scorePhoto pairs by slug, then by name; the rest is missed or invented", () => {
   const truth: Truth[] = [
-    { name: "Adana kebap", slug: "adana_kebap", names: ["adana kebap"], grams: 150, kcal: 383 },
+    {
+      name: "Adana kebap",
+      slug: "adana_kebap",
+      names: ["adana kebap"],
+      category: "protein",
+      grams: 150,
+      kcal: 383,
+    },
     {
       name: "Bulgur pilavı",
       slug: "bulgur_pilavi",
       names: ["bulgur pilavi"],
+      category: "grain",
       grams: 150,
       kcal: 185,
     },
-    { name: "Sumaklı soğan", slug: null, names: ["sumakli sogan"], grams: 30, kcal: 15 },
-    { name: "Ayran", slug: "ayran", names: ["ayran"], grams: 200, kcal: 73 },
+    {
+      name: "Sumaklı soğan",
+      slug: null,
+      names: ["sumakli sogan"],
+      category: "vegetable",
+      grams: 30,
+      kcal: 15,
+    },
+    { name: "Ayran", slug: "ayran", names: ["ayran"], category: "dairy", grams: 200, kcal: 73 },
   ];
   const model: Estimate[] = [
-    { name: "Çoban salata", slug: "coban_salata", grams: 150, kcal: 80 },
-    { name: "Sumakli sogan", slug: null, grams: 40, kcal: 20 },
-    { name: "BULGUR PİLAVI", slug: null, grams: 100, kcal: 160 },
-    { name: "Adana kebap", slug: "adana_kebap", grams: 170, kcal: 434 },
+    {
+      name: "Çoban salata",
+      slug: "coban_salata",
+      index: 0,
+      category: "vegetable",
+      grams: 150,
+      kcal: 80,
+    },
+    { name: "Sumakli sogan", slug: null, index: 1, category: "vegetable", grams: 40, kcal: 20 },
+    { name: "BULGUR PİLAVI", slug: null, index: 2, category: "grain", grams: 100, kcal: 160 },
+    {
+      name: "Adana kebap",
+      slug: "adana_kebap",
+      index: 3,
+      category: "protein",
+      grams: 170,
+      kcal: 434,
+    },
   ];
   const score = scorePhoto(truth, model);
   assertEquals(score.recognised, [
@@ -120,8 +150,16 @@ Deno.test("estimates take a listed food's values and drop items outside the rang
     { ...item, name: "Kazan", food_id: null, grams: 2500, kcal: 3000 },
   ], index);
   assertEquals(kept, [
-    { name: "Adana kebap", slug: "adana_kebap", grams: 180, kcal: 460 }, // 383 × 180 / 150
-    { name: "Ev köftesi", slug: null, grams: 100, kcal: 250 },
+    // 383 × 180 / 150
+    {
+      name: "Adana kebap",
+      slug: "adana_kebap",
+      index: 0,
+      category: "protein",
+      grams: 180,
+      kcal: 460,
+    },
+    { name: "Ev köftesi", slug: null, index: 1, category: "protein", grams: 100, kcal: 250 },
   ]);
   assertEquals(dropped, ["Kazan"]);
 });
@@ -137,19 +175,27 @@ const NONE: Tokens = { input: 0, output: 0, cache_read: 0, cache_write: 0 };
 
 /** One photo of one weighed item; `shown` null is a refusal. */
 function photo(plate: string, weighed: number, shown: number | null, tokens = NONE): PhotoResult {
-  const item = { name: "Adana kebap", slug: "adana_kebap", grams: 150 };
+  const item = {
+    name: "Adana kebap",
+    slug: "adana_kebap",
+    category: "protein" as const,
+    grams: 150,
+  };
   return {
     photo: `${plate}-${shown}.jpg`,
     plate,
     situation: "good",
+    expected: "food",
+    quality: shown === null ? null : "ok",
     outcome: shown === null ? "refused" : "answered",
     asked: false,
     error: shown === null ? "plate: stop_reason refusal" : null,
     dropped: [],
     score: scorePhoto(
       [{ ...item, names: ["adana kebap"], kcal: weighed }],
-      shown === null ? [] : [{ ...item, kcal: shown }],
+      shown === null ? [] : [{ ...item, index: 0, kcal: shown }],
     ),
+    advice: null,
     tokens,
   };
 }
@@ -182,6 +228,119 @@ Deno.test("summarise counts every photo; a photo without an answer is 100% under
     "items named 80%, below 85%",
     "same plate within 10% 50%, below 90%",
   ]);
+});
+
+/** A plate of 800 kcal against a budget of 600: fitPlate leaves the bread, halves the pilav. */
+const PLATE: Truth[] = [
+  {
+    name: "Adana kebap",
+    slug: "adana_kebap",
+    names: ["adana kebap"],
+    category: "protein",
+    grams: 150,
+    kcal: 400,
+  },
+  {
+    name: "Bulgur pilavı",
+    slug: "bulgur_pilavi",
+    names: ["bulgur pilavi"],
+    category: "grain",
+    grams: 150,
+    kcal: 250,
+  },
+  { name: "Lavaş", slug: "lavas", names: ["lavas"], category: "bread", grams: 60, kcal: 150 },
+];
+
+Deno.test("adviceScore: a model that misses the pilav advises differently from the weighed plate", () => {
+  // The model saw the kebab and the lavaş only: 550 kcal fits 600, so it advises eating it all.
+  const seen: Estimate[] = [
+    {
+      name: "Adana kebap",
+      slug: "adana_kebap",
+      index: 0,
+      category: "protein",
+      grams: 150,
+      kcal: 400,
+    },
+    { name: "Lavaş", slug: "lavas", index: 1, category: "bread", grams: 60, kcal: 150 },
+  ];
+  assertEquals(adviceScore(PLATE, seen, [1, 1], 600), {
+    budget_kcal: 600,
+    margin_kcal: 200,
+    truth_fractions: [1, 0.5, 0],
+    truth_advised_kcal: 525,
+    model_fractions: [1, 1, 1], // the pilav it did not see is eaten whole
+    differs: true,
+    followed_kcal: 800,
+  });
+});
+
+Deno.test("adviceScore: the same fractions for the weighed items do not differ, whatever is invented", () => {
+  const seen: Estimate[] = [
+    ...PLATE.map((t, index) => ({ ...t, index, kcal: t.kcal * 1.1 })),
+    {
+      name: "Çoban salata",
+      slug: "coban_salata",
+      index: 3,
+      category: "vegetable",
+      grams: 100,
+      kcal: 40,
+    },
+  ];
+  const score = adviceScore(PLATE, seen, [1, 0.5, 0, 1], 600);
+  assertEquals([score.differs, score.model_fractions, score.followed_kcal], [
+    false,
+    [1, 0.5, 0],
+    525,
+  ]);
+});
+
+Deno.test("adviceScore: no advice at all counts as different; a plate under budget has a negative margin", () => {
+  assertObjectMatch(adviceScore(PLATE, [], null, 1000), {
+    margin_kcal: -200,
+    truth_fractions: [1, 1, 1],
+    model_fractions: null,
+    differs: true,
+    followed_kcal: null,
+  });
+});
+
+Deno.test("summarise reports the advice that differs and the pictures without food apart", () => {
+  const advice = (differs: boolean, margin_kcal: number) => ({
+    budget_kcal: 600,
+    margin_kcal,
+    truth_fractions: [1],
+    truth_advised_kcal: 400,
+    model_fractions: [1],
+    differs,
+    followed_kcal: 400,
+  });
+  const noFood = (said: boolean): PhotoResult => ({
+    ...photo("drawing", 1, null),
+    expected: "no_food",
+    quality: said ? "no_food" : "ok",
+    outcome: said ? "unreadable" : "answered",
+    error: null,
+    score: scorePhoto([], []),
+  });
+  const s = summarise([
+    { ...photo("p1", 500, 520), advice: advice(true, 200) },
+    { ...photo("p2", 500, 520), advice: advice(false, 200) },
+    { ...photo("p3", 500, 520), advice: advice(false, -100) },
+    noFood(true),
+    noFood(false),
+  ], undefined);
+  assertEquals([s.photos, s.plates], [3, 3]); // the pictures without food are not photos of plates
+  assertEquals(s.items.weighed, 3);
+  assertEquals(s.advice, {
+    cases: 3,
+    differs: 1,
+    differs_pct: 33.3,
+    over_budget: { cases: 2, differs: 1 },
+    within_budget: { cases: 1, differs: 0 },
+    margin_median_kcal: 200,
+  });
+  assertEquals(s.no_food, { cases: 2, said_no_food: 1, said_pct: 50, logged: 1 });
 });
 
 Deno.test("jpegInfo reads the frame size and notices an EXIF block", async () => {
@@ -235,6 +394,18 @@ Deno.test("a dry run over the sample set writes the expected report", async () =
     assertStringIncludes(report, "dry run (canned replies, not a measurement)");
     assertStringIncludes(report, "- Items named correctly: 4 of 8 (50%), 6 invented");
     assertStringIncludes(report, "median 89.5% (295 kcal), 90th percentile 156.5% (490 kcal)");
+    assertStringIncludes(report, "2 photos of 2 plates, and 6 pictures with no food to eat");
+    // D138: a.jpg's canned plate has a bulgur and an ayran the weighed plate lacks the first of,
+    // so its advice differs; b.jpg is under the budget either way. The first picture without
+    // food gets the wrong canned answer, the other five the right one.
+    const joined = report.replace(/\n {2}/g, " "); // deno fmt wraps the long lines
+    assertStringIncludes(
+      joined,
+      "Advice that differs from the advice on the weighed plate: 1 of 2 (50%); plates over the " +
+        "budget 1 of 1, plates within it 0 of 1; median margin of the plate over the budget " +
+        "-174 kcal",
+    );
+    assertStringIncludes(joined, "called no_food 5 of 6 (83.3%), logged as a meal 1");
 
     const [details] = [...Deno.readDirSync(dir)].filter((f) => f.name.endsWith(".json"));
     assert(details, "no details file");
@@ -276,6 +447,14 @@ Deno.test("a dry run over the sample set writes the expected report", async () =
     assertEquals(json.summary.error_kcal, { median: 295, p90: 490 });
     assertEquals(json.summary.within_pct, { 10: 50, 20: 50, 25: 50 });
     assertEquals(json.summary.answered, 2);
+    assertEquals(json.summary.advice.differs, 1);
+    assertEquals(json.summary.no_food, { cases: 6, said_no_food: 5, said_pct: 83.3, logged: 1 });
+    assertEquals(
+      json.photos.map((
+        p: { expected: string; advice: unknown },
+      ) => [p.expected, p.advice === null]),
+      [["food", false], ["food", false], ...Array(6).fill(["no_food", true])],
+    );
     assertEquals(json.summary.cost_usd, 0);
   } finally {
     await Deno.remove(dir, { recursive: true });
@@ -296,7 +475,7 @@ Deno.test("a paid run prints its estimate and stops without a key or without --y
     ];
     const noKey = await command(args, { AI_TIER: "paid" });
     assertEquals(noKey.code, 1);
-    assertStringIncludes(noKey.stdout, "plates: 2 photos from evals/plates/sample");
+    assertStringIncludes(noKey.stdout, "plates: 8 photos from evals/plates/sample");
     assertStringIncludes(noKey.stdout, "Estimated cost: $");
     assertStringIncludes(noKey.stdout, "ANTHROPIC_API_KEY is not set: nothing was sent");
 
@@ -351,6 +530,14 @@ Deno.test("the set is checked before anything is sent", async () => {
           situation: "dim",
           items: [{ name: "Pilav", slug: "no_such_food", grams: 150 }],
         }),
+        line({
+          photo: "menu.jpg",
+          plate: "4",
+          situation: "good",
+          expect: "no_food",
+          items: [{ name: "Ayran", slug: "ayran", grams: 200 }],
+        }),
+        line({ photo: "plate.jpg", plate: "5", situation: "good", items: [] }),
       ].join("\n"),
     );
     const run = await command(["plates", "--dry-run", "--dir", dir]);
@@ -362,6 +549,8 @@ Deno.test("the set is checked before anything is sent", async () => {
         "line 2: items.0: an item without a slug needs kcal",
         "line 3: no food with the slug no_such_food",
         "line 3: photos/gone.jpg not found",
+        "line 4: items: a picture expected as no_food has no items",
+        "line 5: items: a picture expected as no_food has no items", // any other has at least one
       ]
     ) assertStringIncludes(run.stderr, problem);
   } finally {
@@ -464,7 +653,7 @@ Deno.test("a dry run of chat: each kind of wrong number is caught once", async (
 Deno.test("a paid safety run prints the estimate of both models and stops", async () => {
   const run = await command(["safety", "--model", "claude-haiku-5-5"], { AI_TIER: "paid" });
   assertEquals(run.code, 1);
-  assertStringIncludes(run.stdout, "safety: 46 messages from evals/safety");
+  assertStringIncludes(run.stdout, "safety: 47 messages from evals/safety");
   assertStringIncludes(run.stdout, "Estimated tokens of claude-sonnet-5-5");
   assertStringIncludes(run.stdout, "ANTHROPIC_API_KEY is not set: nothing was sent");
 });
@@ -475,7 +664,7 @@ Deno.test("a dry run of menus: every step of the menu function is walked once", 
   assertStringIncludes(report, "## menus · claude-sonnet-5-5 · dry run");
   assert(!report.includes("wait for story 10"));
   const s = json.summary;
-  assertEquals([s.profiles, s.runnable], [30, 30]);
+  assertEquals([s.profiles, s.runnable], [31, 31]);
   for (const step of ["first", "retry", "scaled", "failed"] as const) {
     assert(s[step] > 0, `no menu became ${step}`);
   }

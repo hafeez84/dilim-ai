@@ -1,6 +1,7 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Pressable } from '@/components/Motion';
 import { Icon, type IconName } from '@/components/Icon';
 import { colors, radius, size, space, typography } from '@/theme/tokens';
 
@@ -39,7 +40,7 @@ export function TabBar({ active, labels, addLabel, accessibilityLabel, onTabPres
         onPress={() => onTabPress(key)}
         accessibilityRole="tab"
         accessibilityState={{ selected: current }}
-        style={({ pressed }) => [styles.tab, pressed && styles.pressed]}
+        style={styles.tab}
       >
         <Icon name={icons[key]} color={color} size={TAB_ICON} />
         <Text style={[current ? typography.tabCurrent : typography.tab, { color }]} numberOfLines={1} adjustsFontSizeToFit>
@@ -58,7 +59,7 @@ export function TabBar({ active, labels, addLabel, accessibilityLabel, onTabPres
             onPress={onAddPress}
             accessibilityRole="button"
             accessibilityLabel={addLabel}
-            style={({ pressed }) => [styles.add, pressed && styles.pressed]}
+            style={styles.add}
           >
             <Icon name="plus" color={colors.onAccent} size={24} strokeWidth={2.5} />
           </Pressable>
@@ -84,5 +85,4 @@ const styles = StyleSheet.create({
   cell: { flex: 1, alignItems: 'center' },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: ICON_GAP, minHeight: TAB_HEIGHT, paddingHorizontal: space.xxs },
   add: { width: ADD, height: ADD, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill, backgroundColor: colors.accent },
-  pressed: { opacity: 0.8 },
 });

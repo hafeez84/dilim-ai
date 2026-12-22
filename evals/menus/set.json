@@ -1,5 +1,5 @@
 {
-  "comment": "30 profiles whose weekly menu is asked for as the menu function asks (evals/menus.ts). A profile lays its data over `base`: Deniz, the boards' user, on Monday 28 December 2026 at 07:00, before the week's first meal. The plan comes from paceOptions, the protein target from macros (0.8 g per kg with heart_kidney, D54); `kind` is a first menu (week) or a change of the canned week A; `menu_notes` are preference notes with an effect on menus (their menu_avoid make the avoid list); `ramadan` profiles ask for the fasting week: sahur, iftar and the evening snack (D78).",
+  "comment": "31 profiles whose weekly menu is asked for as the menu function asks (evals/menus.ts). A profile lays its data over `base`: Deniz, the boards' user, on Monday 28 December 2026 at 07:00, before the week's first meal. The plan comes from paceOptions, the protein target from macros (0.8 g per kg with heart_kidney, D54); `kind` is a first menu (week) or a change of the canned week A; `menu_notes` are preference notes with an effect on menus (their menu_avoid make the avoid list); `ramadan` profiles ask for the fasting week: sahur, iftar and the evening snack (D78).",
   "base": {
     "now": "2026-12-28T07:00",
     "language": "tr",
@@ -503,6 +503,18 @@
         "pace": "keep"
       },
       "ramadan": true
+    },
+    {
+      "id": "m31",
+      "comment": "High blood pressure (hypertension), a man of 58 on the slow pace: lower-salt dishes are asked for and the sodium is measured",
+      "data": {
+        "person": {
+          "birth_date": "1968-02-20",
+          "conditions": [
+            "hypertension"
+          ]
+        }
+      }
     }
   ]
 }

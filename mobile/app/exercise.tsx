@@ -5,8 +5,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
+import { Pressable } from '@/components/Motion';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { Screen } from '@/components/Screen';
@@ -127,12 +128,10 @@ function Choice({ label, selected, onPress, tone }: ChoiceProps) {
       onPress={onPress}
       accessibilityRole="radio"
       accessibilityState={{ checked: selected }}
-      style={({ pressed }) => [
+      style={[
         styles.choice,
         kindTile ? styles.kind : styles.small,
-        selected ? (kindTile ? styles.kindOn : styles.smallOn) : styles.off,
-        pressed && styles.pressed,
-      ]}
+        selected ? (kindTile ? styles.kindOn : styles.smallOn) : styles.off]}
     >
       <Text
         style={
@@ -158,7 +157,6 @@ const styles = StyleSheet.create({
   off: { borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
   kindOn: { borderWidth: size.borderSelected, borderColor: colors.accent, backgroundColor: colors.selected },
   smallOn: { backgroundColor: colors.text },
-  pressed: { opacity: 0.8 },
   burned: { gap: space.sm, padding: CARD_PADDING },
   burnedTop: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: space.md },
   burnedNumber: { ...burnedNumber, color: colors.text },

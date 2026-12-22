@@ -297,8 +297,7 @@ export const PARAMS = deepFreeze(
     underEatingDays: 2,
     fullyLoggedMeals: 3,
     freePlateAdvice: 1,
-    maxQuestions: 2,
-    questionMinEffectPercent: 10,
+    maxQuestions: 1, // D138
     unverifiedAccessHours: 72,
     ratingIntervalDays: 90,
     guarantee: {

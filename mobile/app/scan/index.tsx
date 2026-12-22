@@ -7,10 +7,11 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AppState, Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AppState, Image, Linking, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 
+import { Pressable } from '@/components/Motion';
 import { Button } from '@/components/Button';
 import { Notice } from '@/components/Notice';
 import { RoundButton } from '@/components/RoundButton';
@@ -208,7 +209,7 @@ export default function ScanScreen() {
           accessibilityRole="button"
           accessibilityLabel={t('camera.shutter')}
           accessibilityState={{ busy }}
-          style={({ pressed }) => [styles.shutter, pressed && styles.pressed]}
+          style={styles.shutter}
         >
           <View style={styles.shutterCore} />
         </Pressable>
@@ -261,5 +262,4 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
   },
   shutterCore: { width: SHUTTER_CORE, height: SHUTTER_CORE, borderRadius: radius.pill, backgroundColor: colors.accent },
-  pressed: { opacity: 0.8 },
 });

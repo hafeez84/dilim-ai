@@ -1,5 +1,6 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
+import { Pressable } from '@/components/Motion';
 import { Icon } from '@/components/Icon';
 import { colors, size, space, typography } from '@/theme/tokens';
 
@@ -41,7 +42,7 @@ export function Toggle({ checked, onChange, label, description, variant = 'inlin
       onPress={() => onChange(!checked)}
       accessibilityRole="checkbox"
       accessibilityState={{ checked }}
-      style={({ pressed }) => [styles[variant], setting && { minHeight: description ? SETTING_HEIGHT : SETTING_HEIGHT_PLAIN }, pressed && styles.pressed]}
+      style={[styles[variant], setting && { minHeight: description ? SETTING_HEIGHT : SETTING_HEIGHT_PLAIN }]}
     >
       {!setting && box}
       {setting ? (
@@ -70,5 +71,4 @@ const styles = StyleSheet.create({
   on: { backgroundColor: colors.accent },
   // The board's unchecked box is the browser's grey square with a lighter edge.
   off: { borderWidth: 1, borderColor: colors.textMuted, backgroundColor: colors.dialogLine },
-  pressed: { opacity: 0.8 },
 });

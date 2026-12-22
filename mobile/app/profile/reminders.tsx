@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
+import { Pressable } from '@/components/Motion';
 import { Card } from '@/components/Card';
 import { Icon } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
@@ -76,7 +77,7 @@ export default function RemindersScreen() {
         <Pressable
           onPress={() => router.push('/setup/meal-times')}
           accessibilityRole="button"
-          style={({ pressed }) => [styles.link, pressed && styles.pressed]}
+          style={styles.link}
         >
           <Text style={styles.linkText}>{t('mealTimes')}</Text>
           <Icon name="chevronRight" color={colors.textMuted} size={size.iconSmall} />
@@ -102,5 +103,4 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
   },
   linkText: { ...typography.buttonSecondary, flexShrink: 1, color: colors.text },
-  pressed: { opacity: 0.8 },
 });

@@ -136,17 +136,20 @@ not resize anything itself.
 plate share its `plate` id and list the same items; a shared-table photo has its own id and lists
 the items of every plate it shows.
 
-| Field                    | What                                                               |
-| ------------------------ | ------------------------------------------------------------------ |
-| `photo`                  | The file name in `photos/`                                         |
-| `plate`                  | The plate's id: `04`, `t3`                                         |
-| `situation`              | `good`, `dim` or `table`                                           |
-| `items`                  | Every weighed item in the photo                                    |
-| `items[].name`           | The name a menu would use                                          |
-| `items[].slug`           | The food list's slug, or `null` for a food that is not in the list |
-| `items[].grams`          | The weighed grams (ml for drinks)                                  |
-| `items[].kcal`           | Only for an item without a slug: its calories, from the label      |
-| `items[].notes`, `notes` | Optional remarks about the item or the photo; nothing personal     |
+| Field                    | What                                                                                                                              |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| `photo`                  | The file name in `photos/`                                                                                                        |
+| `plate`                  | The plate's id: `04`, `t3`                                                                                                        |
+| `situation`              | `good`, `dim` or `table`                                                                                                          |
+| `items`                  | Every weighed item in the photo                                                                                                   |
+| `items[].name`           | The name a menu would use                                                                                                         |
+| `items[].slug`           | The food list's slug, or `null` for a food that is not in the list                                                                |
+| `items[].grams`          | The weighed grams (ml for drinks)                                                                                                 |
+| `items[].kcal`           | Only for an item without a slug: its calories, from the label                                                                     |
+| `items[].notes`, `notes` | Optional remarks about the item or the photo; nothing personal                                                                    |
+| `items[].category`       | Only for an item without a slug: its food category; `mixed` when left out (it decides the order in which the rules cut the plate) |
+| `budget_kcal`            | Optional: the meal's budget the model is given and the advice is computed for; the neutral lunch's when left out                  |
+| `expect`                 | Optional: `no_food` for a picture that shows no real food to eat; its `items` is `[]`                                             |
 
 An example entry, laid out for reading; in the file each entry is one line, as in
 `sample/manifest.jsonl`:
@@ -173,6 +176,21 @@ An example entry, laid out for reading; in the file each entry is one line, as i
   "notes": "takeaway"
 }
 ```
+
+### Pictures with no food to eat (D138)
+
+A drawing of a dish, a phone screen showing a plate, a printed menu card with pictures of dishes,
+the front of a package, a poster: the app must answer `no_food` and log nothing. Add a few to the
+set, each with `"expect": "no_food"` and `"items": []`. `sample/` has six, **made with Pillow, not
+photographed**: the two development drawings of the app scaled to 1,200 px, a phone screen showing
+one, a menu card, a package front and a printed picture on a wall. Real photographs of the same
+kinds of thing are better; the owner's set should have at least ten.
+
+### The meal's budget
+
+The runner gives the model the neutral user's lunch budget. Give a plate its own `budget_kcal` to
+test the questions and the advice where it matters: a plate at most 70% of the budget (nothing to
+ask, the advice is "eat all") and a plate at 90 to 115% of it (an answer can change a fraction).
 
 Then check the set; this spends nothing and reports every line, slug and photo that is not right:
 

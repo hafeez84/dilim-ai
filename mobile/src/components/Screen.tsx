@@ -1,9 +1,9 @@
 import { Children, isValidElement, type ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
-import { Enter } from '@/components/Motion';
+import { Enter, Pressable } from '@/components/Motion';
 import { StepProgress } from '@/components/StepProgress';
 import { colors, radius, size, space, typography } from '@/theme/tokens';
 
@@ -53,7 +53,7 @@ export function Screen({ children, footer, back, title, largeTitle = false, prog
               onPress={back.onPress}
               accessibilityRole="button"
               accessibilityLabel={back.label}
-              style={({ pressed }) => [styles.back, pressed && styles.pressed]}
+              style={styles.back}
             >
               <Icon name={back.icon ?? 'back'} color={colors.text} size={size.icon} />
             </Pressable>
@@ -117,7 +117,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     backgroundColor: colors.card,
   },
-  pressed: { opacity: 0.8 },
   title: { ...typography.header, flexShrink: 1, color: colors.text },
   largeTitle: { fontSize: 22, lineHeight: 24.2, letterSpacing: -0.44 },
   body: { flex: 1 },

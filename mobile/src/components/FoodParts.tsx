@@ -1,5 +1,6 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
+import { Pressable } from '@/components/Motion';
 import { Icon } from '@/components/Icon';
 import { colors, fontFamily, pills, radius, size, space, typography } from '@/theme/tokens';
 
@@ -65,7 +66,7 @@ function Step({ icon, label, onPress, disabled }: { icon: 'minus' | 'plus'; labe
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled }}
-      style={({ pressed }) => [styles.step, (pressed || disabled) && styles.dim]}
+      style={[styles.step, disabled && styles.dim]}
     >
       <Icon name={icon} color={colors.text} size={size.iconSmall} />
     </Pressable>

@@ -11,8 +11,9 @@
 import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { Pressable } from '@/components/Motion';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
@@ -240,7 +241,7 @@ export default function SearchScreen() {
                 onPress={() => setTab(x)}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: x === tab }}
-                style={({ pressed }) => [styles.tab, x === tab && styles.tabOn, pressed && styles.pressed]}
+                style={[styles.tab, x === tab && styles.tabOn]}
               >
                 <Text style={[styles.tabText, x === tab && styles.tabTextOn]} numberOfLines={1}>
                   {t(`search.${x}`)}
@@ -299,7 +300,7 @@ export default function SearchScreen() {
 function ListRow({ row, addLabel }: { row: Row; addLabel: string }) {
   return (
     <View style={styles.row}>
-      <Pressable onPress={row.onOpen} accessibilityRole="button" style={({ pressed }) => [styles.open, pressed && styles.pressed]}>
+      <Pressable onPress={row.onOpen} accessibilityRole="button" style={styles.open}>
         {/* The app has no drawing per food yet (owner's open decision on food pictures): a bowl. */}
         <View style={styles.thumb}>
           <Icon name="bowl" color={colors.textMuted} size={24} />
@@ -313,7 +314,7 @@ function ListRow({ row, addLabel }: { row: Row; addLabel: string }) {
           </Text>
         </View>
       </Pressable>
-      <Pressable onPress={row.onAdd} accessibilityRole="button" accessibilityLabel={addLabel} style={({ pressed }) => [styles.add, pressed && styles.pressed]}>
+      <Pressable onPress={row.onAdd} accessibilityRole="button" accessibilityLabel={addLabel} style={styles.add}>
         <Icon name="plus" color={colors.accent} size={size.iconSmall} strokeWidth={2.5} />
       </Pressable>
     </View>
@@ -322,7 +323,7 @@ function ListRow({ row, addLabel }: { row: Row; addLabel: string }) {
 
 function FooterButton({ label, icon = false, onPress }: { label: string; icon?: boolean; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [styles.footerButton, pressed && styles.pressed]}>
+    <Pressable onPress={onPress} accessibilityRole="button" style={styles.footerButton}>
       {icon && <Icon name="mic" color={colors.accent} size={size.iconSmall} />}
       <Text style={styles.footerText}>{label}</Text>
     </Pressable>
@@ -394,5 +395,4 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
   },
   footerText: { ...typography.buttonSecondary, color: colors.text },
-  pressed: { opacity: 0.8 },
 });

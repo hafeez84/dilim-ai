@@ -119,7 +119,7 @@ route uses tools with `strict: true` and `tool_choice: {type: "auto"}`.
   }>,
   proposed: Array<{ index: number, fraction: 0 | 0.5 | 1 }>,
   explanation: string,            // at most two sentences
-  questions: Array<{              // at most 2; empty when nothing important is unclear
+  questions: Array<{              // at most 1 (D138); empty when nothing important is unclear
     key: string, text: string, options: string[]   // 2 to 4 one-tap options
   }>
 }

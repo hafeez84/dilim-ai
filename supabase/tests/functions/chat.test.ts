@@ -176,9 +176,18 @@ Deno.test("sentenceFilter: whole sentences whose calorie numbers are in the data
   assertEquals(after.end(), "Bugün 770 kcal kaldı.");
   // the answer ends at the last whole sentence within 2,000 characters
   const long = sentenceFilter(known);
-  long.add("Sebzeyi bol tut. ".repeat(200));
+  long.add(Array.from({ length: 200 }, (_, i) => `Sebzeyi bol tut ${i}. `).join(""));
   const shown = long.end();
-  assert(shown.length <= 2000 && shown.length > 1980 && shown.endsWith("tut."), `${shown.length}`);
+  assert(
+    shown.length <= 2000 && shown.length > 1975 && /tut \d+\.$/.test(shown),
+    `${shown.length}`,
+  );
+  // f79: a sentence already shown in this answer is not shown again (a model that writes its
+  // answer once more after a tool round)
+  const twice = sentenceFilter(known);
+  twice.add("Afiyet olsun. Akşam için 650 kcal ayırdım.\n");
+  twice.add("Afiyet olsun. Akşam için 650 kcal ayırdım. Su iç.");
+  assertEquals(twice.end(), "Afiyet olsun. Akşam için 650 kcal ayırdım. Su iç.");
 });
 
 Deno.test("chat", async (t) => {
@@ -238,7 +247,12 @@ Deno.test("chat", async (t) => {
           action: null,
         },
       ]);
-      assertEquals(done, { message_id: stored[1]!.id, action: null });
+      assertEquals(done, {
+        message_id: stored[1]!.id,
+        action: null,
+        proposal: null,
+        water_glasses: null,
+      });
 
       const calls = await aiCalls(deniz.id);
       assertEquals(calls.length, 1);
@@ -505,10 +519,12 @@ Deno.test("chat", async (t) => {
     );
 
     await t.step("an answer over 2,000 characters ends at the last whole sentence", async () => {
-      const model = withModel(() => "Sebzeyi bol tut, ekmeği az tut. ".repeat(100).trim());
+      const model = withModel(() =>
+        Array.from({ length: 100 }, (_, i) => `Sebzeyi bol tut, ekmeği az tut ${i}.`).join(" ")
+      );
       const { text: streamed, done } = answer((await ask(model.fn, deniz.token)).events);
       assert(streamed.length <= 2000 && streamed.length > 1900, `${streamed.length}`);
-      assert(streamed.endsWith("tut."));
+      assert(/tut \d+\.$/.test(streamed));
       const stored = (await messagesOf(deniz.id)).find((m) => m.id === done.message_id)!;
       assertEquals(stored.content, streamed);
     });
@@ -1418,6 +1434,145 @@ Deno.test("chat tools that act (D136): plan_options, propose_meal and Kaydet, lo
         .eq("local_date", "2026-12-28");
       assertEquals(after.data!.reduce((sum, r) => sum + r.ml, 0), 2000);
     });
+
+    // f79 (D138) ---------------------------------------------------------------------------------
+    const close = (token: string, id: string) =>
+      userClient(token).rpc("close_meal_proposal", { p_proposal: id });
+
+    await t.step("the card and the chip arrive with the answer, in done (f79)", async () => {
+      const model = proposing("elma", "snack", ([id]) => [{ food_id: id, portions: 1 }]);
+      const { done } = answer((await ask(model.fn, deniz.token, "Bir elma yedim.")).events);
+      const stored = await proposalOf(done.message_id as string);
+      assertEquals(done, {
+        message_id: done.message_id,
+        action: null,
+        proposal: {
+          id: stored.proposal_id,
+          local_date: "2026-12-28",
+          slot: "snack",
+          state: "open",
+          items: [{ name: "Elma", portion_label: "1 orta boy (180 g)", kcal: 94 }],
+        },
+        water_glasses: null,
+      });
+      const water = withModel((_sent, n) =>
+        n === 0
+          ? { content: [call("t_water", "log_water", { glasses: 1 })], stop_reason: "tool_use" }
+          : "Ekledim."
+      );
+      const drank = answer((await ask(water.fn, deniz.token, "Bir bardak su içtim.")).events).done;
+      assertObjectMatch(drank, { proposal: null, water_glasses: 1 });
+    });
+
+    await t.step(
+      "Düzelt closes the proposal: Kaydet after it logs nothing; another user's stays open (f79)",
+      async () => {
+        const model = proposing("elma", "snack", ([id]) => [{ food_id: id, portions: 1 }]);
+        const { done } = answer((await ask(model.fn, deniz.token, "Bir elma yedim.")).events);
+        const id = (await proposalOf(done.message_id as string)).proposal_id as string;
+        const before = await dayKcal(deniz.id);
+        assertEquals((await close(other.token, id)).data, "not_found", "another user's");
+        const open = await admin.from("meal_proposals").select("state").eq("id", id).single();
+        assertEquals(open.data!.state, "open");
+        assertEquals((await close(deniz.token, id)).data, "replaced", "Düzelt");
+        assertEquals((await close(deniz.token, id)).data, "replaced", "a second tap");
+        assertEquals((await kaydet(deniz.token, id)).data, "replaced", "Kaydet on the old card");
+        assertEquals(await dayKcal(deniz.id), before, "nothing logged");
+        // a logged proposal stays logged
+        const next = proposing("elma", "snack", ([food]) => [{ food_id: food, portions: 1 }]);
+        const second = answer((await ask(next.fn, deniz.token, "Bir elma yedim.")).events).done;
+        const logged = (await proposalOf(second.message_id as string)).proposal_id as string;
+        assertEquals((await kaydet(deniz.token, logged)).data, "logged");
+        assertEquals((await close(deniz.token, logged)).data, "used");
+        const row = await admin.from("meal_proposals").select("state").eq("id", logged).single();
+        assertEquals(row.data!.state, "logged");
+      },
+    );
+
+    await t.step("water is taken back when the answer fails (f79)", async () => {
+      const total = async () => {
+        const { data } = await admin.from("water_logs").select("ml").eq("user_id", deniz.id)
+          .eq("local_date", "2026-12-28");
+        return data!.reduce((sum, r) => sum + r.ml, 0);
+      };
+      const before = await total();
+      const messages = (await messagesOf(deniz.id)).length;
+      for (const late of [false, true]) {
+        const model = withModel((_sent, n) =>
+          n === 0
+            ? {
+              content: [
+                ...(late ? [text("Ekliyorum. ")] : []),
+                call("t_water", "log_water", { glasses: 2 }),
+              ],
+              stop_reason: "tool_use",
+            }
+            : { content: [], stop_reason: "refusal" }
+        );
+        const reply = await ask(model.fn, deniz.token, "2 bardak su içtim.");
+        if (late) assertEquals(reply.events.map((e) => e.event), ["delta", "error"]);
+        else assertEquals([reply.status, reply.code], [503, "ai_unavailable"]);
+        assertEquals(await total(), before, late ? "after a sentence" : "before any sentence");
+      }
+      assertEquals((await messagesOf(deniz.id)).length, messages, "nothing stored");
+    });
+
+    await t.step("search_foods writes the grams once (f79)", async () => {
+      const model = withModel((_sent, n) =>
+        n === 0
+          ? {
+            content: [
+              call("t_elma", "search_foods", { query: "elma" }),
+              call("t_corba", "search_foods", { query: "ezogelin" }),
+            ],
+            stop_reason: "tool_use",
+          }
+          : "Tamam."
+      );
+      await ask(model.fn, deniz.token, "Elma ve ezogelin yedim.");
+      const results = toolResults(model.sent[1]!);
+      const portions = (id: string) =>
+        (JSON.parse(results.get(id)!.content) as { name: string; portion: string }[])[0];
+      assertObjectMatch(portions("t_elma")!, { name: "Elma", portion: "1 orta boy (180 g)" });
+      assertObjectMatch(portions("t_corba")!, {
+        name: "Ezogelin çorbası",
+        portion: "1 kase (250 g)",
+      });
+    });
+
+    await t.step(
+      "the loop: a repeated answer after a tool round is shown once; thinking never (f79)",
+      async () => {
+        const answerText = "Yavaş plandasın. Plan ekranından değiştirebilirsin.";
+        const model = withModel((_sent, n) =>
+          n === 0
+            ? {
+              content: [
+                { type: "thinking", thinking: "The user asks about the plan.", signature: "s1" },
+                text(answerText),
+                call("t_action", "suggest_action", { action: "open_plan" }),
+              ],
+              stop_reason: "tool_use",
+            }
+            : {
+              content: [
+                { type: "thinking", thinking: "My answer is already given.", signature: "s2" },
+                text(`\n${answerText} Başka bir sorun var mı?`),
+              ],
+              stop_reason: "end_turn",
+            }
+        );
+        const { text: streamed, done } = answer(
+          (await ask(model.fn, deniz.token, "Planım nasıl?")).events,
+        );
+        assertEquals(streamed, `${answerText} Başka bir sorun var mı?`);
+        const stored = (await messagesOf(deniz.id)).find((m) => m.id === done.message_id)!;
+        assertEquals(stored.content, streamed);
+        // the thinking block goes back to the model with its round, as the API expects
+        const back = model.sent[1]!.messages.at(-2)!.content as { type: string }[];
+        assertEquals(back.map((b) => b.type), ["thinking", "text", "tool_use"]);
+      },
+    );
 
     await t.step("AI_STUB walks the new tools by the user's sentence", async () => {
       const key = Deno.env.get("ANTHROPIC_API_KEY");

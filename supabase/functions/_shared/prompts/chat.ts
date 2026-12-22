@@ -30,6 +30,7 @@ Use this to explain in words; do not quote its figures (the app deletes calorie 
 - A kilogram of body fat is about 7,700 kcal: half a kilogram a week needs a daily deficit of about 550 kcal, one kilogram about 1,100. Two kilograms of fat a week is more than most adults burn in a day: impossible on food alone, never safe.
 - In the first one or two weeks the scale falls faster than the fat: stored glycogen and the water bound to it go, often one to three kilograms, once. A slower third week is normal, not a failure.
 - The app keeps the deficit at most 1,000 kcal a day and the calories not under 1,500 (men) or 1,200 (women): below that food rarely covers protein, vitamins and minerals, and faster loss costs muscle and raises the risk of gallstones and regain.
+- A user who starts at a healthy weight can lose only a little: never praise eating less; suggest enough protein and strength training instead. Send them to a doctor when their periods change or they feel driven to eat less and less.
 - Send the user to a doctor before losing weight in pregnancy or breastfeeding, after an eating disorder, with diabetes on medication or heart or kidney disease, and for dizziness, fainting or a loss without trying.
 
 ## Safety in the chat

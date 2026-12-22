@@ -6,8 +6,9 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { Share, StyleSheet, Text, View } from 'react-native';
 
+import { Pressable } from '@/components/Motion';
 import { Button } from '@/components/Button';
 import { Screen } from '@/components/Screen';
 import { TextField } from '@/components/TextField';
@@ -136,7 +137,7 @@ export default function NewGroupScreen() {
             onPress={() => void Share.share({ message: link })}
             accessibilityRole="button"
             accessibilityLabel={t('new.share')}
-            style={({ pressed }) => [styles.invite, pressed && styles.pressed]}
+            style={styles.invite}
           >
             <Text style={styles.inviteTitle}>{t('new.inviteTitle')}</Text>
             <Text style={styles.inviteLink}>{link}</Text>
@@ -172,5 +173,4 @@ const styles = StyleSheet.create({
   inviteNote: { ...typography.note, lineHeight: 18.2, color: colors.textMuted },
   footer: { gap: space.md },
   error: { ...typography.note, textAlign: 'center', color: colors.carbs },
-  pressed: { opacity: 0.8 },
 });

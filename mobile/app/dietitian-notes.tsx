@@ -6,8 +6,9 @@
 import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
+import { Pressable } from '@/components/Motion';
 import { Icon } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
 import type { Obstacle } from '@/lib/api';
@@ -171,7 +172,7 @@ export default function DietitianNotesScreen() {
                       ? `${note.text} ${t('notes.evidence', { count: note.evidence.count, days: note.evidence.period_days })}`
                       : note.text}
                   </Text>
-                  <Pressable onPress={() => void remove(note)} accessibilityRole="button" accessibilityLabel={t('notes.delete')} style={({ pressed }) => [styles.delete, pressed && styles.pressed]}>
+                  <Pressable onPress={() => void remove(note)} accessibilityRole="button" accessibilityLabel={t('notes.delete')} style={styles.delete}>
                     <Icon name="close" color={colors.textMuted} size={16} />
                   </Pressable>
                 </View>
@@ -230,7 +231,7 @@ function Row({ label, value: shown, onPress, last = false }: RowProps) {
   const style = [styles.row, !last && styles.line];
   if (!onPress) return <View style={style}>{content}</View>;
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [style, pressed && styles.pressed]}>
+    <Pressable onPress={onPress} accessibilityRole="button" style={style}>
       {content}
     </Pressable>
   );
@@ -267,7 +268,6 @@ const styles = StyleSheet.create({
   rowLabel: { ...typography.row, color: colors.text },
   rowEnd: { flexShrink: 1, flexDirection: 'row', alignItems: 'center', gap: space.xs },
   rowValue: { ...value, flexShrink: 1, color: colors.textMuted },
-  pressed: { opacity: 0.8 },
   notesCard: { paddingLeft: space.xxl, paddingRight: space.xs, borderWidth: 1, borderColor: colors.line, borderRadius: radius.panel, backgroundColor: colors.card },
   note: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.xs, minHeight: NOTE_MIN_HEIGHT },
   noteText: { ...noteText, flexShrink: 1, paddingVertical: NOTE_PADDING_Y, color: colors.textReading },

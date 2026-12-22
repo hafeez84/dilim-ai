@@ -5,9 +5,10 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, Platform, Share, StyleSheet, Text, View } from 'react-native';
+import { Platform, Share, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
+import { Pressable } from '@/components/Motion';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Sheet } from '@/components/Sheet';
 import { deleteGroup, leaveGroup, type GroupRow } from '@/lib/groups';
@@ -90,14 +91,14 @@ export function GroupMenu({ group, visible, onClose, onError }: GroupMenuProps) 
               key={row}
               onPress={() => onRow(row)}
               accessibilityRole="button"
-              style={({ pressed }) => [styles.row, i < rows.length - 1 && styles.line, pressed && styles.pressed]}
+              style={[styles.row, i < rows.length - 1 && styles.line]}
             >
               {row === 'share' ? <ShareIcon /> : row === 'delete' ? <TrashIcon /> : <LeaveIcon />}
               <Text style={[styles.rowText, row !== 'share' && styles.destructive]}>{t(`groupMenu.${row}`)}</Text>
             </Pressable>
           ))}
         </View>
-        <Pressable onPress={onClose} accessibilityRole="button" style={({ pressed }) => [styles.cancel, pressed && styles.pressed]}>
+        <Pressable onPress={onClose} accessibilityRole="button" style={styles.cancel}>
           <Text style={styles.cancelText}>{t('feed.cancel')}</Text>
         </Pressable>
       </Sheet>
@@ -151,5 +152,4 @@ const styles = StyleSheet.create({
   destructive: { color: colors.fat },
   cancel: { height: size.touch, alignItems: 'center', justifyContent: 'center' },
   cancelText: { ...typography.row, color: colors.text },
-  pressed: { opacity: 0.8 },
 });

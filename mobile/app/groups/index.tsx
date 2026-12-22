@@ -5,8 +5,9 @@
 import { router, useIsFocused } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
+import { Pressable } from '@/components/Motion';
 import { Card } from '@/components/Card';
 import { Icon } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
@@ -69,11 +70,11 @@ export default function GroupsScreen() {
 
   const footer = (
     <View style={styles.footer}>
-      <Pressable onPress={() => router.push('/groups/new')} accessibilityRole="button" style={({ pressed }) => [styles.create, pressed && styles.pressed]}>
+      <Pressable onPress={() => router.push('/groups/new')} accessibilityRole="button" style={styles.create}>
         <Icon name="plus" color={colors.accent} size={size.iconSmall} strokeWidth={2.5} />
         <Text style={styles.createText}>{t('create')}</Text>
       </Pressable>
-      <Pressable onPress={() => router.push('/groups/blocked')} accessibilityRole="link" style={({ pressed }) => [styles.blockedLink, pressed && styles.pressed]}>
+      <Pressable onPress={() => router.push('/groups/blocked')} accessibilityRole="link" style={styles.blockedLink}>
         <Text style={styles.blockedLinkText}>{t('blockedLink')}</Text>
       </Pressable>
     </View>
@@ -110,7 +111,7 @@ export default function GroupsScreen() {
                       onPress={() => void join(group.id)}
                       disabled={joining !== null}
                       accessibilityRole="button"
-                      style={({ pressed }) => [styles.join, pressed && styles.pressed]}
+                      style={styles.join}
                     >
                       <Text style={styles.joinText}>{t('join')}</Text>
                     </Pressable>
@@ -180,5 +181,4 @@ const styles = StyleSheet.create({
   createText: { fontFamily: fontFamily[600], fontSize: 15, lineHeight: normal(15), color: colors.text },
   blockedLink: { height: size.touch, alignItems: 'center', justifyContent: 'center' },
   blockedLinkText: { ...typography.bodySmallStrong, lineHeight: normal(14), color: colors.textMuted },
-  pressed: { opacity: 0.8 },
 });

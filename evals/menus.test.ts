@@ -6,10 +6,11 @@
 
 import { assert, assertEquals } from "@std/assert";
 import { fileURLToPath } from "node:url";
-import { normalize, violations } from "../supabase/functions/_shared/menuCheck.ts";
+import { scaled } from "../supabase/functions/_shared/foods.ts";
+import { type MenuMeal, normalize, violations } from "../supabase/functions/_shared/menuCheck.ts";
 import { dayPlan, mealBudget, RAMADAN_DAY } from "../supabase/functions/_shared/rules.ts";
 import { cannedMenu } from "../supabase/functions/_shared/stub.ts";
-import { cannedLayer, loadMenus, rulesOf } from "./menus.ts";
+import { cannedLayer, loadMenus, measure, rulesOf } from "./menus.ts";
 import { loadFoods } from "./run.ts";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -18,9 +19,9 @@ const byId = (id: string) => set.profiles.find((p) => p.id === id)!;
 const layer = await cannedLayer(set.profiles, set.foods!, set.stub!);
 const cannedOf = (id: string) => layer.find((c) => c.profile.id === id)!;
 
-Deno.test("30 profiles: every exclusion alone and in combinations, four in Ramadan mode", () => {
+Deno.test("31 profiles: every exclusion alone and in combinations, four in Ramadan mode", () => {
   assertEquals(set.problems, []);
-  assertEquals(set.profiles.length, 30);
+  assertEquals(set.profiles.length, 31);
   const exclusions = set.profiles.map((p) => p.user.data.person.exclusions.join("+"));
   for (const e of ["meat_poultry", "seafood", "gluten", "lactose", "nuts"]) {
     assert(exclusions.includes(e), `${e} alone`);
@@ -166,4 +167,44 @@ Deno.test("each violation is named by the rule it breaks", () => {
       "change",
     ],
   );
+});
+
+Deno.test("measured, not violations (D138): sodium a day, vegetable days, calcium days, the top snack", () => {
+  const foods = set.foods!;
+  const req = {
+    ...byId("m31").req!,
+    fill: byId("m31").req!.fill.filter((t) => t.date <= "2026-12-29"),
+  };
+  const meal = (date: string, slot: MenuMeal["slot"], ...parts: [string, number][]): MenuMeal => {
+    const items = parts.map(([slug, grams]) => {
+      const f = foods.get(slug)!;
+      return {
+        food_id: f.id,
+        name: f.name_tr,
+        portion_label: "",
+        grams,
+        kcal: 0,
+        protein_g: 0,
+        carbs_g: 0,
+        fat_g: 0,
+      };
+    });
+    return { date, slot, title: "t", note: "", items, kcal: 0 };
+  };
+  const meals = [
+    // Monday: beans (calcium) with a salad, which is no vegetable dish; Tuesday: leek (both)
+    meal("2026-12-28", "dinner", ["kuru_fasulye_etsiz", 250], ["mevsim_salata", 200]),
+    meal("2026-12-28", "snack", ["elma", 150]),
+    meal("2026-12-29", "lunch", ["zeytinyagli_pirasa", 300]),
+    meal("2026-12-29", "snack", ["elma", 150]),
+  ];
+  const m = measure(meals, req, foods);
+  const na = (slug: string, grams: number) => scaled(foods.get(slug)!, grams).sodium_mg;
+  const monday = na("kuru_fasulye_etsiz", 250) + na("mevsim_salata", 200) + na("elma", 150);
+  const tuesday = na("zeytinyagli_pirasa", 300) + na("elma", 150);
+  assertEquals(m.sodium_mg, { min: Math.min(monday, tuesday), max: Math.max(monday, tuesday) });
+  assertEquals([m.veg_days, m.calcium_days], [1, 2]);
+  assertEquals(m.top_snack, { key: "elma", n: 2 });
+  // m31: hypertension reaches the model through profile.conditions
+  assertEquals(byId("m31").user.data.person.conditions, ["hypertension"]);
 });

@@ -4,8 +4,9 @@
 import { router, useIsFocused } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 
+import { Pressable } from '@/components/Motion';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
@@ -195,7 +196,7 @@ type RowProps = { label: string; value?: string; destructive?: boolean; onPress:
 /** A row of board 62's list: a label, an optional grey value and the chevron. */
 function Row({ label, value, destructive = false, onPress }: RowProps) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+    <Pressable onPress={onPress} accessibilityRole="button" style={styles.row}>
       <Text style={[styles.rowLabel, destructive && styles.destructive]}>{label}</Text>
       <View style={styles.rowEnd}>
         {value !== undefined && <Text style={styles.rowValue}>{value}</Text>}
@@ -241,5 +242,4 @@ const styles = StyleSheet.create({
   stepNumberText: { ...typography.noteStrong, fontFamily: fontFamily[700], color: colors.text },
   stepText: { ...typography.bodyStrong, flexShrink: 1, color: colors.text },
   refundButtons: { gap: space.xs },
-  pressed: { opacity: 0.8 },
 });

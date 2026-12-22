@@ -6,8 +6,9 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { Pressable } from '@/components/Motion';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
@@ -138,7 +139,7 @@ export default function FixScreen() {
         <Pressable
           onPress={() => router.push({ pathname: '/food/search', params: { pick: '1' } })}
           accessibilityRole="button"
-          style={({ pressed }) => [styles.add, pressed && styles.pressed]}
+          style={styles.add}
         >
           <Icon name="plus" color={colors.accent} size={size.iconSmall} strokeWidth={2.5} />
           <Text style={styles.addText}>{t('fix.add')}</Text>
@@ -169,7 +170,7 @@ export default function FixScreen() {
 
 function StepButton({ icon, label, onPress }: { icon: 'minus' | 'plus'; label: string; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={({ pressed }) => [styles.step, pressed && styles.pressed]}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={styles.step}>
       <Icon name={icon} color={colors.text} size={16} strokeWidth={2.5} />
     </Pressable>
   );
@@ -220,5 +221,4 @@ const styles = StyleSheet.create({
   },
   footer: { gap: space.md },
   remember: { ...typography.fine, textAlign: 'center', color: colors.textMuted },
-  pressed: { opacity: 0.8 },
 });

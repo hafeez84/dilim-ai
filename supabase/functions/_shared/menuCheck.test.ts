@@ -537,15 +537,16 @@ Deno.test("an item outside the list with an impossible amount fails", () => {
 Deno.test(`no main dish more than ${MENU_RULES.maxMainRepeats} times a week, kept meals included`, () => {
   const req = request();
   const { meals } = weekA(req);
-  // Menemen is the main dish of Monday's and Thursday's breakfasts of week A; the same breakfast
-  // on Tuesday too is a third time.
-  const monday = meals.find((m) => m.date === WEEK[0] && m.slot === "breakfast")!;
-  assertEquals(mainDish(monday, FOODS).key, "menemen");
+  // Monday's dinner on Tuesday's and Wednesday's too is more than twice (a breakfast would not
+  // count, see below).
+  const monday = meals.find((m) => m.date === WEEK[0] && m.slot === "dinner")!;
   const third = meals.map((m) =>
-    m.date === WEEK[1] && m.slot === "breakfast" ? { ...monday, date: WEEK[1]! } : m
+    m.slot === "dinner" && (m.date === WEEK[1] || m.date === WEEK[2])
+      ? { ...monday, date: m.date }
+      : m
   );
   const problems = violations(third, req, FOODS);
-  assert(problems.some((p) => p.includes("main dish") && p.includes("3")), problems.join("\n"));
+  assert(problems.some((p) => p.includes("main dish")), problems.join("\n"));
   // The same when Monday is kept and the rest of the week is new.
   const rest = {
     ...req,
@@ -554,6 +555,15 @@ Deno.test(`no main dish more than ${MENU_RULES.maxMainRepeats} times a week, kep
   };
   const later = third.filter((m) => m.date !== WEEK[0]);
   assert(violations(later, rest, FOODS).some((p) => p.includes("main dish")));
+});
+
+Deno.test("breakfast does not count toward the repetition limit (D138)", () => {
+  const req = request();
+  const { meals } = weekA(req);
+  const monday = meals.find((m) => m.date === WEEK[0] && m.slot === "breakfast")!;
+  const same = meals.map((m) => m.slot === "breakfast" ? { ...monday, date: m.date } : m);
+  const problems = violations(same, req, FOODS);
+  assert(!problems.some((p) => p.includes("main dish")), problems.join("\n"));
 });
 
 Deno.test(`a change replaces at least ${MENU_RULES.minChangedPercent}% of the main dishes`, () => {

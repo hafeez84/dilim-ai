@@ -249,8 +249,10 @@ const SENTENCE = /^[\s\S]*?(?:[.!?](?=\s)|\n)\s*/;
  * model's text sentence by sentence, each shown once it is complete and only when every calorie
  * number in it is in `known` at that moment (the context, the conversation, the tool results so
  * far), up to 2,000 characters; the answer ends at the last whole sentence that fits. The
- * whitespace after a sentence is sent with the next one, so what is shown never ends in it.
- * `on.shown` gets each piece as it is shown, `on.removed` each sentence left out.
+ * whitespace after a sentence is sent with the next one, so what is shown never ends in it. A
+ * sentence already shown in this answer is not shown again: some models write their whole answer
+ * once more after a tool round (f79). `on.shown` gets each piece as it is shown, `on.removed` each
+ * sentence left out for its number.
  */
 export function sentenceFilter(
   known: ReadonlySet<number>,
@@ -260,9 +262,14 @@ export function sentenceFilter(
   let gap = "";
   let full = false;
   let buffer = "";
+  const said = new Set<string>();
   const show = (sentence: string) => {
     const text = sentence.trimEnd();
     if (full || text.trim() === "") return;
+    if (said.has(text.trim())) {
+      gap = sentence.slice(text.length); // what follows the repeat follows as it was written
+      return;
+    }
     if (!knownKcal(text, known)) {
       on.removed?.(text.trim());
       return;
@@ -273,6 +280,7 @@ export function sentenceFilter(
       return;
     }
     shown += piece;
+    said.add(text.trim());
     gap = sentence.slice(text.length);
     on.shown?.(piece);
   };
@@ -321,7 +329,7 @@ async function answer(
   const known = new Set(
     numbersIn([contextText, body.message, ...history.map((m) => m.content)].join("\n")),
   );
-  const { tools, action, proposal, water } = chatTools(userId, body.local_time, context);
+  const { tools, action, proposal, water, undo } = chatTools(userId, body.local_time, context);
   const counted: ChatTool[] = tools.map((tool) => ({
     definition: tool.definition,
     run: async (input) => {
@@ -350,6 +358,16 @@ async function answer(
 
   const date = body.local_time.slice(0, 10);
   const run = (async () => {
+    // A failed answer stores nothing, so the water its log_water added is taken back too: the
+    // user sees the error and sends the message again (f79).
+    try {
+      return await reply();
+    } catch (err) {
+      await undo().catch((e) => console.error(e));
+      throw err;
+    }
+  })();
+  async function reply() {
     await chat({
       ...who,
       system: { shared: SYSTEM, route: CHAT_SYSTEM },
@@ -376,14 +394,20 @@ async function answer(
         content: shown,
         local_date: date,
         action: action(),
-        proposal_id: proposal(), // board 137: the card of a proposal, the chip of water
+        proposal_id: proposal()?.id ?? null, // board 137: the card of a proposal, the chip of water
         water_glasses: water(),
         created_at: new Date(Math.max(Date.now(), asked + 1)).toISOString(),
       },
     ]).select("id, role").overrideTypes<{ id: string; role: string }[], { merge: false }>();
     if (error) throw error;
-    return { message_id: data.find((m) => m.role === "assistant")!.id, action: action() };
-  })();
+    // The card and the chip come with the answer, so the app draws them at once (f79).
+    return {
+      message_id: data.find((m) => m.role === "assistant")!.id,
+      action: action(),
+      proposal: proposal(),
+      water_glasses: water(),
+    };
+  }
 
   await Promise.race([firstSentence, run]); // a failure before the first sentence: JSON error
   run.then((done) => send("done", done), (err) => send("error", errorEvent(err)))

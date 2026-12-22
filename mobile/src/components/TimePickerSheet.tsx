@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
+import { Pressable } from '@/components/Motion';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { Sheet } from '@/components/Sheet';
@@ -95,7 +96,7 @@ function Arrow({ icon, label, onPress }: { icon: 'chevronUp' | 'chevronDown'; la
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={({ pressed }) => [styles.arrow, pressed && styles.pressed]}
+      style={styles.arrow}
     >
       <Icon name={icon} color={colors.text} size={size.iconSmall} strokeWidth={2.5} />
     </Pressable>
@@ -106,7 +107,6 @@ const styles = StyleSheet.create({
   picker: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.lg },
   column: { alignItems: 'center', gap: space.sm },
   arrow: { ...ARROW, alignItems: 'center', justifyContent: 'center', borderRadius: radius.thumb, backgroundColor: colors.line },
-  pressed: { opacity: 0.8 },
   digits: { ...digits, color: colors.text },
   colon: { letterSpacing: 0, color: colors.textMuted },
   actions: { gap: space.md },

@@ -162,8 +162,24 @@ export function resolve(
   return { kept, dropped };
 }
 
-/** Steps 4 and 5: the model's fractions when validateAdvice accepts them (and its text when it
- * may be shown), otherwise fitPlate and the template; then every number from the items. */
+/** Step 4: the model's fractions when validateAdvice accepts them, otherwise fitPlate's (also
+ * used by the evaluation of plates). `index` is the item's place in the model's list. */
+export function fractionsFor(
+  plate: readonly { index: number; kcal: number; category: Category }[],
+  dropped: readonly string[],
+  proposed: PlateAnalysis["proposed"] | null,
+  budget: number,
+) {
+  const items = plate.map((p) => ({ kcal: p.kcal, category: p.category }));
+  const byIndex = new Map(proposed?.map((p) => [p.index, p.fraction]));
+  const fromModel = plate.map((p) => byIndex.get(p.index) ?? NaN);
+  const accepted = proposed !== null && dropped.length === 0 &&
+    validateAdvice(items, fromModel, budget) === "ok";
+  return { accepted, fractions: accepted ? fromModel : fitPlate(items, budget).fractions };
+}
+
+/** Steps 4 and 5: the fractions of `fractionsFor` (and the model's text when it may be shown),
+ * otherwise the template for that pattern; then every number from the items. */
 function advise(
   context: UserContext,
   kept: Resolved[],
@@ -172,16 +188,16 @@ function advise(
 ) {
   const { slot, budget_kcal: budget } = context.today.next_meal;
   const language = context.now.language;
-  const plate = kept.map((k) => ({ kcal: k.nutrition.kcal, category: k.category }));
-  const proposed = new Map(model?.proposed.map((p) => [p.index, p.fraction]));
-  const fromModel = kept.map((k) => proposed.get(k.index) ?? NaN);
-  const accepted = model !== null && dropped.length === 0 &&
-    validateAdvice(plate, fromModel, budget) === "ok";
-  const fractions = accepted ? fromModel : fitPlate(plate, budget).fractions;
+  const { accepted, fractions } = fractionsFor(
+    kept.map((k) => ({ index: k.index, kcal: k.nutrition.kcal, category: k.category })),
+    dropped,
+    model?.proposed ?? null,
+    budget,
+  );
   const advised = kept.reduce((total, k, i) => total + k.nutrition.kcal * fractions[i]!, 0);
   const plateKcal = kept.reduce((total, k) => total + k.nutrition.kcal, 0);
   const recent = context.recent_explanations[slot] ?? [];
-  const explanation = accepted && usableExplanation(model.explanation, recent)
+  const explanation = accepted && model !== null && usableExplanation(model.explanation, recent)
     ? model.explanation.trim()
     : adviceText(
       language,

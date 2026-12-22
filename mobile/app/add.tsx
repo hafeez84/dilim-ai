@@ -4,8 +4,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
+import { Pressable } from '@/components/Motion';
 import { Icon, type IconName } from '@/components/Icon';
 import { Sheet } from '@/components/Sheet';
 import { useToday } from '@/lib/day';
@@ -75,7 +76,7 @@ export default function AddSheet() {
       <Pressable
         onPress={() => router.replace('/scan')}
         accessibilityRole="button"
-        style={({ pressed }) => [styles.snap, pressed && styles.pressed]}
+        style={styles.snap}
       >
         <Icon name="camera" color={colors.onAccent} size={26} />
         <View style={styles.snapText}>
@@ -89,7 +90,7 @@ export default function AddSheet() {
             key={tile.label}
             onPress={tile.open}
             accessibilityRole="button"
-            style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
+            style={styles.tile}
           >
             <Icon name={tile.icon} color={tile.color} size={22} />
             <Text style={styles.tileText}>{t(tile.label)}</Text>
@@ -106,7 +107,7 @@ export default function AddSheet() {
               disabled={busy}
               accessibilityRole="button"
               accessibilityLabel={t('frequentAdd', { title: meal.title })}
-              style={({ pressed }) => [styles.frequentRow, pressed && styles.pressed]}
+              style={styles.frequentRow}
             >
               <View style={styles.frequentText}>
                 <Text style={styles.frequentTitle} numberOfLines={1}>
@@ -135,7 +136,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.panel,
     backgroundColor: colors.accent,
   },
-  pressed: { opacity: 0.8 },
   snapText: { flexShrink: 1, gap: space.xxs },
   snapTitle: { fontFamily: fontFamily[700], fontSize: 17, lineHeight: 20.4, color: colors.onAccent },
   snapSubtitle: { ...typography.caption, fontSize: 13, lineHeight: 16.9, color: colors.onAccent },

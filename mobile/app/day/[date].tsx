@@ -4,8 +4,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
+import { Pressable } from '@/components/Motion';
 import { Card } from '@/components/Card';
 import { Screen } from '@/components/Screen';
 import { formatNumber } from '@/lib/format';
@@ -137,7 +138,7 @@ function Row({ title, subtitle, action, color, onPress }: RowProps) {
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`${title}, ${subtitle}, ${action}`}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      style={styles.row}
     >
       <View style={styles.rowText}>
         <Text style={styles.scoreTitle}>{title}</Text>
@@ -188,5 +189,4 @@ const styles = StyleSheet.create({
   },
   rowText: { flexShrink: 1, gap: space.xxs },
   pill: { justifyContent: 'center', height: PILL_HEIGHT, paddingHorizontal: space.xl, borderRadius: radius.thumb, backgroundColor: colors.line },
-  pressed: { opacity: 0.8 },
 });

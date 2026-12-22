@@ -27,6 +27,7 @@ export interface Sent {
 export interface Reply {
   content: (
     | { type: "text"; text: string }
+    | { type: "thinking"; thinking: string; signature: string }
     | { type: "tool_use"; id: string; name: string; input: unknown }
   )[];
   stop_reason: "end_turn" | "tool_use" | "refusal" | "max_tokens";
@@ -51,6 +52,23 @@ function events(message: Record<string, unknown> & Reply): string {
           delta: { type: "text_delta", text: part },
         });
       }
+    } else if (block.type === "thinking") {
+      // as a reasoning model sends it through OpenRouter (f79): its own block, never text
+      list.push({
+        type: "content_block_start",
+        index,
+        content_block: { type: "thinking", thinking: "", signature: "" },
+      });
+      list.push({
+        type: "content_block_delta",
+        index,
+        delta: { type: "thinking_delta", thinking: block.thinking },
+      });
+      list.push({
+        type: "content_block_delta",
+        index,
+        delta: { type: "signature_delta", signature: block.signature },
+      });
     } else {
       list.push({ type: "content_block_start", index, content_block: { ...block, input: {} } });
       list.push({
@@ -353,7 +371,13 @@ const CHAT_CASES: Record<string, (sent: Sent) => Reply | string> = {
       ? "Akşam yemeğini bugün zaten kaydettin. Acıkırsan hafif bir ara öğün seç."
       : `Akşam için ${kcal} kcal ayırdım. Tabak gelince fotoğrafını çek, birlikte bakalım.`;
   },
-  refuse: () => ({ content: [], stop_reason: "refusal" }),
+  // The tools a sentence calls run first, then the model refuses: a failure after a write (f79).
+  refuse: (sent) => {
+    const first = acting(sent);
+    return typeof first === "object" && first?.stop_reason === "tool_use"
+      ? first
+      : { content: [], stop_reason: "refusal" };
+  },
 };
 
 /** Board 51's sentence, "Öğlen bir kase mercimek çorbası ve yarım ekmek yedim": two foods of the
@@ -839,10 +863,10 @@ export interface StubFood {
   kcalPerGram: number;
 }
 
-/** The foods of the `id|name|portion|kcal|protein_g|slots|contains|months` lines. */
+/** The foods of the `id|name|portion|kcal|protein_g|slots|contains|months|sodium_mg` lines. */
 export function stubFoods(lines: string): Map<string, StubFood> {
   return new Map(
-    lines.split("\n").map((line) => line.split("|")).filter((cells) => cells.length === 8)
+    lines.split("\n").map((line) => line.split("|")).filter((cells) => cells.length === 9)
       .flatMap((cells) => {
         const grams = /\((\d+(?:[.,]\d+)?) ?(?:g|ml)\)/.exec(cells[2]!)?.[1];
         if (!grams) return [];

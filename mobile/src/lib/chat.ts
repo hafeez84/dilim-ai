@@ -71,7 +71,8 @@ export async function loadMessages(): Promise<ChatMessage[]> {
   return data.sort(byTime);
 }
 
-export type Answer = { id: string | null; text: string; action: ChatAction | null };
+/** The answer with board 137's card and water chip, so they show at once (f79). */
+export type Answer = { id: string | null; text: string; action: ChatAction | null; proposal: Proposal | null; water_glasses: number | null };
 
 const failure = (code: ApiError['code'], message: string, status: number | null = null, data: Record<string, unknown> = {}) =>
   ({ ok: false, error: { code, message, status, data } }) as const;
@@ -105,7 +106,9 @@ export async function sendMessage(message: string, onText: (text: string) => voi
 
   const outcome = await readAnswer(response.body, onText);
   if (!outcome.ok) return failure(apiCode(outcome.code), 'error in the stream', response.status, outcome.data);
-  return { ok: true, data: { id: outcome.messageId, text: outcome.text, action: outcome.action } };
+  // The server sends the stored proposal row; its slot and date are those of meal_proposals.
+  const proposal = outcome.proposal as Proposal | null;
+  return { ok: true, data: { id: outcome.messageId, text: outcome.text, action: outcome.action, proposal, water_glasses: outcome.waterGlasses } };
 }
 
 /** What "Kaydet" did (log_meal_proposal): logged, or why not: used (logged before), replaced (a
@@ -120,4 +123,12 @@ export async function logProposal(proposal: Proposal): Promise<ProposalOutcome> 
   const outcome = data as ProposalOutcome;
   if (outcome === 'logged') mealLogged(proposal.slot, proposal.local_date);
   return outcome;
+}
+
+/** "Düzelt" on board 137 closes the proposal, so the old card cannot log what the user then logs
+ * by hand (f79): replaced, or used when it was logged before, or not_found. */
+export async function closeProposal(proposal: Proposal): Promise<'replaced' | 'used' | 'not_found'> {
+  const { data, error } = await supabase.rpc('close_meal_proposal', { p_proposal: proposal.id });
+  if (error) throw error;
+  return data as 'replaced' | 'used' | 'not_found';
 }

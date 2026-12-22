@@ -2,8 +2,9 @@
 // Every row opens its screen. Development only: `?preset=board`.
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
+import { Pressable } from '@/components/Motion';
 import { Icon } from '@/components/Icon';
 import { ListGroup, ListRow, ROW_HEIGHT_PROFILE } from '@/components/ListRow';
 import { Screen } from '@/components/Screen';
@@ -56,7 +57,7 @@ function Profile({ data: { profile: p, account, streak }, back }: { data: Data; 
     <View style={styles.fill}>
     <Screen back={back} title={t('title')} largeTitle headerGap={SECTION_GAP}>
       <View style={styles.sections}>
-        <Pressable onPress={go('/profile/personal')} accessibilityRole="button" style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
+        <Pressable onPress={go('/profile/personal')} accessibilityRole="button" style={styles.card}>
           <View style={styles.avatar}>
             <Text style={styles.avatarText}>{(name[0] ?? p.email[0] ?? '').toLocaleUpperCase(lang)}</Text>
           </View>
@@ -164,5 +165,4 @@ const styles = StyleSheet.create({
   name: { ...typography.heading, color: colors.text },
   summary: { ...typography.note, lineHeight: 18.2, color: colors.textMuted },
   disclaimer: { ...typography.fine, textAlign: 'center', color: colors.textMuted },
-  pressed: { opacity: 0.8 },
 });

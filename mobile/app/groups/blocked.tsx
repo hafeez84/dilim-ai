@@ -4,8 +4,9 @@
 import { router, useIsFocused } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
+import { Pressable } from '@/components/Motion';
 import { Avatar } from '@/components/Avatar';
 import { Screen } from '@/components/Screen';
 import { loadBlocked, unblockUser, type BlockedUserRow } from '@/lib/groups';
@@ -86,7 +87,7 @@ export default function BlockedScreen() {
                       onPress={() => void unblock(person.user_id)}
                       disabled={removing !== null}
                       accessibilityRole="button"
-                      style={({ pressed }) => [styles.unblock, pressed && styles.pressed]}
+                      style={styles.unblock}
                     >
                       <Text style={styles.unblockText} numberOfLines={1}>
                         {t('blocked.unblock')}
@@ -129,5 +130,4 @@ const styles = StyleSheet.create({
     backgroundColor: colors.canvas,
   },
   unblockText: { ...typography.noteStrong, lineHeight: normal(13), color: colors.text },
-  pressed: { opacity: 0.8 },
 });

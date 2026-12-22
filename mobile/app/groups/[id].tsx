@@ -10,9 +10,10 @@
 import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Pressable } from '@/components/Motion';
 import { Avatar } from '@/components/Avatar';
 import { ContentMenu, DotsIcon } from '@/components/ContentMenu';
 import { GroupMenu } from '@/components/GroupMenu';
@@ -140,7 +141,7 @@ export default function GroupFeedScreen() {
             onPress={() => (router.canGoBack() ? router.back() : router.replace('/groups'))}
             accessibilityRole="button"
             accessibilityLabel={t('common:actions.back')}
-            style={({ pressed }) => [styles.back, pressed && styles.pressed]}
+            style={styles.back}
           >
             <Icon name="back" color={colors.text} size={size.icon} />
           </Pressable>
@@ -154,7 +155,7 @@ export default function GroupFeedScreen() {
             onPress={() => setGroupMenuOpen(true)}
             accessibilityRole="button"
             accessibilityLabel={t('groupMenu.options')}
-            style={({ pressed }) => [styles.back, styles.options, pressed && styles.pressed]}
+            style={[styles.back, styles.options]}
           >
             <DotsIcon />
           </Pressable>
@@ -211,7 +212,7 @@ export default function GroupFeedScreen() {
             disabled={!canSend}
             accessibilityRole="button"
             accessibilityLabel={t('feed.send')}
-            style={({ pressed }) => [styles.send, pressed && styles.pressed]}
+            style={styles.send}
           >
             <Icon name="send" color={colors.onAccent} size={size.icon} strokeWidth={2.5} />
           </Pressable>
@@ -258,7 +259,7 @@ function PostCard({ post, name, age, onLike, onComment, onMenu }: PostCardProps)
           </Text>
           <Text style={styles.age}>{age}</Text>
         </View>
-        <Pressable onPress={onMenu} accessibilityRole="button" accessibilityLabel={t('feed.options')} style={({ pressed }) => [styles.dots, pressed && styles.pressed]}>
+        <Pressable onPress={onMenu} accessibilityRole="button" accessibilityLabel={t('feed.options')} style={styles.dots}>
           <DotsIcon />
         </Pressable>
       </View>
@@ -329,5 +330,4 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   send: { width: INPUT, height: INPUT, flexShrink: 0, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill, backgroundColor: colors.accent },
-  pressed: { opacity: 0.8 },
 });

@@ -1,24 +1,43 @@
 // The answer of `POST chat` (contracts/api.md): a server-sent event stream of `delta` events with
-// the text as it is written, ending with `done` (the stored message's id and the action button)
-// or with `error` (a code of the api.md table). No imports, so `deno test` runs it as it is;
+// the text as it is written, ending with `done` (the stored message's id, the action button, and
+// board 137's card and water chip, f79) or with `error` (a code of the api.md table). No imports, so `deno test` runs it as it is;
 // chat.ts does the request.
 
 /** The buttons a dietitian message may carry (data-model.md, chat_messages.action). */
 export const chatActions = ['open_scan', 'open_menu', 'open_weigh_in', 'open_plan', 'open_add'] as const;
 export type ChatAction = (typeof chatActions)[number];
 
+/** Board 137's card as `done` carries it (a meal_proposals row; every number the food list's);
+ * chat.ts gives its slot and date their types. */
+export type Card = {
+  id: string;
+  local_date: string;
+  slot: string;
+  state: string;
+  items: { name: string; portion_label: string; kcal: number }[];
+};
+
+/** What `done` says besides the text. */
+export type Done = { messageId: string | null; action: ChatAction | null; proposal: Card | null; waterGlasses: number | null };
+
 export type ChatEvent =
   | { type: 'delta'; text: string }
-  | { type: 'done'; messageId: string | null; action: ChatAction | null }
+  | ({ type: 'done' } & Done)
   /** `data` holds the error's other fields, such as `limit` of `daily_limit`. */
   | { type: 'error'; code: string; data: Record<string, unknown> };
 
 export type ChatOutcome =
-  | { ok: true; text: string; messageId: string | null; action: ChatAction | null }
+  | ({ ok: true; text: string } & Done)
   | { ok: false; code: string; data: Record<string, unknown> };
 
 const isRecord = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
 const isAction = (x: unknown): x is ChatAction => chatActions.some((a) => a === x);
+const isItem = (x: unknown) => isRecord(x) && typeof x.name === 'string' && typeof x.portion_label === 'string' && typeof x.kcal === 'number';
+const isCard = (x: unknown): x is Card =>
+  isRecord(x) &&
+  ['id', 'local_date', 'slot', 'state'].every((k) => typeof x[k] === 'string') &&
+  Array.isArray(x.items) &&
+  x.items.every(isItem);
 
 /** One event block ("event: …\ndata: …") as a ChatEvent; anything else is left out. */
 function toEvent(block: string): ChatEvent[] {
@@ -42,7 +61,9 @@ function toEvent(block: string): ChatEvent[] {
   if (name === 'delta') return typeof json.text === 'string' ? [{ type: 'delta', text: json.text }] : [];
   if (name === 'done') {
     const messageId = typeof json.message_id === 'string' ? json.message_id : null;
-    return [{ type: 'done', messageId, action: isAction(json.action) ? json.action : null }];
+    const proposal = isCard(json.proposal) ? json.proposal : null;
+    const waterGlasses = typeof json.water_glasses === 'number' ? json.water_glasses : null;
+    return [{ type: 'done', messageId, action: isAction(json.action) ? json.action : null, proposal, waterGlasses }];
   }
   if (name === 'error') {
     // `{ "code", "message" }`, or the shape of the error responses, `{ "error": { … } }`.
@@ -91,9 +112,11 @@ export async function readAnswer(body: ReadableStream<Uint8Array>, onText: (text
         continue;
       }
       void reader.cancel().catch(() => undefined);
-      return event.type === 'done'
-        ? { ok: true, text, messageId: event.messageId, action: event.action }
-        : { ok: false, code: event.code, data: event.data };
+      if (event.type === 'done') {
+        const { type: _type, ...done } = event;
+        return { ok: true, text, ...done };
+      }
+      return { ok: false, code: event.code, data: event.data };
     }
     if (chunk.done) return { ok: false, code: 'ai_unavailable', data: {} };
   }

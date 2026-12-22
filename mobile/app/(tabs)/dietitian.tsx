@@ -1,7 +1,7 @@
 // Board 25 Diyetisyen: the conversation with the dietitian (FR-042), its own messages of the day
 // (FR-043, written by the server's sync when the tab opens), the answer streaming in, and the
 // buttons a message may carry. Board 137 (D136): the chip of water the dietitian added, and the
-// card of a meal it proposed, logged only by "Kaydet". Development only: `?preset=board` shows the board's messages,
+// card of a meal it proposed, logged only by "Kaydet"; "Düzelt" closes it. Development only: `?preset=board` shows the board's messages,
 // `?stub=plain|tool|refuse` picks the canned reply of a run without a model key (D37), and `?now=`
 // sends the story day's clock.
 import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
@@ -24,7 +24,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
 import { Enter, Grow } from '@/components/Motion';
-import { loadMessages, logProposal, sendMessage, setStubCase, syncChat, type ChatAction, type ChatMessage, type Proposal } from '@/lib/chat';
+import { closeProposal, loadMessages, logProposal, sendMessage, setStubCase, syncChat, type ChatAction, type ChatMessage, type Proposal } from '@/lib/chat';
 import { config } from '@/lib/config';
 import { useTodayState } from '@/lib/day';
 import { formatNumber } from '@/lib/format';
@@ -101,12 +101,12 @@ export default function DietitianTab() {
     setPending(null);
     const date = today?.date ?? '';
     if (result.ok) {
-      const { id, text: answer, action } = result.data;
-      const none = { template: null, water_glasses: null, proposal: null };
-      const sent: ChatMessage = { ...none, id: `sent-${Date.now()}`, role: 'user', content: text, action: null, local_date: date };
-      setMessages((shown) => [...shown, sent, { ...none, id: id ?? `answer-${Date.now()}`, role: 'assistant', content: answer, action, local_date: date }]);
-      // Both are stored now: the stored rows replace the copies (kept if they cannot be read), with
-      // the water or the proposal of the answer; water changes the day's numbers at once.
+      // The card and the water chip come with the answer, so they show at once (f79).
+      const { id, text: answer, action, proposal, water_glasses } = result.data;
+      const sent: ChatMessage = { template: null, water_glasses: null, proposal: null, id: `sent-${Date.now()}`, role: 'user', content: text, action: null, local_date: date };
+      setMessages((shown) => [...shown, sent, { template: null, water_glasses, proposal, id: id ?? `answer-${Date.now()}`, role: 'assistant', content: answer, action, local_date: date }]);
+      // Both are stored now: the stored rows replace the copies (kept if they cannot be read); water
+      // changes the day's numbers at once.
       loadMessages().then(setMessages, () => undefined);
       reloadToday();
       return;
@@ -258,6 +258,18 @@ function ProposalCard({ text, proposal, today, onLogged }: { text: string; propo
       setState('failed');
     }
   };
+  // "Düzelt" closes the proposal before the search opens, so the old card cannot log again what the
+  // user logs by hand (f79); if it cannot be closed the buttons come back.
+  const fix = () => {
+    setState('closed');
+    router.push({ pathname: '/food/search', params: { q: proposal.items[0]?.name ?? '' } });
+    closeProposal(proposal).then(
+      (outcome) => {
+        if (outcome === 'used') setState('logged');
+      },
+      () => setState('open'),
+    );
+  };
   const buttons = state === 'open' || state === 'saving' || state === 'failed';
   return (
     <View style={styles.card}>
@@ -277,7 +289,8 @@ function ProposalCard({ text, proposal, today, onLogged }: { text: string; propo
       {buttons && (
         <View style={styles.cardButtons}>
           <Pressable
-            onPress={() => router.push({ pathname: '/food/search', params: { q: proposal.items[0]?.name ?? '' } })}
+            onPress={fix}
+            disabled={state === 'saving'}
             accessibilityRole="button"
             style={({ pressed }) => [styles.fix, pressed && styles.pressed]}
           >

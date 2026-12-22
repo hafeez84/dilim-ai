@@ -4,8 +4,9 @@
 // always hidden (FR-182). Development only: `?preset=board`.
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
+import { Pressable } from '@/components/Motion';
 import { Card } from '@/components/Card';
 import { Icon } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
@@ -44,7 +45,7 @@ function Preferences({ profile: p, back, change }: PreferencesProps) {
   return (
     <Screen back={back} title={t('preferences.title')} headerGap={GAP}>
       <View style={styles.blocks}>
-        <Pressable onPress={() => router.push('/profile/theme')} accessibilityRole="button" style={({ pressed }) => [styles.themeRow, pressed && styles.pressed]}>
+        <Pressable onPress={() => router.push('/profile/theme')} accessibilityRole="button" style={styles.themeRow}>
           <Text style={styles.themeLabel}>{t('rows.theme')}</Text>
           <View style={styles.themeValue}>
             <Text style={styles.value}>
@@ -167,5 +168,4 @@ const styles = StyleSheet.create({
   segmentTextOn: { fontFamily: fontFamily[600], color: colors.canvas },
   switches: { paddingVertical: 0 },
   divider: { borderBottomWidth: 1, borderBottomColor: colors.line },
-  pressed: { opacity: 0.8 },
 });

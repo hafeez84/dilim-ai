@@ -6,9 +6,10 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 
+import { Pressable } from '@/components/Motion';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Sheet } from '@/components/Sheet';
 import { blockUser, deleteComment, deletePost } from '@/lib/groups';
@@ -108,23 +109,23 @@ export function ContentMenu({ target, visible, onClose, onChanged, onError }: Co
         <View style={styles.card}>
           {target !== null &&
             (own ? (
-              <Pressable onPress={askDelete} accessibilityRole="button" style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+              <Pressable onPress={askDelete} accessibilityRole="button" style={styles.row}>
                 <Text style={[styles.rowText, styles.destructive]}>{t(isComment ? 'comments.menu.delete' : 'feed.menu.delete')}</Text>
               </Pressable>
             ) : (
               <>
-                <Pressable onPress={openReport} accessibilityRole="button" style={({ pressed }) => [styles.row, styles.line, pressed && styles.pressed]}>
+                <Pressable onPress={openReport} accessibilityRole="button" style={[styles.row, styles.line]}>
                   <FlagIcon />
                   <Text style={styles.rowText}>{t(isComment ? 'comments.menu.report' : 'feed.menu.report')}</Text>
                 </Pressable>
-                <Pressable onPress={askBlock} accessibilityRole="button" style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+                <Pressable onPress={askBlock} accessibilityRole="button" style={styles.row}>
                   <BlockIcon />
                   <Text style={[styles.rowText, styles.destructive]}>{t('feed.menu.block', { name: suffixed(nameOf(target), accusative) })}</Text>
                 </Pressable>
               </>
             ))}
         </View>
-        <Pressable onPress={onClose} accessibilityRole="button" style={({ pressed }) => [styles.cancel, pressed && styles.pressed]}>
+        <Pressable onPress={onClose} accessibilityRole="button" style={styles.cancel}>
           <Text style={styles.cancelText}>{t('feed.cancel')}</Text>
         </Pressable>
       </Sheet>
@@ -199,5 +200,4 @@ const styles = StyleSheet.create({
   destructive: { color: colors.fat },
   cancel: { height: size.touch, alignItems: 'center', justifyContent: 'center' },
   cancelText: { ...typography.row, color: colors.text },
-  pressed: { opacity: 0.8 },
 });

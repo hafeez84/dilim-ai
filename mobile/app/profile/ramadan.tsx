@@ -8,8 +8,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { Pressable } from '@/components/Motion';
 import { Button } from '@/components/Button';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Icon } from '@/components/Icon';
@@ -140,7 +141,7 @@ function RamadanView({ stored, preset, back }: { stored: Data; preset: boolean; 
           onPress={() => (asksDoctorFirst(stored.conditions, !on) ? setAsking(true) : setOn(!on))}
           accessibilityRole="checkbox"
           accessibilityState={{ checked: on }}
-          style={({ pressed }) => [styles.fasting, on ? styles.fastingOn : styles.fastingOff, pressed && styles.pressed]}
+          style={[styles.fasting, on ? styles.fastingOn : styles.fastingOff]}
         >
           <View style={styles.fastingText}>
             <Text style={styles.fastingLabel}>{t('fasting')}</Text>
@@ -155,7 +156,7 @@ function RamadanView({ stored, preset, back }: { stored: Data; preset: boolean; 
             onPress={() => setListOpen(true)}
             accessibilityRole="button"
             accessibilityLabel={`${t('city')}, ${city ?? t('cityPick')}`}
-            style={({ pressed }) => [styles.select, pressed && styles.pressed]}
+            style={styles.select}
           >
             <Text style={[styles.selectText, !city && styles.muted]} numberOfLines={1}>
               {city ?? t('cityPick')}
@@ -260,5 +261,4 @@ const styles = StyleSheet.create({
   error: { ...typography.note, textAlign: 'center', color: colors.carbs },
   list: { height: LIST_HEIGHT },
   listContent: { gap: space.ml },
-  pressed: { opacity: 0.8 },
 });

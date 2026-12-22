@@ -5,9 +5,10 @@ import { CameraView, useCameraPermissions, type BarcodeScanningResult } from 'ex
 import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Pressable } from '@/components/Motion';
 import { Button } from '@/components/Button';
 import { Notice } from '@/components/Notice';
 import { RoundButton } from '@/components/RoundButton';
@@ -135,7 +136,7 @@ export default function BarcodeScreen() {
       />
 
       <View style={styles.linkArea}>
-        <Pressable onPress={search} accessibilityRole="button" style={({ pressed }) => [styles.link, pressed && styles.pressed]}>
+        <Pressable onPress={search} accessibilityRole="button" style={styles.link}>
           <Text style={styles.linkText}>{t('barcode.search')}</Text>
         </Pressable>
       </View>
@@ -183,5 +184,4 @@ const styles = StyleSheet.create({
   linkArea: { flexGrow: 1, alignItems: 'center', justifyContent: 'center' },
   link: { minHeight: size.touch, justifyContent: 'center', paddingHorizontal: space.xxl },
   linkText: { ...link, color: colors.accent },
-  pressed: { opacity: 0.8 },
 });

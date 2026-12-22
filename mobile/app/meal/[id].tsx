@@ -6,9 +6,10 @@
 import { router, useFocusEffect, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Pressable } from '@/components/Motion';
 import { Button } from '@/components/Button';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Icon } from '@/components/Icon';
@@ -74,7 +75,7 @@ function Hero() {
         onPress={() => router.back()}
         accessibilityRole="button"
         accessibilityLabel={t('back')}
-        style={({ pressed }) => [styles.heroBack, { top: insets.top + space.xxl }, pressed && styles.pressed]}
+        style={[styles.heroBack, { top: insets.top + space.xxl }]}
       >
         <Icon name="back" color={colors.text} size={size.icon} />
       </Pressable>
@@ -220,7 +221,7 @@ function EditMeal({ meal, userId }: { meal: Meal; userId: string }) {
             onPress={() => setConfirm(true)}
             disabled={busy}
             accessibilityRole="button"
-            style={({ pressed }) => [styles.delete, pressed && styles.pressed]}
+            style={styles.delete}
           >
             <Text style={styles.deleteText}>{t('fix.delete')}</Text>
           </Pressable>
@@ -261,7 +262,7 @@ function EditMeal({ meal, userId }: { meal: Meal; userId: string }) {
         <Pressable
           onPress={() => router.push({ pathname: '/food/search', params: { pick: '1' } })}
           accessibilityRole="button"
-          style={({ pressed }) => [styles.addMissing, pressed && styles.pressed]}
+          style={styles.addMissing}
         >
           <Icon name="plus" color={colors.accent} size={size.iconSmall} strokeWidth={2.5} />
           <Text style={styles.addMissingText}>{t('fix.addMissing')}</Text>
@@ -304,7 +305,7 @@ function ActionButton({ label, onPress, disabled = false }: ActionButtonProps) {
       disabled={disabled}
       accessibilityRole="button"
       accessibilityState={{ disabled }}
-      style={({ pressed }) => [styles.action, pressed && styles.pressed]}
+      style={styles.action}
     >
       <Text style={styles.actionText} numberOfLines={1} adjustsFontSizeToFit>
         {label}
@@ -323,7 +324,7 @@ function StepButton({ icon, label, onPress, disabled }: StepButtonProps) {
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled }}
-      style={({ pressed }) => [styles.stepButton, pressed && styles.pressed]}
+      style={styles.stepButton}
     >
       <Icon name={icon} color={disabled ? colors.textMuted : colors.text} size={16} strokeWidth={2.5} />
     </Pressable>
@@ -346,7 +347,6 @@ function ErrorDialog({ visible, onDismiss }: { visible: boolean; onDismiss: () =
 
 const styles = StyleSheet.create({
   fill: { flex: 1, backgroundColor: colors.canvas },
-  pressed: { opacity: 0.8 },
   hero: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.dialog },
   heroBack: {
     position: 'absolute',

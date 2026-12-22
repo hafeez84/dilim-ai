@@ -122,7 +122,9 @@ Deno.test("wrong values are rejected", () => {
   rejects(S.PlateAnalysis, proposed(0.25));
   rejects(S.PlateAnalysis, proposed(1, 5)); // no item 5
   rejects(S.PlateAnalysis, proposed(1, 0.5));
-  rejects(S.PlateAnalysis, questions(3)); // at most two
+  accepts(S.PlateAnalysis, questions(1));
+  rejects(S.PlateAnalysis, questions(2)); // at most one (D138)
+  rejects(S.PlateAnalysis, questions(3));
   rejects(S.PlateAnalysis, questions(1, ["Evet"])); // two to four options
   rejects(S.PlateAnalysis, questions(1, ["a", "b", "c", "d", "e"]));
   rejects(S.PlateAnalysis, { ...plate, explanation: "x".repeat(301) });

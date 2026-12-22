@@ -5,8 +5,9 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
+import { Pressable } from '@/components/Motion';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
@@ -118,7 +119,7 @@ export default function PaywallScreen() {
             <View style={styles.badge}>
               <Text style={styles.badgeText}>{t('paywall.badge')}</Text>
             </View>
-            <Pressable onPress={leave} accessibilityRole="button" style={({ pressed }) => [styles.notNow, pressed && styles.pressed]}>
+            <Pressable onPress={leave} accessibilityRole="button" style={styles.notNow}>
               <Text style={styles.notNowText}>{t('paywall.notNow')}</Text>
             </Pressable>
           </View>
@@ -133,7 +134,7 @@ export default function PaywallScreen() {
               </View>
             ))}
           </View>
-          <Pressable onPress={() => router.push('/why')} accessibilityRole="link" style={({ pressed }) => [styles.why, pressed && styles.pressed]}>
+          <Pressable onPress={() => router.push('/why')} accessibilityRole="link" style={styles.why}>
             <Text style={styles.whyText}>{t('paywall.why')}</Text>
           </Pressable>
 
@@ -170,7 +171,7 @@ export default function PaywallScreen() {
           )}
           {/* Inside the scrolling part, so that the dates above it stay in view on a phone
               shorter than the board (D25). */}
-          <Pressable onPress={() => router.push('/guarantee')} accessibilityRole="button" style={({ pressed }) => [styles.guarantee, pressed && styles.pressed]}>
+          <Pressable onPress={() => router.push('/guarantee')} accessibilityRole="button" style={styles.guarantee}>
             <Icon name="shield" color={colors.accent} size={size.icon} />
             <Text style={styles.guaranteeText}>{t('paywall.guarantee', { days: PARAMS.guarantee.days })}</Text>
             <Icon name="chevronRight" color={colors.textMuted} size={size.iconSmall} />
@@ -191,7 +192,7 @@ function PlanButton({ title, note, price, selected, onPress }: PlanButtonProps) 
       onPress={onPress}
       accessibilityRole="radio"
       accessibilityState={{ checked: selected }}
-      style={({ pressed }) => [styles.plan, selected ? styles.planOn : styles.planOff, pressed && styles.pressed]}
+      style={[styles.plan, selected ? styles.planOn : styles.planOff]}
     >
       {selected ? (
         <View style={[styles.radio, styles.radioOn]}>
@@ -277,5 +278,4 @@ const styles = StyleSheet.create({
   guaranteeText: { ...typography.noteStrong, fontFamily: fontFamily[500], flexGrow: 1, flexShrink: 1, color: colors.text },
   fine: { ...typography.fine, textAlign: 'center', color: colors.textMuted },
   error: { ...typography.note, textAlign: 'center', color: colors.carbs },
-  pressed: { opacity: 0.8 },
 });

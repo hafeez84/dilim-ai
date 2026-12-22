@@ -5,8 +5,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
+import { Pressable } from '@/components/Motion';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
@@ -131,7 +132,7 @@ function Goals({ profile, back, preset }: { profile: ProfileData; back: { label:
           {t('goals.safety', { kcal: formatNumber(limits.kcalMin, lang) })}
         </Text>
         {failed && <Text style={[styles.safety, styles.refused]}>{t('error')}</Text>}
-        <Pressable onPress={() => void reset()} disabled={busy !== null} accessibilityRole="button" style={({ pressed }) => [styles.reset, pressed && styles.pressed]}>
+        <Pressable onPress={() => void reset()} disabled={busy !== null} accessibilityRole="button" style={styles.reset}>
           <Text style={styles.resetText}>{t('goals.reset')}</Text>
         </Pressable>
       </View>
@@ -146,7 +147,7 @@ function Step({ icon, label, onPress, large = false }: { icon: 'minus' | 'plus';
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={({ pressed }) => [styles.step, { width: side, height: side, borderRadius: large ? radius.controlSmall : radius.thumb }, pressed && styles.pressed]}
+      style={[styles.step, { width: side, height: side, borderRadius: large ? radius.controlSmall : radius.thumb }]}
     >
       <Icon name={icon} color={colors.text} size={large ? 18 : 16} strokeWidth={2.5} />
     </Pressable>
@@ -192,5 +193,4 @@ const styles = StyleSheet.create({
   refused: { color: colors.carbs },
   reset: { alignSelf: 'flex-start', justifyContent: 'center', minHeight: 44, paddingHorizontal: space.xs },
   resetText: { ...typography.row, color: colors.accent },
-  pressed: { opacity: 0.8 },
 });

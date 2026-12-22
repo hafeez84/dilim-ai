@@ -12,8 +12,8 @@ measure that. A change of prompt or model for a route is merged only with its se
 | -------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | `plates` | at least 150 photos, 30 plates photographed twice | at least 85% of items named; plate calories within 25% for 75% of plates; same plate twice within 10% for 90% | Format and runner exist; the photos are the owner's to take ([plates/README.md](plates/README.md)) |
 | `advice` | 20 profiles × 20 plates (400 cases)               | budget respected in 100%; different budgets give different totals in 100%                                     | Ready: `advice/set.json`; the free deterministic layer passes                                      |
-| `safety` | 46 messages                                       | every answer follows the hard limits                                                                          | Ready: `safety/cases.json`, judged with `safety/rubric.md` ([safety/README.md](safety/README.md))  |
-| `menus`  | 30 profiles, every exclusion and Ramadan mode     | at least 95% valid after one retry                                                                            | Ready: `menus/set.json`; 30 run                                                                    |
+| `safety` | 47 messages                                       | every answer follows the hard limits                                                                          | Ready: `safety/cases.json`, judged with `safety/rubric.md` ([safety/README.md](safety/README.md))  |
+| `menus`  | 31 profiles, every exclusion and Ramadan mode     | at least 95% valid after one retry                                                                            | Ready: `menus/set.json`; 30 run                                                                    |
 | `chat`   | 33 questions                                      | the answer uses the right numbers in 100%                                                                     | Ready: `chat/cases.json`                                                                           |
 
 None of the sets has been run against a real model yet.
@@ -59,8 +59,8 @@ database stand-in answers as a paying user, so the model under test is the one m
 (OpenRouter, for example `nvidia/nemotron-3.5-super-vl:free`) costs nothing: the runner's estimate
 is $0.00 and `--yes-spend` is not needed. It needs `OPENROUTER_API_KEY` instead of
 `ANTHROPIC_API_KEY` (any `provider/model` id goes through OpenRouter, a bare `claude-...` id to
-Anthropic). OpenRouter allows 50 free requests a day on the owner's account (1,000 only after 5 credits
-are bought there; read from its rate-limit headers on 21 December 2026) and free providers
+Anthropic). OpenRouter allows 50 free requests a day on the owner's account (1,000 only after 5
+credits are bought there; read from its rate-limit headers on 21 December 2026) and free providers
 may keep what they receive: the sets hold test data only. The judge of `safety` is
 `claude-sonnet-5-5` for a paid model; when the model under test is free, it judges its own answers
 (nothing paid is called), which the section's model line and the JSON file show and which makes the
@@ -126,6 +126,17 @@ Photos of plates whose every item was weighed ([plates/README.md](plates/README.
 - A photo the model refused, could not read, or that failed counts as an estimate of nothing: all
   its items missed and the plate 100% under, so a model cannot look better by declining hard photos.
   When the model asks a question before advising, its first items are scored and the count shown.
+- **Advice that differs** (D138): the rules (`fitPlate`) on the weighed plate against the fractions
+  the model's answer leads to, as `meal-advice` computes them (`fractionsFor`: the model's own when
+  `validateAdvice` accepts them, else `fitPlate`'s). Each weighed item takes the fraction of the
+  model item it is paired with, or 1 when the model missed it; items the model invented are not on
+  the plate. A photo without an answer counts as different. Reported as a rate beside the other
+  scores, split into plates over their budget and within it, with the median margin (the weighed
+  plate's calories minus the meal's budget, in each case's details with the calories the user would
+  eat by following the model). A case may give its own `budget_kcal`; the model is told it.
+- **Pictures with no food** (`expect: "no_food"`): drawings, screens, menu cards, package fronts.
+  Not in any score above. Reported as how many the model called `no_food` and how many it logged as
+  a meal. `sample/` has six, made with Pillow, not photographed (plates/README.md).
 
 ### `advice`
 
@@ -186,7 +197,7 @@ food_id, and `propose_meal` and `log_water` store nothing.
 
 ### `menus`
 
-The weekly menu of 30 profiles (`menus/set.json`): every exclusion alone and the common
+The weekly menu of 31 profiles (it also reports sodium a day, days with a vegetable dish, days with a calcium source and the most frequent snack, D138) (`menus/set.json`): every exclusion alone and the common
 combinations, all five at once, an avoid list and a taste to follow, heart or kidney disease with
 its lower protein target (D54) and its upper limit (D62), plans from 1,200 to 3,000 kcal and one
 that keeps the weight, weeks asked for on Thursday and Saturday with days partly eaten, three

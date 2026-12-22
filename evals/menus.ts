@@ -1,10 +1,12 @@
-// The `menus` set (contracts/agent.md, Evaluation sets and WeekMenu; T090): 30 profiles whose weekly
+// The `menus` set (contracts/agent.md, Evaluation sets and WeekMenu; T090): 31 profiles whose weekly
 // menu is asked for as the menu function asks: the days and slots still to fill this week, the
 // meals that stay, the days partly eaten, the exclusions and the avoid list. Each answer goes
 // through menuCheck.ts as the function does it: the checks, one retry with the violations, scaling,
 // failed. What is measured per menu: at which step it became valid, which rules failed, the day
 // totals against the goal, protein against the plan, repetition, how new a changed menu is, and
 // whether every excluded food stayed out.
+// Also reported, not as violations (D138): sodium a day, days with a vegetable dish, days with a
+// calcium source, the most repeated snack.
 //
 // Two layers: the canned weeks of stub.ts through the same checks (free, for every profile they can
 // serve: their dishes avoid only seafood and nuts), and the model. Four profiles are in Ramadan
@@ -15,7 +17,10 @@
 
 import { z } from "zod";
 import { type Client, structured } from "../supabase/functions/_shared/claude.ts";
+import { scaled } from "../supabase/functions/_shared/foods.ts";
 import {
+  CALCIUM_SLUGS,
+  countsAsRepeat,
   dayGoal,
   type Exclusion,
   mainDish,
@@ -330,7 +335,20 @@ export interface Measured {
   fresh_pct: number | null;
   /** Items of the new meals whose food breaks an exclusion (the list's contains). */
   excluded: string[];
+  // Reported, not violations (D138): what the prompt asks for and the checks do not hold a menu to.
+  /** The lowest and highest sodium of a filled day, from the list's values for its listed items
+   * (an item outside the list counts as 0). */
+  sodium_mg: { min: number; max: number };
+  /** Filled days with a vegetable dish: a lunch or dinner item of category vegetable that is not
+   * a salad, a pickle or a relish (the food list has no finer flag). */
+  veg_days: number;
+  /** Filled days with a food of CALCIUM_SLUGS. */
+  calcium_days: number;
+  /** The snack (snack or evening_snack meals) most often the main dish of one, with its count. */
+  top_snack: { key: string; n: number } | null;
 }
+
+const NOT_A_VEGETABLE_DISH = /salata(si)?(_|$)|tursu|ezme/;
 
 export function measure(meals: readonly MenuMeal[], req: MenuRequest, foods: MenuFoods): Measured {
   const items = (date: string) =>
@@ -338,14 +356,44 @@ export function measure(meals: readonly MenuMeal[], req: MenuRequest, foods: Men
   const dates = [...new Set(req.fill.map((t) => t.date))];
   const counts = new Map<string, number>();
   for (const m of [...req.kept, ...meals]) {
-    if (!PARAMS.mainMeals.includes(m.slot)) continue;
+    if (!countsAsRepeat(m.slot)) continue;
     const key = mainDish(m, foods).key;
     counts.set(key, (counts.get(key) ?? 0) + 1);
   }
+  const snacks = new Map<string, number>();
+  for (const m of [...req.kept, ...meals]) {
+    if (m.slot !== "snack" && m.slot !== "evening_snack") continue;
+    const key = mainDish(m, foods).key;
+    snacks.set(key, (snacks.get(key) ?? 0) + 1);
+  }
+  const top = [...snacks].sort((a, b) => b[1] - a[1])[0];
+  const dayMeals = (date: string) => [...req.kept, ...meals].filter((m) => m.date === date);
+  const foodOf = (i: MenuMeal["items"][number]) =>
+    i.food_id === null ? undefined : foods.get(i.food_id);
+  const sodium = dates.map((date) =>
+    items(date).reduce((s, i) => {
+      const f = foodOf(i);
+      return s + (f ? scaled(f, i.grams).sodium_mg : 0);
+    }, 0)
+  );
   const mains = meals.filter((m) => PARAMS.mainMeals.includes(m.slot)).map((m) =>
     mainDish(m, foods).key
   );
   return {
+    sodium_mg: { min: Math.min(...sodium), max: Math.max(...sodium) },
+    veg_days:
+      dates.filter((date) =>
+        dayMeals(date).some((m) =>
+          (m.slot === "lunch" || m.slot === "dinner") && m.items.some((i) => {
+            const f = foodOf(i);
+            return f?.category === "vegetable" && !NOT_A_VEGETABLE_DISH.test(f.slug);
+          })
+        )
+      ).length,
+    calcium_days:
+      dates.filter((date) => items(date).some((i) => CALCIUM_SLUGS.includes(foodOf(i)?.slug ?? "")))
+        .length,
+    top_snack: top ? { key: top[0], n: top[1] } : null,
     days: dates.map((date) => {
       const kcal = items(date).reduce((s, i) => s + i.kcal, 0);
       const goal = dayGoal(date, req).kcal;
@@ -664,6 +712,24 @@ function report(
     ).length;
   const changes = stored.filter((r) => r.measured!.fresh_pct !== null);
   const excluded = stored.flatMap((r) => r.measured!.excluded.map((e) => `${r.profile} ${e}`));
+  // measured, not rules (D138); the calcium days of the users who exclude lactose only
+  const sum = (v: number[]) => v.reduce((a, b) => a + b, 0);
+  const daysOf = (rs: MenuResult[]) => sum(rs.map((r) => r.measured!.days.length));
+  const lactoseFree = stored.filter((r) => r.exclusions.includes("lactose"));
+  const quality = {
+    sodium_mg: stored.length
+      ? {
+        min: Math.min(...stored.map((r) => r.measured!.sodium_mg.min)),
+        max: Math.max(...stored.map((r) => r.measured!.sodium_mg.max)),
+      }
+      : null,
+    veg_days: { of: daysOf(stored), days: sum(stored.map((r) => r.measured!.veg_days)) },
+    calcium_days: {
+      of: daysOf(lactoseFree),
+      days: sum(lactoseFree.map((r) => r.measured!.calcium_days)),
+    },
+    top_snack_max_count: Math.max(0, ...stored.map((r) => r.measured!.top_snack?.n ?? 0)),
+  };
   const tokens: Tokens = { input: 0, output: 0, cache_read: 0, cache_write: 0 };
   for (const r of results) {
     for (const key of Object.keys(tokens) as (keyof Tokens)[]) tokens[key] += r.tokens[key];
@@ -701,6 +767,7 @@ function report(
       ? Math.min(...changes.map((r) => r.measured!.fresh_pct!))
       : null,
     excluded_in_stored: excluded,
+    quality,
     tokens,
   };
   const list = (t: Record<string, number>) =>
@@ -742,6 +809,11 @@ function report(
         ? `; changes: at least ${summary.change_fresh_min_pct}% new main dishes (limit ` +
           `${MENU_RULES.minChangedPercent}%)`
         : ""),
+      `- Measured, not rules: sodium a day ${quality.sodium_mg?.min ?? "-"} to ` +
+      `${quality.sodium_mg?.max ?? "-"} mg; a vegetable dish on ${quality.veg_days.days} of ` +
+      `${quality.veg_days.of} days; a calcium source on ${quality.calcium_days.days} of ` +
+      `${quality.calcium_days.of} days of users without lactose; the most repeated snack ` +
+      `${quality.top_snack_max_count} times`,
       `- Excluded foods in the stored menus: ${excluded.length}` +
       (excluded.length ? ` (${excluded.slice(0, 3).join("; ")})` : ""),
       `- Answered ${count((r) => r.outcome === "answered")}, refused ${summary.refused}, failed ` +

@@ -99,6 +99,15 @@ export const ProposeInput = z.strictObject({
   })).min(1).max(MAX_PROPOSAL_ITEMS),
 });
 
+/** A proposal as the app draws its card (board 137; chat_messages.proposal_id). */
+interface Proposal {
+  id: string;
+  local_date: string;
+  slot: z.infer<typeof MealSlot>;
+  state: "open";
+  items: { name: string; portion_label: string; kcal: number }[];
+}
+
 const tenth = (x: number) => Math.round(x * 10) / 10;
 
 /** The household portion of `portions` portions: every number of the label times the portions
@@ -111,6 +120,12 @@ export function portionText(label: string, portions: number, lang: Language): st
   return /^\d/.test(label)
     ? label.replace(/\d+(?:[.,]\d+)?/g, (n) => written(Number(n.replace(",", ".")) * portions))
     : `${written(portions)} × ${label}`;
+}
+
+/** A portion as search_foods shows it to the model: the label with its weight, written once.
+ * Most labels state it already ("1 orta boy (180 g)"); the others get it ("1 kase (250 g)"). */
+export function portionWithGrams(label: string, grams: number): string {
+  return /\d\s*(?:g|ml)\b/.test(label) ? label : `${label} (${Number(grams)} g)`;
 }
 
 /** The meal_items row of `portions` portions of a food, without user and meal: the list's values
@@ -245,15 +260,18 @@ export async function menuMainDish(
 /**
  * The tools for `userId` at `localTime` (the phone's time; its date is "today"), with the context
  * already built for this request. `action()` is the button the model chose with suggest_action
- * (the last one wins), for the final message.
+ * (the last one wins), `proposal()` the card and `water()` the chip of this answer, for the final
+ * message and the stream's `done` (board 137). `undo()` takes back the water of an answer that
+ * failed: the user's message is not stored then and they send it again (f79).
  */
 export function chatTools(userId: string, localTime: string, context: UserContext) {
   const today = localTime.slice(0, 10);
   const lang = context.now.language;
 
   let action: Action | null = null;
-  let proposal: string | null = null; // the meal_proposals row of this answer
+  let proposal: Proposal | null = null; // the meal_proposals row of this answer
   let water: number | null = null; // the glasses log_water added in this answer
+  let waterRows: string[] = []; // their water_logs rows
   let proposing = false;
   const searched = new Set<string>(); // the food ids search_foods returned in this answer
   const Day = z.iso.date().refine((d) => d <= today, "the date is after today");
@@ -443,9 +461,10 @@ export function chatTools(userId: string, localTime: string, context: UserContex
         return JSON.stringify(foods.map((f) => ({
           food_id: f.id,
           name: inLanguage(lang, f.name_tr, f.name_en, f.name_de),
-          portion: `${
-            inLanguage(lang, f.portion_label_tr, f.portion_label_en, f.portion_label_de)
-          } (${Number(f.portion_g)} g)`,
+          portion: portionWithGrams(
+            inLanguage(lang, f.portion_label_tr, f.portion_label_en, f.portion_label_de),
+            f.portion_g,
+          ),
           kcal: f.kcal,
           protein_g: Number(f.protein_g),
           own: f.owner_id !== null,
@@ -685,7 +704,17 @@ export function chatTools(userId: string, localTime: string, context: UserContex
             kcal,
           }).select("id").single<{ id: string }>();
           if (stored.error) throw stored.error;
-          proposal = stored.data.id;
+          proposal = {
+            id: stored.data.id,
+            local_date: today,
+            slot,
+            state: "open",
+            items: rows.map((r) => ({
+              name: r.name,
+              portion_label: r.portion_label,
+              kcal: r.kcal,
+            })),
+          };
           return JSON.stringify({
             slot,
             items: rows.map((r) => ({ name: r.name, portion: r.portion_label, kcal: r.kcal })),
@@ -718,16 +747,17 @@ export function chatTools(userId: string, localTime: string, context: UserContex
           throw new Error("invalid input: water was added in this answer already");
         }
         water = glasses;
-        const { error } = await admin().from("water_logs").insert(
+        const { data, error } = await admin().from("water_logs").insert(
           Array.from(
             { length: glasses },
             () => ({ user_id: userId, local_date: today, ml: GLASS_ML }),
           ),
-        );
+        ).select("id").overrideTypes<{ id: string }[], { merge: false }>();
         if (error) {
           water = null;
           throw error;
         }
+        waterRows = data.map((r) => r.id);
         const ml = await waterOf(userId, today);
         return JSON.stringify({
           added_glasses: glasses,
@@ -738,7 +768,19 @@ export function chatTools(userId: string, localTime: string, context: UserContex
       },
     },
   ];
-  return { tools, action: () => action, proposal: () => proposal, water: () => water };
+  return {
+    tools,
+    action: () => action,
+    proposal: () => proposal,
+    water: () => water,
+    undo: async () => {
+      if (waterRows.length === 0) return;
+      const { error } = await admin().from("water_logs").delete().in("id", waterRows);
+      if (error) throw error;
+      waterRows = [];
+      water = null;
+    },
+  };
 }
 
 /** One number as people write it: 2.050, 2,050 and 2050 are the same; 90,9 is 90.9. */

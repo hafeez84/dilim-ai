@@ -158,7 +158,7 @@ dinner plate and check the advice, then log it both ways ("as advised" and "ate 
     **Then** they receive full advice at no cost and are told it is free; the trial screen
     appears only after they have logged that meal.
 15. **Given** a plate on which an important detail cannot be seen (how the rice was cooked,
-    whether the table is shared), **When** analysis finishes, **Then** at most two one-tap
+    whether the table is shared), **When** analysis finishes, **Then** at most one one-tap (D138; two before)
     questions are asked before the advice, and the user can skip them.
 16. **Given** the user corrected an item, **When** they photograph the same dish again, **Then**
     the corrected name and values are used.
@@ -807,7 +807,7 @@ a second account.
 - **FR-168**: Deleting an account that has a subscription MUST warn that the subscription is
   cancelled separately and offer that step first.
 - **FR-169**: When a detail that changes the advice cannot be seen in the photo, the app MAY ask
-  at most two one-tap questions before the advice; they MUST be skippable.
+  at most one one-tap question before the advice (D138; two before); it MUST be skippable.
 - **FR-170**: A correction the user makes to a recognised dish MUST be remembered and used the
   next time that dish is photographed.
 - **FR-171**: Analysing the same photo twice MUST give the same items and calories.

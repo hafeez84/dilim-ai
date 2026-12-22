@@ -5,8 +5,9 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
+import { Pressable } from '@/components/Motion';
 import { Button } from '@/components/Button';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { Screen } from '@/components/Screen';
@@ -55,7 +56,7 @@ export default function WeightHistoryScreen() {
             disabled={row.change === null}
             accessibilityRole={row.change === null ? undefined : 'button'}
             accessibilityHint={row.change === null ? undefined : t('history.deleteHint')}
-            style={({ pressed }) => [styles.row, i < rows.length - 1 && styles.line, pressed && styles.pressed]}
+            style={[styles.row, i < rows.length - 1 && styles.line]}
           >
             <Text style={styles.date}>{dayMonth(row.date, lang)}</Text>
             <View style={styles.end}>
@@ -89,7 +90,6 @@ const styles = StyleSheet.create({
   card: { paddingVertical: space.xxs, paddingHorizontal: space.xxl, borderWidth: 1, borderColor: colors.line, borderRadius: radius.card, backgroundColor: colors.card },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: size.listRow },
   line: { borderBottomWidth: 1, borderColor: colors.line },
-  pressed: { opacity: 0.8 },
   date: { ...typography.bodySmallStrong, color: colors.textMuted },
   end: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
   change: { ...typography.noteStrong, color: colors.textMuted },

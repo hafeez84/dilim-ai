@@ -22,13 +22,31 @@ export const MENU_RULES = {
   /** For a user with heart_kidney, a day's protein at most this share of the (lowered, D54)
    * target (D62); other users have no upper limit. */
   maxProteinPercentHeartKidney: 130,
-  /** No main dish more often than this in a week (FR-051). */
+  /** No main dish more often than this in a week (FR-051); breakfasts are not counted (D138). */
   maxMainRepeats: 2,
   /** After a change, at least this share of the new main dishes is not in the replaced menu. */
   minChangedPercent: 70,
   /** The factor portions of an offending day may be scaled by. */
   scale: { min: 0.8, max: 1.2 },
 } as const;
+
+/**
+ * The foods that count as a source of calcium for a user who excludes lactose (D138). The food list
+ * has no calcium column; these are the lactose-free dishes whose recipes (data/foods/dishes/) give
+ * roughly 100 mg or more a portion by USDA values for their ingredients: small fish eaten whole,
+ * white beans, spinach, okra and leek (a plant source is absorbed less well than milk's). The
+ * prompt names them and evals/menus.ts counts the days that have one; the registered dietitian is
+ * to confirm the set.
+ */
+export const CALCIUM_SLUGS: readonly string[] = [
+  "etli_bamya",
+  "hamsi_tava",
+  "kiymali_ispanak",
+  "kuru_fasulye",
+  "kuru_fasulye_etsiz",
+  "yumurtali_ispanak",
+  "zeytinyagli_pirasa",
+];
 
 /** A food of the shared list with what the menu needs besides its nutrition. */
 export interface MenuFood extends Food {
@@ -240,6 +258,9 @@ export function mainDish(
 }
 
 const isMain = (slot: MealSlot) => PARAMS.mainMeals.includes(slot);
+/** The meals whose main dish counts toward the repetition limit: a person may eat the same
+ * breakfast every day (D138). */
+export const countsAsRepeat = (slot: MealSlot) => isMain(slot) && slot !== "breakfast";
 
 // The checks -----------------------------------------------------------------------------------
 
@@ -321,7 +342,7 @@ export function violations(
 
   const counts = new Map<string, { name: string; n: number }>();
   for (const meal of [...req.kept, ...meals]) {
-    if (!isMain(meal.slot)) continue;
+    if (!countsAsRepeat(meal.slot)) continue;
     const { key, name } = mainDish(meal, foods);
     counts.set(key, { name, n: (counts.get(key)?.n ?? 0) + 1 });
   }

@@ -7,11 +7,12 @@
 //
 // The food list lines carry more than the plate route's `id|name|portion|kcal`: protein (the day
 // must reach 90% of its target), the slots a food may be served in, the exclusions it breaks and
-// its months, because the menu is checked against all of them.
+// its months, because the menu is checked against all of them; and its sodium (D138), which the
+// checks do not hold a menu to but the prompt asks to keep low for some users.
 
 import type Anthropic from "@anthropic-ai/sdk";
 import type { UserContext } from "../context.ts";
-import { MENU_RULES, type MenuFood } from "../menuCheck.ts";
+import { CALCIUM_SLUGS, MENU_RULES, type MenuFood } from "../menuCheck.ts";
 import { type MealSlot, PARAMS } from "../rules.ts";
 
 /** What the user message tells the model about this request (`<menu_request>`). */
@@ -41,7 +42,7 @@ const SLOT_LETTERS: Partial<Record<MealSlot, string>> = {
   evening_snack: "E",
 };
 
-/** One `id|name|portion|kcal|protein_g|slots|contains|months` line per food the menu may use,
+/** One `id|name|portion|kcal|protein_g|slots|contains|months|sodium_mg` line per food the menu may use,
  * sorted by id, so the block is byte-identical on every call and stays cached. */
 export function menuLines(foods: readonly MenuFood[]): string {
   return foods.filter((f) => f.menu_slots.length > 0)
@@ -60,6 +61,7 @@ export function menuLines(foods: readonly MenuFood[]): string {
         slots,
         f.contains.join(" ") || "-",
         f.in_season?.join(" ") ?? "-",
+        f.sodium_mg,
       ].join("|");
     }).join("\n");
 }
@@ -82,13 +84,20 @@ You plan the user's meals from Turkish dishes. The user message holds <user_cont
 
 ## The rules the app checks; a menu that breaks one is refused
 - Each day: the kept meals of that day plus your meals total user_context.plan.target_kcal within ${MENU_RULES.dayTolerancePercent}%, and give at least ${MENU_RULES.minProteinPercent}% of protein_g (and no more than protein_max_g when it is given). Unless protein_max_g is given, choose lean protein (grilled chicken, turkey, beef, eggs, yoghurt, cheese, legumes) so that the protein is reached at these calories.
-- The main dish of a breakfast, lunch or dinner is its item with the most protein. No main dish more than ${MENU_RULES.maxMainRepeats} times in the week, kept meals included.
+- The main dish of a breakfast, lunch or dinner is its item with the most protein. No main dish of a lunch or dinner more than ${MENU_RULES.maxMainRepeats} times in the week, kept meals included; breakfasts may repeat.
 - No item whose food breaks an exclusion (the contains column), and nothing outside the list that is an excluded group by name. Nothing from avoid.
 - No pork and no pork product (domuz, jambon, bacon, ham, lard, salami), in any item.
 - A food of the list only in the slots its slots column allows. With ramadan: at sahur a food marked B or L, at iftar one marked L or D, as the evening snack one marked S or E; at iftar also ${
   PARAMS.ramadanIftarExtras.join(", ")
 }, the dates many people open the fast with (a small portion, before the soup).
 - Use the foods of the list: food_id is the id of the line, and the app replaces your numbers with the list's values for your grams. Only when no line fits, an ordinary ingredient sold in every Turkish supermarket may stand with food_id null and your own estimate.
+
+## Asked for, not checked
+- A vegetable dish (a vegetable stew, roasted or boiled vegetables; a salad alone does not count) at lunch or dinner every day.
+- For a user whose profile.conditions has hypertension or heart_kidney: the dishes with the lower sodium_mg.
+- For a user who excludes lactose: a source of calcium every day, one of ${
+  CALCIUM_SLUGS.join(", ")
+}.
 
 ## A meal
 - slot and the dishes:
@@ -98,7 +107,7 @@ You plan the user's meals from Turkish dishes. The user message holds <user_cont
 - Write in the user's language (user_context.now.language), in the tone of the context.
 
 ## food_list
-One line per food: id|name|portion|kcal|protein_g|slots|contains|months. kcal and protein_g are for the portion. slots: B breakfast, L lunch, S afternoon snack, D dinner, E evening snack. contains: the exclusions the food breaks, "-" for none. months: when it is in season, "-" all year.`;
+One line per food: id|name|portion|kcal|protein_g|slots|contains|months|sodium_mg. kcal, protein_g and sodium_mg are for the portion. slots: B breakfast, L lunch, S afternoon snack, D dinner, E evening snack. contains: the exclusions the food breaks, "-" for none. months: when it is in season, "-" all year.`;
 
 /** System block 2 for the menu route, with the menu's food list lines. */
 export function menuSystem(foods: readonly MenuFood[]): string {

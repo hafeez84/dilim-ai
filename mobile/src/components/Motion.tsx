@@ -33,8 +33,10 @@ export function Pressable({ style, onPressIn, onPressOut, ...props }: PressableP
   const pressed = useAnimatedValue(0);
   const to = (value: number) =>
     Animated.timing(pressed, { toValue: value, duration: still ? 0 : motion.press.duration, easing: easeOut, useNativeDriver: true }).start();
+  // A resting opacity in the caller's style (a disabled button) stays; the press dims from it.
+  const rest = StyleSheet.flatten(style)?.opacity ?? 1;
   const look = {
-    opacity: pressed.interpolate({ inputRange: [0, 1], outputRange: [1, PRESSED_OPACITY] }),
+    opacity: pressed.interpolate({ inputRange: [0, 1], outputRange: [rest, rest * PRESSED_OPACITY] }),
     transform: [{ scale: pressed.interpolate({ inputRange: [0, 1], outputRange: [1, still ? 1 : motion.press.scale] }) }],
   };
   return (

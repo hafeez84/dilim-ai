@@ -4,8 +4,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
+import { Pressable } from '@/components/Motion';
 import { Button } from '@/components/Button';
 import { Sheet } from '@/components/Sheet';
 import { formatNumber } from '@/lib/format';
@@ -92,7 +93,7 @@ function Amount({ title, ml, primary = false, onPress }: { title: string; ml: st
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`${title}, ${ml}`}
-      style={({ pressed }) => [styles.amount, primary ? styles.primary : styles.secondary, pressed && styles.pressed]}
+      style={[styles.amount, primary ? styles.primary : styles.secondary]}
     >
       <Text style={[amountTitle, { color: primary ? colors.onAccent : colors.text }]}>{title}</Text>
       <Text style={[amountMl, { color: primary ? colors.onAccent : colors.textMuted }]}>{ml}</Text>
@@ -111,6 +112,5 @@ const styles = StyleSheet.create({
   amount: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.xxs, minHeight: AMOUNT_HEIGHT, borderRadius: radius.control },
   primary: { backgroundColor: colors.accent },
   secondary: { borderWidth: 1, borderColor: colors.line, backgroundColor: colors.canvas },
-  pressed: { opacity: 0.8 },
   error: { ...typography.note, textAlign: 'center', color: colors.carbs },
 });

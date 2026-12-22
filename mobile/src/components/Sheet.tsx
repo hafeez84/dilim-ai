@@ -6,7 +6,7 @@ import {
   Modal,
   PanResponder,
   Platform,
-  Pressable,
+  Pressable as RNPressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -17,6 +17,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
+import { Pressable } from '@/components/Motion';
 import { useReduceMotion } from '@/lib/motion';
 import { colors, radius, size, space, typography } from '@/theme/tokens';
 
@@ -110,7 +111,7 @@ function SheetBody({ onClose, children, title, message: text, closeLabel, gap = 
   // A sheet with a text field (board 51's typed sentence) rises above the keyboard.
   return (
     <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-      <Pressable style={[StyleSheet.absoluteFill, styles.backdrop]} onPress={onClose} accessible={false} />
+      <RNPressable style={[StyleSheet.absoluteFill, styles.backdrop]} onPress={onClose} accessible={false} />
       <Animated.View
         {...(list ? {} : pan.panHandlers)}
         onLayout={(e) => setHeight(e.nativeEvent.layout.height)}
@@ -142,7 +143,7 @@ function SheetBody({ onClose, children, title, message: text, closeLabel, gap = 
                 onPress={onClose}
                 accessibilityRole="button"
                 accessibilityLabel={closeLabel}
-                style={({ pressed }) => [styles.close, pressed && styles.pressed]}
+                style={styles.close}
               >
                 <Icon name="close" color={colors.textMuted} size={size.icon} />
               </Pressable>
@@ -176,6 +177,5 @@ const styles = StyleSheet.create({
   message: { ...message, color: colors.textMuted },
   // The board pulls the 44-point button 10 points into the padding so the X lines up with the edge.
   close: { width: size.touch, height: size.touch, marginRight: -10, alignItems: 'center', justifyContent: 'center' },
-  pressed: { opacity: 0.6 },
   scroll: { flexGrow: 0, flexShrink: 1 },
 });

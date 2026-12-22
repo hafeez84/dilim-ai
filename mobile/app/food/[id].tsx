@@ -6,8 +6,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
+import { Pressable } from '@/components/Motion';
 import { Button } from '@/components/Button';
 import { AmountRow, MacroCells, NoteBox } from '@/components/FoodParts';
 import { Icon } from '@/components/Icon';
@@ -154,7 +155,7 @@ export default function FoodScreen() {
                 onPress={() => setSlot(s)}
                 accessibilityRole="radio"
                 accessibilityState={{ selected: on }}
-                style={({ pressed }) => [styles.chip, on && styles.chipOn, pressed && styles.pressed]}
+                style={[styles.chip, on && styles.chipOn]}
               >
                 <Text style={[styles.chipText, on && styles.chipTextOn]} numberOfLines={1} adjustsFontSizeToFit>
                   {slotName(t, `detail.slots.${s}`, s, ramadan)}
@@ -199,7 +200,6 @@ const styles = StyleSheet.create({
   chipOn: { borderWidth: 0, backgroundColor: colors.text },
   chipText: { ...chip, fontFamily: fontFamily[500], color: colors.text },
   chipTextOn: { fontFamily: fontFamily[600], color: colors.canvas },
-  pressed: { opacity: 0.8 },
   footer: { gap: space.md },
   error: { ...typography.bodySmall, textAlign: 'center', color: colors.carbs },
 });

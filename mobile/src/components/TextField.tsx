@@ -1,6 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View, type TextInputInstance, type TextInputProps } from 'react-native';
+import { StyleSheet, Text, TextInput, View, type TextInputInstance, type TextInputProps } from 'react-native';
 
+import { Pressable } from '@/components/Motion';
 import { Icon } from '@/components/Icon';
 import { formatNumber, type Lang } from '@/lib/format';
 import { colors, fontFamily, radius, size, space, typography } from '@/theme/tokens';
@@ -72,7 +73,7 @@ export function SelectField({ label, value, onPress }: SelectFieldProps) {
         onPress={onPress}
         accessibilityRole="button"
         accessibilityLabel={`${label}, ${value}`}
-        style={({ pressed }) => [styles.select, pressed && styles.pressed]}
+        style={styles.select}
       >
         <Text style={styles.selectValue} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
           {value}
@@ -202,7 +203,7 @@ function StepButton({ icon, label, onPress }: { icon: 'minus' | 'plus'; label: s
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={({ pressed }) => [styles.stepButton, pressed && styles.pressed]}
+      style={styles.stepButton}
     >
       <Icon name={icon} color={colors.accent} size={size.icon} />
     </Pressable>
@@ -285,7 +286,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
   },
   selectValue: { ...selectText, flexShrink: 1, color: colors.text },
-  pressed: { opacity: 0.8 },
   stepper: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.lg },
   stepButton: {
     width: size.button,

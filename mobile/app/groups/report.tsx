@@ -6,8 +6,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
+import { Pressable } from '@/components/Motion';
 import { Button } from '@/components/Button';
 import { Screen } from '@/components/Screen';
 import { report, type ReportTarget } from '@/lib/groups';
@@ -80,7 +81,7 @@ export default function ReportScreen() {
               onPress={() => setReason(option)}
               accessibilityRole="radio"
               accessibilityState={{ checked: reason === option }}
-              style={({ pressed }) => [styles.row, index < REPORT_REASONS.length - 1 && styles.line, pressed && styles.pressed]}
+              style={[styles.row, index < REPORT_REASONS.length - 1 && styles.line]}
             >
               <Text style={styles.rowText}>{t(`report.reasons.${option}`)}</Text>
               <Radio selected={reason === option} />
@@ -120,5 +121,4 @@ const styles = StyleSheet.create({
   radioOn: { backgroundColor: colors.accent },
   radioOff: { borderWidth: size.borderSelected, borderColor: colors.lineStrong },
   radioDot: { width: RADIO_DOT, height: RADIO_DOT, borderRadius: radius.pill, backgroundColor: colors.onAccent },
-  pressed: { opacity: 0.8 },
 });

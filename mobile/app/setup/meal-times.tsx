@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
+import { Pressable } from '@/components/Motion';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
 import { ConfirmDialog } from '@/components/ConfirmDialog';
@@ -91,7 +92,7 @@ export default function MealTimesScreen() {
                   }}
                   accessibilityRole="button"
                   accessibilityLabel={`${t(`mealTimes.pickerTitle.${s}`)}, ${times[s]}`}
-                  style={({ pressed }) => [styles.chip, pressed && styles.pressed]}
+                  style={styles.chip}
                 >
                   <Text style={styles.chipText}>{times[s]}</Text>
                 </Pressable>
@@ -157,5 +158,4 @@ const styles = StyleSheet.create({
   label: { ...typography.option, flexShrink: 1, color: colors.text },
   chip: { minHeight: size.touch, justifyContent: 'center', paddingHorizontal: space.xl, borderRadius: radius.thumb, backgroundColor: colors.line },
   chipText: { ...typography.button, color: colors.text },
-  pressed: { opacity: 0.8 },
 });

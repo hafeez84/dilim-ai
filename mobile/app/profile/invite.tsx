@@ -4,8 +4,9 @@ import * as Clipboard from 'expo-clipboard';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { Share, StyleSheet, Text, View } from 'react-native';
 
+import { Pressable } from '@/components/Motion';
 import { Button } from '@/components/Button';
 import { Screen } from '@/components/Screen';
 import { Toast } from '@/components/Toast';
@@ -87,7 +88,7 @@ export default function InviteFriendScreen() {
               accessibilityRole="button"
               accessibilityLabel={t('invite.copy')}
               accessibilityState={{ disabled: !code }}
-              style={({ pressed }) => [styles.copy, !code && styles.disabled, pressed && styles.pressed]}
+              style={[styles.copy, !code && styles.disabled]}
             >
               <Text style={styles.copyText}>{t('invite.copy')}</Text>
             </Pressable>
@@ -136,6 +137,5 @@ const styles = StyleSheet.create({
   },
   copyText: { ...typography.itemTitle, color: colors.text },
   disabled: { opacity: 0.5 },
-  pressed: { opacity: 0.8 },
   error: { ...typography.note, textAlign: 'center', color: colors.carbs },
 });

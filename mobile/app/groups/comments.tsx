@@ -6,9 +6,10 @@
 import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable as RNPressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Pressable } from '@/components/Motion';
 import { Avatar } from '@/components/Avatar';
 import { ContentMenu, DotsIcon } from '@/components/ContentMenu';
 import { Icon } from '@/components/Icon';
@@ -100,7 +101,7 @@ export default function CommentsScreen() {
   if (!post) return null;
   return (
     <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-      <Pressable style={[StyleSheet.absoluteFill, styles.backdrop]} onPress={close} accessible={false} />
+      <RNPressable style={[StyleSheet.absoluteFill, styles.backdrop]} onPress={close} accessible={false} />
       <View
         accessibilityViewIsModal
         onAccessibilityEscape={close}
@@ -118,7 +119,7 @@ export default function CommentsScreen() {
             onPress={close}
             accessibilityRole="button"
             accessibilityLabel={t('comments.close')}
-            style={({ pressed }) => [styles.close, pressed && styles.pressed]}
+            style={styles.close}
           >
             <Icon name="close" color={colors.textMuted} size={size.icon} />
           </Pressable>
@@ -154,7 +155,7 @@ export default function CommentsScreen() {
                 }}
                 accessibilityRole="button"
                 accessibilityLabel={t('feed.options')}
-                style={({ pressed }) => [styles.dots, pressed && styles.pressed]}
+                style={styles.dots}
               >
                 <DotsIcon />
               </Pressable>
@@ -183,7 +184,7 @@ export default function CommentsScreen() {
             disabled={!canSend}
             accessibilityRole="button"
             accessibilityLabel={t('comments.send')}
-            style={({ pressed }) => [styles.send, pressed && styles.pressed]}
+            style={styles.send}
           >
             <Icon name="send" color={colors.onAccent} size={size.icon} strokeWidth={2.5} />
           </Pressable>
@@ -251,5 +252,4 @@ const styles = StyleSheet.create({
     fontSize: 16,
   },
   send: { width: INPUT, height: INPUT, flexShrink: 0, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill, backgroundColor: colors.accent },
-  pressed: { opacity: 0.8 },
 });

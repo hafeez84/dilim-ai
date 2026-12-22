@@ -3,8 +3,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
+import { Pressable } from '@/components/Motion';
 import { Button } from '@/components/Button';
 import { Screen } from '@/components/Screen';
 import { answer, backToToday, currentScan, presetScan } from '@/lib/scanFlow';
@@ -62,7 +63,7 @@ export default function QuestionScreen() {
                     onPress={() => setChosen((c) => ({ ...c, [q.key]: option }))}
                     accessibilityRole="radio"
                     accessibilityState={{ checked: on }}
-                    style={({ pressed }) => [styles.chip, on ? styles.on : styles.off, pressed && styles.pressed]}
+                    style={[styles.chip, on ? styles.on : styles.off]}
                   >
                     <Text style={styles.chipText}>{option}</Text>
                   </Pressable>
@@ -87,7 +88,6 @@ const styles = StyleSheet.create({
   chip: { height: size.touch, justifyContent: 'center', paddingHorizontal: space.xxl, borderRadius: radius.pill },
   on: { borderWidth: size.borderSelected, borderColor: colors.accent, backgroundColor: colors.selected },
   off: { borderWidth: 1, borderColor: colors.line, backgroundColor: colors.canvas },
-  pressed: { opacity: 0.8 },
   chipText: { ...chip, color: colors.text },
   footer: { gap: FOOTER_GAP },
 });

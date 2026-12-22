@@ -6,8 +6,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { Pressable } from '@/components/Motion';
 import { Card } from '@/components/Card';
 import { Icon } from '@/components/Icon';
 import { ListGroup, ListRow } from '@/components/ListRow';
@@ -115,7 +116,7 @@ function ThemeView({ look, today, back, change, locate }: ThemeViewProps) {
                 onPress={() => change({ theme: s })}
                 accessibilityRole="button"
                 accessibilityState={{ selected }}
-                style={({ pressed }) => [styles.tile, selected && styles.tileOn, pressed && styles.pressed]}
+                style={[styles.tile, selected && styles.tileOn]}
               >
                 <Art part="thumb" />
                 <View style={styles.tileText}>
@@ -135,7 +136,7 @@ function ThemeView({ look, today, back, change, locate }: ThemeViewProps) {
         </View>
 
         <ListGroup cornerRadius={radius.panel}>
-          <Pressable onPress={() => setListOpen(true)} accessibilityRole="button" style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+          <Pressable onPress={() => setListOpen(true)} accessibilityRole="button" style={styles.row}>
             <Text style={styles.rowLabel}>{t('city')}</Text>
             <View style={styles.city}>
               <Text style={styles.cityName} numberOfLines={1}>
@@ -209,5 +210,4 @@ const styles = StyleSheet.create({
   credit: { ...typography.caption, paddingHorizontal: space.xs, color: colors.textMuted },
   list: { height: LIST_HEIGHT },
   listContent: { gap: space.ml },
-  pressed: { opacity: 0.8 },
 });

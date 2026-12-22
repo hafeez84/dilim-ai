@@ -1,6 +1,7 @@
 import { Children, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
+import { Pressable } from '@/components/Motion';
 import { Icon } from '@/components/Icon';
 import { colors, radius, size, space, typography } from '@/theme/tokens';
 
@@ -70,7 +71,7 @@ export function ListRow({ label, value, valueTone = 'muted', valueSize = 'small'
   );
   if (!onPress) return <View style={[styles.row, { minHeight: height }]}>{content}</View>;
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [styles.row, { minHeight: height }, pressed && styles.pressed]}>
+    <Pressable onPress={onPress} accessibilityRole="button" style={[styles.row, { minHeight: height }]}>
       {content}
     </Pressable>
   );
@@ -87,5 +88,4 @@ const styles = StyleSheet.create({
   valueSmall: { ...typography.bodySmall, flexShrink: 1, color: colors.textMuted },
   value: { ...typography.body, flexShrink: 1, color: colors.textMuted },
   accent: { color: colors.accent },
-  pressed: { opacity: 0.8 },
 });

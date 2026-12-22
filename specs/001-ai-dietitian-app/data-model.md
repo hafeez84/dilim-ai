@@ -417,3 +417,5 @@ and weight lost when `hide_weight_in_groups` is false.
 - Function `log_meal_proposal(p_proposal, p_local_date, p_eaten_at)`: the tap on "Kaydet". Claims
   the caller's open proposal of that day and writes the meal and its items in one transaction;
   returns `logged`, `used`, `replaced`, `lapsed` or `not_found`. A second tap logs nothing.
+- Function `close_meal_proposal(p_proposal)` (migration 0020): the tap on "Düzelt"; the caller's open
+  proposal becomes `replaced`. Returns `replaced`, `used` or `not_found`.

@@ -447,3 +447,17 @@ not show. The slices are small (12 and 10 cases): one answer is 8 to 10 points.
 - Cost: $0.0000 at the prices of 2026-12-17
 - Passes agent.md: yes
 - Details: `chat-2026-12-22T21-49-03Z-nvidia-nemotron-3.5-super-vl-free.json`
+
+## chat · nvidia/nemotron-3.5-super-vl:free · 2026-12-22 22:27 and 22:40 UTC · f79, not a measurement
+
+Six requests (the cap of the package) to find the cause of f75's doubled and leaked text, with every
+raw event stream saved (outside the repository):
+
+- c33, 3 requests: the reasoning arrives as `thinking` blocks, which `claude.ts` never passes to the
+  text; round 2 was the answer as text plus `suggest_action`, round 3 the same answer again (its
+  thinking: "My answer is already given"). The model repeats itself; the loop showed every round's
+  text. Fixed in `chat/handler.ts` `sentenceFilter`: a sentence already shown in this answer is not
+  shown again.
+- c31, 3 requests, after the fix: thinking blocks again, the answer once; the English line of the
+  21:48 run did not come back, so it was the model's own text (a `thinking` part cannot reach the
+  answer: `chat.test.ts`, "the loop: a repeated answer after a tool round is shown once").

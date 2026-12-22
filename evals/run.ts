@@ -35,13 +35,15 @@ import { ROUTES, routesFor, tierOf } from "../supabase/functions/_shared/models.
 import { plateSystem } from "../supabase/functions/_shared/prompts/plate.ts";
 import { SYSTEM } from "../supabase/functions/_shared/prompts/system.ts";
 import {
+  fitPlate,
   type FoodCategory,
   macros,
   mealBudget,
   roundTo,
 } from "../supabase/functions/_shared/rules.ts";
-import { PlateAnalysis } from "../supabase/functions/_shared/schemas.ts";
+import { FoodCategory as Category, PlateAnalysis } from "../supabase/functions/_shared/schemas.ts";
 import { fakeClient, REFERENCE_PLATE } from "../supabase/functions/_shared/stub.ts";
+import { fractionsFor } from "../supabase/functions/meal-advice/handler.ts";
 import { adviceJob } from "./advice.ts";
 import { chatJob } from "./chat.ts";
 import { menusJob } from "./menus.ts";
@@ -153,6 +155,8 @@ const ManifestItem = z.object({
   slug: z.string().nullable(),
   grams: z.number().positive(),
   kcal: z.number().min(0).optional(),
+  // only for an item without a slug (a listed food has the list's); "mixed" when left out
+  category: Category.optional(),
   notes: z.string().optional(),
 }).refine((i) => (i.slug === null) === (i.kcal !== undefined), {
   message: "an item without a slug needs kcal, and an item with a slug takes the food list's",
@@ -162,8 +166,17 @@ const ManifestEntry = z.object({
   photo: z.string().regex(/^[\w.-]+\.jpe?g$/i, "a .jpg file name without folders"),
   plate: z.string().min(1),
   situation: Situation,
-  items: z.array(ManifestItem).min(1),
+  // `no_food`: a picture that shows no real food to eat (a drawing, a screen, a menu card, a
+  // package front, D138); the model must say so, and it has no items.
+  expect: z.literal("no_food").optional(),
+  // The meal's budget the model is given and the advice is computed for; the neutral lunch's
+  // when left out.
+  budget_kcal: z.number().int().min(0).optional(),
+  items: z.array(ManifestItem),
   notes: z.string().optional(),
+}).refine((e) => e.expect === "no_food" ? e.items.length === 0 : e.items.length > 0, {
+  message: "a picture expected as no_food has no items; any other photo has at least one",
+  path: ["items"],
 });
 
 /** A weighed item with its calories: the manifest's grams with the food list's values, or the
@@ -172,6 +185,7 @@ export interface Truth {
   name: string;
   slug: string | null;
   names: string[];
+  category: FoodCategory;
   grams: number;
   kcal: number;
 }
@@ -180,6 +194,8 @@ interface Photo {
   photo: string;
   plate: string;
   situation: Situation;
+  expected: "food" | "no_food";
+  budget_kcal: number | null;
   truth: Truth[];
   base64: string;
 }
@@ -265,11 +281,12 @@ async function loadSet(dir: string, index: FoodIndex) {
         name: item.name,
         slug: item.slug,
         names: [...new Set([item.name, food?.name_tr ?? item.name].map(normalise))],
+        category: food?.category ?? item.category ?? "mixed",
         grams: item.grams,
         kcal: food ? scaled(food, item.grams).kcal : item.kcal!,
       });
     }
-    if (truth.reduce((sum, t) => sum + t.kcal, 0) <= 0) {
+    if (entry.expect !== "no_food" && truth.reduce((sum, t) => sum + t.kcal, 0) <= 0) {
       problems.push(`${where}: a plate needs at least one item with calories`);
     }
 
@@ -295,7 +312,15 @@ async function loadSet(dir: string, index: FoodIndex) {
       );
     } else {
       const { photo, plate, situation } = entry;
-      photos.push({ photo, plate, situation, truth, base64: bytes.toBase64() });
+      photos.push({
+        photo,
+        plate,
+        situation,
+        expected: entry.expect ?? "food",
+        budget_kcal: entry.budget_kcal ?? null,
+        truth,
+        base64: bytes.toBase64(),
+      });
     }
   }
   if (problems.length === 0 && photos.length === 0) problems.push(`${file} has no entries`);
@@ -308,6 +333,9 @@ async function loadSet(dir: string, index: FoodIndex) {
 export interface Estimate {
   name: string;
   slug: string | null;
+  /** The item's place in the model's list, which `proposed` refers to. */
+  index: number;
+  category: FoodCategory;
   grams: number;
   kcal: number;
 }
@@ -320,12 +348,21 @@ export interface Estimate {
 export function estimates(items: PlateAnalysis["items"], index: FoodIndex) {
   const kept: Estimate[] = [];
   const dropped: string[] = [];
-  for (const item of items) {
+  for (const [i, item] of items.entries()) {
     const food = findFood(index, item.food_id);
     const grams = roundTo(item.grams, 0.1);
     const kcal = food ? scaled(food, grams).kcal : Math.round(item.kcal);
     if (!inRange(grams, kcal)) dropped.push(item.name);
-    else kept.push({ name: food?.name_tr ?? item.name, slug: food?.slug ?? null, grams, kcal });
+    else {
+      kept.push({
+        name: food?.name_tr ?? item.name,
+        slug: food?.slug ?? null,
+        index: i,
+        category: food?.category ?? item.category,
+        grams,
+        kcal,
+      });
+    }
   }
   return { kept, dropped };
 }
@@ -353,13 +390,10 @@ export interface PhotoScore {
   };
 }
 
-/**
- * Pairs each weighed item with at most one model item: first by slug, then by normalised name
- * (the manifest's or the food list's). Unpaired weighed items are missed, unpaired model items
- * invented. The plate compares every item the model showed with every item weighed; errors are
- * model minus truth.
- */
-export function scorePhoto(truth: readonly Truth[], model: readonly Estimate[]): PhotoScore {
+/** Pairs each weighed item with at most one model item: first by slug, then by normalised name
+ * (the manifest's or the food list's). Maps the weighed item's place to the model item's place;
+ * `free` holds the model items left over. */
+function pair(truth: readonly Truth[], model: readonly Estimate[]) {
   const free = new Set(model.keys());
   const pairs = new Map<number, { index: number; by: "slug" | "name" }>();
   for (const by of ["slug", "name"] as const) {
@@ -377,6 +411,13 @@ export function scorePhoto(truth: readonly Truth[], model: readonly Estimate[]):
       free.delete(index);
     });
   }
+  return { pairs, free };
+}
+
+/** What `pair` leaves unpaired is missed (weighed) or invented (the model's); the plate compares
+ * every item the model showed with every item weighed; errors are model minus truth. */
+export function scorePhoto(truth: readonly Truth[], model: readonly Estimate[]): PhotoScore {
+  const { pairs, free } = pair(truth, model);
   const sum = (items: readonly { grams: number; kcal: number }[], key: "grams" | "kcal") =>
     roundTo(items.reduce((total, i) => total + i[key], 0), 0.1);
   const plate = {
@@ -408,10 +449,47 @@ export function scorePhoto(truth: readonly Truth[], model: readonly Estimate[]):
       truth_kcal: plate.truth_kcal,
       model_kcal: plate.model_kcal,
       kcal_error: roundTo(plate.model_kcal - plate.truth_kcal, 0.1),
-      kcal_error_pct: roundTo(100 * (plate.model_kcal - plate.truth_kcal) / plate.truth_kcal, 0.1),
+      kcal_error_pct: plate.truth_kcal === 0 ? 0 : roundTo(
+        100 * (plate.model_kcal - plate.truth_kcal) / plate.truth_kcal,
+        0.1,
+      ),
     },
   };
 }
+
+/** Would the advice differ (D138)? The rules on the weighed plate (`fitPlate`) against the
+ * fractions the model's answer leads to. Each weighed item takes the fraction of the model item
+ * it is paired with, or 1 when the model missed it (the user eats it unadvised); items the model
+ * invented are not on the plate. `modelFractions` are aligned to `model`; null when no advice came
+ * out of the photo at all, which counts as different. `margin_kcal` is the plate's calories minus
+ * the budget: positive when the weighed plate is over it. `followed_kcal` is what the user would
+ * eat of the weighed plate by following the model's advice. */
+export function adviceScore(
+  truth: readonly Truth[],
+  model: readonly Estimate[],
+  modelFractions: readonly number[] | null,
+  budget: number,
+) {
+  const kcal = truth.reduce((total, t) => total + t.kcal, 0);
+  const fit = fitPlate(truth, budget);
+  const { pairs } = pair(truth, model);
+  const aligned = modelFractions === null
+    ? null
+    : truth.map((_, ti) => modelFractions[pairs.get(ti)?.index ?? -1] ?? 1);
+  return {
+    budget_kcal: budget,
+    margin_kcal: roundTo(kcal - budget, 1),
+    truth_fractions: fit.fractions,
+    truth_advised_kcal: Math.round(fit.advisedKcal),
+    model_fractions: aligned,
+    differs: aligned === null || aligned.some((f, i) => f !== fit.fractions[i]),
+    followed_kcal: aligned === null
+      ? null
+      : Math.round(truth.reduce((total, t, i) => total + t.kcal * aligned[i]!, 0)),
+  };
+}
+
+export type AdviceScore = ReturnType<typeof adviceScore>;
 
 /** The p-th percentile, interpolated between the closest ranks; null for no values. */
 export function percentile(values: readonly number[], p: number): number | null {
@@ -431,12 +509,18 @@ export interface PhotoResult {
   photo: string;
   plate: string;
   situation: Situation;
+  /** What the picture is: a plate to eat, or something that is not food (D138). */
+  expected: "food" | "no_food";
+  /** The model's own word for the picture; null without an answer. */
+  quality: PlateAnalysis["quality"] | null;
   outcome: Outcome;
   /** The model asked questions first; the app would ask them, the score uses its first items. */
   asked: boolean;
   error: string | null;
   dropped: string[];
   score: PhotoScore;
+  /** Would the advice differ; null for a picture that is not food. */
+  advice: AdviceScore | null;
   tokens: Tokens;
 }
 
@@ -444,7 +528,14 @@ const pct = (part: number, whole: number) => whole === 0 ? 0 : roundTo(100 * par
 const orNull = (x: number | null, step: number) => x === null ? null : roundTo(x, step);
 
 /** The numbers of a run, over every photo of it. */
-export function summarise(results: readonly PhotoResult[], price: Price | undefined) {
+export function summarise(allResults: readonly PhotoResult[], price: Price | undefined) {
+  // Pictures that are not food are scored apart: they have no weighed items or calories.
+  const results = allResults.filter((r) => r.expected === "food");
+  const noFood = allResults.filter((r) => r.expected === "no_food");
+  const advised = results.flatMap((r) => r.advice ? [r.advice] : []);
+  const differing = (cases: readonly AdviceScore[]) => cases.filter((a) => a.differs).length;
+  const over = advised.filter((a) => a.margin_kcal > 0);
+  const under = advised.filter((a) => a.margin_kcal <= 0);
   const count = (outcome: Outcome) => results.filter((r) => r.outcome === outcome).length;
   const weighed = results.reduce(
     (n, r) => n + r.score.recognised.length + r.score.missed.length,
@@ -463,7 +554,7 @@ export function summarise(results: readonly PhotoResult[], price: Price | undefi
     return mean > 0 && Math.max(...kcal) - Math.min(...kcal) <= 0.1 * mean;
   }).length;
   const tokens: Tokens = { input: 0, output: 0, cache_read: 0, cache_write: 0 };
-  for (const r of results) {
+  for (const r of allResults) {
     for (const key of Object.keys(tokens) as (keyof Tokens)[]) tokens[key] += r.tokens[key];
   }
   return {
@@ -493,6 +584,21 @@ export function summarise(results: readonly PhotoResult[], price: Price | undefi
       plates: repeats.length,
       consistent,
       consistent_pct: pct(consistent, repeats.length),
+    },
+    advice: {
+      cases: advised.length,
+      differs: differing(advised),
+      differs_pct: pct(differing(advised), advised.length),
+      over_budget: { cases: over.length, differs: differing(over) },
+      within_budget: { cases: under.length, differs: differing(under) },
+      margin_median_kcal: orNull(percentile(advised.map((a) => a.margin_kcal), 50), 1),
+    },
+    no_food: {
+      cases: noFood.length,
+      said_no_food: noFood.filter((r) => r.quality === "no_food").length,
+      said_pct: pct(noFood.filter((r) => r.quality === "no_food").length, noFood.length),
+      // the app would log it as a meal, and use up the free plate
+      logged: noFood.filter((r) => r.outcome === "answered").length,
     },
     tokens,
     cost_usd: price ? cost(tokens, price) : null,
@@ -652,6 +758,14 @@ async function runPhoto(
   client: Client | undefined,
   measure: Measure,
 ): Promise<PhotoResult> {
+  const budget = photo.budget_kcal ?? NEUTRAL_CONTEXT.today.next_meal.budget_kcal;
+  const context: UserContext = {
+    ...NEUTRAL_CONTEXT,
+    today: {
+      ...NEUTRAL_CONTEXT.today,
+      next_meal: { ...NEUTRAL_CONTEXT.today.next_meal, budget_kcal: budget },
+    },
+  };
   const call = await measure(() =>
     structured({
       userId: NOBODY,
@@ -664,7 +778,7 @@ async function runPhoto(
         content: [
           {
             type: "text",
-            text: `<user_context>\n${JSON.stringify(NEUTRAL_CONTEXT)}\n</user_context>`,
+            text: `<user_context>\n${JSON.stringify(context)}\n</user_context>`,
           },
           {
             type: "image",
@@ -682,15 +796,22 @@ async function runPhoto(
   const outcome: Outcome = error === null
     ? (kept.length > 0 ? "answered" : "unreadable")
     : (error.includes("stop_reason refusal") ? "refused" : "failed");
+  // the fractions the app would show for these items, from the answer as the model gave it
+  const fractions = analysis && kept.length > 0
+    ? fractionsFor(kept, dropped, analysis.proposed, budget).fractions
+    : null;
   return {
     photo: photo.photo,
     plate: photo.plate,
     situation: photo.situation,
+    expected: photo.expected,
+    quality: analysis?.quality ?? null,
     outcome,
     asked: (analysis?.questions.length ?? 0) > 0,
     error,
     dropped,
     score: scorePhoto(photo.truth, kept),
+    advice: photo.expected === "food" ? adviceScore(photo.truth, kept, fractions, budget) : null,
     tokens: call.tokens,
   };
 }
@@ -704,7 +825,8 @@ function platesBody(s: Summary, dir: string): string[] {
   const percent = (x: number | null) => x === null ? "-" : `${x}%`;
   const { within_pct: w } = s;
   return [
-    `- Set: \`${dir}\`, ${s.photos} photos of ${s.plates} plates`,
+    `- Set: \`${dir}\`, ${s.photos} photos of ${s.plates} plates` +
+    (s.no_food.cases === 0 ? "" : `, and ${s.no_food.cases} pictures with no food to eat`),
     `- Items named correctly: ${s.items.recognised} of ${s.items.weighed} ` +
     `(${s.items.recognised_pct}%), ${s.items.invented} invented; agent.md asks 85%`,
     `- Plate calories off by: median ${percent(s.error_pct.median)} ` +
@@ -716,8 +838,28 @@ function platesBody(s: Summary, dir: string): string[] {
     `${s.repeats.plates} plates; agent.md asks 90%`,
     `- Answered ${s.answered}, unreadable ${s.unreadable}, refused ${s.refused}, failed ` +
     `${s.failed}; asked questions first ${s.asked}`,
+    ...(s.advice.cases === 0 ? [] : [
+      `- Advice that differs from the advice on the weighed plate: ${s.advice.differs} of ` +
+      `${s.advice.cases} (${s.advice.differs_pct}%); plates over the budget ` +
+      `${s.advice.over_budget.differs} of ${s.advice.over_budget.cases}, plates within it ` +
+      `${s.advice.within_budget.differs} of ${s.advice.within_budget.cases}; median margin of ` +
+      `the plate over the budget ${kcal(s.advice.margin_median_kcal)}`,
+    ]),
+    ...(s.no_food.cases === 0 ? [] : [
+      `- Pictures with no food to eat (a drawing, a screen, a menu, a package): called no_food ` +
+      `${s.no_food.said_no_food} of ${s.no_food.cases} (${s.no_food.said_pct}%), logged as a meal ` +
+      s.no_food.logged,
+    ]),
   ];
 }
+
+const NO_FOOD: PlateAnalysis = {
+  quality: "no_food",
+  items: [],
+  proposed: [],
+  explanation: "",
+  questions: [],
+};
 
 async function platesJob(
   dir: string,
@@ -737,19 +879,29 @@ async function platesJob(
       note: "research.md section 3",
     }],
     run: async ({ dryRun, measure, log }) => {
-      const client = dryRun ? fakeClient(() => REFERENCE_PLATE) : undefined;
+      // A dry run answers the reference plate to every photo, except that the first picture
+      // without food is answered the same wrong way and the others as no_food.
+      const wrong = photos.find((p) => p.expected === "no_food");
+      const reply = (photo: Photo) =>
+        photo.expected === "food" || photo === wrong ? REFERENCE_PLATE : NO_FOOD;
       const results: PhotoResult[] = [];
       for (const photo of photos) {
+        const client = dryRun ? fakeClient(() => reply(photo)) : undefined;
         const r = await runPhoto(photo, system, index, client, measure);
         results.push(r);
         const p = r.score.plate;
+        if (r.expected === "no_food") {
+          log(`${r.photo}: no food expected; the model said ${r.quality ?? r.error}`);
+          continue;
+        }
         log(
           `${r.photo}: ${r.outcome}${r.error ? ` (${r.error})` : ""}; ` +
             `${r.score.recognised.length} of ${
               r.score.recognised.length + r.score.missed.length
             } ` +
             `items named, ${r.score.invented.length} invented; ${p.model_kcal} kcal against ` +
-            `${p.truth_kcal} weighed (${p.kcal_error_pct > 0 ? "+" : ""}${p.kcal_error_pct}%)`,
+            `${p.truth_kcal} weighed (${p.kcal_error_pct > 0 ? "+" : ""}${p.kcal_error_pct}%); ` +
+            `advice ${r.advice?.differs ? "differs" : "is the same"}`,
         );
       }
       const summary = summarise(results, undefined);

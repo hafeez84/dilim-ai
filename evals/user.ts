@@ -13,6 +13,7 @@ import {
   GLASS_ML,
   numbersIn,
   PACE_NAMES,
+  portionWithGrams,
   proposedItem,
   ProposeInput,
 } from "../supabase/functions/_shared/chatTools.ts";
@@ -397,7 +398,7 @@ export function toolsOf(user: User, foods: readonly Food[], calls: ToolCall[]) {
       return found.map((f) => ({
         food_id: f.slug,
         name: nameIn(f, data.language),
-        portion: `${f.portion_label_tr} (${f.portion_g} g)`,
+        portion: portionWithGrams(f.portion_label_tr, f.portion_g),
         kcal: f.kcal,
         protein_g: f.protein_g,
         own: false,

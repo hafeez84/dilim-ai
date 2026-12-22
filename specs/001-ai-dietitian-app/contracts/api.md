@@ -302,3 +302,10 @@ job is created by the migration of the story it belongs to.
 The app confirms a meal proposed in the chat with the database function
 `log_meal_proposal(p_proposal, p_local_date, p_eaten_at)` (data-model.md), not with an Edge
 Function. The chat function's stored messages carry `proposal_id` and `water_glasses`.
+
+The chat stream's `done` event carries, beside `message_id` and `action`, `proposal` (the stored
+proposal of this answer: id, local_date, slot, state, items with name, portion_label and kcal; or
+null) and `water_glasses` (1 to 4, or null), so the card and the chip are drawn with the answer.
+"Düzelt" calls the database function `close_meal_proposal(p_proposal)` (migration 0020): it sets
+the caller's open proposal to `replaced` and returns `replaced`, `used` or `not_found`. When an
+answer fails, the water `log_water` added during it is deleted again.
