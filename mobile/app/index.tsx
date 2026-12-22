@@ -1,21 +1,29 @@
 // Board 01 Main: the welcome screen. Every number in the offer comes from config.ts (FR-160).
+// D132: the mark is sign-up's character; it drops in and blinks, the card's rows arrive one by
+// one with their chips growing in, then the headline, the texts and the buttons, all within about
+// 1.4 s. Only opacity and transform move: everything is mounted, and tappable, from the first frame.
 import { router } from 'expo-router';
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Animated, ScrollView, StyleSheet, Text, useAnimatedValue, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BrandMark } from '@/components/BrandMark';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
+import { Character, type CharacterHandle } from '@/components/Character';
+import { Enter, Grow } from '@/components/Motion';
 import { config } from '@/lib/config';
 import { formatNumber, languages } from '@/lib/format';
+import { useReduceMotion } from '@/lib/motion';
 import { OnboardingProvider, resumeHref, useOnboarding } from '@/lib/onboardingStore';
+import { easeIn, easeOut, motion } from '@/theme/motion';
 import { colors, pills, radius, size, space, typography } from '@/theme/tokens';
 
 /** Rows of the sample advice card (board 01). */
 const ROW_HEIGHT = 36;
 /** Pills are 3 by 10 points. */
 const PILL_PADDING_Y = 3;
+const timing = motion.welcome;
 
 export default function Welcome() {
   return (
@@ -48,33 +56,44 @@ function WelcomeScreen() {
       alwaysBounceVertical={false}
     >
       <View style={styles.lockup} accessibilityRole="header">
-        <BrandMark size={28} />
-        <Text style={styles.lockupText}>{config.productName}</Text>
+        <DroppingMark />
+        <Enter>
+          <Text style={styles.lockupText}>{config.productName}</Text>
+        </Enter>
       </View>
 
-      <Card style={styles.card}>
-        <View style={styles.cardTop}>
-          <Text style={styles.meal}>{t('card.meal')}</Text>
-          <Pill label={t('card.badge')} color={colors.onAccent} background={colors.accent} />
-        </View>
-        {rows.map((row, i) => (
-          <View key={row.name} style={[styles.row, i === 0 && styles.firstRow]}>
-            <Text style={styles.item}>{row.name}</Text>
-            <Pill label={row.verdict} color={row.tone.color} background={row.tone.background} />
+      <Enter delay={timing.rows}>
+        <Card style={styles.card}>
+          <View style={styles.cardTop}>
+            <Text style={styles.meal}>{t('card.meal')}</Text>
+            <Pill label={t('card.badge')} color={colors.onAccent} background={colors.accent} delay={timing.rows + timing.chip} />
           </View>
-        ))}
-      </Card>
+          {rows.map((row, i) => {
+            const at = timing.rows + (i + 1) * timing.rowStep;
+            return (
+              <Enter key={row.name} delay={at} style={[styles.row, i === 0 && styles.firstRow]}>
+                <Text style={styles.item}>{row.name}</Text>
+                <Pill label={row.verdict} color={row.tone.color} background={row.tone.background} delay={at + timing.chip} />
+              </Enter>
+            );
+          })}
+        </Card>
+      </Enter>
 
       <View style={styles.pitch}>
-        <Text style={styles.title} accessibilityRole="header">
-          {t('titleLead')}
-          {'\n'}
-          <Text style={styles.accent}>{t('titleAccent')}</Text>
-        </Text>
-        <Text style={styles.body}>{t('body')}</Text>
+        <Enter delay={timing.headline}>
+          <Text style={styles.title} accessibilityRole="header">
+            {t('titleLead')}
+            {'\n'}
+            <Text style={styles.accent}>{t('titleAccent')}</Text>
+          </Text>
+        </Enter>
+        <Enter delay={timing.text}>
+          <Text style={styles.body}>{t('body')}</Text>
+        </Enter>
       </View>
 
-      <View style={styles.actions}>
+      <Enter delay={timing.actions} style={styles.actions}>
         <Text style={styles.offer}>
           {t('offer', {
             questions: config.signUp.questions,
@@ -88,16 +107,42 @@ function WelcomeScreen() {
         <Button label={t('start')} onPress={() => router.push(resumeHref(answers))} />
         <Button variant="text" label={t('signIn')} onPress={() => router.push('/(auth)/sign-in')} />
         <Text style={styles.disclaimer}>{t('disclaimer')}</Text>
-      </View>
+      </Enter>
     </ScrollView>
   );
 }
 
-function Pill({ label, color, background }: { label: string; color: string; background: string }) {
+/** The logo's mark as the character: it drops in with one soft bounce, then blinks (D132). */
+function DroppingMark() {
+  const still = useReduceMotion();
+  const mark = useRef<CharacterHandle>(null);
+  const y = useAnimatedValue(still ? 0 : -motion.character.drop.from);
+  useEffect(() => {
+    if (still) {
+      y.setValue(0);
+      return;
+    }
+    const { duration, from, bounce, bounceDuration } = motion.character.drop;
+    const to = (toValue: number, ms: number, easing: (t: number) => number) =>
+      Animated.timing(y, { toValue, duration: ms, easing, useNativeDriver: true });
+    y.setValue(-from);
+    const drop = Animated.sequence([to(0, duration, easeIn), to(-bounce, bounceDuration, easeOut), to(0, bounceDuration, easeIn)]);
+    drop.start(({ finished }) => finished && mark.current?.blink());
+    return () => drop.stop();
+  }, [still, y]);
+  const opacity = y.interpolate({ inputRange: [-motion.character.drop.from, -motion.character.drop.from / 2, 0], outputRange: [0, 1, 1] });
   return (
-    <View style={[styles.pill, { backgroundColor: background }]}>
+    <Animated.View style={{ opacity, transform: [{ translateY: y }] }}>
+      <Character ref={mark} size={28} />
+    </Animated.View>
+  );
+}
+
+function Pill({ label, color, background, delay }: { label: string; color: string; background: string; delay: number }) {
+  return (
+    <Grow delay={delay} style={[styles.pill, { backgroundColor: background }]}>
       <Text style={[typography.label, { color }]}>{label}</Text>
-    </View>
+    </Grow>
   );
 }
 

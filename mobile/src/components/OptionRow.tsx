@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { cheer } from '@/components/Character';
 import { Icon } from '@/components/Icon';
-import { Pressable } from '@/components/Motion';
+import { Grow, Pressable } from '@/components/Motion';
 import { colors, pills, radius, size, space, typography } from '@/theme/tokens';
 
 // Heights from the boards: 60 for a label (02, 07), 68 with a second line (03), 56 in the longer
@@ -17,12 +18,18 @@ const secondLine = { ...typography.note, lineHeight: 16.9 };
 /** Pills are 3 by 10 points (board 10). */
 const BADGE_PADDING_Y = 3;
 
-/** The 22-point circle at the right of an option: lime with a check, or an empty ring. */
+/** A choice made: the sign-up character hops (D132; elsewhere nothing listens). */
+const choose = (selected: boolean, onPress: () => void) => () => {
+  if (!selected) cheer();
+  onPress();
+};
+
+/** The 22-point circle at the right of an option: lime with a check that grows in (D131), or an empty ring. */
 function Indicator({ selected }: { selected: boolean }) {
   return selected ? (
-    <View style={[styles.indicator, styles.indicatorOn]}>
+    <Grow style={[styles.indicator, styles.indicatorOn]}>
       <Icon name="check" color={colors.onAccent} size={14} strokeWidth={3} />
-    </View>
+    </Grow>
   ) : (
     <View style={[styles.indicator, styles.indicatorOff]} />
   );
@@ -45,7 +52,7 @@ export function OptionRow({ label, description, selected, onPress, multiple = fa
   const minHeight = description !== undefined ? ROW_HEIGHT_DESCRIBED : compact ? ROW_HEIGHT_COMPACT : ROW_HEIGHT;
   return (
     <Pressable
-      onPress={onPress}
+      onPress={choose(selected, onPress)}
       accessibilityRole={multiple ? 'checkbox' : 'radio'}
       accessibilityState={{ checked: selected }}
       style={[styles.row, { minHeight }, selected ? styles.on : styles.off]}
@@ -71,7 +78,7 @@ type OptionTileProps = {
 export function OptionTile({ label, selected, onPress, height = 64 }: OptionTileProps) {
   return (
     <Pressable
-      onPress={onPress}
+      onPress={choose(selected, onPress)}
       accessibilityRole="checkbox"
       accessibilityState={{ checked: selected }}
       style={[styles.tile, { minHeight: height }, selected ? styles.on : styles.off]}
@@ -109,7 +116,7 @@ export function OptionCard({ title, badge, figure, detail, note, selected, onPre
   const tone = badge && (badge.tone === 'solid' ? { color: colors.onAccent, background: colors.accent } : pills[badge.tone]);
   return (
     <Pressable
-      onPress={onPress}
+      onPress={choose(selected, onPress)}
       accessibilityRole="radio"
       accessibilityState={{ checked: selected }}
       style={[styles.card, selected ? styles.on : styles.off]}

@@ -110,6 +110,7 @@ function SignUpScreen() {
     <Screen
       back={{ label: tc('actions.back'), onPress: () => (router.canGoBack() ? router.back() : router.replace(hrefOf('plan-ready'))) }}
       progress={0.94}
+      character={false}
       footer={<Text style={styles.disclaimer}>{t('signUp.disclaimer')}</Text>}
     >
       <ScreenTitle title={t('signUp.title')} subtitle={t('signUp.subtitle')} />

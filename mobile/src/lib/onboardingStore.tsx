@@ -7,6 +7,8 @@ import * as SecureStore from 'expo-secure-store';
 import { createContext, use, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { cheer } from '@/components/Character';
+
 import { languages, type Lang } from './format';
 import { nextStep, previousStep, progressOf, resumeStep, today, type OnboardingAnswers, type Question, type Step } from './onboardingFlow';
 
@@ -105,6 +107,10 @@ export function useLang(): Lang {
   return languages.find((l) => l === i18n.language) ?? 'tr';
 }
 
+/** Questions answered with a picker: their "Devam et" confirms a value, and the character hops for
+ * it on the next question (D132). The others hop when an option is chosen (OptionRow.tsx). */
+const PICKERS: readonly Question[] = ['birth-date', 'height', 'weight', 'target-weight'];
+
 /** One question screen's store, progress, back button and "Devam et". */
 export function useQuestion(question: Question) {
   const { t } = useTranslation();
@@ -125,6 +131,7 @@ export function useQuestion(question: Question) {
     /** Saves the answer and opens the next step. */
     advance(patch: Partial<OnboardingAnswers>) {
       set(patch);
+      if (PICKERS.includes(question)) cheer(true);
       router.push(hrefOf(nextStep(question, { ...answers, ...patch }, today())));
     },
   };

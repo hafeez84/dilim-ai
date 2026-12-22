@@ -1,8 +1,9 @@
-import type { ReactNode } from 'react';
+import { Children, isValidElement, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
+import { Enter } from '@/components/Motion';
 import { StepProgress } from '@/components/StepProgress';
 import { colors, radius, size, space, typography } from '@/theme/tokens';
 
@@ -23,14 +24,17 @@ type ScreenProps = {
   title?: string;
   /** 22/700 instead (board 55). */
   largeTitle?: boolean;
-  /** Sign-up progress beside the back button, 0 to 1 (boards 02 to 10). */
+  /** Sign-up progress beside the back button, 0 to 1 (boards 02 to 10). With it the blocks enter
+   * one after the other (D131). */
   progress?: number;
+  /** The character on the progress bar (D132); board 19 has none. */
+  character?: boolean;
   /** Space between the header row and the first block: 24 on most boards, 20 on board 10, 14 on board 49. */
   headerGap?: number;
 };
 
 /** Canvas, safe areas and the boards' 16 / 20 / 24 padding, with an optional header row. */
-export function Screen({ children, footer, back, title, largeTitle = false, progress, headerGap = space.x4 }: ScreenProps) {
+export function Screen({ children, footer, back, title, largeTitle = false, progress, character = true, headerGap = space.x4 }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const header = back !== undefined || title !== undefined || progress !== undefined;
   return (
@@ -54,7 +58,7 @@ export function Screen({ children, footer, back, title, largeTitle = false, prog
               <Icon name={back.icon ?? 'back'} color={colors.text} size={size.icon} />
             </Pressable>
           )}
-          {progress !== undefined && <StepProgress value={progress} />}
+          {progress !== undefined && <StepProgress value={progress} character={character} />}
           {title !== undefined && (
             <Text style={[styles.title, largeTitle && styles.largeTitle]} accessibilityRole="header">
               {title}
@@ -70,7 +74,13 @@ export function Screen({ children, footer, back, title, largeTitle = false, prog
           showsVerticalScrollIndicator={false}
           alwaysBounceVertical={false}
         >
-          {children}
+          {progress === undefined
+            ? children
+            : Children.toArray(children).map((block, i) => (
+                <Enter key={isValidElement(block) ? block.key : i} index={i}>
+                  {block}
+                </Enter>
+              ))}
           {/* Zero-height last block, so the boards' space-between reaches down to the footer. */}
           <View />
         </ScrollView>

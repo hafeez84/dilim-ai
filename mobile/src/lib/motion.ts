@@ -5,24 +5,22 @@ import { AccessibilityInfo } from 'react-native';
 
 import { motion, tweenAt } from '@/theme/motion';
 
-// Asked once and followed while the app runs, so a screen that opens later already knows the
-// answer and can animate its first load (a fresh read per screen would start every one as reduced).
+// Asked once, when the app loads, and followed while it runs, so a screen already knows the
+// answer and can animate its first load (a fresh read per screen would start every one as reduced;
+// asking at the first screen's render left the welcome screen still on a cold start, D132).
 let reduced = true;
 const listeners = new Set<() => void>();
-let asked = false;
 
 function set(on: boolean) {
   reduced = on;
   listeners.forEach((listener) => listener());
 }
 
+void AccessibilityInfo.isReduceMotionEnabled().then(set);
+AccessibilityInfo.addEventListener('reduceMotionChanged', set);
+
 function subscribe(listener: () => void) {
   listeners.add(listener);
-  if (!asked) {
-    asked = true;
-    void AccessibilityInfo.isReduceMotionEnabled().then(set);
-    AccessibilityInfo.addEventListener('reduceMotionChanged', set);
-  }
   return () => {
     listeners.delete(listener);
   };

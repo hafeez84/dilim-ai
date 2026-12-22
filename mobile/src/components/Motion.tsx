@@ -65,18 +65,24 @@ function useAppear(duration: number, delay: number): Animated.Value {
   return shown;
 }
 
-type AppearProps = { children: ReactNode; style?: StyleProp<ViewStyle>; index?: number };
+type AppearProps = {
+  children: ReactNode;
+  style?: StyleProp<ViewStyle>;
+  index?: number;
+  /** A start in ms instead of the list's stagger (the welcome and plan-ready sequences, D132). */
+  delay?: number;
+};
 
 /** Content that fades in and rises 8 points; `index` staggers a list by 40 ms (at most 6 items). */
-export function Enter({ children, style, index = 0 }: AppearProps) {
-  const shown = useAppear(motion.enter.duration, enterDelay(index));
+export function Enter({ children, style, index = 0, delay }: AppearProps) {
+  const shown = useAppear(motion.enter.duration, delay ?? enterDelay(index));
   const rise = shown.interpolate({ inputRange: [0, 1], outputRange: [motion.enter.rise, 0] });
   return <Animated.View style={[style, { opacity: shown, transform: [{ translateY: rise }] }]}>{children}</Animated.View>;
 }
 
 /** A tick or chip that grows in once (300 ms); `index` waits for the row it sits in. */
-export function Grow({ children, style, index = 0 }: AppearProps) {
-  const shown = useAppear(motion.success.duration, enterDelay(index));
+export function Grow({ children, style, index = 0, delay }: AppearProps) {
+  const shown = useAppear(motion.success.duration, delay ?? enterDelay(index));
   const scale = shown.interpolate({ inputRange: [0, 1], outputRange: [motion.success.from, 1] });
   return <Animated.View style={[style, { opacity: shown, transform: [{ scale }] }]}>{children}</Animated.View>;
 }
