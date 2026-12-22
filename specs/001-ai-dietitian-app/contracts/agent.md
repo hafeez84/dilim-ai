@@ -217,7 +217,10 @@ A tool loop in the function (the SDK tool runner, or a manual loop), streamed to
 | `search_foods({query})` | up to 5 foods with portion and calories |
 | `meal_budget({slot})` | the budget of a coming meal, from the rules module |
 | `remember_preference({text})` | stores a preference note the user can see and delete |
-| `suggest_action({action})` | adds a button: `open_scan`, `open_menu` or `open_weigh_in` |
+| `suggest_action({action})` | adds a button: `open_scan`, `open_menu`, `open_weigh_in`, `open_plan` (the pace screen) or `open_add` (adding a meal by hand) |
+| `plan_options()` | the user's plan now and the paces the rules allow today, each with its name, calories, days, date and weekly rate (`paceOptions`), and which one is the current plan. The model may explain and recommend one of them; it never states a number that is not in this answer (D136) |
+| `propose_meal({slot, items: [{food_id, portions}]})` | stores a proposal for a meal of today and returns it: each item's name, portion and calories from the food list (the model's own numbers are never used), the total and the meal's budget. `food_id` must come from `search_foods` in the same conversation; `portions` is 0.5 to 3 in halves; at most 6 items; one open proposal per user (a new one replaces it); it lapses at the end of the day. The app shows it as a card with "Kaydet" and "Düzelt" (board 137). **Nothing is logged until the user taps "Kaydet"**, which logs through the same path as an entry by hand |
+| `log_water({glasses})` | adds 1 to 4 glasses of water to today and returns the day's count; shown as a chip (board 137). The only tool that writes without a tap: it is small and the user can undo it on the day's screen |
 
 Every tool reads and writes only the calling user's rows. All tool results of one model turn are
 returned together in a single user message.

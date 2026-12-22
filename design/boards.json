@@ -1362,6 +1362,16 @@
    "h": 844,
    "route": "app/(tabs)/menu.tsx (failed)",
    "story": "US4"
+  },
+  {
+   "no": "137",
+   "file": "DiyetisyenKayit",
+   "title": "Dietitian chat, logging from the conversation",
+   "row": 2,
+   "w": 390,
+   "h": 844,
+   "route": "app/(tabs)/dietitian.tsx (proposal)",
+   "story": "US3"
   }
  ]
 }
