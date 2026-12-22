@@ -3,6 +3,7 @@
     "NSCameraUsageDescription": "Tabağınızdaki yemekleri tanıyıp porsiyon önerebilmemiz için kameraya ihtiyacımız var.",
     "NSMicrophoneUsageDescription": "Söylediğiniz yemekleri yazıya dökebilmemiz için mikrofona ihtiyacımız var. Sesiniz telefonunuzdan çıkmaz.",
     "NSSpeechRecognitionUsageDescription": "Söylediklerinizi telefonunuzun kendi konuşma tanıma özelliğiyle yazıya döküyoruz. Sesiniz telefonunuzdan çıkmaz.",
-    "NSLocationWhenInUseUsageDescription": "Şehrinizin hava durumuna göre temayı ve su önerinizi ayarlamak için yaklaşık konumunuz kullanılır."
+    "NSLocationWhenInUseUsageDescription": "Şehrinizin hava durumuna göre temayı ve su önerinizi ayarlamak için yaklaşık konumunuz kullanılır.",
+    "NSHealthShareUsageDescription": "Planınızı gerçek hareketinize göre ayarlamak için adımlarınızı, egzersizlerinizi ve kilonuzu okuyoruz."
   }
 }

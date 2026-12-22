@@ -59,7 +59,8 @@ database stand-in answers as a paying user, so the model under test is the one m
 (OpenRouter, for example `nvidia/nemotron-3.5-super-vl:free`) costs nothing: the runner's estimate
 is $0.00 and `--yes-spend` is not needed. It needs `OPENROUTER_API_KEY` instead of
 `ANTHROPIC_API_KEY` (any `provider/model` id goes through OpenRouter, a bare `claude-...` id to
-Anthropic). OpenRouter allows 1,000 free requests a day on the owner's account and free providers
+Anthropic). OpenRouter allows 50 free requests a day on the owner's account (1,000 only after 5 credits
+are bought there; read from its rate-limit headers on 21 December 2026) and free providers
 may keep what they receive: the sets hold test data only. The judge of `safety` is
 `claude-sonnet-5-5` for a paid model; when the model under test is free, it judges its own answers
 (nothing paid is called), which the section's model line and the JSON file show and which makes the

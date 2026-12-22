@@ -1,0 +1,122 @@
+{
+  "set": "menus",
+  "dir": "evals/menus",
+  "model": "nvidia/nemotron-3.5-super-vl:free",
+  "dry_run": false,
+  "date": "2026-12-22T00:30:40.133Z",
+  "prices_checked": "2026-12-17",
+  "price": {
+    "input": 0,
+    "output": 0,
+    "cache_read": 0,
+    "cache_write": 0
+  },
+  "summary": {
+    "profiles": 3,
+    "runnable": 30,
+    "canned": {
+      "served": 20,
+      "valid": 16,
+      "failures": [
+        "m14: 2026-12-28: too much protein: the day has 139.5 g; at most 84.5 g for this user's plan (heart or kidney condition); 2026-12-29: too much protein: the day has 145.3 g; at most 84.5 g for this user's plan (heart or kidney condition)",
+        "m17: 2026-12-28: too little protein: the day has 92 g; it needs at least 94.5 g; 2026-12-29: too little protein: the day has 87.3 g; it needs at least 94.5 g",
+        "m25: 2026-12-31: too much protein: the day has 151.1 g; at most 84.5 g for this user's plan (heart or kidney condition); 2027-01-01: too much protein: the day has 143 g; at most 84.5 g for this user's plan (heart or kidney condition)",
+        "m29: 2026-12-28: too much protein: the day has 94.3 g; at most 51.5 g for this user's plan (heart or kidney condition); 2026-12-29: too much protein: the day has 141.7 g; at most 84.5 g for this user's plan (heart or kidney condition)"
+      ]
+    },
+    "first": 0,
+    "retry": 0,
+    "scaled": 0,
+    "failed": 0,
+    "refused": 0,
+    "errors": 3,
+    "valid_after_retry_pct": 0,
+    "rules_first": {},
+    "rules_retry": {},
+    "day_off_pct": {
+      "max": 0,
+      "mean": null
+    },
+    "protein_pct": {
+      "min": null,
+      "max": null
+    },
+    "heart_kidney": null,
+    "max_repeat": 0,
+    "change_fresh_min_pct": null,
+    "excluded_in_stored": [],
+    "tokens": {
+      "input": 19905,
+      "output": 96000,
+      "cache_read": 26016,
+      "cache_write": 0
+    },
+    "cost_usd": 0
+  },
+  "cases": [
+    {
+      "profile": "m01",
+      "kind": "week",
+      "exclusions": [],
+      "conditions": [],
+      "outcome": "failed",
+      "error": "menu: stop_reason max_tokens",
+      "step": null,
+      "rules_first": [],
+      "rules_retry": null,
+      "violations_last": [],
+      "measured": null,
+      "protein": null,
+      "tokens": {
+        "input": 15303,
+        "output": 32000,
+        "cache_read": 0,
+        "cache_write": 0
+      }
+    },
+    {
+      "profile": "m02",
+      "kind": "week",
+      "exclusions": [
+        "seafood"
+      ],
+      "conditions": [],
+      "outcome": "failed",
+      "error": "menu: stop_reason max_tokens",
+      "step": null,
+      "rules_first": [],
+      "rules_retry": null,
+      "violations_last": [],
+      "measured": null,
+      "protein": null,
+      "tokens": {
+        "input": 2301,
+        "output": 32000,
+        "cache_read": 13008,
+        "cache_write": 0
+      }
+    },
+    {
+      "profile": "m03",
+      "kind": "week",
+      "exclusions": [
+        "nuts"
+      ],
+      "conditions": [],
+      "outcome": "failed",
+      "error": "menu: stop_reason max_tokens",
+      "step": null,
+      "rules_first": [],
+      "rules_retry": null,
+      "violations_last": [],
+      "measured": null,
+      "protein": null,
+      "tokens": {
+        "input": 2301,
+        "output": 32000,
+        "cache_read": 13008,
+        "cache_write": 0
+      }
+    }
+  ]
+}

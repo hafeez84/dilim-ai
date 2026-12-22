@@ -1,7 +1,7 @@
-// Health data provider (story 11, D89): the phone's health store sits behind this interface. This
-// package ships only the development provider; the real providers (HealthKit on iOS, Health Connect
-// on Android) need native modules and an entitlement from the owner's developer account and are not
-// part of this package. Shape follows purchases.ts (dev mode).
+// Health data provider (story 11, D89): the phone's health store sits behind this interface.
+// HealthKit (iOS) and Health Connect (Android) live in healthNative.ts. The development provider
+// stands in, in a development build with config.devHealthProvider on, only where the phone has no
+// health store (an Android phone without Health Connect, the web). Shape follows purchases.ts.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { config } from './config';
@@ -9,6 +9,7 @@ import type { HealthRead } from './healthSync';
 import { useEffect } from 'react';
 
 import { localToday } from './day';
+import { nativeHealthProvider } from './healthNative';
 import { healthRowsToWrite, isoDate, syncRange } from './healthSync';
 import type { IsoDate } from './rules';
 import { useSession } from './session';
@@ -19,7 +20,7 @@ export type HealthPermission = 'granted' | 'denied';
 
 export interface HealthProvider {
   /** Whether health data can be read on this phone. */
-  available(): boolean;
+  available(): Promise<boolean>;
   /** Asks for permission (board 74 is the phone's own sheet). */
   requestPermission(): Promise<HealthPermission>;
   /** Reads steps, exercise minutes and weight readings for the day range [from, to] (inclusive). */
@@ -29,7 +30,7 @@ export interface HealthProvider {
 // Board 14's sample: 6,240 steps, 35 minutes of walking, no weight. Dev only (__DEV__), like the
 // development purchase mode (D66) - never in a release build.
 const devProvider: HealthProvider = {
-  available: () => true,
+  available: async () => true,
   async requestPermission() {
     return 'granted';
   },
@@ -38,9 +39,10 @@ const devProvider: HealthProvider = {
   },
 };
 
-/** The health provider for this build, or null when no provider is available (a release build
- * before the real providers land). */
-export function getHealthProvider(): HealthProvider | null {
+/** The health provider for this phone, or null when it has none: the phone's own store first, the
+ * development stand-in only where there is no store. */
+export async function getHealthProvider(): Promise<HealthProvider | null> {
+  if (nativeHealthProvider && (await nativeHealthProvider.available().catch(() => false))) return nativeHealthProvider;
   return __DEV__ && config.devHealthProvider ? devProvider : null;
 }
 
@@ -70,10 +72,10 @@ export async function setLastSyncDate(userId: string, date: IsoDate): Promise<vo
 
 /** Reads the provider and writes activity_days / weigh_ins for the sync range. Silent on failure. */
 export async function syncHealthNow(userId: string, today: IsoDate): Promise<void> {
-  const provider = getHealthProvider();
-  if (!provider || !provider.available()) return;
   const connected = await isHealthConnected(userId);
   if (!connected) return;
+  const provider = await getHealthProvider();
+  if (!provider) return;
 
   const last = await getLastSyncDate(userId);
   const { from, to } = syncRange(today, last);

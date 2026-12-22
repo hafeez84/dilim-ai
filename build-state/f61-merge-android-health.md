@@ -1,0 +1,24 @@
+# f61
+- DONE: 3 conflicts resolved (both sides), npm install, git add (no commit)
+- NOW: check.sh then android
+- DONE: check.sh all checks passed (195 mobile tests)
+- NOW: android prebuild+build
+- emulator PID in /private/tmp/claude-501/emu61.pid, metro PID metro61.pid (8081); stop by PID at end
+- android built (gradlew assembleDebug) and installed; next: six checks
+- TEMP: android manifest has WRITE_* health perms for seeding only (orig in scratchpad Manifest.orig); must rebuild clean at end (ignored dir)
+- manifest restored, rebuilt without WRITE; health data seeded in HC (steps 3000/6240, weight 91.2/90.9, walking 35 min today); shots a1-*
+- check6 privacy link: tap opens app (MainActivity via alias) on current screen, sheet cancelled ('izin verilmedi'); does not route to privacy notice -> report (native, no simple fix). shot a4
+- steps aggregate returned 0 for records w/o zone offset (seeded w/o offsets); reseeding steps with startZoneOffset=3600 (temp WRITE_STEPS build again; restore manifest after)
+- FINDING: HC cumulative aggregates (Steps, ExerciseSession) return 0 for an app not in HC's priority list; seeding by pm grant WRITE left app out; after granting WRITE via HC sheet aggregate=3000/6240 OK -> emulator artifact, not code defect. Weight aggregate works regardless. Manifest restored again after seeding.
+- android check4 refuse all OK (denied text, 0 rows) b2
+- check5 steps-only OK (HC sheet blocked after 2 denials -> granted READ_STEPS via pm grant): 22 Dec steps 6240, exercise 0, no health weigh-in; shot b3
+- check3 grant all OK: 22 Dec 6240/35, health weigh-in 90.9, 21 Dec manual kept; check4b second open (force-stop+open): rows unchanged (db-rows-android-after-second-open.txt)
+- iOS built+installed on iPhone 17e (log ios61.log)
+- TEMP: ios Info.plist has NSHealthUpdateUsageDescription for seeding; remove + rebuild after (ignored dir)
+- iOS: seeding Health on 17e failed (requestAuthorization toShare -> NSInvalidArgument); instead install merged app on 'iPhone 17e B' (f60 seeded data there: steps 3000/6240, weight 91.2/90.9, walk 35min) and sync as f61 user
+- iOS health OK on 17e B (merged app installed there; f60 data): rows 21 Dec 3000/0 (new), 22 Dec 6240/35, health weigh-in 22 Dec 90.9; relaunch: same counts (db-rows-ios-after-second-open.txt). NEXT: widget on 17e, then f58 taps (a)(b)
+- iOS widget OK (shots i5): small+medium show 1.740 = Today. temp plist key removed from source plist (installed app on both sims still has it). NEXT: f58 taps
+- (4a) RCT_enableDev=NO set on 17e; MUST delete after: xcrun simctl spawn 6B3E1ED2-46A3-4F6B-8E9D-D6BF2B87AB1A defaults delete com.dilimai.app RCT_enableDev
+- (4a) PROVEN release: dilimai://email and email-code both end on welcome, no field (j0,j1,j2 identical); RCT_enableDev key deleted. NEXT 4b sign-out + delete account
+- (4b) sign-out proven (privacy screen 'Çıkış yap' -> welcome, session null; Google never signed in on sim so only the non-blocking part shown) k3. NEXT delete throwaway f61b
+- DONE. delete-account unverifiable: functions/v1/account 503 (no functions runtime for this project) -> UI shows 'Bir sorun oldu. Tekrar dene.' (l2). f61b user removed by SQL. Metro+emulator stopped, 17e shut down. Report written to caller.
