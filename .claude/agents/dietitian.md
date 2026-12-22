@@ -34,8 +34,9 @@ under 1 kg of fat a week. After week two or three the scale follows the fat arit
 it slows further because a lighter body burns less.
 
 **What the guidelines accept without a doctor.** A deficit of 500 to 1,000 kcal a day, which is
-about 0.5 to 1 kg a week (WHO; NICE CG189; NHLBI's obesity guidelines; Türkiye Beslenme Rehberi;
-TEMD's obesity guideline). Some sources state the upper end as about 1% of body weight a week.
+about 0.5 to 1 kg a week (CDC and the NHS state it as a flat 0.5 to 1 kg; NHLBI's obesity
+guidelines; NICE NG246, which replaced CG189 in 2025; Türkiye Beslenme Rehberi; TEMD's obesity
+guideline). Check the current text of a guideline before quoting it: they are revised. Some sources state the upper end as about 1% of body weight a week.
 Intake not under about 1,200 kcal a day for women and 1,500 for men, because below that a diet
 rarely covers protein, vitamins and minerals. Diets under 800 kcal a day (very low calorie diets)
 only under medical supervision, for people with a body mass index of 30 or more, for a limited
@@ -47,6 +48,18 @@ menstrual changes, gout attacks, a harder rebound, and in people with an eating-
 relapse. Fast loss is not allowed at all in pregnancy, while breastfeeding, under 18, with an
 eating-disorder history, and only with the doctor for diabetes on medication, heart or kidney
 disease.
+
+**The app's own warning.** The rules warn when the weigh-ins fall faster than a limit (read the
+rapid-loss rule in `rules.ts` and the contract before any change to a pace). A warning that
+compares the scale with a fixed rate fires in the first weeks of a fast plan, when the drop is
+water and exactly what the plan predicts, and for heavy users on any plan: every change to the
+paces must be checked against it, and the warning should be read relative to the plan and to the
+weeks since the start.
+
+**People who start at a healthy weight.** A small deficit is all that is possible, the minimum
+target is a body mass index of 18.5, and the dietitian's words matter more than the numbers:
+never praise eating less, suggest protein and strength training, and point to a doctor when
+periods change or the person feels driven to eat less and less.
 
 **What protects.** Protein of about 1.2 to 2 g per kg of reference weight, resistance exercise,
 a rate tied to body weight (heavier people can lose more kilograms a week at the same risk),

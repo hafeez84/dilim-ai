@@ -1,0 +1,57 @@
+// Validate model answers against the real schema and run the real post-model steps (no DB, no API).
+import { PlateAnalysis } from "/Users/hafizullahqasemi/apps/dilim-ai/supabase/functions/_shared/schemas.ts";
+import { resolve } from "/Users/hafizullahqasemi/apps/dilim-ai/supabase/functions/meal-advice/handler.ts";
+import { type Food, indexFoods } from "/Users/hafizullahqasemi/apps/dilim-ai/supabase/functions/_shared/foods.ts";
+import { fitPlate, validateAdvice } from "/Users/hafizullahqasemi/apps/dilim-ai/supabase/functions/_shared/rules.ts";
+import { adviceText, usableExplanation } from "/Users/hafizullahqasemi/apps/dilim-ai/supabase/functions/_shared/templates.ts";
+
+const REPO = "/Users/hafizullahqasemi/apps/dilim-ai";
+const [head, ...rows] = Deno.readTextFileSync(`${REPO}/data/foods/foods_tr.csv`).trim().split("\n");
+const cols = head!.split(";");
+const foods: Food[] = rows.map((r) => {
+  const v = Object.fromEntries(r.split(";").map((x, i) => [cols[i], x]));
+  const n = (k: string) => Number(v[k]);
+  return {
+    id: v.slug, slug: v.slug, name_tr: v.name_tr, name_en: v.name_en, name_de: v.name_de,
+    category: v.category, portion_label_tr: v.portion_label_tr, portion_g: n("portion_g"),
+    kcal: n("kcal"), protein_g: n("protein_g"), carbs_g: n("carbs_g"), fat_g: n("fat_g"),
+    fiber_g: n("fiber_g"), sugar_g: n("sugar_g"), sodium_mg: n("sodium_mg"),
+  } as Food;
+});
+const index = indexFoods(foods);
+const BUDGET = 650;
+const RECENT = ["Lavaşı bırak, pilavın yarısını ye. Kebap protein hedefin için kalsın."];
+
+const out: Record<string, unknown> = {};
+for (const file of Deno.args) {
+  const raw = JSON.parse(Deno.readTextFileSync(file));
+  const parsed = PlateAnalysis.safeParse(raw);
+  const name = file.split("/").pop()!;
+  if (!parsed.success) { out[name] = { valid: false, issues: parsed.error.issues }; continue; }
+  const a = parsed.data;
+  // handler.ts lines 447-455
+  if (a.quality === "dark" || a.quality === "blurry") { out[name] = { valid: true, response: `error unreadable (${a.quality})` }; continue; }
+  if (a.quality === "no_food" || a.items.length === 0) { out[name] = { valid: true, response: "error not_food" }; continue; }
+  if (a.questions.length > 0 && !name.includes("answered")) { out[name] = { valid: true, response: { questions: a.questions } }; continue; }
+  const { kept, dropped } = resolve(a.items, index, "tr");
+  // advise(), handler.ts lines 167-193, copied
+  const plate = kept.map((k) => ({ kcal: k.nutrition.kcal, category: k.category }));
+  const proposed = new Map(a.proposed.map((p) => [p.index, p.fraction]));
+  const fromModel = kept.map((k) => proposed.get(k.index) ?? NaN);
+  const check = validateAdvice(plate, fromModel, BUDGET);
+  const accepted = dropped.length === 0 && check === "ok";
+  const fractions = accepted ? fromModel : fitPlate(plate, BUDGET).fractions;
+  const advised = kept.reduce((t, k, i) => t + k.nutrition.kcal * fractions[i]!, 0);
+  const plateKcal = kept.reduce((t, k) => t + k.nutrition.kcal, 0);
+  const explanation = accepted && usableExplanation(a.explanation, RECENT)
+    ? a.explanation.trim()
+    : adviceText("tr", kept.map((k, i) => ({ name: k.name, fraction: fractions[i]! })), { budget: BUDGET, plate: plateKcal, advised });
+  const modelKcal = a.items.reduce((t, i) => t + i.kcal, 0);
+  out[name] = {
+    valid: true, validateAdvice: check, accepted, model_kcal_total: modelKcal,
+    plate_kcal: plateKcal, advised_kcal: Math.round(advised), budget: BUDGET,
+    verdict: fractions.every((f) => f === 1) ? "eat_all" : "eat_part", explanation, dropped,
+    items: kept.map((k, i) => ({ name: k.name, food_id: k.food_id, grams: k.grams, kcal: k.nutrition.kcal, category: k.category, estimated: k.estimated, fraction: fractions[i] })),
+  };
+}
+console.log(JSON.stringify(out, null, 1));

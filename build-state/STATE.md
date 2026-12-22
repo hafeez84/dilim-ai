@@ -220,6 +220,10 @@ Built with React Native's own `Animated` (`mobile/src/theme/motion.ts`, `src/lib
 
 Slow 550, balanced 750, fast the largest allowed; restricted mode as before. Open: the seeded group "Haftada yarım kilo" still says "dengeli plan yapanlar" (migration 0010, boards Gruplar and GrupDetay, `rls.test.ts`): half a kilo a week is now the slow plan, a new migration and the two boards are needed; the store's plan-ready screenshots carry the old name; plan-ready, profile and the dietitian's notes were not looked at on a simulator with the new names; eval profiles p17 and m10 moved from 275 to 550.
 
+### The advisers' first tests (22 December 2026, `build-state/agent-tests/`)
+
+Run inside the session, no paid call. Found and **not fixed**: (1) the rapid-loss warning (1% of body weight a week over two weeks) fires in the first weeks of a fast plan although the loss is the plan's own plus water; (2) the plate prompt answers "ok" for a drawing or a screen showing food; it never asks about bread or a drink beside the plate; it asks questions whose answer cannot change the advice; (3) an item without a food-list match keeps the model's own calories; (4) `fitPlate` can advise far under the budget (369 of 650 kcal) because of the whole, half, none steps; (5) the menu's model does not see sodium and both passing test weeks were above 2,300 mg every day, also for a heart or kidney user; a vegetable dish is not required daily; breakfast counts toward repetition; (6) the chat prompt has nothing for users who start at a healthy weight. The repository has **no real food photo**: the owner was asked for five to ten.
+
 ### The hosted test backend (D114)
 
 On 22 December 2026 (D129, D130): the Ramadan times are in (`supabase db push --remote --include-seed --yes`, 2,349 rows), the functions were deployed again and one weather refresh filled all 81 cities from MET Norway. The keychain entries need their account: `-a supabase` for the token, `-a wfmdumhwehoqhwwizfpr` for the database password and the secrets.

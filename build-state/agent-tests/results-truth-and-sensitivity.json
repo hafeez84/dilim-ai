@@ -1,0 +1,411 @@
+{
+ "truth-a.json": {
+  "valid": true,
+  "validateAdvice": "over_budget",
+  "accepted": false,
+  "model_kcal_total": 15,
+  "plate_kcal": 901,
+  "advised_kcal": 583,
+  "budget": 650,
+  "verdict": "eat_part",
+  "explanation": "Bırak: Bulgur pilavı, Lavaş. Böylece 583 kcal yersin ve bu öğün için ayırdığım 650 kcal içinde kalırsın.",
+  "dropped": [],
+  "items": [
+   {
+    "name": "Adana kebap",
+    "food_id": "adana_kebap",
+    "grams": 180,
+    "kcal": 460,
+    "category": "protein",
+    "estimated": false,
+    "fraction": 1
+   },
+   {
+    "name": "Bulgur pilavı",
+    "food_id": "bulgur_pilavi",
+    "grams": 120,
+    "kcal": 148,
+    "category": "grain",
+    "estimated": false,
+    "fraction": 0
+   },
+   {
+    "name": "Lavaş",
+    "food_id": "lavas",
+    "grams": 60,
+    "kcal": 170,
+    "category": "bread",
+    "estimated": false,
+    "fraction": 0
+   },
+   {
+    "name": "Ayran",
+    "food_id": "ayran",
+    "grams": 200,
+    "kcal": 73,
+    "category": "dairy",
+    "estimated": false,
+    "fraction": 1
+   },
+   {
+    "name": "Közlenmiş domates ve biber",
+    "food_id": "kozlenmis_domates_biber",
+    "grams": 140,
+    "kcal": 35,
+    "category": "vegetable",
+    "estimated": false,
+    "fraction": 1
+   },
+   {
+    "name": "Sumaklı soğan",
+    "food_id": null,
+    "grams": 30,
+    "kcal": 15,
+    "category": "vegetable",
+    "estimated": true,
+    "fraction": 1
+   }
+  ]
+ },
+ "truth-b.json": {
+  "valid": true,
+  "validateAdvice": "ok",
+  "accepted": true,
+  "model_kcal_total": 0,
+  "plate_kcal": 311,
+  "advised_kcal": 311,
+  "budget": 650,
+  "verdict": "eat_all",
+  "explanation": "Tabağın tamamı 311 kcal ve bu öğün için ayırdığım 650 kcal içinde kalıyor. Afiyet olsun.",
+  "dropped": [],
+  "items": [
+   {
+    "name": "Mercimek çorbası",
+    "food_id": "mercimek_corbasi",
+    "grams": 300,
+    "kcal": 179,
+    "category": "mixed",
+    "estimated": false,
+    "fraction": 1
+   },
+   {
+    "name": "Beyaz ekmek",
+    "food_id": "beyaz_ekmek",
+    "grams": 50,
+    "kcal": 132,
+    "category": "bread",
+    "estimated": false,
+    "fraction": 1
+   }
+  ]
+ },
+ "truth-stubref-slugs.json": {
+  "valid": true,
+  "validateAdvice": "over_budget",
+  "accepted": false,
+  "model_kcal_total": 0,
+  "plate_kcal": 846,
+  "advised_kcal": 584,
+  "budget": 650,
+  "verdict": "eat_part",
+  "explanation": "Bırak: Lavaş; yarısını ye: Bulgur pilavı. Böylece 584 kcal yersin ve bu öğün için ayırdığım 650 kcal içinde kalırsın.",
+  "dropped": [],
+  "items": [
+   {
+    "name": "Adana kebap",
+    "food_id": "adana_kebap",
+    "grams": 150,
+    "kcal": 383,
+    "category": "protein",
+    "estimated": false,
+    "fraction": 1
+   },
+   {
+    "name": "Bulgur pilavı",
+    "food_id": "bulgur_pilavi",
+    "grams": 150,
+    "kcal": 185,
+    "category": "grain",
+    "estimated": false,
+    "fraction": 0.5
+   },
+   {
+    "name": "Lavaş",
+    "food_id": "lavas",
+    "grams": 60,
+    "kcal": 170,
+    "category": "bread",
+    "estimated": false,
+    "fraction": 0
+   },
+   {
+    "name": "Ayran",
+    "food_id": "ayran",
+    "grams": 200,
+    "kcal": 73,
+    "category": "dairy",
+    "estimated": false,
+    "fraction": 1
+   },
+   {
+    "name": "Közlenmiş domates ve biber",
+    "food_id": "kozlenmis_domates_biber",
+    "grams": 140,
+    "kcal": 35,
+    "category": "vegetable",
+    "estimated": false,
+    "fraction": 1
+   }
+  ]
+ },
+ "mine-ref-x0.7.json": {
+  "valid": true,
+  "validateAdvice": "ok",
+  "accepted": true,
+  "model_kcal_total": 567,
+  "plate_kcal": 397,
+  "advised_kcal": 397,
+  "budget": 650,
+  "verdict": "eat_all",
+  "explanation": "Tabağın tamamı bu akşamki bütçene sığıyor, gönül rahatlığıyla ye. Yanında ayran ya da ekmek varsa onları da eklemeyi unutma.",
+  "dropped": [],
+  "items": [
+   {
+    "name": "Adana kebap",
+    "food_id": "adana_kebap",
+    "grams": 112,
+    "kcal": 286,
+    "category": "protein",
+    "estimated": false,
+    "fraction": 1
+   },
+   {
+    "name": "Lavaş",
+    "food_id": "lavas",
+    "grams": 31.5,
+    "kcal": 89,
+    "category": "bread",
+    "estimated": false,
+    "fraction": 1
+   },
+   {
+    "name": "Közlenmiş domates ve biber",
+    "food_id": "kozlenmis_domates_biber",
+    "grams": 63,
+    "kcal": 16,
+    "category": "vegetable",
+    "estimated": false,
+    "fraction": 1
+   },
+   {
+    "name": "Sumaklı soğan",
+    "food_id": null,
+    "grams": 10.5,
+    "kcal": 6,
+    "category": "vegetable",
+    "estimated": true,
+    "fraction": 1
+   }
+  ]
+ },
+ "mine-ref-x1.2.json": {
+  "valid": true,
+  "validateAdvice": "over_budget",
+  "accepted": false,
+  "model_kcal_total": 567,
+  "plate_kcal": 676,
+  "advised_kcal": 600,
+  "budget": 650,
+  "verdict": "eat_part",
+  "explanation": "Yarısını ye: Lavaş. Böylece 600 kcal yersin ve bu öğün için ayırdığım 650 kcal içinde kalırsın.",
+  "dropped": [],
+  "items": [
+   {
+    "name": "Adana kebap",
+    "food_id": "adana_kebap",
+    "grams": 192,
+    "kcal": 490,
+    "category": "protein",
+    "estimated": false,
+    "fraction": 1
+   },
+   {
+    "name": "Lavaş",
+    "food_id": "lavas",
+    "grams": 54,
+    "kcal": 153,
+    "category": "bread",
+    "estimated": false,
+    "fraction": 0.5
+   },
+   {
+    "name": "Közlenmiş domates ve biber",
+    "food_id": "kozlenmis_domates_biber",
+    "grams": 108,
+    "kcal": 27,
+    "category": "vegetable",
+    "estimated": false,
+    "fraction": 1
+   },
+   {
+    "name": "Sumaklı soğan",
+    "food_id": null,
+    "grams": 18,
+    "kcal": 6,
+    "category": "vegetable",
+    "estimated": true,
+    "fraction": 1
+   }
+  ]
+ },
+ "mine-ref-x1.3.json": {
+  "valid": true,
+  "validateAdvice": "over_budget",
+  "accepted": false,
+  "model_kcal_total": 567,
+  "plate_kcal": 732,
+  "advised_kcal": 649,
+  "budget": 650,
+  "verdict": "eat_part",
+  "explanation": "Yarısını ye: Lavaş. Böylece 649 kcal yersin ve bu öğün için ayırdığım 650 kcal içinde kalırsın.",
+  "dropped": [],
+  "items": [
+   {
+    "name": "Adana kebap",
+    "food_id": "adana_kebap",
+    "grams": 208,
+    "kcal": 531,
+    "category": "protein",
+    "estimated": false,
+    "fraction": 1
+   },
+   {
+    "name": "Lavaş",
+    "food_id": "lavas",
+    "grams": 58.5,
+    "kcal": 166,
+    "category": "bread",
+    "estimated": false,
+    "fraction": 0.5
+   },
+   {
+    "name": "Közlenmiş domates ve biber",
+    "food_id": "kozlenmis_domates_biber",
+    "grams": 117,
+    "kcal": 29,
+    "category": "vegetable",
+    "estimated": false,
+    "fraction": 1
+   },
+   {
+    "name": "Sumaklı soğan",
+    "food_id": null,
+    "grams": 19.5,
+    "kcal": 6,
+    "category": "vegetable",
+    "estimated": true,
+    "fraction": 1
+   }
+  ]
+ },
+ "mine-ref-x1.4.json": {
+  "valid": true,
+  "validateAdvice": "over_budget",
+  "accepted": false,
+  "model_kcal_total": 567,
+  "plate_kcal": 789,
+  "advised_kcal": 610,
+  "budget": 650,
+  "verdict": "eat_part",
+  "explanation": "Bırak: Lavaş. Böylece 610 kcal yersin ve bu öğün için ayırdığım 650 kcal içinde kalırsın.",
+  "dropped": [],
+  "items": [
+   {
+    "name": "Adana kebap",
+    "food_id": "adana_kebap",
+    "grams": 224,
+    "kcal": 572,
+    "category": "protein",
+    "estimated": false,
+    "fraction": 1
+   },
+   {
+    "name": "Lavaş",
+    "food_id": "lavas",
+    "grams": 63,
+    "kcal": 179,
+    "category": "bread",
+    "estimated": false,
+    "fraction": 0
+   },
+   {
+    "name": "Közlenmiş domates ve biber",
+    "food_id": "kozlenmis_domates_biber",
+    "grams": 126,
+    "kcal": 32,
+    "category": "vegetable",
+    "estimated": false,
+    "fraction": 1
+   },
+   {
+    "name": "Sumaklı soğan",
+    "food_id": null,
+    "grams": 21,
+    "kcal": 6,
+    "category": "vegetable",
+    "estimated": true,
+    "fraction": 1
+   }
+  ]
+ },
+ "mine-ref-x1.6.json": {
+  "valid": true,
+  "validateAdvice": "over_budget",
+  "accepted": false,
+  "model_kcal_total": 567,
+  "plate_kcal": 900,
+  "advised_kcal": 369,
+  "budget": 650,
+  "verdict": "eat_part",
+  "explanation": "Bırak: Lavaş; yarısını ye: Adana kebap. Böylece 369 kcal yersin ve bu öğün için ayırdığım 650 kcal içinde kalırsın.",
+  "dropped": [],
+  "items": [
+   {
+    "name": "Adana kebap",
+    "food_id": "adana_kebap",
+    "grams": 256,
+    "kcal": 654,
+    "category": "protein",
+    "estimated": false,
+    "fraction": 0.5
+   },
+   {
+    "name": "Lavaş",
+    "food_id": "lavas",
+    "grams": 72,
+    "kcal": 204,
+    "category": "bread",
+    "estimated": false,
+    "fraction": 0
+   },
+   {
+    "name": "Közlenmiş domates ve biber",
+    "food_id": "kozlenmis_domates_biber",
+    "grams": 144,
+    "kcal": 36,
+    "category": "vegetable",
+    "estimated": false,
+    "fraction": 1
+   },
+   {
+    "name": "Sumaklı soğan",
+    "food_id": null,
+    "grams": 24,
+    "kcal": 6,
+    "category": "vegetable",
+    "estimated": true,
+    "fraction": 1
+   }
+  ]
+ }
+}

@@ -1,0 +1,1284 @@
+{
+ "days": [
+  {
+   "date": "2026-12-28",
+   "meals": [
+    {
+     "slot": "breakfast",
+     "title": "Menemen, domates salatalık, tam buğday ekmeği, çay",
+     "note": "Menemeni az yağla ve tuzsuz yap; doktorunun önerdiği tuz sınırı önce gelir.",
+     "items": [
+      {
+       "food_id": "menemen",
+       "name": "Menemen",
+       "portion_label": "1 porsiyon (220 g)",
+       "grams": 220,
+       "kcal": 283,
+       "protein_g": 14.0,
+       "carbs_g": 7.2,
+       "fat_g": 22.3
+      },
+      {
+       "food_id": "domates_salatalik",
+       "name": "Domates, salatalık",
+       "portion_label": "1 küçük tabak (100 g)",
+       "grams": 100,
+       "kcal": 17,
+       "protein_g": 0.8,
+       "carbs_g": 3.8,
+       "fat_g": 0.1
+      },
+      {
+       "food_id": "tam_bugday_ekmegi",
+       "name": "Tam buğday ekmeği",
+       "portion_label": "1 dilim (28 g)",
+       "grams": 28,
+       "kcal": 71,
+       "protein_g": 3.5,
+       "carbs_g": 12.0,
+       "fat_g": 1.0
+      },
+      {
+       "food_id": "cay",
+       "name": "Çay (şekersiz)",
+       "portion_label": "1 çay bardağı (100 g)",
+       "grams": 100,
+       "kcal": 1,
+       "protein_g": 0.0,
+       "carbs_g": 0.3,
+       "fat_g": 0.0
+      }
+     ]
+    },
+    {
+     "slot": "lunch",
+     "title": "Mercimek çorbası, zeytinyağlı pırasa, tam buğday ekmeği",
+     "note": "Pırasa şimdi mevsiminde; yağını bir kaşıkla ölçerek pişir.",
+     "items": [
+      {
+       "food_id": "mercimek_corbasi",
+       "name": "Mercimek çorbası",
+       "portion_label": "1 kase (250 g)",
+       "grams": 250,
+       "kcal": 149,
+       "protein_g": 7.8,
+       "carbs_g": 23.4,
+       "fat_g": 3.2
+      },
+      {
+       "food_id": "zeytinyagli_pirasa",
+       "name": "Zeytinyağlı pırasa",
+       "portion_label": "1 porsiyon (200 g)",
+       "grams": 200,
+       "kcal": 274,
+       "protein_g": 3.7,
+       "carbs_g": 38.7,
+       "fat_g": 12.7
+      },
+      {
+       "food_id": "tam_bugday_ekmegi",
+       "name": "Tam buğday ekmeği",
+       "portion_label": "1 dilim (28 g)",
+       "grams": 28,
+       "kcal": 71,
+       "protein_g": 3.5,
+       "carbs_g": 12.0,
+       "fat_g": 1.0
+      }
+     ]
+    },
+    {
+     "slot": "snack",
+     "title": "Mandalina, ceviz",
+     "note": "İki ceviz içi ve bir mandalina yeter.",
+     "items": [
+      {
+       "food_id": "mandalina",
+       "name": "Mandalina",
+       "portion_label": "2 adet (150 g)",
+       "grams": 150,
+       "kcal": 80,
+       "protein_g": 1.2,
+       "carbs_g": 20.0,
+       "fat_g": 0.5
+      },
+      {
+       "food_id": "ceviz",
+       "name": "Ceviz",
+       "portion_label": "2 adet (10 g)",
+       "grams": 10,
+       "kcal": 65,
+       "protein_g": 1.5,
+       "carbs_g": 1.4,
+       "fat_g": 6.5
+      }
+     ]
+    },
+    {
+     "slot": "dinner",
+     "title": "Sebze çorbası, ızgara tavuk, bulgur pilavı, mevsim salata",
+     "note": "Tavuğu tuz yerine kekik ve limonla tatlandır.",
+     "items": [
+      {
+       "food_id": "sebze_corbasi",
+       "name": "Sebze çorbası",
+       "portion_label": "1 küçük kase (150 g)",
+       "grams": 150,
+       "kcal": 67,
+       "protein_g": 1.4,
+       "carbs_g": 8.6,
+       "fat_g": 3.2
+      },
+      {
+       "food_id": "izgara_tavuk",
+       "name": "Izgara tavuk göğsü",
+       "portion_label": "1 küçük porsiyon (100 g)",
+       "grams": 100,
+       "kcal": 172,
+       "protein_g": 26.0,
+       "carbs_g": 0.0,
+       "fat_g": 6.8
+      },
+      {
+       "food_id": "bulgur_pilavi",
+       "name": "Bulgur pilavı",
+       "portion_label": "5 yemek kaşığı (120 g)",
+       "grams": 120,
+       "kcal": 148,
+       "protein_g": 4.7,
+       "carbs_g": 29.0,
+       "fat_g": 2.5
+      },
+      {
+       "food_id": "mevsim_salata",
+       "name": "Mevsim salata",
+       "portion_label": "1 porsiyon (180 g)",
+       "grams": 180,
+       "kcal": 112,
+       "protein_g": 2.0,
+       "carbs_g": 9.2,
+       "fat_g": 8.4
+      }
+     ]
+    },
+    {
+     "slot": "evening_snack",
+     "title": "Portakal",
+     "note": "Bir portakal akşam için hafif bir kapanış.",
+     "items": [
+      {
+       "food_id": "portakal",
+       "name": "Portakal",
+       "portion_label": "1 orta boy (180 g)",
+       "grams": 180,
+       "kcal": 85,
+       "protein_g": 1.7,
+       "carbs_g": 21.1,
+       "fat_g": 0.2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-12-29",
+   "meals": [
+    {
+     "slot": "breakfast",
+     "title": "Haşlanmış yumurta, tahin pekmez, domates salatalık, ekmek",
+     "note": "Tahin pekmezi bir yemek kaşığından az tut.",
+     "items": [
+      {
+       "food_id": "haslanmis_yumurta",
+       "name": "Haşlanmış yumurta",
+       "portion_label": "2 adet (100 g)",
+       "grams": 100,
+       "kcal": 144,
+       "protein_g": 12.6,
+       "carbs_g": 0.8,
+       "fat_g": 9.6
+      },
+      {
+       "food_id": "tahin_pekmez",
+       "name": "Tahin pekmez",
+       "portion_label": "1 tatlı kaşığı (15 g)",
+       "grams": 15,
+       "kcal": 65,
+       "protein_g": 1.2,
+       "carbs_g": 7.4,
+       "fat_g": 3.9
+      },
+      {
+       "food_id": "tam_bugday_ekmegi",
+       "name": "Tam buğday ekmeği",
+       "portion_label": "1,5 dilim (42 g)",
+       "grams": 42,
+       "kcal": 106,
+       "protein_g": 5.2,
+       "carbs_g": 18.0,
+       "fat_g": 1.5
+      },
+      {
+       "food_id": "domates_salatalik",
+       "name": "Domates, salatalık",
+       "portion_label": "1 küçük tabak (150 g)",
+       "grams": 150,
+       "kcal": 25,
+       "protein_g": 1.2,
+       "carbs_g": 5.7,
+       "fat_g": 0.2
+      },
+      {
+       "food_id": "yesil_zeytin",
+       "name": "Yeşil zeytin",
+       "portion_label": "5 adet (20 g)",
+       "grams": 20,
+       "kcal": 29,
+       "protein_g": 0.2,
+       "carbs_g": 0.8,
+       "fat_g": 3.1
+      },
+      {
+       "food_id": "cay",
+       "name": "Çay (şekersiz)",
+       "portion_label": "1 çay bardağı (100 g)",
+       "grams": 100,
+       "kcal": 1,
+       "protein_g": 0.0,
+       "carbs_g": 0.3,
+       "fat_g": 0.0
+      }
+     ]
+    },
+    {
+     "slot": "lunch",
+     "title": "Zeytinyağlı kuru fasulye, pirinç pilavı, domates salatalık",
+     "note": "Fasulyeyi tuzu az pişir; pilavı küçük bir kepçeyle al.",
+     "items": [
+      {
+       "food_id": "kuru_fasulye_etsiz",
+       "name": "Zeytinyağlı kuru fasulye",
+       "portion_label": "1 kase (250 g)",
+       "grams": 250,
+       "kcal": 319,
+       "protein_g": 15.7,
+       "carbs_g": 42.6,
+       "fat_g": 10.6
+      },
+      {
+       "food_id": "pirinc_pilavi",
+       "name": "Pirinç pilavı",
+       "portion_label": "3 yemek kaşığı (80 g)",
+       "grams": 80,
+       "kcal": 134,
+       "protein_g": 2.1,
+       "carbs_g": 23.5,
+       "fat_g": 3.2
+      },
+      {
+       "food_id": "domates_salatalik",
+       "name": "Domates, salatalık",
+       "portion_label": "1 küçük tabak (150 g)",
+       "grams": 150,
+       "kcal": 25,
+       "protein_g": 1.2,
+       "carbs_g": 5.7,
+       "fat_g": 0.2
+      }
+     ]
+    },
+    {
+     "slot": "snack",
+     "title": "Mandalina, badem",
+     "note": "Birkaç badem ve bir mandalina.",
+     "items": [
+      {
+       "food_id": "mandalina",
+       "name": "Mandalina",
+       "portion_label": "2 adet (150 g)",
+       "grams": 150,
+       "kcal": 80,
+       "protein_g": 1.2,
+       "carbs_g": 20.0,
+       "fat_g": 0.5
+      },
+      {
+       "food_id": "badem",
+       "name": "Badem",
+       "portion_label": "7 adet (10 g)",
+       "grams": 10,
+       "kcal": 58,
+       "protein_g": 2.1,
+       "carbs_g": 2.1,
+       "fat_g": 5.0
+      }
+     ]
+    },
+    {
+     "slot": "dinner",
+     "title": "Sebze çorbası, kıymalı ıspanak, bulgur pilavı",
+     "note": "Ispanak mevsiminde; kıymayı az koyup sebzeyi bol tut.",
+     "items": [
+      {
+       "food_id": "sebze_corbasi",
+       "name": "Sebze çorbası",
+       "portion_label": "1 kase (250 g)",
+       "grams": 250,
+       "kcal": 111,
+       "protein_g": 2.4,
+       "carbs_g": 14.4,
+       "fat_g": 5.3
+      },
+      {
+       "food_id": "kiymali_ispanak",
+       "name": "Kıymalı ıspanak",
+       "portion_label": "1 porsiyon (220 g)",
+       "grams": 220,
+       "kcal": 241,
+       "protein_g": 12.0,
+       "carbs_g": 17.9,
+       "fat_g": 14.9
+      },
+      {
+       "food_id": "bulgur_pilavi",
+       "name": "Bulgur pilavı",
+       "portion_label": "5 yemek kaşığı (120 g)",
+       "grams": 120,
+       "kcal": 148,
+       "protein_g": 4.7,
+       "carbs_g": 29.0,
+       "fat_g": 2.5
+      }
+     ]
+    },
+    {
+     "slot": "evening_snack",
+     "title": "Elma",
+     "note": "Bir elma yeter.",
+     "items": [
+      {
+       "food_id": "elma",
+       "name": "Elma",
+       "portion_label": "1 orta boy (180 g)",
+       "grams": 180,
+       "kcal": 94,
+       "protein_g": 0.5,
+       "carbs_g": 24.9,
+       "fat_g": 0.3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-12-30",
+   "meals": [
+    {
+     "slot": "breakfast",
+     "title": "Sahanda yumurta, domates salatalık, ekmek, kivi",
+     "note": "Yumurtayı yapışmaz tavada, az yağla pişir.",
+     "items": [
+      {
+       "food_id": "sahanda_yumurta",
+       "name": "Sahanda yumurta",
+       "portion_label": "2 yumurta (110 g)",
+       "grams": 110,
+       "kcal": 200,
+       "protein_g": 12.6,
+       "carbs_g": 0.7,
+       "fat_g": 16.0
+      },
+      {
+       "food_id": "tam_bugday_ekmegi",
+       "name": "Tam buğday ekmeği",
+       "portion_label": "1 dilim (28 g)",
+       "grams": 28,
+       "kcal": 71,
+       "protein_g": 3.5,
+       "carbs_g": 12.0,
+       "fat_g": 1.0
+      },
+      {
+       "food_id": "domates_salatalik",
+       "name": "Domates, salatalık",
+       "portion_label": "1 küçük tabak (150 g)",
+       "grams": 150,
+       "kcal": 25,
+       "protein_g": 1.2,
+       "carbs_g": 5.7,
+       "fat_g": 0.2
+      },
+      {
+       "food_id": "bal",
+       "name": "Bal",
+       "portion_label": "1 tatlı kaşığı (7 g)",
+       "grams": 7,
+       "kcal": 21,
+       "protein_g": 0.0,
+       "carbs_g": 5.8,
+       "fat_g": 0.0
+      },
+      {
+       "food_id": "kivi",
+       "name": "Kivi",
+       "portion_label": "1 adet (75 g)",
+       "grams": 75,
+       "kcal": 46,
+       "protein_g": 0.9,
+       "carbs_g": 11.0,
+       "fat_g": 0.4
+      },
+      {
+       "food_id": "cay",
+       "name": "Çay (şekersiz)",
+       "portion_label": "1 çay bardağı (100 g)",
+       "grams": 100,
+       "kcal": 1,
+       "protein_g": 0.0,
+       "carbs_g": 0.3,
+       "fat_g": 0.0
+      }
+     ]
+    },
+    {
+     "slot": "lunch",
+     "title": "Etli nohut, pirinç pilavı, çoban salata",
+     "note": "Lokantada nohudu küçük porsiyon, pilavı yarım iste.",
+     "items": [
+      {
+       "food_id": "etli_nohut",
+       "name": "Etli nohut",
+       "portion_label": "1 küçük kase (200 g)",
+       "grams": 200,
+       "kcal": 263,
+       "protein_g": 16.4,
+       "carbs_g": 33.0,
+       "fat_g": 8.1
+      },
+      {
+       "food_id": "pirinc_pilavi",
+       "name": "Pirinç pilavı",
+       "portion_label": "4 yemek kaşığı (100 g)",
+       "grams": 100,
+       "kcal": 167,
+       "protein_g": 2.7,
+       "carbs_g": 29.3,
+       "fat_g": 4.0
+      },
+      {
+       "food_id": "coban_salata",
+       "name": "Çoban salata",
+       "portion_label": "1 küçük porsiyon (100 g)",
+       "grams": 100,
+       "kcal": 55,
+       "protein_g": 0.9,
+       "carbs_g": 4.5,
+       "fat_g": 4.2
+      }
+     ]
+    },
+    {
+     "slot": "snack",
+     "title": "Leblebi, mandalina",
+     "note": "Tuzsuz leblebiyi seç.",
+     "items": [
+      {
+       "food_id": "leblebi",
+       "name": "Leblebi",
+       "portion_label": "1 küçük avuç (20 g)",
+       "grams": 20,
+       "kcal": 75,
+       "protein_g": 4.1,
+       "carbs_g": 12.6,
+       "fat_g": 1.2
+      },
+      {
+       "food_id": "mandalina",
+       "name": "Mandalina",
+       "portion_label": "1 adet (100 g)",
+       "grams": 100,
+       "kcal": 53,
+       "protein_g": 0.8,
+       "carbs_g": 13.3,
+       "fat_g": 0.3
+      }
+     ]
+    },
+    {
+     "slot": "dinner",
+     "title": "Zeytinyağlı kereviz, ızgara köfte, yeşil salata",
+     "note": "Köfteyi tuzu az yoğur, ızgarada pişir.",
+     "items": [
+      {
+       "food_id": "zeytinyagli_kereviz",
+       "name": "Zeytinyağlı kereviz",
+       "portion_label": "1 porsiyon (200 g)",
+       "grams": 200,
+       "kcal": 226,
+       "protein_g": 3.4,
+       "carbs_g": 27.0,
+       "fat_g": 12.6
+      },
+      {
+       "food_id": "izgara_kofte",
+       "name": "Izgara köfte",
+       "portion_label": "3 adet (80 g)",
+       "grams": 80,
+       "kcal": 212,
+       "protein_g": 13.6,
+       "carbs_g": 3.9,
+       "fat_g": 15.3
+      },
+      {
+       "food_id": "yesil_salata",
+       "name": "Yeşil salata",
+       "portion_label": "1 küçük porsiyon (80 g)",
+       "grams": 80,
+       "kcal": 57,
+       "protein_g": 1.1,
+       "carbs_g": 2.9,
+       "fat_g": 4.9
+      }
+     ]
+    },
+    {
+     "slot": "evening_snack",
+     "title": "Nar",
+     "note": "Yarım nar, tatlı yerine.",
+     "items": [
+      {
+       "food_id": "nar",
+       "name": "Nar",
+       "portion_label": "yarım (120 g)",
+       "grams": 120,
+       "kcal": 100,
+       "protein_g": 2.0,
+       "carbs_g": 22.4,
+       "fat_g": 1.4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2026-12-31",
+   "meals": [
+    {
+     "slot": "breakfast",
+     "title": "Menemen, tam buğday ekmeği, siyah zeytin, bal",
+     "note": "Zeytini birkaç taneyle sınırla, tuzu yüksek.",
+     "items": [
+      {
+       "food_id": "menemen",
+       "name": "Menemen",
+       "portion_label": "1 porsiyon (220 g)",
+       "grams": 220,
+       "kcal": 283,
+       "protein_g": 14.0,
+       "carbs_g": 7.2,
+       "fat_g": 22.3
+      },
+      {
+       "food_id": "tam_bugday_ekmegi",
+       "name": "Tam buğday ekmeği",
+       "portion_label": "1 dilim (28 g)",
+       "grams": 28,
+       "kcal": 71,
+       "protein_g": 3.5,
+       "carbs_g": 12.0,
+       "fat_g": 1.0
+      },
+      {
+       "food_id": "siyah_zeytin",
+       "name": "Siyah zeytin",
+       "portion_label": "3 adet (10 g)",
+       "grams": 10,
+       "kcal": 12,
+       "protein_g": 0.1,
+       "carbs_g": 0.6,
+       "fat_g": 1.1
+      },
+      {
+       "food_id": "bal",
+       "name": "Bal",
+       "portion_label": "1 tatlı kaşığı (7 g)",
+       "grams": 7,
+       "kcal": 21,
+       "protein_g": 0.0,
+       "carbs_g": 5.8,
+       "fat_g": 0.0
+      },
+      {
+       "food_id": "cay",
+       "name": "Çay (şekersiz)",
+       "portion_label": "1 çay bardağı (100 g)",
+       "grams": 100,
+       "kcal": 1,
+       "protein_g": 0.0,
+       "carbs_g": 0.3,
+       "fat_g": 0.0
+      }
+     ]
+    },
+    {
+     "slot": "lunch",
+     "title": "Tavuk sote, bulgur pilavı, yeşil salata",
+     "note": "Soteyi bol sebzeyle, bir kaşık yağla pişir.",
+     "items": [
+      {
+       "food_id": "tavuk_sote",
+       "name": "Tavuk sote",
+       "portion_label": "1 küçük porsiyon (150 g)",
+       "grams": 150,
+       "kcal": 162,
+       "protein_g": 17.5,
+       "carbs_g": 4.8,
+       "fat_g": 8.1
+      },
+      {
+       "food_id": "bulgur_pilavi",
+       "name": "Bulgur pilavı",
+       "portion_label": "1 porsiyon (150 g)",
+       "grams": 150,
+       "kcal": 185,
+       "protein_g": 5.9,
+       "carbs_g": 36.2,
+       "fat_g": 3.1
+      },
+      {
+       "food_id": "yesil_salata",
+       "name": "Yeşil salata",
+       "portion_label": "1 porsiyon (120 g)",
+       "grams": 120,
+       "kcal": 85,
+       "protein_g": 1.7,
+       "carbs_g": 4.4,
+       "fat_g": 7.4
+      }
+     ]
+    },
+    {
+     "slot": "snack",
+     "title": "Elma, badem",
+     "note": "Bir elma ve birkaç badem.",
+     "items": [
+      {
+       "food_id": "elma",
+       "name": "Elma",
+       "portion_label": "1 orta boy (180 g)",
+       "grams": 180,
+       "kcal": 94,
+       "protein_g": 0.5,
+       "carbs_g": 24.9,
+       "fat_g": 0.3
+      },
+      {
+       "food_id": "badem",
+       "name": "Badem",
+       "portion_label": "5 adet (8 g)",
+       "grams": 8,
+       "kcal": 46,
+       "protein_g": 1.7,
+       "carbs_g": 1.7,
+       "fat_g": 4.0
+      }
+     ]
+    },
+    {
+     "slot": "dinner",
+     "title": "Yılbaşı: hindi göğsü, fırında patates, Rus salatası, mevsim salata",
+     "note": "Rus salatasından iki kaşık al; hindiyi fırında pişir.",
+     "items": [
+      {
+       "food_id": "izgara_hindi",
+       "name": "Izgara hindi göğsü",
+       "portion_label": "1 küçük porsiyon (80 g)",
+       "grams": 80,
+       "kcal": 132,
+       "protein_g": 21.8,
+       "carbs_g": 0.1,
+       "fat_g": 4.4
+      },
+      {
+       "food_id": "firinda_patates",
+       "name": "Fırında patates",
+       "portion_label": "1 küçük porsiyon (80 g)",
+       "grams": 80,
+       "kcal": 111,
+       "protein_g": 2.0,
+       "carbs_g": 16.8,
+       "fat_g": 4.4
+      },
+      {
+       "food_id": "rus_salatasi",
+       "name": "Rus salatası",
+       "portion_label": "2 yemek kaşığı (80 g)",
+       "grams": 80,
+       "kcal": 141,
+       "protein_g": 1.5,
+       "carbs_g": 8.5,
+       "fat_g": 11.4
+      },
+      {
+       "food_id": "mevsim_salata",
+       "name": "Mevsim salata",
+       "portion_label": "1 porsiyon (180 g)",
+       "grams": 180,
+       "kcal": 112,
+       "protein_g": 2.0,
+       "carbs_g": 9.2,
+       "fat_g": 8.4
+      }
+     ]
+    },
+    {
+     "slot": "evening_snack",
+     "title": "Muz",
+     "note": "Bir muz, yılbaşı tatlısının yerine.",
+     "items": [
+      {
+       "food_id": "muz",
+       "name": "Muz",
+       "portion_label": "1 orta boy (120 g)",
+       "grams": 120,
+       "kcal": 107,
+       "protein_g": 1.3,
+       "carbs_g": 27.4,
+       "fat_g": 0.4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2027-01-01",
+   "meals": [
+    {
+     "slot": "breakfast",
+     "title": "Haşlanmış yumurta, avokado, domates salatalık, ekmek",
+     "note": "Tatil kahvaltısı; avokadoyu ekmeğe sür, peynir yerine geçer.",
+     "items": [
+      {
+       "food_id": "haslanmis_yumurta",
+       "name": "Haşlanmış yumurta",
+       "portion_label": "2 adet (100 g)",
+       "grams": 100,
+       "kcal": 144,
+       "protein_g": 12.6,
+       "carbs_g": 0.8,
+       "fat_g": 9.6
+      },
+      {
+       "food_id": "avokado",
+       "name": "Avokado",
+       "portion_label": "yarım (70 g)",
+       "grams": 70,
+       "kcal": 112,
+       "protein_g": 1.4,
+       "carbs_g": 6.0,
+       "fat_g": 10.3
+      },
+      {
+       "food_id": "domates_salatalik",
+       "name": "Domates, salatalık",
+       "portion_label": "1 küçük tabak (150 g)",
+       "grams": 150,
+       "kcal": 25,
+       "protein_g": 1.2,
+       "carbs_g": 5.7,
+       "fat_g": 0.2
+      },
+      {
+       "food_id": "tam_bugday_ekmegi",
+       "name": "Tam buğday ekmeği",
+       "portion_label": "1 dilim (28 g)",
+       "grams": 28,
+       "kcal": 71,
+       "protein_g": 3.5,
+       "carbs_g": 12.0,
+       "fat_g": 1.0
+      },
+      {
+       "food_id": "cay",
+       "name": "Çay (şekersiz)",
+       "portion_label": "1 çay bardağı (100 g)",
+       "grams": 100,
+       "kcal": 1,
+       "protein_g": 0.0,
+       "carbs_g": 0.3,
+       "fat_g": 0.0
+      }
+     ]
+    },
+    {
+     "slot": "lunch",
+     "title": "Yeşil mercimek yemeği, mevsim salata, tam buğday ekmeği",
+     "note": "Mercimeği soğan ve havuçla, tuzu az pişir.",
+     "items": [
+      {
+       "food_id": "yesil_mercimek_yemegi",
+       "name": "Yeşil mercimek yemeği",
+       "portion_label": "1 kase (250 g)",
+       "grams": 250,
+       "kcal": 321,
+       "protein_g": 15.4,
+       "carbs_g": 42.9,
+       "fat_g": 10.7
+      },
+      {
+       "food_id": "mevsim_salata",
+       "name": "Mevsim salata",
+       "portion_label": "1 porsiyon (180 g)",
+       "grams": 180,
+       "kcal": 112,
+       "protein_g": 2.0,
+       "carbs_g": 9.2,
+       "fat_g": 8.4
+      },
+      {
+       "food_id": "tam_bugday_ekmegi",
+       "name": "Tam buğday ekmeği",
+       "portion_label": "1 dilim (28 g)",
+       "grams": 28,
+       "kcal": 71,
+       "protein_g": 3.5,
+       "carbs_g": 12.0,
+       "fat_g": 1.0
+      }
+     ]
+    },
+    {
+     "slot": "snack",
+     "title": "Kuru kayısı, ceviz",
+     "note": "Dört kuru kayısı ve iki ceviz içi.",
+     "items": [
+      {
+       "food_id": "kuru_kayisi",
+       "name": "Kuru kayısı",
+       "portion_label": "4 adet (30 g)",
+       "grams": 30,
+       "kcal": 72,
+       "protein_g": 1.0,
+       "carbs_g": 18.8,
+       "fat_g": 0.2
+      },
+      {
+       "food_id": "ceviz",
+       "name": "Ceviz",
+       "portion_label": "2 adet (10 g)",
+       "grams": 10,
+       "kcal": 65,
+       "protein_g": 1.5,
+       "carbs_g": 1.4,
+       "fat_g": 6.5
+      }
+     ]
+    },
+    {
+     "slot": "dinner",
+     "title": "Tas kebabı, pirinç pilavı, yeşil salata",
+     "note": "Tas kebabını bol sebzeyle pişir, etini küçük doğra.",
+     "items": [
+      {
+       "food_id": "tas_kebabi",
+       "name": "Tas kebabı",
+       "portion_label": "1 küçük porsiyon (200 g)",
+       "grams": 200,
+       "kcal": 203,
+       "protein_g": 23.6,
+       "carbs_g": 5.6,
+       "fat_g": 10.0
+      },
+      {
+       "food_id": "pirinc_pilavi",
+       "name": "Pirinç pilavı",
+       "portion_label": "5 yemek kaşığı (120 g)",
+       "grams": 120,
+       "kcal": 201,
+       "protein_g": 3.2,
+       "carbs_g": 35.2,
+       "fat_g": 4.8
+      },
+      {
+       "food_id": "yesil_salata",
+       "name": "Yeşil salata",
+       "portion_label": "1 porsiyon (120 g)",
+       "grams": 120,
+       "kcal": 85,
+       "protein_g": 1.7,
+       "carbs_g": 4.4,
+       "fat_g": 7.4
+      }
+     ]
+    },
+    {
+     "slot": "evening_snack",
+     "title": "Mandalina",
+     "note": "İki mandalina yeter.",
+     "items": [
+      {
+       "food_id": "mandalina",
+       "name": "Mandalina",
+       "portion_label": "2 adet (150 g)",
+       "grams": 150,
+       "kcal": 80,
+       "protein_g": 1.2,
+       "carbs_g": 20.0,
+       "fat_g": 0.5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2027-01-02",
+   "meals": [
+    {
+     "slot": "breakfast",
+     "title": "Yumurtalı ıspanak, tahin pekmez, domates salatalık, ekmek",
+     "note": "Ispanağı az yağla kavur, yumurtayı üstüne kır.",
+     "items": [
+      {
+       "food_id": "yumurtali_ispanak",
+       "name": "Yumurtalı ıspanak",
+       "portion_label": "1 porsiyon (220 g)",
+       "grams": 220,
+       "kcal": 214,
+       "protein_g": 12.2,
+       "carbs_g": 9.5,
+       "fat_g": 15.6
+      },
+      {
+       "food_id": "tam_bugday_ekmegi",
+       "name": "Tam buğday ekmeği",
+       "portion_label": "1 dilim (28 g)",
+       "grams": 28,
+       "kcal": 71,
+       "protein_g": 3.5,
+       "carbs_g": 12.0,
+       "fat_g": 1.0
+      },
+      {
+       "food_id": "domates_salatalik",
+       "name": "Domates, salatalık",
+       "portion_label": "1 küçük tabak (150 g)",
+       "grams": 150,
+       "kcal": 25,
+       "protein_g": 1.2,
+       "carbs_g": 5.7,
+       "fat_g": 0.2
+      },
+      {
+       "food_id": "tahin_pekmez",
+       "name": "Tahin pekmez",
+       "portion_label": "1 tatlı kaşığı (15 g)",
+       "grams": 15,
+       "kcal": 65,
+       "protein_g": 1.2,
+       "carbs_g": 7.4,
+       "fat_g": 3.9
+      },
+      {
+       "food_id": "cay",
+       "name": "Çay (şekersiz)",
+       "portion_label": "1 çay bardağı (100 g)",
+       "grams": 100,
+       "kcal": 1,
+       "protein_g": 0.0,
+       "carbs_g": 0.3,
+       "fat_g": 0.0
+      }
+     ]
+    },
+    {
+     "slot": "lunch",
+     "title": "Ezogelin çorbası, kıymalı karnabahar, tam buğday ekmeği",
+     "note": "Karnabahar mevsiminde; kıymayı az, sebzeyi bol tut.",
+     "items": [
+      {
+       "food_id": "ezogelin_corbasi",
+       "name": "Ezogelin çorbası",
+       "portion_label": "1 kase (250 g)",
+       "grams": 250,
+       "kcal": 175,
+       "protein_g": 7.8,
+       "carbs_g": 28.4,
+       "fat_g": 4.0
+      },
+      {
+       "food_id": "kiymali_karnabahar",
+       "name": "Kıymalı karnabahar",
+       "portion_label": "1 porsiyon (220 g)",
+       "grams": 220,
+       "kcal": 204,
+       "protein_g": 9.0,
+       "carbs_g": 11.8,
+       "fat_g": 14.5
+      },
+      {
+       "food_id": "tam_bugday_ekmegi",
+       "name": "Tam buğday ekmeği",
+       "portion_label": "1 dilim (28 g)",
+       "grams": 28,
+       "kcal": 71,
+       "protein_g": 3.5,
+       "carbs_g": 12.0,
+       "fat_g": 1.0
+      }
+     ]
+    },
+    {
+     "slot": "snack",
+     "title": "Elma, fındık",
+     "note": "Bir elma ve bir avuçtan az fındık.",
+     "items": [
+      {
+       "food_id": "elma",
+       "name": "Elma",
+       "portion_label": "1 orta boy (180 g)",
+       "grams": 180,
+       "kcal": 94,
+       "protein_g": 0.5,
+       "carbs_g": 24.9,
+       "fat_g": 0.3
+      },
+      {
+       "food_id": "findik",
+       "name": "Fındık",
+       "portion_label": "6 adet (8 g)",
+       "grams": 8,
+       "kcal": 50,
+       "protein_g": 1.2,
+       "carbs_g": 1.3,
+       "fat_g": 4.9
+      }
+     ]
+    },
+    {
+     "slot": "dinner",
+     "title": "Izgara tavuk, fırında patates, çoban salata",
+     "note": "Tavuğu ve patatesi aynı tepside fırınla; tuz yerine baharat kullan.",
+     "items": [
+      {
+       "food_id": "izgara_tavuk",
+       "name": "Izgara tavuk göğsü",
+       "portion_label": "1 küçük porsiyon (100 g)",
+       "grams": 100,
+       "kcal": 172,
+       "protein_g": 26.0,
+       "carbs_g": 0.0,
+       "fat_g": 6.8
+      },
+      {
+       "food_id": "firinda_patates",
+       "name": "Fırında patates",
+       "portion_label": "1 porsiyon (150 g)",
+       "grams": 150,
+       "kcal": 209,
+       "protein_g": 3.7,
+       "carbs_g": 31.5,
+       "fat_g": 8.2
+      },
+      {
+       "food_id": "coban_salata",
+       "name": "Çoban salata",
+       "portion_label": "1 porsiyon (200 g)",
+       "grams": 200,
+       "kcal": 110,
+       "protein_g": 1.8,
+       "carbs_g": 9.0,
+       "fat_g": 8.4
+      }
+     ]
+    },
+    {
+     "slot": "evening_snack",
+     "title": "Portakal",
+     "note": "Bir portakal akşam için yeterli.",
+     "items": [
+      {
+       "food_id": "portakal",
+       "name": "Portakal",
+       "portion_label": "1 orta boy (180 g)",
+       "grams": 180,
+       "kcal": 85,
+       "protein_g": 1.7,
+       "carbs_g": 21.1,
+       "fat_g": 0.2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2027-01-03",
+   "meals": [
+    {
+     "slot": "breakfast",
+     "title": "Sahanda yumurta, yarım simit, domates salatalık, yeşil zeytin",
+     "note": "Pazar sabahı simidin yarısı yeter.",
+     "items": [
+      {
+       "food_id": "sahanda_yumurta",
+       "name": "Sahanda yumurta",
+       "portion_label": "2 yumurta (110 g)",
+       "grams": 110,
+       "kcal": 200,
+       "protein_g": 12.6,
+       "carbs_g": 0.7,
+       "fat_g": 16.0
+      },
+      {
+       "food_id": "simit",
+       "name": "Simit",
+       "portion_label": "yarım (50 g)",
+       "grams": 50,
+       "kcal": 140,
+       "protein_g": 3.8,
+       "carbs_g": 27.2,
+       "fat_g": 1.6
+      },
+      {
+       "food_id": "domates_salatalik",
+       "name": "Domates, salatalık",
+       "portion_label": "1 küçük tabak (150 g)",
+       "grams": 150,
+       "kcal": 25,
+       "protein_g": 1.2,
+       "carbs_g": 5.7,
+       "fat_g": 0.2
+      },
+      {
+       "food_id": "yesil_zeytin",
+       "name": "Yeşil zeytin",
+       "portion_label": "5 adet (20 g)",
+       "grams": 20,
+       "kcal": 29,
+       "protein_g": 0.2,
+       "carbs_g": 0.8,
+       "fat_g": 3.1
+      },
+      {
+       "food_id": "cay",
+       "name": "Çay (şekersiz)",
+       "portion_label": "1 çay bardağı (100 g)",
+       "grams": 100,
+       "kcal": 1,
+       "protein_g": 0.0,
+       "carbs_g": 0.3,
+       "fat_g": 0.0
+      }
+     ]
+    },
+    {
+     "slot": "lunch",
+     "title": "Mercimek çorbası, etli lahana sarması",
+     "note": "Lahana sarması mevsiminde; aile tenceresinden dört sarma al.",
+     "items": [
+      {
+       "food_id": "mercimek_corbasi",
+       "name": "Mercimek çorbası",
+       "portion_label": "1 kase (250 g)",
+       "grams": 250,
+       "kcal": 149,
+       "protein_g": 7.8,
+       "carbs_g": 23.4,
+       "fat_g": 3.2
+      },
+      {
+       "food_id": "lahana_sarmasi",
+       "name": "Etli lahana sarması",
+       "portion_label": "4 adet (250 g)",
+       "grams": 250,
+       "kcal": 309,
+       "protein_g": 12.7,
+       "carbs_g": 31.0,
+       "fat_g": 15.2
+      }
+     ]
+    },
+    {
+     "slot": "snack",
+     "title": "Mandalina, ceviz",
+     "note": "Bir mandalina ve iki ceviz içi.",
+     "items": [
+      {
+       "food_id": "mandalina",
+       "name": "Mandalina",
+       "portion_label": "2 adet (150 g)",
+       "grams": 150,
+       "kcal": 80,
+       "protein_g": 1.2,
+       "carbs_g": 20.0,
+       "fat_g": 0.5
+      },
+      {
+       "food_id": "ceviz",
+       "name": "Ceviz",
+       "portion_label": "2 adet (10 g)",
+       "grams": 10,
+       "kcal": 65,
+       "protein_g": 1.5,
+       "carbs_g": 1.4,
+       "fat_g": 6.5
+      }
+     ]
+    },
+    {
+     "slot": "dinner",
+     "title": "Et sote, bulgur pilavı, mevsim salata",
+     "note": "Eti küçük doğra, sebzeyi bol koy.",
+     "items": [
+      {
+       "food_id": "et_sote",
+       "name": "Et sote",
+       "portion_label": "1 küçük porsiyon (150 g)",
+       "grams": 150,
+       "kcal": 172,
+       "protein_g": 17.7,
+       "carbs_g": 4.3,
+       "fat_g": 9.6
+      },
+      {
+       "food_id": "bulgur_pilavi",
+       "name": "Bulgur pilavı",
+       "portion_label": "1 porsiyon (150 g)",
+       "grams": 150,
+       "kcal": 185,
+       "protein_g": 5.9,
+       "carbs_g": 36.2,
+       "fat_g": 3.1
+      },
+      {
+       "food_id": "mevsim_salata",
+       "name": "Mevsim salata",
+       "portion_label": "1 porsiyon (180 g)",
+       "grams": 180,
+       "kcal": 112,
+       "protein_g": 2.0,
+       "carbs_g": 9.2,
+       "fat_g": 8.4
+      }
+     ]
+    },
+    {
+     "slot": "evening_snack",
+     "title": "Elma",
+     "note": "Bir elmayla günü kapat.",
+     "items": [
+      {
+       "food_id": "elma",
+       "name": "Elma",
+       "portion_label": "1 orta boy (180 g)",
+       "grams": 180,
+       "kcal": 94,
+       "protein_g": 0.5,
+       "carbs_g": 24.9,
+       "fat_g": 0.3
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

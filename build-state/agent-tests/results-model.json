@@ -1,0 +1,122 @@
+{
+ "plate-a.json": {
+  "valid": true,
+  "response": "error unreadable (blurry)"
+ },
+ "plate-b.json": {
+  "valid": true,
+  "response": "error unreadable (blurry)"
+ },
+ "plate-dark.json": {
+  "valid": true,
+  "response": "error unreadable (dark)"
+ },
+ "plate-question-answered.json": {
+  "valid": true,
+  "validateAdvice": "ok",
+  "accepted": true,
+  "model_kcal_total": 401,
+  "plate_kcal": 401,
+  "advised_kcal": 401,
+  "budget": 650,
+  "verdict": "eat_all",
+  "explanation": "Tabağın tamamı bu akşama sığıyor, köfte protein hedefin için iyi bir seçim. Yanında ekmek varsa onu da ekle.",
+  "dropped": [],
+  "items": [
+   {
+    "name": "Izgara köfte",
+    "food_id": "izgara_kofte",
+    "grams": 140,
+    "kcal": 371,
+    "category": "protein",
+    "estimated": false,
+    "fraction": 1
+   },
+   {
+    "name": "Közlenmiş domates ve biber",
+    "food_id": "kozlenmis_domates_biber",
+    "grams": 70,
+    "kcal": 18,
+    "category": "vegetable",
+    "estimated": false,
+    "fraction": 1
+   },
+   {
+    "name": "Sumaklı soğan",
+    "food_id": null,
+    "grams": 30,
+    "kcal": 12,
+    "category": "vegetable",
+    "estimated": true,
+    "fraction": 1
+   }
+  ]
+ },
+ "plate-question.json": {
+  "valid": true,
+  "response": {
+   "questions": [
+    {
+     "key": "small_bowl",
+     "text": "Küçük kasede ne var?",
+     "options": [
+      "Soğan ya da turşu",
+      "Yoğurtlu meze",
+      "Sos",
+      "Bilmiyorum"
+     ]
+    }
+   ]
+  }
+ },
+ "plate-reference.json": {
+  "valid": true,
+  "validateAdvice": "ok",
+  "accepted": true,
+  "model_kcal_total": 567,
+  "plate_kcal": 566,
+  "advised_kcal": 566,
+  "budget": 650,
+  "verdict": "eat_all",
+  "explanation": "Tabağın tamamı bu akşamki bütçene sığıyor, gönül rahatlığıyla ye. Yanında ayran ya da ekmek varsa onları da eklemeyi unutma.",
+  "dropped": [],
+  "items": [
+   {
+    "name": "Adana kebap",
+    "food_id": "adana_kebap",
+    "grams": 160,
+    "kcal": 409,
+    "category": "protein",
+    "estimated": false,
+    "fraction": 1
+   },
+   {
+    "name": "Lavaş",
+    "food_id": "lavas",
+    "grams": 45,
+    "kcal": 128,
+    "category": "bread",
+    "estimated": false,
+    "fraction": 1
+   },
+   {
+    "name": "Közlenmiş domates ve biber",
+    "food_id": "kozlenmis_domates_biber",
+    "grams": 90,
+    "kcal": 23,
+    "category": "vegetable",
+    "estimated": false,
+    "fraction": 1
+   },
+   {
+    "name": "Sumaklı soğan",
+    "food_id": null,
+    "grams": 15,
+    "kcal": 6,
+    "category": "vegetable",
+    "estimated": true,
+    "fraction": 1
+   }
+  ]
+ }
+}
