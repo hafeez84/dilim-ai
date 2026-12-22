@@ -30,7 +30,7 @@ story 4 (the weekly menu), user story 5 (weigh-in, weekly review, progress), use
 story 7 (trial, subscription and the result guarantee; purchases run in a development mode
 because no store account exists yet, D66), user story 8 (profile, settings, export, account
 deletion, support), user story 9 (the four season themes, the weather line, the theme screen;
-weather comes from a stub because the provider is the owner's open decision, D72) and user story
+since 22 December 2026 the weather comes from MET Norway, free and without a key, D130; a stub in tests) and user story
 10 (Ramadan mode: the fasting day in the app, the menu, the advice and the dietitian; the official
 prayer times of Ramadan 2027 were loaded on 22 December 2026 through the owner's browser, D129:
 81 province centres, 8 February to 8 March, in `supabase/seed/ramadan_times.csv`; not yet in the

@@ -210,6 +210,8 @@ are at the end of `decisions.md`. The three small things listed here before (a f
 
 ### The hosted test backend (D114)
 
+On 22 December 2026 (D129, D130): the Ramadan times are in (`supabase db push --remote --include-seed --yes`, 2,349 rows), the functions were deployed again and one weather refresh filled all 81 cities from MET Norway. The keychain entries need their account: `-a supabase` for the token, `-a wfmdumhwehoqhwwizfpr` for the database password and the secrets.
+
 Supabase project "Dilim AI" (ref `mdrzxulntkwnhdshapbc`, Frankfurt, free plan) in the owner's
 second Supabase account; this folder is linked to it (`supabase/.temp`, ignored). Migrations 0001 to
 0016, the foods, the 12 functions, two secrets and the vault values are in. Its access token,
