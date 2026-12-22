@@ -50,7 +50,7 @@ that a registered dietitian must confirm before launch.
 | Lowest step for protein and vegetable | 0.5 | yes |
 | Carry-over cap | 10% of the daily target per day, at most 3 days | yes |
 | "Ate as advised" tolerance | 5% above the advised calories | no |
-| Rapid-loss warning | more than 1% of body weight a week, two weeks running | yes |
+| Rapid-loss warning | two weeks running, each more than 1% of body weight a week **and** more than 1.5 times the plan's own weekly rate; weeks that begin in the first 14 days of dieting do not count (D137) | yes |
 | Water goal | 2,000 ml; plus 500 ml when the day's high is 30°C or more | yes |
 | Eating too little | under 70% of the target on two fully logged days in a row (three or more planned meals logged) | yes |
 | Free plate advice for a new account | 1 | no |
@@ -104,7 +104,23 @@ single keep-the-weight option (spec.md, edge cases).
 
 `same` keeps the plan's deficit. `faster` and `slower` move one step along the pace ladder.
 A step above `maxDeficit` is not returned. `slower` is preselected when the rapid-loss warning
-applies. Days and dates are computed as in `paceOptions` from `onDate` and the remaining weight.
+applies.
+
+**The rapid-loss warning (D137).** Take the last two weekly intervals, as before: from the latest
+weigh-in at least 7 days before the current one, and from the one at least 7 days before that;
+each interval's loss is scaled to 7 days. The warning applies only when, for **both** intervals,
+(1) the interval begins on or after `dietStart + 14 days`, where `dietStart` is the start date of
+the user's first plan with a deficit (not of the current plan: changing the pace does not begin a
+new grace period), and (2) the weekly loss is more than `max(1% of the weight at the interval's
+beginning, 1.5 × plan.deficit × 7 / 7700)`. If an interval is missing or begins earlier, there is
+no warning. A plan without a deficit has a rate of 0, so only the 1% counts.
+
+| Reference: woman, plan deficit 950 (0.864 kg a week, 1.5 times is 1.295), dieting since day 0 | Warning |
+|---|---|
+| day 7: 82.0, day 14: 80.9, day 21: 80.0 (0.9 lost; under 1.295) | no (the rule before D137 warned here) |
+| day 14: 80.9, day 21: 79.5 (1.4 lost), but the week before began on day 7 | no |
+| day 14: 80.9, day 21: 79.5, day 28: 78.1 (1.4 and 1.4; both weeks begin on day 14 or later) | yes |
+| Deniz, deficit 550 (1.5 times is 0.75, under 1% of 92 kg): the threshold stays 1% of the weight | as before, from day 14 | Days and dates are computed as in `paceOptions` from `onDate` and the remaining weight.
 
 | Reference (28 December 2026, 90.9 kg, 10.9 kg to go) | kcal | Arrival |
 |---|---|---|
