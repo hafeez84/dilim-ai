@@ -28,7 +28,7 @@ import {
   type GuaranteeView,
   type Plan,
 } from '@/lib/purchases';
-import { guaranteeRowShown } from '@/lib/purchaseState';
+import { chargeTextKey, guaranteeRowShown } from '@/lib/purchaseState';
 import { useSession } from '@/lib/session';
 import { colors, fontFamily, radius, size, space, typography } from '@/theme/tokens';
 
@@ -134,7 +134,7 @@ export default function SubscriptionScreen() {
             <View style={[styles.card, styles.cardOn]}>
               <Pill label={t(`screen.status.${state}`)} color={colors.onAccent} background={colors.accent} />
               {plan && <Text style={styles.cardTitle}>{t(`screen.plan.${plan.kind}`, { price })}</Text>}
-              <Text style={styles.cardText}>{t(state === 'trial' ? 'screen.trialText' : 'screen.activeText', { date: endDate, price })}</Text>
+              <Text style={styles.cardText}>{t(chargeTextKey(state, price), { date: endDate, price })}</Text>
             </View>
           )}
           <View style={styles.list}>

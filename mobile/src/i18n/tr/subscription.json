@@ -84,7 +84,9 @@
       "monthly": "Aylık plan · {{price}}"
     },
     "trialText": "Denemen {{date}} tarihinde biter ve o gün {{price}} çekilir. Öncesinde iptal edersen ücret alınmaz.",
+    "trialTextNoPrice": "Denemen {{date}} tarihinde biter ve o gün ücret çekilir. Öncesinde iptal edersen ücret alınmaz.",
     "activeText": "Bir sonraki ödeme {{date}} tarihinde: {{price}} çekilir. Öncesinde iptal edersen yeniden ücret alınmaz.",
+    "activeTextNoPrice": "Bir sonraki ödeme {{date}} tarihinde çekilir. Öncesinde iptal edersen yeniden ücret alınmaz.",
     "cancelledTitle": "{{date}} tarihine kadar açık",
     "cancelledText": "Yeniden ücret alınmaz. O güne kadar her şeyi kullanırsın; planın ve kayıtların silinmez.",
     "change": "Planı değiştir",

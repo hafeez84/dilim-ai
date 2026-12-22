@@ -92,3 +92,7 @@ export function guaranteeRows(
     weighIns: weighIns.map((w) => ({ date: w.local_date, weightKg10: Math.round(w.weight_kg * 10) })),
   };
 }
+
+/** The card's text under the plan: the amount is left out when it is not known (a trial row has no first_amount until the first paid event, and the plans may not have loaded). */
+export const chargeTextKey = (state: 'trial' | 'active', price: string) =>
+  `screen.${state}Text${price ? '' : 'NoPrice'}` as const;

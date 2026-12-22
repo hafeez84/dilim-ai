@@ -84,7 +84,9 @@
       "monthly": "Monthly plan · {{price}}"
     },
     "trialText": "Your trial ends on {{date}} and {{price}} is charged that day. Cancel before then and you pay nothing.",
+    "trialTextNoPrice": "Your trial ends on {{date}} and you are charged that day. Cancel before then and you pay nothing.",
     "activeText": "Next payment on {{date}}: {{price}} is charged. Cancel before then and you won't be charged again.",
+    "activeTextNoPrice": "Next payment on {{date}}. Cancel before then and you won't be charged again.",
     "cancelledTitle": "Open until {{date}}",
     "cancelledText": "You won't be charged again. Until then you can use everything; your plan and your logs are not deleted.",
     "change": "Change plan",

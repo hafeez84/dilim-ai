@@ -2,7 +2,7 @@
 import { deepEqual, equal } from 'node:assert/strict';
 
 import { dayLogs, guarantee, guaranteeStart, type MealSlot } from '../../../supabase/functions/_shared/rules.ts';
-import { addPeriod, guaranteeRows, guaranteeRowShown, parsePeriod, trialDates, trialFor } from './purchaseState.ts';
+import { addPeriod, chargeTextKey, guaranteeRows, guaranteeRowShown, parsePeriod, trialDates, trialFor } from './purchaseState.ts';
 
 Deno.test('trialDates: board 20 for a trial of 7 days started on the story day', () => {
   // D4: 7 days. Started 28 December 2026: reminder 2 January, first charge 4 January 2027.
@@ -86,4 +86,11 @@ Deno.test('guaranteeRows into rules.ts: the plan and weight in force on day 1 (D
   // No weigh-in on or before day 1: the plan's start weight.
   equal(standing('2026-12-17', '2026-12-28', [{ ...plans[0]!, start_weight_kg: 92.4 }], [weighIns[0]!])?.startKg10, 924);
   equal(standing('2026-12-17', '2026-12-28', []), null);
+});
+
+Deno.test('chargeTextKey: a card without the amount has its own text (a trial row has no first_amount yet)', () => {
+  equal(chargeTextKey('trial', '12,99 TL'), 'screen.trialText');
+  equal(chargeTextKey('trial', ''), 'screen.trialTextNoPrice');
+  equal(chargeTextKey('active', ''), 'screen.activeTextNoPrice');
+  equal(chargeTextKey('active', '1 TL'), 'screen.activeText');
 });

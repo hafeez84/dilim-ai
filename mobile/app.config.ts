@@ -80,7 +80,8 @@ export default (): ExpoConfig => withHealthPrivacyLink(withAppleSignInFlag({
     ['expo-camera', { recordAudioAndroid: false }],
     // Local reminders (FR-040). Remote pushes stay possible (the APNs entitlement needs no
     // signing team on the simulator, D28); none is sent until the accounts exist (D38).
-    'expo-notifications',
+    // The status-bar icon is a 96px white mark (Android draws only its alpha), tinted lime (f66).
+    ['expo-notifications', { icon: './assets/notification-icon.png', color: colors.accent }],
     // Voice logging on the phone's own recogniser (D58): microphone and speech texts above.
     'expo-speech-recognition',
     // The city is picked from one reading while the app is in use (D72): no background or
