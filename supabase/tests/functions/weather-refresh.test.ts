@@ -1,7 +1,7 @@
 // weather-refresh (contracts/api.md, Scheduled jobs; research.md section 9; D72) against the local
 // stack: the handler is called directly (D24) with a provider passed in, so no test reaches a
-// weather service (D7); Open-Meteo's provider runs on a fake fetch that answers as its forecast
-// API documents (open-meteo.com/en/docs, read 2026-12-18). weather_cache is shared by every user
+// weather service (D7); MET Norway's provider runs on a fake fetch that answers with a real
+// Locationforecast answer (D130). weather_cache is shared by every user
 // of the local stack, so the last test refreshes it with the stub at the real clock, which is
 // what the development run leaves there too.
 //
@@ -12,7 +12,7 @@ import cities from "../../functions/_shared/cities_tr.json" with { type: "json" 
 import {
   conditionOf,
   createHandler,
-  openMeteo,
+  metNorway,
   stubProvider,
   stubWeather,
 } from "../../functions/weather-refresh/handler.ts";
@@ -20,7 +20,6 @@ import { admin, STORY_DAY, STORY_WEATHER } from "../fixtures/reference.ts";
 
 const SECRET = "cron-secret-for-tests";
 Deno.env.set("CRON_SECRET", SECRET);
-Deno.env.set("WEATHER_API_KEY", "key-for-tests");
 
 const ISTANBUL = cities.find((c) => c.name === "İstanbul")!;
 
@@ -44,80 +43,136 @@ async function cache() {
   }[];
 }
 
-Deno.test("conditionOf: the WMO codes as the four conditions of the themes", () => {
+Deno.test("conditionOf: every MET symbol code as one of the four conditions, with or without suffix", () => {
   const expected = {
-    clear: [0, 1],
-    cloudy: [2, 3, 45, 48],
-    rain: [51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 97, 99],
-    snow: [71, 73, 75, 77, 85, 86],
+    clear: ["clearsky", "fair"],
+    cloudy: ["partlycloudy", "cloudy", "fog"],
+    rain: [
+      ...["lightrainshowers", "rainshowers", "heavyrainshowers"],
+      ...["lightrainshowersandthunder", "rainshowersandthunder", "heavyrainshowersandthunder"],
+      ...["lightsleetshowers", "sleetshowers", "heavysleetshowers"],
+      ...["lightssleetshowersandthunder", "sleetshowersandthunder", "heavysleetshowersandthunder"],
+      ...["lightrain", "rain", "heavyrain", "lightrainandthunder", "rainandthunder"],
+      ...["heavyrainandthunder", "lightsleet", "sleet", "heavysleet", "lightsleetandthunder"],
+      ...["sleetandthunder", "heavysleetandthunder"],
+    ],
+    snow: [
+      ...["lightsnowshowers", "snowshowers", "heavysnowshowers"],
+      ...["lightssnowshowersandthunder", "snowshowersandthunder", "heavysnowshowersandthunder"],
+      ...["lightsnow", "snow", "heavysnow"],
+      ...["lightsnowandthunder", "snowandthunder", "heavysnowandthunder"],
+    ],
   };
+  let count = 0;
   for (const [condition, codes] of Object.entries(expected)) {
-    for (const code of codes) assertEquals(conditionOf(code), condition, `code ${code}`);
+    for (const code of codes) {
+      count++;
+      assertEquals(conditionOf(code), condition, code);
+      for (const suffix of ["day", "night", "polartwilight"]) {
+        assertEquals(conditionOf(`${code}_${suffix}`), condition, `${code}_${suffix}`);
+      }
+    }
   }
-  for (const code of [4, 50, 100, -1, 2.5]) assertEquals(conditionOf(code), null, `code ${code}`);
+  assertEquals(count, 41, "the 41 codes of the legend");
+  for (const code of ["hail", "", "clearsky_dusk", "rain_night_day", "partly"]) {
+    assertEquals(conditionOf(code), null, code);
+  }
 });
 
-/** A fetch that records the URL and answers like the forecast API for one location. */
+/** A fetch that records the request and answers like Locationforecast for one location. */
 function forecastFetch(answer: unknown, status = 200) {
-  const urls: URL[] = [];
-  const fetchFn: typeof fetch = (input) => {
-    urls.push(new URL(String(input)));
+  const requests: { url: URL; init?: RequestInit }[] = [];
+  const fetchFn: typeof fetch = (input, init) => {
+    requests.push({ url: new URL(String(input)), init });
     return Promise.resolve(Response.json(answer, { status }));
   };
-  return { urls, fetchFn };
+  return { requests, fetchFn };
 }
 
-/** The forecast API's answer with `current` and `daily` as the request asks for them. */
-const forecast = (temp: number, code: number, max: number) => ({
-  latitude: 41.0,
-  longitude: 29.0,
-  utc_offset_seconds: 10800,
-  timezone: "Europe/Istanbul",
-  current_units: {
-    time: "iso8601",
-    interval: "seconds",
-    temperature_2m: "°C",
-    weather_code: "wmo code",
+/** A real compact answer for İstanbul (22 December 2026, 17:00 UTC, 30 hours), cut down to the
+ * fields the provider reads. */
+const MET = JSON.parse(
+  await Deno.readTextFile(new URL("../fixtures/met-istanbul.json", import.meta.url)),
+);
+/** 11:00 in Istanbul on 23 December: the forecast's first hours are still yesterday's evening. */
+const MET_NOW = () => new Date("2026-12-23T08:00:00Z");
+
+/** An answer of one hour with the given temperature and symbol codes. */
+const hour = (temp: number, next1?: string, next6?: string) => ({
+  properties: {
+    timeseries: [{
+      time: "2026-12-23T08:00:00Z",
+      data: {
+        instant: { details: { air_temperature: temp } },
+        ...(next1 && { next_1_hours: { summary: { symbol_code: next1 } } }),
+        ...(next6 && { next_6_hours: { summary: { symbol_code: next6 } } }),
+      },
+    }],
   },
-  current: { time: "2026-12-28T19:30", interval: 900, temperature_2m: temp, weather_code: code },
-  daily_units: { time: "iso8601", temperature_2m_max: "°C" },
-  daily: { time: ["2026-12-28"], temperature_2m_max: [max] },
 });
 
-Deno.test("openMeteo: the commercial forecast API for one city, read into whole degrees", async () => {
-  const { urls, fetchFn } = forecastFetch(forecast(2.4, 71, 3.6));
-  assertEquals(await openMeteo(fetchFn)(ISTANBUL), { temp_c: 2, high_c: 4, condition: "snow" });
-  const url = urls[0]!;
-  assertEquals(url.origin + url.pathname, "https://customer-api.open-meteo.com/v1/forecast");
-  assertEquals(Object.fromEntries(url.searchParams), {
-    latitude: "41.0082",
-    longitude: "28.9784",
-    current: "temperature_2m,weather_code",
-    daily: "temperature_2m_max",
-    timezone: "Europe/Istanbul",
-    forecast_days: "1",
-    apikey: "key-for-tests",
-  });
+Deno.test("metNorway: the compact forecast of one city with four decimals and a User-Agent", async () => {
+  const { requests, fetchFn } = forecastFetch(MET);
+  await metNorway(fetchFn, MET_NOW)(ISTANBUL);
+  await metNorway(fetchFn, MET_NOW)({ name: "x", lat: 39.123456789, lon: 30.5 });
+  const [first, second] = requests;
+  assertEquals(
+    first!.url.origin + first!.url.pathname,
+    "https://api.met.no/weatherapi/locationforecast/2.0/compact",
+  );
+  assertEquals(Object.fromEntries(first!.url.searchParams), { lat: "41.0082", lon: "28.9784" });
+  assertEquals(Object.fromEntries(second!.url.searchParams), { lat: "39.1235", lon: "30.5" });
+  assertEquals(
+    new Headers(first!.init?.headers).get("User-Agent"),
+    "DilimAI/1.0 github.com/hafeez84/dilim-ai",
+  );
+  assert(first!.init?.signal, "with a timeout");
+});
 
-  // The day's high is never below the temperature now; 29.6 °C is a high of 30 (2,500 ml).
-  const hot = forecastFetch(forecast(31.2, 0, 29.6));
-  assertEquals(await openMeteo(hot.fetchFn)(ISTANBUL), {
+Deno.test("metNorway: the first hour's temperature and symbol, the high of today's hours", async () => {
+  const { fetchFn } = forecastFetch(MET);
+  // First hour 12.9 °C, light rain showers; today in Istanbul (23 December) peaks at 15.5 °C.
+  assertEquals(await metNorway(fetchFn, MET_NOW)(ISTANBUL), {
+    temp_c: 13,
+    high_c: 16,
+    condition: "rain",
+  });
+  // On the forecast's own first evening (22 December, 20:30 Istanbul) only four hours are today's:
+  // the high is 12.9 °C.
+  assertEquals(
+    (await metNorway(fetchFn, () => new Date("2026-12-22T17:30:00Z"))(ISTANBUL)).high_c,
+    13,
+  );
+  // The high is never below the temperature now, even with no hour of today in the answer.
+  const late = forecastFetch(hour(31.2, "clearsky_day"));
+  assertEquals(await metNorway(late.fetchFn, () => new Date("2026-12-25T08:00:00Z"))(ISTANBUL), {
     temp_c: 31,
     high_c: 31,
     condition: "clear",
   });
-  const warm = forecastFetch(forecast(27, 2, 29.6));
-  assertEquals((await openMeteo(warm.fetchFn)(ISTANBUL)).high_c, 30);
 });
 
-Deno.test("openMeteo: an error, an unknown code or a missing field fails the city", async () => {
+Deno.test("metNorway: the condition from next_1_hours without suffix, else next_6_hours", async () => {
+  const run = (answer: unknown) => metNorway(forecastFetch(answer).fetchFn, MET_NOW)(ISTANBUL);
+  assertEquals((await run(hour(2, "heavysnow_day", "clearsky_day"))).condition, "snow");
+  assertEquals((await run(hour(2, "fair_night"))).condition, "clear");
+  assertEquals((await run(hour(2, "fog"))).condition, "cloudy");
+  assertEquals((await run(hour(2, undefined, "sleetshowers_polartwilight"))).condition, "rain");
+});
+
+Deno.test("metNorway: an error, an unknown code or a missing field fails the city", async () => {
   const failing = [
-    forecastFetch({ error: true, reason: "Too many requests" }, 429),
-    forecastFetch(forecast(2, 42, 4)),
-    forecastFetch({ ...forecast(2, 71, 4), daily: { time: [], temperature_2m_max: [] } }),
-    forecastFetch({ current: { temperature_2m: null, weather_code: 71 } }),
+    forecastFetch({ error: true }, 403),
+    forecastFetch(hour(2, "hail")),
+    forecastFetch(hour(2)),
+    forecastFetch({ properties: { timeseries: [] } }),
+    forecastFetch({
+      properties: { timeseries: [{ time: "x", data: { instant: { details: {} } } }] },
+    }),
   ];
-  for (const { fetchFn } of failing) await assertRejects(() => openMeteo(fetchFn)(ISTANBUL));
+  for (const { fetchFn } of failing) {
+    await assertRejects(() => metNorway(fetchFn, MET_NOW)(ISTANBUL));
+  }
 });
 
 Deno.test("stubWeather: the boards' weather in İstanbul for each season, the same every time", () => {
@@ -198,6 +253,41 @@ Deno.test("weather-refresh: every province; a failed city keeps its old row", as
     assertEquals(weather, stubWeather(city, "2026-12-28"), city);
   }
   assertEquals(rows.find((r) => r.city === "İstanbul")?.temp_c, 2, "board 21: 2° karlı");
+});
+
+Deno.test("weather-refresh: today's stored high is kept, yesterday's is not; five calls at a time", async () => {
+  const NOW = new Date("2026-12-28T19:00:00Z"); // 22:00 on 28 December in Istanbul
+  const stored = [
+    { city: "Ankara", fetched_at: "2026-12-28T10:00:00Z", temp_c: 9, high_c: 20 }, // today, higher
+    { city: "Bursa", fetched_at: "2026-12-28T10:00:00Z", temp_c: 5, high_c: 6 }, // today, lower
+    { city: "İzmir", fetched_at: "2026-12-27T10:00:00Z", temp_c: 20, high_c: 25 }, // yesterday
+    // 21:30 UTC on the 27th is already the 28th in Istanbul, so it is today's.
+    { city: "Adana", fetched_at: "2026-12-27T21:30:00Z", temp_c: 9, high_c: 22 },
+  ].map((r) => ({ ...r, condition: "clear" }));
+  const up = await admin.from("weather_cache").upsert(stored);
+  if (up.error) throw up.error;
+
+  let running = 0;
+  let most = 0;
+  const fn = createHandler({
+    now: () => NOW,
+    provider: async () => {
+      running++;
+      most = Math.max(most, running);
+      await new Promise((r) => setTimeout(r, 1));
+      running--;
+      return { temp_c: 8, high_c: 10, condition: "rain" };
+    },
+  });
+  assertEquals(await (await call(fn, SECRET)).json(), { refreshed: 81, failed: [] });
+  assertEquals(most, 5);
+
+  const high = Object.fromEntries((await cache()).map((r) => [r.city, r.high_c]));
+  assertEquals(high["Ankara"], 20);
+  assertEquals(high["Adana"], 22);
+  assertEquals(high["Bursa"], 10);
+  assertEquals(high["İzmir"], 10);
+  assertEquals(high["Van"], 10);
 });
 
 Deno.test("weather-refresh: with the stub at the real clock, as the development run", async () => {

@@ -79,7 +79,7 @@ the harness can do once the owner has provided what the gate names.
       place.
 - [ ] A hosted Supabase project exists, in the region the lawyer accepts; the migrations are
       applied; the secrets are set (`ANTHROPIC_API_KEY`, `CRON_SECRET`, `STORE_WEBHOOK_SECRET`,
-      `EXPO_ACCESS_TOKEN`, `EMAIL_API_KEY`, `WEATHER_API_KEY`) and **`DEV_PURCHASES`,
+      `EXPO_ACCESS_TOKEN`, `EMAIL_API_KEY`; the weather needs no key, D130) and **`DEV_PURCHASES`,
       `AI_STUB` and `WEATHER_STUB` are not set** (D66: with `DEV_PURCHASES` any signed-in user
       can write their own subscription).
 - [ ] Health data works on real phones: the HealthKit and Health Connect providers are written

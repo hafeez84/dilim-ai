@@ -33,6 +33,7 @@
   "useLocation": "Meinen Standort verwenden",
   "motion": "Schnee und Regen bewegen lassen",
   "note": "Das Design ändert, wie der Heute-Bildschirm aussieht. Schaltflächen und Farben bleiben in jedem Design gleich.",
+  "credit": "Wetterdaten: MET Norway",
   "close": "Schließen",
   "first": {
     "heat": "Es hat {{temp}}°, trink heute {{glasses}} Gläser Wasser mehr.",

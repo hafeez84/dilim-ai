@@ -136,7 +136,7 @@ sold, and HealthKit data is only used for the plan.
 | Apple and Google | sign-in tokens (Google Sign-In is on; Apple when switched on), purchases, push | account, payment | `config.authProviders` |
 | Expo push service, Apple Push (and Firebase Cloud Messaging on Android) | the push token and the reminder text | reminders | `supabase/functions/_shared/push.ts` (`exp.host`) |
 | Open Food Facts | a barcode number only, from the server | product lookup | `supabase/functions/barcode/handler.ts` |
-| Open-Meteo (commercial endpoint) | coordinates of a province, from the server | weather line | `supabase/functions/weather-refresh/handler.ts` |
+| MET Norway (api.met.no) | coordinates of a province, from the server | weather line | `supabase/functions/weather-refresh/handler.ts` |
 | E-mail sender (not chosen) | the user's address and the export link | the data export mail, support | open |
 
 ## Page 4: In-App Purchases and Subscriptions

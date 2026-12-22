@@ -33,6 +33,7 @@
   "useLocation": "Use my location",
   "motion": "Let snow and rain move",
   "note": "The theme changes how the Today screen looks. Buttons and colours stay the same in every theme.",
+  "credit": "Weather data: MET Norway",
   "close": "Close",
   "first": {
     "heat": "It's {{temp}}°, drink {{glasses}} extra glasses of water today.",

@@ -62,7 +62,6 @@ export type EnvName =
   | "CRON_SECRET"
   | "STORE_WEBHOOK_SECRET"
   | "EMAIL_API_KEY"
-  | "WEATHER_API_KEY"
   | "SUPABASE_URL"
   | "SUPABASE_SERVICE_ROLE_KEY";
 

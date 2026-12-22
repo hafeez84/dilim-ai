@@ -33,6 +33,7 @@
   "useLocation": "Konumumu kullan",
   "motion": "Kar ve yağmur hareket etsin",
   "note": "Tema, Bugün ekranının görünümünü değiştirir. Düğmeler ve renkler her temada aynı kalır.",
+  "credit": "Hava verisi: MET Norway",
   "close": "Kapat",
   "first": {
     "heat": "Hava {{temp}}°, bugün {{glasses}} bardak fazla su iç.",

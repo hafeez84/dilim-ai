@@ -216,7 +216,7 @@ refund request from inside the app, and what the stores' rules say about promisi
 the app only reads its city's row. Location is used once to pick the city; coordinates are never
 stored. Ramadan times come from a table loaded once a year per city.
 
-**Open**: the weather provider (candidates: Apple WeatherKit REST, OpenWeather, Open-Meteo's
+**Decided on 22 December 2026**: MET Norway for the weather (D130) and Diyanet's own table for the times (D129). Before that, open: the weather provider (candidates: Apple WeatherKit REST, OpenWeather, Open-Meteo's
 commercial plan; requirement: commercial use allowed) and the source of imsak and iftar times
 (must be the official Diyanet times; a calculated time may differ by a minute or two).
 

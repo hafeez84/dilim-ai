@@ -9,7 +9,6 @@
 
 import { z } from "zod";
 import cities from "../_shared/cities_tr.json" with { type: "json" };
-import { env } from "../_shared/config.ts";
 import { admin, handle, json } from "../_shared/guard.ts";
 import { type Season, season, type WeatherCondition } from "../_shared/rules.ts";
 
@@ -29,56 +28,122 @@ export interface Weather {
 /** The one thing a weather provider does (D72). */
 export type WeatherProvider = (city: City) => Promise<Weather>;
 
-/** WMO weather codes, as Open-Meteo returns them (open-meteo.com/en/docs), by the condition the
- * themes and rules.ts themeFor know. Fog is cloudy; drizzle, freezing rain and thunderstorms are
- * rain; snow grains and snow showers are snow. */
-const CONDITIONS: Record<WeatherCondition, readonly number[]> = {
-  clear: [0, 1], // clear sky, mainly clear
-  cloudy: [2, 3, 45, 48], // partly cloudy, overcast, fog, depositing rime fog
-  rain: [51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 97, 99],
-  snow: [71, 73, 75, 77, 85, 86],
+/** MET Norway's symbol codes (github.com/metno/weathericons, weather/legend.csv, read 2026-12-22)
+ * without their _day, _night and _polartwilight suffix, by the condition the themes and rules.ts
+ * themeFor know. Fair and partly cloudy keep the spirit of the old WMO table (0 and 1 clear, 2
+ * cloudy): "fair" is clear, "partlycloudy" is cloudy; fog is cloudy. Rain, rain showers, thunder
+ * with rain and sleet are rain (sleet is wet, not settled snow); every kind of snow, thunder with
+ * snow included, is snow. The two "lightss..." spellings are MET's own typo and are in the API. */
+const CONDITIONS: Record<WeatherCondition, readonly string[]> = {
+  clear: ["clearsky", "fair"],
+  cloudy: ["partlycloudy", "cloudy", "fog"],
+  rain: [
+    "lightrainshowers",
+    "rainshowers",
+    "heavyrainshowers",
+    "lightrainshowersandthunder",
+    "rainshowersandthunder",
+    "heavyrainshowersandthunder",
+    "lightsleetshowers",
+    "sleetshowers",
+    "heavysleetshowers",
+    "lightssleetshowersandthunder",
+    "sleetshowersandthunder",
+    "heavysleetshowersandthunder",
+    "lightrain",
+    "rain",
+    "heavyrain",
+    "lightrainandthunder",
+    "rainandthunder",
+    "heavyrainandthunder",
+    "lightsleet",
+    "sleet",
+    "heavysleet",
+    "lightsleetandthunder",
+    "sleetandthunder",
+    "heavysleetandthunder",
+  ],
+  snow: [
+    "lightsnowshowers",
+    "snowshowers",
+    "heavysnowshowers",
+    "lightssnowshowersandthunder",
+    "snowshowersandthunder",
+    "heavysnowshowersandthunder",
+    "lightsnow",
+    "snow",
+    "heavysnow",
+    "lightsnowandthunder",
+    "snowandthunder",
+    "heavysnowandthunder",
+  ],
 };
 
-/** The condition of a WMO code, or null for a code the table does not know. */
-export function conditionOf(code: number): WeatherCondition | null {
+/** The condition of a MET symbol code (suffix allowed), or null for a code the table does not know. */
+export function conditionOf(symbol: string): WeatherCondition | null {
+  const code = symbol.replace(/_(day|night|polartwilight)$/, "");
   const found = Object.entries(CONDITIONS).find(([, codes]) => codes.includes(code));
   return (found?.[0] as WeatherCondition | undefined) ?? null;
 }
 
 const TIMEOUT_MS = 8000;
 
-/** The parts of the forecast API's answer the provider reads. */
+/** MET Norway's terms ask for an identifying User-Agent with a contact (D130). */
+export const USER_AGENT = "DilimAI/1.0 github.com/hafeez84/dilim-ai";
+
+/** The parts of the compact forecast the provider reads. */
+const Summary = z.object({ summary: z.object({ symbol_code: z.string() }) });
 const Forecast = z.object({
-  current: z.object({ temperature_2m: z.number(), weather_code: z.number() }),
-  daily: z.object({ temperature_2m_max: z.tuple([z.number()]) }),
+  properties: z.object({
+    timeseries: z.array(z.object({
+      time: z.string(),
+      data: z.object({
+        instant: z.object({ details: z.object({ air_temperature: z.number() }) }),
+        next_1_hours: Summary.optional(),
+        next_6_hours: Summary.optional(),
+      }),
+    })).min(1),
+  }),
 });
 
-/** Open-Meteo's forecast API on the commercial host with WEATHER_API_KEY (its free host is not
- * for commercial use): the temperature and weather code now, and the day's high in Istanbul's
- * time zone, which is all of Turkey's. */
-export function openMeteo(fetchFn: typeof fetch = fetch): WeatherProvider {
+/** Today's date in Istanbul. */
+function istanbulDate(at: Date): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(at);
+}
+
+/** Coordinates of at most four decimals: MET answers 403 to more. */
+const coordinate = (degrees: number) => String(Number(degrees.toFixed(4)));
+
+/** MET Norway's Locationforecast 2.0 (api.met.no, no key): the temperature of the first hour, the
+ * condition of its symbol code, and the highest temperature of today's hours in Istanbul's time
+ * zone (all of Turkey's) that the forecast still holds, at least the temperature now. */
+export function metNorway(
+  fetchFn: typeof fetch = fetch,
+  now: () => Date = () => new Date(),
+): WeatherProvider {
   return async (city) => {
-    const url = new URL("https://customer-api.open-meteo.com/v1/forecast");
-    url.search = new URLSearchParams({
-      latitude: String(city.lat),
-      longitude: String(city.lon),
-      current: "temperature_2m,weather_code",
-      daily: "temperature_2m_max",
-      timezone: "Europe/Istanbul",
-      forecast_days: "1",
-      apikey: env("WEATHER_API_KEY"),
-    }).toString();
-    const res = await fetchFn(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
-    if (!res.ok) throw new Error(`Open-Meteo answered ${res.status}`);
-    const { current, daily } = Forecast.parse(await res.json());
-    const condition = conditionOf(current.weather_code);
-    if (!condition) throw new Error(`unknown weather code ${current.weather_code}`);
-    return {
-      temp_c: Math.round(current.temperature_2m),
-      // The day's high is at least the temperature now.
-      high_c: Math.round(Math.max(daily.temperature_2m_max[0], current.temperature_2m)),
-      condition,
-    };
+    const url = new URL("https://api.met.no/weatherapi/locationforecast/2.0/compact");
+    url.search = new URLSearchParams({ lat: coordinate(city.lat), lon: coordinate(city.lon) })
+      .toString();
+    const res = await fetchFn(url, {
+      headers: { "User-Agent": USER_AGENT },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    if (!res.ok) throw new Error(`MET Norway answered ${res.status}`);
+    const series = Forecast.parse(await res.json()).properties.timeseries;
+    const first = series[0]!;
+    const temp = first.data.instant.details.air_temperature;
+    const symbol = (first.data.next_1_hours ?? first.data.next_6_hours)?.summary.symbol_code;
+    if (!symbol) throw new Error("no symbol code in the first hour");
+    const condition = conditionOf(symbol);
+    if (!condition) throw new Error(`unknown symbol code ${symbol}`);
+    const today = istanbulDate(now());
+    const high = Math.max(
+      temp,
+      ...series.filter((e) => istanbulDate(new Date(e.time)) === today)
+        .map((e) => e.data.instant.details.air_temperature),
+    );
+    return { temp_c: Math.round(temp), high_c: Math.round(high), condition };
   };
 }
 
@@ -100,32 +165,51 @@ export function stubWeather(name: string, date: string): Weather {
   return { ...base, temp_c: base.temp_c + shift, high_c: base.high_c + shift };
 }
 
-/** Today's date in Istanbul. */
-function istanbulDate(at: Date): string {
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Istanbul" }).format(at);
-}
-
 /** The canned provider of WEATHER_STUB=1: stubWeather on the clock's date in Istanbul. */
 export function stubProvider(now: () => Date = () => new Date()): WeatherProvider {
   return (city) => Promise.resolve(stubWeather(city.name, istanbulDate(now())));
 }
 
+/** Calls to the provider at a time. */
+const BATCH = 5;
+
 /** The function with a provider and a clock (fetched_at); tests pass their own. */
 export function createHandler(
   {
-    provider = Deno.env.get("WEATHER_STUB") === "1" ? stubProvider() : openMeteo(),
+    provider = Deno.env.get("WEATHER_STUB") === "1" ? stubProvider() : metNorway(),
     now = () => new Date(),
   }: { provider?: WeatherProvider; now?: () => Date } = {},
 ) {
   return handle({ auth: "cron", body: z.unknown() }, async () => {
-    const fetched_at = now().toISOString();
-    const results = await Promise.allSettled(cities.map((city) => provider(city)));
+    const at = now();
+    const fetched_at = at.toISOString();
+    // The day's high never falls below the one already stored for the same Istanbul date: the
+    // forecast no longer holds the hours that have passed. One read, not 81.
+    const stored = await admin().from("weather_cache").select("city, fetched_at, high_c");
+    if (stored.error) throw stored.error;
+    const today = istanbulDate(at);
+    const highSoFar = new Map(
+      stored.data.filter((r) => istanbulDate(new Date(r.fetched_at)) === today)
+        .map((r) => [r.city as string, r.high_c as number]),
+    );
+    // In batches, so the 81 calls stay far below MET's 20 requests a second.
+    const results: PromiseSettledResult<Weather>[] = [];
+    for (let i = 0; i < cities.length; i += BATCH) {
+      results.push(...await Promise.allSettled(cities.slice(i, i + BATCH).map((c) => provider(c))));
+    }
     const rows = [];
     const failed: string[] = [];
     for (const [i, result] of results.entries()) {
       const city = cities[i]!.name;
-      if (result.status === "fulfilled") rows.push({ city, fetched_at, ...result.value });
-      else {
+      if (result.status === "fulfilled") {
+        const weather = result.value;
+        rows.push({
+          city,
+          fetched_at,
+          ...weather,
+          high_c: Math.max(weather.high_c, highSoFar.get(city) ?? weather.high_c),
+        });
+      } else {
         console.error(`weather of ${city}: ${result.reason}`);
         failed.push(city);
       }

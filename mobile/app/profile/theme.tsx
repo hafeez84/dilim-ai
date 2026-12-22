@@ -151,6 +151,7 @@ function ThemeView({ look, today, back, change, locate }: ThemeViewProps) {
         </ListGroup>
 
         <Text style={styles.note}>{t('note')}</Text>
+        <Text style={styles.credit}>{t('credit')}</Text>
       </View>
 
       <Sheet visible={listOpen} onClose={() => setListOpen(false)} title={t('city')} closeLabel={t('close')} list>
@@ -205,6 +206,7 @@ const styles = StyleSheet.create({
   city: { flexDirection: 'row', alignItems: 'center', gap: space.xs, flexShrink: 1 },
   cityName: { ...typography.row, flexShrink: 1, color: colors.textMuted },
   note: { ...typography.note, lineHeight: 19.5, paddingHorizontal: space.xs, color: colors.textMuted },
+  credit: { ...typography.caption, paddingHorizontal: space.xs, color: colors.textMuted },
   list: { height: LIST_HEIGHT },
   listContent: { gap: space.ml },
   pressed: { opacity: 0.8 },
