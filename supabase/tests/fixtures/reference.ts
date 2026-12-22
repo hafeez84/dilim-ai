@@ -914,15 +914,15 @@ async function insertDay(
 export const STORY_WEATHER = { temp_c: 2, high_c: 4, condition: "snow" } as const;
 
 /** The `ramadan` option's day: Monday 15 February 2027, inside Ramadan 2027 (8 February to 8 March
- * by Diyanet's calendar as the press reported it; not read at the source, T144). */
+ * by Diyanet's own table, supabase/seed/ramadan_times.csv, D129). */
 export const RAMADAN_DATE = "2027-02-15";
 
 const hhmm = (minutes: number) =>
   `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 
 /** İstanbul's ramadan_times rows for the week of RAMADAN_DATE. TEST VALUES, NOT DIYANET'S TIMES
- * (the official table is not loaded, T144): imsak 06:14 a minute earlier each day, iftar 18:16 a
- * minute later. Tests read these, never the seed, so they do not depend on it. */
+ * (the fixture overwrites the seed's rows of that week): imsak 06:14 a minute earlier each day,
+ * iftar 18:16 a minute later. Tests read these, never the seed, so they do not depend on it. */
 export const RAMADAN_TIMES = [0, 1, 2, 3, 4, 5, 6].map((i) => ({
   city: "İstanbul",
   day: addDays(RAMADAN_DATE, i),

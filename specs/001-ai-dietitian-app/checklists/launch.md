@@ -123,10 +123,10 @@ the harness can do once the owner has provided what the gate names.
 - [ ] The province coordinates of `cities_tr.json` are checked against an official source (they
       were written from memory and cross-checked only against the architect's own figures).
 - [ ] For Ramadan: the official imsak and iftar times of the year are loaded and spot-checked
-      against Diyanet's published times for three cities. Diyanet's site refused automated
-      reading on 18 December 2026 (D79): the owner obtains the times by hand or through
-      Diyanet's own service. Ramadan 2027 begins around 8 February 2027. Until then Ramadan mode
-      works without times: no times shown, no iftar or sahur reminders.
+      against Diyanet's published times for three cities. Loaded on 22 December 2026 from
+      Diyanet's site through the owner's browser (D129): 81 province centres, 8 February to
+      8 March 2027. Still to do: read them again in late January 2027, load them into the
+      hosted project, and look at the times and the reminders in the running app.
 
 ## 6. Quality of what ships (Build)
 

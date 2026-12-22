@@ -189,7 +189,7 @@ Nothing can be built further without the owner. In the order that unblocks the m
    built).
 3. **Decisions and texts**: the invite reward (T157), the three placeholders in the app (the data
    controller's name and address, the privacy notice, the support answer time; T160), the weather
-   provider, the e-mail sender, the official prayer times of Ramadan 2027 (T144).
+   provider, the e-mail sender. (The prayer times of Ramadan 2027 are loaded, D129.)
 4. **People**: a lawyer, a registered dietitian, a native speaker for the German (T164), and a
    person with VoiceOver and TalkBack on real phones.
 5. **A look at what the architect decided for the owner**: boards 109 to 127 (`design/review.html`

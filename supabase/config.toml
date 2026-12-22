@@ -70,7 +70,7 @@ enabled = true
 # Specifies an ordered list of seed files to load during db reset.
 # Supports glob patterns relative to supabase directory: "./seeds/*.sql"
 # Dilim AI: the shared food list, generated from data/foods/ by `python3 data/foods/build_foods.py`.
-sql_paths = ["./seed/foods.sql"]
+sql_paths = ["./seed/foods.sql", "./seed/ramadan_times.sql"]
 
 [db.network_restrictions]
 # Enable management of network restrictions.

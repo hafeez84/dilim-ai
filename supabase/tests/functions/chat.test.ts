@@ -1039,9 +1039,9 @@ Deno.test("sync on a fasting day: sahur, iftar and the evening snack; nothing du
       ["evening", null, "Bugün kayıtlı öğün görünmüyor. Yediklerini eklemek istersen buradayım."],
     ]);
 
-    // A day without the city's times (outside ramadan_times): no message is timed by the
-    // stand-ins, so only the evening summary.
-    const outside = plus(RAMADAN_DATE, 10);
+    // A day without the city's times (outside ramadan_times, whose seed ends on 8 March 2027):
+    // no message is timed by the stand-ins, so only the evening summary.
+    const outside = plus(RAMADAN_DATE, 40);
     for (const time of ["04:40", "05:18", "06:00", "12:00", "18:05", "18:50", "20:50", "21:40"]) {
       await sync(handler, token, `${outside}T${time}:00+03:00`);
     }
