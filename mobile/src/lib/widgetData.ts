@@ -16,27 +16,32 @@ export type WidgetNextMeal = { slot: string; time?: string; budget: number };
 export type DaySummary = {
   /** The user's local date ("2026-12-28"). */
   date: string;
+  /** What was eaten today and the day's target (Today.eaten, Today.target). */
+  eaten: number;
+  target: number;
   /** What is left of the target (Today.left). */
   left: number;
   /** Null when every planned meal of the day is logged or past (Today.next). */
   next: WidgetNextMeal | null;
 };
 
-/** What the widget draws: the calories left and the next meal, or none. */
-export type WidgetData = { left: number; next: WidgetNextMeal | null };
+/** What the widget draws: the calories left and eaten, the eaten share of the target (0 to 1, for
+ * the lock screen's bar) and the next meal, or none. */
+export type WidgetData = { left: number; eaten: number; share: number; next: WidgetNextMeal | null };
 
 /** The widget's content at `clock` ("HH:MM" on `date`): the calories left, and the next meal
  * while it is still open - rules.md keeps a meal open 120 minutes past its time, and the evening
  * snack (no time of its own) until it is logged. A summary of another day has no next meal. */
 export function widgetData(today: DaySummary, clock: { date: string; time: string }): WidgetData {
   const next = today.next;
-  if (next === null || clock.date !== today.date) return { left: today.left, next: null };
+  const base = { left: today.left, eaten: today.eaten, share: Math.min(1, today.eaten / today.target) };
+  if (next === null || clock.date !== today.date) return { ...base, next: null };
   // day.ts gives the evening snack an empty time: it has none of its own.
   const time = next.time === '' ? undefined : next.time;
   if (time !== undefined && minutesOf(clock.time) > minutesOf(time) + SLOT_OPEN_MINUTES) {
-    return { left: today.left, next: null };
+    return { ...base, next: null };
   }
-  return { left: today.left, next: time === undefined ? { slot: next.slot, budget: next.budget } : { slot: next.slot, time, budget: next.budget } };
+  return { ...base, next: time === undefined ? { slot: next.slot, budget: next.budget } : { slot: next.slot, time, budget: next.budget } };
 }
 
 /** What the app writes for the native widget (targets/widget/): its texts translated and its
@@ -46,6 +51,14 @@ export function widgetData(today: DaySummary, clock: { date: string; time: strin
 export type WidgetProps = {
   left: string;
   leftLabel: string;
+  /** The lock-screen widgets: the calories eaten, the one-word labels, the two lines of the wide
+   * one and the bar's share (0 to 1). */
+  eaten: string;
+  eatenShort: string;
+  leftShort: string;
+  eatenLine: string;
+  leftLine: string;
+  share: number;
   /** "Akşam yemeği 19:30"; empty without a next meal, as `budget`. */
   meal: string;
   budget: string;
@@ -62,12 +75,18 @@ type Translate = (key: string, vars?: Record<string, string>) => string;
  * (`text`, the profile namespace) and number format. */
 export function widgetProps(data: WidgetData | null, text: Translate, number: (n: number) => string, app: { name: string; scheme: string }): WidgetProps {
   const todayUrl = `${app.scheme}:///`;
-  if (data === null) return { left: '', leftLabel: '', meal: '', budget: '', snap: '', name: app.name, todayUrl, cameraUrl: todayUrl };
+  if (data === null) return { left: '', leftLabel: '', eaten: '', eatenShort: '', leftShort: '', eatenLine: '', leftLine: '', share: 0, meal: '', budget: '', snap: '', name: app.name, todayUrl, cameraUrl: todayUrl };
   const { next } = data;
   const meal = next ? text(`widget.meals.${next.slot}`) : '';
   return {
     left: number(data.left),
     leftLabel: text('widget.left'),
+    eaten: number(data.eaten),
+    eatenShort: text('widget.eatenShort'),
+    leftShort: text('widget.leftShort'),
+    eatenLine: text('widget.eatenLine', { kcal: number(data.eaten) }),
+    leftLine: text('widget.leftLine', { kcal: number(data.left) }),
+    share: data.share,
     meal: next ? (next.time ? text('widget.next', { meal, time: next.time }) : text('widget.nextNoTime', { meal })) : '',
     budget: next ? text('widget.budget', { kcal: number(next.budget) }) : '',
     snap: text('widget.snap'),

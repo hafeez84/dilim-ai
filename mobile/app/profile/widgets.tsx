@@ -1,10 +1,11 @@
 // Board 66 Widget (story 13, FR-140): what the home-screen widget shows, drawn with the user's
 // own numbers, and the three steps to add it. The native widget targets wait for the owner's
 // developer account; this screen and widgetData.ts are what feeds them. The numbers are
-// Today's (day.ts): the calories left and the next meal with its time and budget.
+// Today's (day.ts): the calories left and the next meal with its time and budget. The section
+// "Kilit ekranı" (D128) previews the three lock-screen widgets: calories eaten, left, and both.
 import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 
 import { Screen } from '@/components/Screen';
 import { useToday, wallClock } from '@/lib/day';
@@ -20,6 +21,8 @@ const TILE = 150;
 const SNAP_HEIGHT = 40;
 const STEP = 26;
 const STEPS_PADDING = 18;
+const ROUND = 72;
+const BAR = 4;
 
 /** Development only, as Today's `?now=` (day.ts `devNow`): the boards' clock on this route too,
  * so board 66 can be compared on the story day. */
@@ -50,6 +53,9 @@ function WidgetPreview({ data }: { data: WidgetData }) {
   const lang = useLang();
   const { left, next } = data;
   const meal = next ? t(`widget.meals.${next.slot}`) : '';
+  // Android has no lock screen: the same three are small home-screen widgets, so the section's
+  // heading and line say that instead (board 66's line about the phone's own colour is iOS's).
+  const android = Platform.OS === 'android';
   return (
     <View style={styles.blocks}>
       <View style={styles.preview}>
@@ -66,6 +72,27 @@ function WidgetPreview({ data }: { data: WidgetData }) {
             <Text style={styles.snapText}>{t('widget.snap')}</Text>
           </View>
         </View>
+      </View>
+      <View style={styles.lock}>
+        <Text style={styles.lockTitle}>{t(android ? 'widget.lockTitleAndroid' : 'widget.lockTitle')}</Text>
+        <View style={styles.lockRow}>
+          <View style={styles.round}>
+            <Text style={styles.roundNumber}>{formatNumber(data.eaten, lang)}</Text>
+            <Text style={styles.roundLabel}>{t('widget.eatenShort')}</Text>
+          </View>
+          <View style={styles.round}>
+            <Text style={styles.roundNumber}>{formatNumber(left, lang)}</Text>
+            <Text style={styles.roundLabel}>{t('widget.leftShort')}</Text>
+          </View>
+          <View style={styles.wide}>
+            <Text style={styles.wideEaten}>{t('widget.eatenLine', { kcal: formatNumber(data.eaten, lang) })}</Text>
+            <View style={styles.bar}>
+              <View style={[styles.barFill, { width: `${Math.round(data.share * 100)}%` }]} />
+            </View>
+            <Text style={styles.wideLeft}>{t('widget.leftLine', { kcal: formatNumber(left, lang) })}</Text>
+          </View>
+        </View>
+        <Text style={styles.lockText}>{t(android ? 'widget.lockTextAndroid' : 'widget.lockText')}</Text>
       </View>
       <View style={styles.how}>
         <Text style={styles.howTitle}>{t('widget.how')}</Text>
@@ -120,6 +147,35 @@ const styles = StyleSheet.create({
     backgroundColor: colors.accent,
   },
   snapText: { ...typography.noteStrong, color: colors.onAccent },
+  lock: { gap: space.lg },
+  lockTitle: { ...typography.bodyStrong, fontFamily: fontFamily[600], color: colors.text },
+  lockRow: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
+  lockText: { ...typography.fine, color: colors.textMuted },
+  // The lock screen draws these in the phone's single colour: a grey on the line colour, no lime.
+  round: {
+    width: ROUND,
+    height: ROUND,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: space.xxs,
+    borderRadius: radius.pill,
+    backgroundColor: colors.line,
+  },
+  roundNumber: { ...typography.heading, letterSpacing: -0.36, color: colors.text },
+  roundLabel: { fontFamily: fontFamily[500], fontSize: 10, lineHeight: 12, color: colors.textSoft },
+  wide: {
+    flex: 1,
+    height: ROUND,
+    justifyContent: 'center',
+    gap: space.sm,
+    paddingHorizontal: space.xl,
+    borderRadius: radius.control,
+    backgroundColor: colors.line,
+  },
+  wideEaten: { ...typography.noteStrong, lineHeight: 16, color: colors.text },
+  wideLeft: { ...typography.caption, lineHeight: 14, color: colors.textSoft },
+  bar: { height: BAR, borderRadius: radius.pill, backgroundColor: colors.canvas },
+  barFill: { height: BAR, borderRadius: radius.pill, backgroundColor: colors.text },
   how: {
     gap: space.xl,
     padding: STEPS_PADDING,

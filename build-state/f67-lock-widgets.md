@@ -1,0 +1,19 @@
+# f67 lock widgets
+- started; reading
+- docs/sources: expo-widgets 58.0.34 plugin accepts ios.supportedFamilies incl accessoryCircular/Rectangular/Inline (WidgetFamily type); env.widgetFamily in layout. ONE initialLayout per widget -> 3 widgets: DilimEaten, DilimLeft (circular), DilimBoth (rectangular). Bar = ProgressView value 0..1
+- plan: widgetData adds eaten+share (test first), props eaten/eatenLabel/leftShort/eatenLine/leftLine/share; push to 4 widgets in widget.ts; android 3 small widgets; widgets.tsx section; i18n tr/en/de
+- DONE: widgetData(+tests 11 pass), targets 6 files, widget.ts, app.config block. NEXT: i18n (title, eatenShort,leftShort,eatenLine,leftLine,lockTitle,lockText,lockTitleAndroid,lockTextAndroid,eatenName,leftName,bothName), widgets.tsx, check, device proofs
+- DONE i18n, widgets.tsx, check.sh passed. NEXT: iOS prebuild/build/prove, then Android; shots in build-state/f67-shots
+- iOS built+installed on iPhone 17e (6B3E1ED2). NEXT sign in f67-lock@example.com, add widgets
+- signed in iOS f67-lock@example.com
+- iOS screen shot+compare done (ios-screen.png, compare-ios.png). NEXT: add lock widgets in simulator
+- lock screen reachable: maestro pressKey lock twice (/tmp/f67-lock.yaml, appId com.dilimai.app) then maestro springboard flows work; no Simulator GUI
+- iOS: 3 lock widgets added (eaten, left, both) via maestro editor flow; ios-lock-before.png. NEXT: log manual entry, relock, show follow
+- iOS PROVEN: lock widgets 310 yendi/1.740 kaldı/bar after manual entry (ios-lock-after.png). tap-to-open not tested. NEXT Android: emulator start by PID, prebuild (no --clean), run:android
+- emulator PID 19969
+- Android built+installed (first gradle packageDebug flaked, rerun ok)
+- Android screen shot done. NEXT add 3 widgets on home (adb)
+- changed gallery description to widget.galleryText (neutral; android uses same description). Need re-prebuild android+rebuild; widgets on emulator home being added (adb draganddrop)
+- Android: both(3x1) widget added on home; old home widget blocks space; trying page 2 for eaten/left. picker: home, longpress 540,1250, tap 668,805, tap search 400,490, type Dilim, BACK, tap 973,720; drag via draganddrop
+- Android: left+eaten on one home page, both on neighbouring page; NEXT: manual entry then re-shot (android-home-*.png)
+- Android PROVEN (510/1.540, shots android-home-*). emulator stopped. NEXT final check.sh + report

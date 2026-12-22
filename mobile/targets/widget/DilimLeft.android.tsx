@@ -1,0 +1,42 @@
+// Board 66 "Kilit ekranı" (D128): Android has no lock-screen widgets, so the calories left are a
+// small home-screen widget (about 2×1 cells) in the home-screen widget's colours (DilimWidget.android.tsx).
+// Every text comes in the props (src/lib/widget.ts); the function runs in the widget's own runtime:
+// no hooks, no imports, no top-level names. iOS: DilimLeft.tsx.
+import { Box, Column, Spacer, Text } from '@expo/ui/jetpack-compose';
+import { background, cornerRadius, fillMaxSize, height, openURL } from '@expo/ui/jetpack-compose/modifiers';
+import { createWidget } from 'expo-widgets';
+
+import { config } from '../../src/lib/config';
+import { widgetProps, type WidgetProps } from '../../src/lib/widgetData';
+
+const DilimLeft = (p: WidgetProps) => {
+  'widget';
+  const card = '#181D1B';
+  const accent = '#A3E635';
+  const muted = '#9CA3A0';
+  if (p.left === '') {
+    return (
+      <Box contentAlignment="center" modifiers={[fillMaxSize(), background(card), cornerRadius(28), openURL(p.todayUrl)]}>
+        <Text color={accent} style={{ fontSize: 15, fontWeight: '700' }}>
+          {p.name}
+        </Text>
+      </Box>
+    );
+  }
+  return (
+    <Box contentAlignment="center" modifiers={[fillMaxSize(), background(card), cornerRadius(28), openURL(p.todayUrl)]}>
+      <Column horizontalAlignment="center">
+        <Text color={accent} style={{ fontSize: 28, fontWeight: '700' }}>
+          {p.left}
+        </Text>
+        <Spacer modifiers={[height(2)]} />
+        <Text color={muted} style={{ fontSize: 12, fontWeight: '500' }}>
+          {p.leftShort}
+        </Text>
+      </Column>
+    </Box>
+  );
+};
+
+/** Before the app has written anything (a fresh install): the empty widget. */
+export default createWidget('DilimLeft', DilimLeft, widgetProps(null, () => '', String, { name: config.productName, scheme: config.scheme }));

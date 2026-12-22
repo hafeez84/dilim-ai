@@ -3,6 +3,9 @@
 // and has it redraw. Called where Today's data changes (day.ts) and on sign-out (session.tsx).
 import { getI18n } from 'react-i18next';
 
+import DilimBoth from '../../targets/widget/DilimBoth';
+import DilimEaten from '../../targets/widget/DilimEaten';
+import DilimLeft from '../../targets/widget/DilimLeft';
 import DilimWidget from '../../targets/widget/DilimWidget';
 import { config } from './config';
 import { formatNumber, languages } from './format';
@@ -30,7 +33,7 @@ function write(data: WidgetData | null) {
     { name: config.productName, scheme: config.scheme },
   );
   try {
-    DilimWidget.updateSnapshot(props);
+    for (const widget of [DilimWidget, DilimEaten, DilimLeft, DilimBoth]) widget.updateSnapshot(props);
   } catch (error) {
     console.warn('widget not updated', error);
   }

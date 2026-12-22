@@ -107,6 +107,29 @@ export default (): ExpoConfig => withHealthPrivacyLink(withAppleSignInFlag({
         description: trProfile.widget.title,
         ios: { supportedFamilies: ['systemSmall', 'systemMedium'], initialLayout: 'targets/widget/DilimWidget.tsx' },
         android: { minWidth: 250, minHeight: 110, targetCellWidth: 4, targetCellHeight: 2, initialLayout: 'targets/widget/DilimWidget.android.tsx' },
+      },
+      // D128, board 66 "Kilit ekranı": iOS lock-screen widgets (accessory families; one family set
+      // and one layout per widget, so one widget for each face); on Android small home-screen ones.
+      {
+        name: 'DilimEaten',
+        displayName: trProfile.widget.eatenName,
+        description: trProfile.widget.galleryText,
+        ios: { supportedFamilies: ['accessoryCircular'], initialLayout: 'targets/widget/DilimEaten.tsx' },
+        android: { minWidth: 110, minHeight: 40, targetCellWidth: 2, targetCellHeight: 1, initialLayout: 'targets/widget/DilimEaten.android.tsx' },
+      },
+      {
+        name: 'DilimLeft',
+        displayName: trProfile.widget.leftName,
+        description: trProfile.widget.galleryText,
+        ios: { supportedFamilies: ['accessoryCircular'], initialLayout: 'targets/widget/DilimLeft.tsx' },
+        android: { minWidth: 110, minHeight: 40, targetCellWidth: 2, targetCellHeight: 1, initialLayout: 'targets/widget/DilimLeft.android.tsx' },
+      },
+      {
+        name: 'DilimBoth',
+        displayName: trProfile.widget.bothName,
+        description: trProfile.widget.galleryText,
+        ios: { supportedFamilies: ['accessoryRectangular'], initialLayout: 'targets/widget/DilimBoth.tsx' },
+        android: { minWidth: 180, minHeight: 40, targetCellWidth: 3, targetCellHeight: 1, initialLayout: 'targets/widget/DilimBoth.android.tsx' },
       }],
     }],
     // Health data (story 11, board 74): read steps, workouts and weight; nothing written, nothing
