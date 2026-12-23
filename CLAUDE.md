@@ -45,13 +45,14 @@ and the evaluation sets for advice, safety, chat and menus
 (`evals/`, never run against a real model).
 On 19 December afternoon (D90 to D101): smaller fixes and boards 128 to 136 drawn from the app; **the first Android build** (D97, D98: it built with no change, the main screens and the reminders' notification channel work on the emulator `Dilim_AI_Pixel`); the groups code read and six defects fixed (D100); a security review whose holes are fixed (D101, D104, D105: sign-in by e-mail code only, AI caps reserved before the call, limits on mail and lookups); two Android defects fixed (D102); after it, the purchase id, the stale session, the blank screen without a plan and the camera's tips (D106 to D110). The harness stopped at D111. On 20 December 2026 a hosted test backend was created on the owner's Supabase account (D112) and paused the same day (D113); it now lives in the owner's second Supabase account (D114, `build-state/STATE.md` has the keychain names); sign-in from the app there waits for an e-mail sender.
 On 21 and 22 December 2026 (D124 to D127; builders on Opus and Sonnet): the native home-screen widget on both platforms (T156) and real HealthKit and Health Connect, read only (T148 to T150), both proven on the simulator and the emulator only; Android walked story by story and its findings fixed; a review of 20 December's code and its fixes; **the mark and the app icon are a slice of an apple** (D126; board 00), no longer the plate with one portion set aside. 158 of 167 tasks are ticked.
+On 23 December 2026 (D140): the weigh-in screen explains that the early drop on the scale is partly water and that the slowing after it is normal (boards 138 to 140, rule `scaleNote`); the adviser's proposal for a deficit tied to body weight waits for the registered dietitian (`build-state/dietitian-fast-start.md`), nothing of it is built.
 Everything that calls the model was walked against a stub, except f54's small paid slices and the
 free model's chat and safety slices (`evals/RESULTS.md`): no real plate has been analysed and no
 real menu served to a user yet; free models cannot do the photo, menu and review routes (f56). `build-state/STATE.md` is the live board of the build.
 
 | Where | What |
 |---|---|
-| `design/index.html` | Open in a browser: all 136 boards, clickable |
+| `design/index.html` | Open in a browser: all 139 boards, clickable |
 | `design/screens/<Board>.html` | One plain HTML file per board (inline styles, Turkish copy); the source of truth for the UI |
 | `design/boards.json` | The index: number, title, row, route, story |
 | `design/build.py` | Checks links, rebuilds `index.html` and `screens.md`; `--png` renders `design/png/` |
