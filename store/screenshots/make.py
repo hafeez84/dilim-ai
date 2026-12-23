@@ -2,6 +2,7 @@
   python3 store/screenshots/make.py
 Reads raw/<ios|android>/<lang>/NN-name.png, writes
   ios/<lang>/NN-name.png      1206 x 2622 (App Store, iPhone 6.3 inch)
+  ios-6.9/<lang>/NN-name.png  1320 x 2868 (App Store, iPhone 6.9 inch)
   android/<lang>/NN-name.png  1080 x 2400 (Google Play phone)
   play/feature-graphic.png    1024 x 500, play/icon-512.png 512 x 512 (from mobile/assets/icon.svg)
 and checks every pixel size. Headline and sub-line come from store/screenshots.md (the table there)."""
@@ -12,7 +13,7 @@ HERE = pathlib.Path(__file__).parent
 ROOT = HERE.parents[1]
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 FONTS = ROOT / "mobile/node_modules/@expo-google-fonts/inter"
-SIZES = {"ios": (1206, 2622), "android": (1080, 2400)}
+SIZES = {"ios": (1206, 2622), "ios-6.9": (1320, 2868), "android": (1080, 2400)}
 NAMES = ["plate", "plan", "menu", "chat", "progress", "widget", "guarantee", "groups"]
 # A headline is at most 30 characters (the asterisks mark the one lime word and do not count).
 TEXT = {
@@ -47,9 +48,6 @@ TEXT = {
         ("Gemeinsam statt *allein*", "Private Gruppe gründen, Freunde per Link einladen."),
     ],
 }
-# The stub answers in Turkish whatever the language, so these two pictures mix languages until the real model runs.
-STUB_TURKISH = {"plate", "chat"}
-
 CSS = f"""
 @font-face {{ font-family: Inter; font-weight: 400; src: url('{(FONTS / "400Regular/Inter_400Regular.ttf").as_uri()}'); }}
 @font-face {{ font-family: Inter; font-weight: 700; src: url('{(FONTS / "700Bold/Inter_700Bold.ttf").as_uri()}'); }}
@@ -80,12 +78,13 @@ def framed(platform, lang, i):
     head, sub = TEXT[lang][i]
     assert len(head.replace("*", "")) <= 30, head
     raw = HERE / "raw" / platform / lang / f"{i + 1:02d}-{NAMES[i]}.png"
-    name = f"{i + 1:02d}-{NAMES[i]}" + ("_stub-turkish-text" if NAMES[i] in STUB_TURKISH and lang != "tr" else "")
+    name = f"{i + 1:02d}-{NAMES[i]}"
     out = HERE / platform / lang / f"{name}.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     band = round(h * 0.215)
     shot_h = h - band - round(h * 0.03)
-    shot_w = round(shot_h * 1206 / 2622) if platform == "ios" else round(shot_h * 1080 / 2400)
+    with Image.open(raw) as shot:  # the picture keeps its own proportions
+        shot_w = round(shot_h * shot.width / shot.height)
     html = f"""<style>{CSS}</style>
 <div style="width:{w}px;height:{h}px;position:relative;overflow:hidden;background:#0F1110">
   <div style="position:absolute;left:{round(w*.07)}px;right:{round(w*.07)}px;top:{round(h*.03)}px;height:{band - round(h*.03)}px;text-align:center;display:flex;flex-direction:column;justify-content:center">

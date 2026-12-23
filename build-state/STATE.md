@@ -236,6 +236,10 @@ Done: the plate prompt (drawings are `no_food`, one question that must be able t
 
 D139's eleven changes are in the app (seen on iOS only). Dependency alerts: css-what and minimatch fixed by `overrides` in `mobile/package.json`; **plist (high) left open on purpose**: build-time only, the flawed binary parser is not in the installed 3.1.1, and version 5 is ESM-only inside prebuild; the owner may dismiss alert 6 as not used. `npx expo install --check` wants three patch updates (expo-router, expo-splash-screen, expo-widgets): not done, two are native modules. The sample group's text is corrected by migration 0021.
 
+### Store screenshots, second round (f83, 23 December 2026)
+
+72 pictures: iPhone 6.3 inch, iPhone 6.9 inch (new, simulator "Dilim store 6.9") and Android, eight each in tr, en, de, showing the app after D131 to D139; the plate, chat and group pictures are in their own language now (the stub answers in the request's language; texts written by hand). The camera tips screen draws on both platforms with css-what 8. Not store-ready: the iPhone widget picture is the in-app screen; the Android home-screen picture shows the emulator's real date on a light wallpaper; the chat header says "Diyetisyen" in every language (the persona title is configuration); the feature graphic is Turkish only; plate, menu and chat contents are stand-ins, not a model's. `/?now=` does not set the development clock, `/(tabs)?now=` does.
+
 ### The hosted test backend (D114)
 
 On 22 December 2026 (D129, D130): the Ramadan times are in (`supabase db push --remote --include-seed --yes`, 2,349 rows), the functions were deployed again and one weather refresh filled all 81 cities from MET Norway. The keychain entries need their account: `-a supabase` for the token, `-a wfmdumhwehoqhwwizfpr` for the database password and the secrets.

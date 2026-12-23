@@ -201,10 +201,12 @@ list once the URLs exist.
 
 ## Page 5: the version page ("Prepare for Submission", version 1.0.0)
 
-**Screenshots**: see `screenshots.md`: 8 per language at 1206 x 2622 (accepted also 1179 x 2556),
-PNG or JPEG without alpha; Apple takes 1 to 10 and scales one size down to the smaller devices
-when the layout is the same (source: Apple's screenshot specifications page, read 22 December
-2026). Captions (baked into the pictures; the headline at most 30 characters):
+**Screenshots**: see `screenshots.md`: 8 per language at 1320 x 2868 (the 6.9-inch set in
+`screenshots/ios-6.9/`, which Apple scales down and which makes a 6.5-inch set unnecessary) and 8
+at 1206 x 2622 (`screenshots/ios/`), PNG or JPEG without alpha; Apple takes 1 to 10 per size
+(source: Apple's screenshot specifications page,
+https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/,
+read 23 December 2026 through a summarising reader: check the numbers on the page before upload). Captions (baked into the pictures; the headline at most 30 characters):
 
 | # | Screen | Turkish headline / sub-line | English | German |
 |---|---|---|---|---|

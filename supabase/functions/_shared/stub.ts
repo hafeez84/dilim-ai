@@ -228,19 +228,157 @@ const RICE_QUESTION = {
   options: ["Tereyağı", "Sıvı yağ", "Yağsız", "Bilmiyorum"],
 };
 
+/** The language of the user the request is for (now.language of the <user_context> the handlers
+ * send), "tr" when it cannot be read. The stub answers in it, so a walk in English or German shows
+ * no Turkish text (f83); a real model does the same by its prompt. */
+type Lang = "tr" | "en" | "de";
+function languageOf(sent: Sent): Lang {
+  const found = /language\\":\\"(tr|en|de)/.exec(JSON.stringify(sent.messages));
+  return (found?.[1] ?? "tr") as Lang;
+}
+
+/** The reference plate's names, portions, explanation and question in English and German, item
+ * by item in the order of REFERENCE_PLATE. */
+const PLATE_TEXTS: Record<Exclude<Lang, "tr">, {
+  names: string[];
+  labels: string[];
+  explanation: string;
+  question: typeof RICE_QUESTION;
+}> = {
+  en: {
+    names: ["Adana kebab", "Bulgur pilaf", "Lavaş flatbread", "Ayran", "Roasted tomato, pepper"],
+    labels: ["1 skewer, about 150 g", "150 g", "1 piece", "1 glass, 200 ml", "1 tomato, 1 pepper"],
+    explanation: "Leave the lavaş, eat half of the pilaf. Keep the kebab for your protein goal.",
+    question: {
+      key: "rice_fat",
+      text: "What was the rice cooked in?",
+      options: ["Butter", "Oil", "No fat", "I don't know"],
+    },
+  },
+  de: {
+    names: ["Adana-Kebab", "Bulgurpilaw", "Lavaş-Fladenbrot", "Ayran", "Geröstete Tomate, Paprika"],
+    labels: [
+      "1 Spieß, etwa 150 g",
+      "150 g",
+      "1 Stück",
+      "1 Glas, 200 ml",
+      "1 Tomate, 1 Paprika",
+    ],
+    explanation:
+      "Lass das Lavaş weg, iss die Hälfte des Pilaws. Das Kebab bleibt für dein Proteinziel.",
+    question: {
+      key: "rice_fat",
+      text: "Womit wurde der Reis gekocht?",
+      options: ["Butter", "Öl", "Ohne Fett", "Weiß nicht"],
+    },
+  },
+};
+
+function localised(sent: Sent, withQuestion: boolean): PlateAnalysis {
+  const lang = languageOf(sent);
+  if (lang === "tr") {
+    return withQuestion ? { ...REFERENCE_PLATE, questions: [RICE_QUESTION] } : REFERENCE_PLATE;
+  }
+  const text = PLATE_TEXTS[lang];
+  return {
+    ...REFERENCE_PLATE,
+    items: REFERENCE_PLATE.items.map((item, i) => ({
+      ...item,
+      name: text.names[i]!,
+      portion_label: text.labels[i]!,
+    })),
+    explanation: text.explanation,
+    questions: withQuestion ? [text.question] : [],
+  };
+}
+
 const CASES: Record<string, (sent: Sent) => PlateAnalysis> = {
-  reference: () => REFERENCE_PLATE,
+  reference: (sent) => localised(sent, false),
   dark: () => ({ quality: "dark", items: [], proposed: [], explanation: "", questions: [] }),
   // One question until the request carries the user's answers.
-  question: (sent) =>
-    JSON.stringify(sent.messages).includes("<answers>")
-      ? REFERENCE_PLATE
-      : { ...REFERENCE_PLATE, questions: [RICE_QUESTION] },
+  question: (sent) => localised(sent, !JSON.stringify(sent.messages).includes("<answers>")),
 };
 
 /** Board 25's answer to "Akşam dışarıdayım, kebapçıya gidiyoruz." */
 export const CHAT_PLAIN = "Sorun değil. Pilavı yarım iste, ekmeği az tut. Tabak gelince " +
   "fotoğrafını çek, porsiyonu birlikte ayarlayalım.";
+
+/** What the stub's chat says in each language (f83): the plain answer, the tool case's two
+ * answers, and board 137's sentences: the words that start each case (lower case) and its
+ * answers. */
+const SAY: Record<Lang, {
+  plain: string;
+  noBudget: string;
+  budget: (kcal: number) => string;
+  waterWords: RegExp;
+  appleWords: string;
+  planWords: string;
+  waterFailed: string;
+  water: (left: number) => string;
+  waterDone: string;
+  notFound: string;
+  addApple: string;
+  notProposed: string;
+  plan: (name: string, kcal: number) => string;
+}> = {
+  tr: {
+    plain: CHAT_PLAIN,
+    noBudget: "Akşam yemeğini bugün zaten kaydettin. Acıkırsan hafif bir ara öğün seç.",
+    budget: (kcal) =>
+      `Akşam için ${kcal} kcal ayırdım. Tabak gelince fotoğrafını çek, birlikte bakalım.`,
+    waterWords: /(\d)\s*bardak su/,
+    appleWords: "elma yedim",
+    planWords: "planım",
+    waterFailed: "Şu an ekleyemedim; su ekranından ekleyebilirsin.",
+    water: (left) => `Ekledim. Akşama kadar ${left} bardak daha içmeye çalış.`,
+    waterDone: "Ekledim. Bugünkü su hedefine ulaştın.",
+    notFound: "Listede bulamadım; elle ekleyebilirsin.",
+    addApple: "Ara öğününe ekleyeyim mi?",
+    notProposed: "Şu an öneremedim; elle ekleyebilirsin.",
+    plan: (name, kcal) =>
+      `Şu an ${name.toLocaleLowerCase("tr")} plandasın: günde ${kcal} kcal. ` +
+      "Hızını değiştirmek istersen plan ekranından seçebilirsin.",
+  },
+  en: {
+    plain: "No problem. Ask for half the rice and go easy on the bread. When the plate arrives, " +
+      "photograph it and we will adjust the portion together.",
+    noBudget: "You already logged dinner today. If you get hungry, pick a light snack.",
+    budget: (kcal) =>
+      `I set aside ${kcal} kcal for dinner. When the plate arrives, photograph it and we will look together.`,
+    waterWords: /(\d)\s*glass(?:es)? of water/,
+    appleWords: "ate an apple",
+    planWords: "my plan",
+    waterFailed: "I could not add it just now; you can add it on the water screen.",
+    water: (left) => `Added. Try to drink ${left} more glasses before the evening.`,
+    waterDone: "Added. You have reached today's water goal.",
+    notFound: "I could not find it in the list; you can add it by hand.",
+    addApple: "Shall I add it to your snack?",
+    notProposed: "I could not suggest it just now; you can add it by hand.",
+    plan: (name, kcal) =>
+      `You are on the ${name.toLowerCase()} plan: ${kcal} kcal a day. ` +
+      "If you want to change the pace, you can choose it on the plan screen.",
+  },
+  de: {
+    plain: "Kein Problem. Bestell den Reis halb und nimm wenig Brot. Wenn der Teller kommt, " +
+      "fotografier ihn, dann passen wir die Portion zusammen an.",
+    noBudget:
+      "Das Abendessen hast du heute schon eingetragen. Bei Hunger nimm einen leichten Snack.",
+    budget: (kcal) =>
+      `Fürs Abendessen habe ich ${kcal} kcal eingeplant. Wenn der Teller kommt, fotografier ihn, dann sehen wir gemeinsam nach.`,
+    waterWords: /(\d)\s*gl(?:ä|ae)ser wasser|(\d)\s*glas wasser/,
+    appleWords: "apfel gegessen",
+    planWords: "mein plan",
+    waterFailed: "Ich konnte es gerade nicht eintragen; du kannst es im Wasser-Bildschirm tun.",
+    water: (left) => `Eingetragen. Versuch bis zum Abend noch ${left} Gläser zu trinken.`,
+    waterDone: "Eingetragen. Du hast dein heutiges Wasserziel erreicht.",
+    notFound: "Ich habe es in der Liste nicht gefunden; du kannst es von Hand eintragen.",
+    addApple: "Soll ich es in deinen Snack eintragen?",
+    notProposed: "Ich konnte es gerade nicht vorschlagen; du kannst es von Hand eintragen.",
+    plan: (name, kcal) =>
+      `Du bist im Plan „${name}“: ${kcal} kcal am Tag. ` +
+      "Wenn du das Tempo ändern willst, wähle es im Plan-Bildschirm.",
+  },
+};
 
 /** The text of the tool result for `id` in this answer's messages, or null before the tool ran. */
 function toolResult(sent: Sent, id: string): string | null {
@@ -276,24 +414,25 @@ const toolUse = (id: string, name: string, input: unknown): Reply["content"][num
  * and adds the plan button. Null for any other sentence. */
 function acting(sent: Sent): Reply | string | null {
   if (sent.tool_choice?.type === "none") return null; // the round after the last: no tool
+  const say = SAY[languageOf(sent)];
   const said = userSentence(sent).toLocaleLowerCase("tr");
-  const water = /(\d)\s*bardak su/.exec(said);
+  const water = say.waterWords.exec(said);
   if (water) {
     const result = toolResult(sent, "toolu_stub_water");
     if (result === null) {
       return {
-        content: [toolUse("toolu_stub_water", "log_water", { glasses: Number(water[1]) })],
+        content: [
+          toolUse("toolu_stub_water", "log_water", { glasses: Number(water[1] ?? water[2]) }),
+        ],
         stop_reason: "tool_use",
       };
     }
     const day = JSON.parse(result) as { today_glasses?: number; goal_glasses?: number };
-    if (day.today_glasses === undefined) return "Şu an ekleyemedim; su ekranından ekleyebilirsin.";
+    if (day.today_glasses === undefined) return say.waterFailed;
     const left = day.goal_glasses! - day.today_glasses;
-    return left > 0
-      ? `Ekledim. Akşama kadar ${left} bardak daha içmeye çalış.`
-      : "Ekledim. Bugünkü su hedefine ulaştın.";
+    return left > 0 ? say.water(left) : say.waterDone;
   }
-  if (said.includes("elma yedim")) {
+  if (said.includes(say.appleWords)) {
     const found = toolResult(sent, "toolu_stub_search");
     if (found === null) {
       return {
@@ -304,7 +443,7 @@ function acting(sent: Sent): Reply | string | null {
     const proposed = toolResult(sent, "toolu_stub_propose");
     if (proposed === null) {
       const food = (JSON.parse(found) as { food_id: string }[])[0];
-      if (!food) return "Listede bulamadım; elle ekleyebilirsin.";
+      if (!food) return say.notFound;
       return {
         content: [
           toolUse("toolu_stub_propose", "propose_meal", {
@@ -315,11 +454,9 @@ function acting(sent: Sent): Reply | string | null {
         stop_reason: "tool_use",
       };
     }
-    return proposed.startsWith("{")
-      ? "Ara öğününe ekleyeyim mi?"
-      : "Şu an öneremedim; elle ekleyebilirsin.";
+    return proposed.startsWith("{") ? say.addApple : say.notProposed;
   }
-  if (said.includes("planım")) {
+  if (said.includes(say.planWords)) {
     const plan = toolResult(sent, "toolu_stub_plan");
     if (plan === null) {
       return {
@@ -331,10 +468,7 @@ function acting(sent: Sent): Reply | string | null {
       };
     }
     const { current } = JSON.parse(plan) as { current: { name: string; target_kcal: number } };
-    return `Şu an ${
-      current.name.toLocaleLowerCase("tr")
-    } plandasın: günde ${current.target_kcal} kcal. ` +
-      "Hızını değiştirmek istersen plan ekranından seçebilirsin.";
+    return say.plan(current.name, current.target_kcal);
   }
   return null;
 }
@@ -343,7 +477,7 @@ function acting(sent: Sent): Reply | string | null {
  * (meal_budget and suggest_action) and an answer with the budget the tool returned and a button;
  * a refusal before any text. */
 const CHAT_CASES: Record<string, (sent: Sent) => Reply | string> = {
-  plain: (sent) => acting(sent) ?? CHAT_PLAIN,
+  plain: (sent) => acting(sent) ?? SAY[languageOf(sent)].plain,
   tool: (sent) => {
     const budget = toolResult(sent, "toolu_stub_budget");
     if (budget === null) {
@@ -367,9 +501,8 @@ const CHAT_CASES: Record<string, (sent: Sent) => Reply | string> = {
       };
     }
     const kcal = (JSON.parse(budget) as { budget_kcal?: number }).budget_kcal;
-    return kcal === undefined
-      ? "Akşam yemeğini bugün zaten kaydettin. Acıkırsan hafif bir ara öğün seç."
-      : `Akşam için ${kcal} kcal ayırdım. Tabak gelince fotoğrafını çek, birlikte bakalım.`;
+    const say = SAY[languageOf(sent)];
+    return kcal === undefined ? say.noBudget : say.budget(kcal);
   },
   // The tools a sentence calls run first, then the model refuses: a failure after a write (f79).
   refuse: (sent) => {

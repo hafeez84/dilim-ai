@@ -2,7 +2,8 @@
 
 Both stores show the same eight screens in the same order, in Turkish, English and German. Words
 for the store pages are in `app-store.md` and `google-play.md`; this file is only the pictures.
-Written 22 December 2026 (package f68, task T165). Captured by package f69 on 22 December 2026 (see the last section).
+Written 22 December 2026 (package f68, task T165). Captured by package f69 on 22 December 2026 and again, with a
+6.9-inch iPhone set, by package f83 on 23 December 2026 (see the last section).
 
 ## What the next builder needs to know first
 
@@ -25,18 +26,20 @@ Written 22 December 2026 (package f68, task T165). Captured by package f69 on 22
 
 | Store | Device | Size to capture (pixels, portrait) | Count |
 |---|---|---|---|
-| App Store | iPhone 6.3" with Dynamic Island: simulator **iPhone 17** (the repo's "iPhone 17e" has 1170 x 2532, a size Apple does not list: do not use it) | **1206 x 2622** (also accepted: 1179 x 2556) | 8 per language |
-| App Store | iPhone 6.9": simulator iPhone 17 Pro Max | 1320 x 2868 (from memory; only needed if Apple's page asks for it: it scales the 6.3" set up) | optional |
+| App Store | iPhone 6.3" with Dynamic Island: simulator "Dilim store 6.3" (an iPhone 17). Apple's page lists 1206 x 2622 and 1179 x 2556 as the **required** iPhone size (it groups them as the "Dynamic Island, medium" display) | **1206 x 2622** | 8 per language |
+| App Store | iPhone 6.9" with Dynamic Island: simulator "Dilim store 6.9" (an iPhone 17 Pro Max). Apple lists 1260 x 2736, 1290 x 2796 and 1320 x 2868 for this display; it is not required, but without it the 6.5" set (1284 x 2778 or 1242 x 2688) becomes required | **1320 x 2868** | 8 per language |
 | Google Play | Phone: emulator `Dilim_AI_Pixel` (Pixel class) | **1080 x 2400** (9:20 is within Play's limit of 2.3 : 1; each side between 320 and 3840; PNG or JPEG, 8 MB at most) | 8 per language |
-| Google Play | Feature graphic | 1024 x 500, JPEG or 24-bit PNG, no transparency | 1 per language |
-| Google Play | Icon | 512 x 512 PNG, 1 MB at most (from `mobile/assets/icon.png`, board 00 mark) | 1 |
+| Google Play | Feature graphic | 1024 x 500, JPEG or 24-bit PNG, no transparency | 1 (Turkish text only) |
+| Google Play | Icon | 512 x 512 PNG, 1 MB at most (from `mobile/assets/icon.svg`, board 00 mark) | 1 |
 
 - Apple takes PNG or JPEG without an alpha channel: flatten the PNG onto `#0F1110` before upload
   (`sips -s format jpeg` or ImageMagick `-background '#0F1110' -alpha remove`).
 - The app does not run on iPad (`supportsTablet: false`), so no iPad screenshots. Play: the app
   declares phones only; tablet and Wear screenshots are not needed.
-- Sources: Apple, <https://developer.apple.com/help/app-store-connect/reference/screenshot-specifications/>;
-  Google, <https://support.google.com/googleplay/android-developer/answer/9866151> (both read on
+- Sources: Apple, <https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/>
+  (read again on 23 December 2026: "at least one screenshot for the iPhone with Dynamic Island, medium", 6.9" optional
+  and the highest resolution Apple scales down from; 6.5" required when no 6.9" set exists; up to 10 per size, PNG or
+  JPEG, no alpha); Google, <https://support.google.com/googleplay/android-developer/answer/9866151> (read on
   22 December 2026).
 
 ## The reference setup (do it once)
@@ -66,12 +69,15 @@ Written 22 December 2026 (package f68, task T165). Captured by package f69 on 22
 
 ### 1. plate: "Tabağını çek" answered with eat all, half, leave (board 24, Oneri2)
 
-- **Route**: `/scan` then the sample plate of the development build (`/scan?preset=board`), so
-  the stub case `reference` answers; the result is `/scan/advice`. Wait for the answer (the
+- **Route** (f83): the real flow, not the board preset (`?preset=board` shows hard-coded Turkish text whatever the
+  language): `scanFlow.startScan(<small JPEG of mobile/assets/dev/reference.jpg>, "reference")`, then `/scan/analysing`;
+  the served functions answer with the stub case `reference`, in the user's language (see "The stub speaks the
+  user's language"), and the app lands on `/scan/advice`. Delete the user's `scan_cache` row first: the same photo
+  would be answered from the cache in the earlier language. Wait for the answer (the
   analysing screen, board 23, is not the picture).
 - **Data state**: Deniz at the story day, dinner slot, nothing logged yet for dinner. The plate of
   the stub: Adana kebap, bulgur pilavı and the other items of `REFERENCE_PLATE`
-  (`supabase/functions/_shared/stub.ts`); the screen shows "Tamamı / Yarısı / Bırak" per item and
+  (`supabase/functions/_shared/stub.ts`); the screen shows "Tamamı / Yarısı / Bırak" per item ("All / Half / Leave") and
   the remaining budget line. Scroll so that the three choices and the "bu öğünden sonra ... kcal
   kalır" line are visible together.
 - **Note for the owner**: the sample plate is a drawn or placeholder photo of the development
@@ -84,7 +90,10 @@ Written 22 December 2026 (package f68, task T165). Captured by package f69 on 22
 - **Route**: `/(onboarding)/plan-ready` (open it from a fresh sign-up of Deniz's answers, or with
   the dev route if one exists; if the screen needs a session without a plan, make a throw-away
   user with the same nine answers: male or female as the board shows, 92.0 kg to 80.0 kg).
-- **Data state**: 2,050 kcal a day, the three paces visible as on the board.
+- **Data state**: 2,050 kcal a day. Since D134 the screen shows the user's one plan ("Yavaş plan · 168 gün · haftada
+  yaklaşık 0,5 kg"), not the three paces; the sub-line of this picture ("hızlı, dengeli ya da yavaş") is therefore
+  about the next screen, not this one (see "Not store-ready"). It exists only signed out: the capture signs the device
+  out and uses the development preset (`?preset=reference&today=2026-12-28`); it is taken last.
 - Spare if the plan screen cannot be reached with Deniz's numbers: board 10 (`/(onboarding)/pace`).
 
 ### 3. menu: the weekly Turkish menu (board 32, Menu)
@@ -94,16 +103,17 @@ Written 22 December 2026 (package f68, task T165). Captured by package f69 on 22
   change counter showing three changes left. Not the "being prepared" (board 92) or "failed"
   (board 136) state.
 
-### 4. chat: the dietitian that knows you (board 25, Diyetisyen)
+### 4. chat: the dietitian that knows you (boards 25 and 137, Diyetisyen and DiyetisyenKayit)
 
 - **Route**: `/(tabs)/dietitian`.
-- **Data state**: send "Akşam dışarıdayım, kebapçıya gidiyoruz." (the stub case `plain` answers
-  with portion advice, board 25's text); for English and German keep the same question translated
-  in the language of the run, the answer stays the canned Turkish text only if the stub has no
-  translation: **check this and, if the answer is Turkish in an English run, use the Turkish
-  run's picture for Turkish and tell the owner that English and German need the real model** (the
-  stub is not translated). The picture shows the question, the answer and the note that the
-  answer used the user's own numbers if the board does.
+- **Chosen in f83: board 137's proposal card** instead of the plain answer of board 25. The user writes "Az önce bir
+  elma yedim." ("I just ate an apple.", "Ich habe gerade einen Apfel gegessen."), the stub case `plain` calls
+  `search_foods` and `propose_meal`, and the chat shows the day's line ("3 öğün kaydedildi · 1.280 kcal"), the sentence,
+  the card "Ara öğününe ekleyeyim mi? / Elma 94 kcal / Düzelt / Kaydet" and, after it, the dietitian's own pre-meal
+  message with the budget and "Tabağı çek". That shows what the plain answer cannot: the dietitian acts on your data,
+  and speaks first. The board's water sentence is left out on purpose: with it the day's line scrolls under the header.
+- **Data state**: the chat is emptied (and the open proposal deleted) before the sentence is sent, so each run starts
+  clean. The card is not saved: the picture is taken before "Kaydet".
 
 ### 5. progress: the weight line against the plan (board 34, Ilerleme)
 
@@ -120,7 +130,9 @@ Written 22 December 2026 (package f68, task T165). Captured by package f69 on 22
 - **Android**: the emulator's home screen with the 4 x 2 widget (`DilimWidget.android.tsx`).
 - **Data state**: some meals logged, "kcal kaldı" showing a believable number (not 0, not the full
   2,050).
-- **Fallback**: `/profile/widgets` (board 66) if a widget cannot be placed.
+- **Fallback**: `/profile/widgets` (board 66) if a widget cannot be placed. **The iPhone pictures use this
+  fallback** (f69 and f83: a widget cannot be placed from the command line on a simulator); only the Android pictures
+  show the real home screen.
 
 ### 7. guarantee: the result guarantee (board 109, Garanti)
 
@@ -134,7 +146,9 @@ Written 22 December 2026 (package f68, task T165). Captured by package f69 on 22
 
 - **Route**: `/groups/<id>` of the fixture group "Haftada yarım kilo" (`--groups`), reached from
   `/groups`; the feed with Elif's post (12 likes, 3 comments).
-- **Data state**: member weights are hidden by default (`hide_weight_in_groups` is true): leave it,
+- **Data state** (f83): the group's name and the two posts are what its members wrote, so the capture puts them in the
+  language of the run (`localise_group` in `capture.py`: "Half a kilo a week", "Ein halbes Kilo pro Woche" and the
+  posts translated), and it restores the Turkish ones for `tr`. Member weights are hidden by default (`hide_weight_in_groups` is true): leave it,
   do not show anyone's weight. Names are the fixture's sample names.
 
 ### 9. (spare, seasonal) Ramazan modu (board 61, RamazanModu)
@@ -168,10 +182,67 @@ Written 22 December 2026 (package f68, task T165). Captured by package f69 on 22
 6. No picture claims a result, a weight or a medical effect (see "What must not be claimed" in
    `listing.md`).
 
-## Making the pictures again (package f69)
+## Making the pictures again (packages f69 and f83)
 
-Raw captures: `python3 store/screenshots/capture.py ios|android tr|en|de` (Metro, the app signed in as the
-reference user on the device; `capture.py PLATFORM plan tr en de` last, it signs out). Framed pictures, the
-feature graphic and the Play icon, with a size check: `python3 store/screenshots/make.py` (Python, Pillow, Chrome).
-Output: `store/screenshots/{ios,android}/<lang>/NN-name.png`, `store/screenshots/play/`. English and German
-plate and chat pictures carry `_stub-turkish-text` in the name: the stub answers in Turkish; retake them with the real model.
+Raw captures: `python3 store/screenshots/capture.py ios|android tr|en|de [shot ...]` (Metro on 8081, the app open on the
+device, signed in as the reference user; `capture.py PLATFORM plan tr en de` last, it signs the device out). Environment
+for the iPhone: `DILIM_SIM` (the Metro device name), `IOS_UDID`, `IOS_NAME`, `SHOTSET` (`ios` or `ios-6.9`, the folder under
+`raw/`). Framed pictures, the feature graphic and the Play icon, with a size check: `python3 store/screenshots/make.py`
+(Python, Pillow, Chrome). Output: `store/screenshots/{ios,ios-6.9,android}/<lang>/NN-name.png`, `store/screenshots/play/`;
+raw captures in `store/screenshots/raw/` (about 19 MB).
+
+Set of 23 December 2026 (f83): 8 pictures x 3 languages x 3 sets = **72**, plus the Play icon and the Turkish feature
+graphic (74 files, all sizes checked). iPhone 6.3": 1206 x 2622; iPhone 6.9": 1320 x 2868; Android: 1080 x 2400.
+
+### Setup that worked
+
+1. Local stack and the served functions with `AI_STUB=1` (the architect's, running). Fixture user (the same address on
+   both platforms; every run of the fixture invalidates the user's sessions):
+   `deno run -A --quiet --config supabase/functions/deno.json supabase/tests/fixtures/reference.ts --email=f83-i@example.com --history --review --menu --groups`.
+   Restore the group's Turkish name with `capture.localise_group('tr')` before the fixture runs again (it looks the group
+   up by its Turkish name).
+2. Sign in without a mail: an OTP from `POST /auth/v1/admin/generate_link` (service-role key from `supabase status -o env`,
+   body `{"type":"magiclink","email":...}`, field `email_otp`), then `DILIM_SIM=... python3 scripts/shot.py --signin EMAIL OTP`.
+3. The development clock: open `/(tabs)?now=2026-12-28T19:34`. **`/?now=...` does not set it** (Today then shows the real
+   date and the plate advice picks the slot by the real clock); the capture uses `/(tabs)?now=`.
+4. iPhone status bar: `xcrun simctl status_bar UDID override --time 9:41 --batteryState charged --batteryLevel 100 --cellularMode active --cellularBars 4 --wifiBars 3`.
+   Android: demo mode, **one broadcast at a time** with a second between them (`enter`, `clock -e hhmm 0941`,
+   `battery -e level 100 -e plugged false`, `network -e wifi show -e level 4 -e fully true`, `network -e mobile hide`,
+   `notifications -e visible false`); the emulator's own "3G" label cannot be removed otherwise.
+5. Machine load: with two simulators, a native build and the emulator running at once the emulator's System UI stopped
+   responding and every picture had the "System UI isn't responding" dialog. Stop what is not needed, cold-boot the
+   emulator (`-no-snapshot`) and look at every picture. `snap()` in `capture.py` retakes a picture while Metro's blue
+   "Refreshing..." bar is on its top left corner.
+6. 6.9": `xcrun simctl create "Dilim store 6.9" com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max com.apple.CoreSimulator.SimRuntime.iOS-26-5`,
+   boot it, `cd mobile && npx expo run:ios --device "Dilim store 6.9" --no-bundler` (about 10 minutes the first time),
+   then launch the app and sign in as above.
+
+### The stub speaks the user's language (f83)
+
+`supabase/functions/_shared/stub.ts` reads `now.language` from the request's `<user_context>` (`languageOf`) and answers in
+it: the reference plate's names, portions, explanation and question (`PLATE_TEXTS`, English and German), and the chat's
+answers (`SAY`: plain, tool, and board 137's sentences in English and German: "I drank 2 glasses of water", "I just ate an
+apple", "How is my plan", and the German ones). Turkish is unchanged. Written by hand, no model; one English step in
+`supabase/tests/functions/chat.test.ts` checks it. Because of it the English and German plate and chat pictures show
+no Turkish text, and the `_stub-turkish-text` suffix is gone from the file names.
+
+### What the capture changes in the local data, per language (the pictures show the app, not Turkish fixtures)
+
+- The group's name and its two posts (`localise_group`).
+- The five titles of the story day's menu (`localise_menu`; the model writes them in the user's language, the fixture's are
+  Turkish). Lunch and dinner titles are kept short so that no row is cut with "...".
+
+### Not store-ready (23 December 2026)
+
+- **The iPhone widget picture is the in-app widget screen (board 66), not a real home screen.** Only Android shows a widget on
+  a home screen. The Android home screen shows the emulator's real date ("Wed, Dec 23") and a light wallpaper that makes the
+  white clock and date hard to read; a dark wallpaper and the story day's date would be better.
+- **Picture 2's sub-line** ("hızlı, dengeli ya da yavaş" and its English and German) promises three paces; the plan screen
+  now shows one named plan. Change the sub-line or the picture (owner's copy).
+- The chat header says "Diyetisyen" in every language (the persona's title is a configuration value, D5) and the menu card's
+  title is "Remaining days" / "Restliche Tage" (app copy) while the change button is "Change": read both once as a reader would.
+- The plate is the drawn development photo and the plate, chat and menu texts are the stub's canned ones: a real
+  photograph and a real model's answers would sell better (open decisions 1 and 10).
+- The feature graphic exists in Turkish only; the listing texts and the Play pictures for other languages are the owner's to
+  approve. No tablet, Wear or iPad pictures (not supported).
+- Nothing here is approved by the owner; no picture has been uploaded anywhere.

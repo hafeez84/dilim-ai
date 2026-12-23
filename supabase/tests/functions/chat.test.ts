@@ -1602,6 +1602,16 @@ Deno.test("chat tools that act (D136): plan_options, propose_meal and Kaydet, lo
         );
         // any other sentence: the plain answer, as before
         assertEquals((await say(QUESTION)).streamed, CHAT_PLAIN);
+        // the stub answers in the user's language (f83)
+        await admin.from("profiles").update({ language: "en" }).eq("id", stubbed.id);
+        assertEquals(
+          (await say("I drank 2 glasses of water.")).streamed,
+          "Added. You have reached today's water goal.",
+        );
+        assertEquals(
+          (await say("I'm eating out tonight.")).streamed.startsWith("No problem."),
+          true,
+        );
       } finally {
         Deno.env.delete("AI_STUB");
         if (key) Deno.env.set("ANTHROPIC_API_KEY", key);

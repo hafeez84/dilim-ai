@@ -1,0 +1,22 @@
+# f83 notes
+- started; read f69 notes, capture.py, make.py
+- sim 6.3 booted+app launched (signed out, en), android emu started (pid /tmp/emu83.pid), reverse 8081/54321 set. Metro sees both. NEXT: fixture users f83-i / f83-a, sign in, point 0
+- ios signed in f83-i@example.com. PT0 iOS: tips draws OK (adana plate svg), only warning = route 'scan' fullScreenModal first-in-stack (deep push; unrelated). helper /tmp/f83-console.mjs. NEXT: android pt0
+- PT0 DONE both OK (android tips draws, no error/exception). android signed in f83-a (no --groups yet; rerun fixture w/ --groups for f83-a AFTER ios sets, so member count stays). NEXT: stub i18n, then captures
+- stub.ts edited: languageOf(), PLATE_TEXTS en/de, SAY table for chat (plain/tool/acting en,de). NEXT: run deno tests (meal-advice, chat), try via app. Chat pic plan: board 137 (water + apple card). Plate: real flow via startScan(reference.jpg,'reference') instead of ?preset=board (preset is Turkish hardcoded in mobile)
+- chat.test.ts: added en step (5 pass). NEXT: capture.py rewrite (plate real flow, chat board137, groups text per lang via psql, 6.9 params), make.py sizes
+- capture.py rewritten (plate real flow, chat 137, localise_group, SHOTSET/IOS_NAME env). NEXT: try ios tr plate+chat+groups on 6.3; set demo mode android
+- gotcha: go('/?now=') did NOT set dev clock (Today showed real date 23 Dec); use '/(tabs)?now=' (fixed in capture.py)
+- gotcha: go('/?now=') did NOT set dev clock (Today showed real date 23 Dec); use '/(tabs)?now=' (fixed in capture.py)
+- plate (real flow; needs scan_cache delete) + chat (apple card only; water msg clips pill) + groups verified OK in tr/en on ios 6.3. NEXT: run full ios 6.3 tr en de + plan; then 6.9; then android (demo mode, fixture --groups for f83-a)
+- sim 'Dilim store 6.9' created UDID 03830003-3E25-42EF-B6BE-1F3C8A4ED7A5; Apple spec (fetched): 6.9in sizes 1260x2736/1290x2796/1320x2868, 6.5in required if no 6.9 set; 1206x2622 'medium' is required one. build running log /tmp/f83-build69.log
+- ios 6.3 raw tr/en/de x7 done (no plan yet). android demo mode set. 6.9 build running
+- ios 6.3 plan raw retaken (refreshing bar guard added in snap; menu titles localised via psql). ios 6.3 now signed out: re-fixture f83-i + sign in to retake menu en/de and widget de
+- 6.9 sim has app, status bar override set, signed in f83-i via admin generate_link OTP (get OTP: curl POST $API/auth/v1/admin/generate_link with service key). make.py updated (ios-6.9, no stub suffix). NEXT: capture ios-6.9 tr en de, then plan, then android as f83-i
+- ios-6.9 raw tr/en/de x8 done. NEXT: review, android as f83-i (fixture rerun), make.py, docs
+- android raw tr/en/de done (as f83-i). NEXT: review android, make.py, docs, cleanup (users f83*, emulator, sims stop)
+- android shots had 'System UI isn't responding' dialog (load/demo mode) -> all android raw INVALID; rebooting emulator, redo android
+- android emulator cold-rebooted (-no-snapshot), demo mode per-command w/ function, mobile hide; sims 6.3/6.9 shut down. Redoing android capture
+- android+ios raw all done; retaking menu tr/de with shorter titles (ellipsis) on all 3 sets: needs OTP sign-in each device (plan leaves signed out)
+- make.py run: 72 pictures + icon/feature, sizes OK; reviewed all. NEXT: gate (bash scripts/check.sh > /tmp/f83-gate.log), docs screenshots.md, cleanup (delete f83* users, group back to tr via capture.localise_group('tr'), emu kill, sims shutdown)
+- DONE: gate passed (219 + all), docs updated, users f83* deleted, group restored, emu killed, sims shut down
