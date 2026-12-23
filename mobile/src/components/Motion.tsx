@@ -1,6 +1,6 @@
 // The animated pieces of D131, on React Native's own Animated and the native driver. Every one
 // is still with the phone's Reduce Motion on. Values: theme/motion.ts.
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
   Animated,
   Pressable as BasePressable,
@@ -116,3 +116,48 @@ export function Pulse({ children, style }: { children: ReactNode; style?: StyleP
 
 /** One placeholder block: the card colour with a small radius; give it the content's size. */
 export const placeholder = StyleSheet.create({ block: { borderRadius: radius.thumb, backgroundColor: colors.card } }).block;
+
+/**
+ * A piece that can leave while the screen is open (Today's next-meal card): when `children`
+ * becomes empty, the last ones stay while their height, the parent's `gap` above them and their
+ * opacity go to 0 in 220 ms, so what follows slides up instead of jumping; then they unmount.
+ * JS driver (height is layout), on both platforms, unlike LayoutAnimation (f80, f85). With Reduce
+ * Motion they go at once.
+ */
+export function Leave({ children, gap = 0 }: { children: ReactNode; gap?: number }) {
+  const still = useReduceMotion();
+  const present = Boolean(children);
+  // The last children shown, kept for the way out (React's "information from previous renders").
+  const [kept, setKept] = useState(children);
+  if (present && children !== kept) setKept(children);
+  const [height, setHeight] = useState(0);
+  const [gone, setGone] = useState(!present);
+  if (present && gone) setGone(false);
+  const out = useAnimatedValue(present ? 0 : 1);
+  useEffect(() => {
+    if (present) {
+      out.setValue(0);
+      return;
+    }
+    const animation = Animated.timing(out, { toValue: 1, duration: still ? 0 : motion.enter.duration, easing: easeOut, useNativeDriver: false });
+    animation.start(({ finished }) => finished && setGone(true));
+    return () => animation.stop();
+  }, [present, still, out]);
+  if (!present && (gone || still)) return null;
+  const leaving = !present && height > 0;
+  return (
+    <Animated.View
+      onLayout={(event) => present && setHeight(event.nativeEvent.layout.height)}
+      style={
+        leaving && {
+          overflow: 'hidden',
+          height: out.interpolate({ inputRange: [0, 1], outputRange: [height, 0] }),
+          marginTop: out.interpolate({ inputRange: [0, 1], outputRange: [0, -gap] }),
+          opacity: out.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }),
+        }
+      }
+    >
+      {present ? children : kept}
+    </Animated.View>
+  );
+}

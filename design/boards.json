@@ -1372,6 +1372,36 @@
    "h": 844,
    "route": "app/(tabs)/dietitian.tsx (proposal)",
    "story": "US3"
+  },
+  {
+   "no": "138",
+   "file": "TartiIlkHaftalar",
+   "title": "Weekly weigh-in, first two weeks (part of the drop is water)",
+   "row": 4,
+   "w": 390,
+   "h": 844,
+   "route": "app/weigh-in.tsx (early water note)",
+   "story": "US5"
+  },
+  {
+   "no": "139",
+   "file": "TartiYavaslama",
+   "title": "Weekly weigh-in, weeks three and four (slowing is normal)",
+   "row": 4,
+   "w": 390,
+   "h": 844,
+   "route": "app/weigh-in.tsx (slowing note)",
+   "story": "US5"
+  },
+  {
+   "no": "140",
+   "file": "TartiHizli",
+   "title": "Weekly weigh-in, losing too fast",
+   "row": 4,
+   "w": 390,
+   "h": 844,
+   "route": "app/weigh-in.tsx (rapid loss)",
+   "story": "US5"
   }
  ]
 }

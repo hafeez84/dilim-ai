@@ -15,7 +15,7 @@ import { Card } from '@/components/Card';
 import { Icon, type IconName } from '@/components/Icon';
 import { MacroBars } from '@/components/MacroBars';
 import { MealRow } from '@/components/MealRow';
-import { Enter, Pressable, Pulse, placeholder } from '@/components/Motion';
+import { Enter, Leave, Pressable, Pulse, placeholder } from '@/components/Motion';
 import { Notice } from '@/components/Notice';
 import { useTodayState, type Today } from '@/lib/day';
 import { formatNumber, formatWeekdayDate } from '@/lib/format';
@@ -250,7 +250,8 @@ function TodayView({ today, lock }: { today: Today; lock: Lock }) {
       </Card>
       </Enter>
 
-      {nextCard && <Enter index={1}>{nextCard}</Enter>}
+      {/* It leaves once the day's last meal is logged; the meals below slide up into its place. */}
+      <Leave gap={styles.content.gap}>{nextCard && <Enter index={1}>{nextCard}</Enter>}</Leave>
 
       {/* No meals yet: no section; the card above says what to do (board 27, D139). */}
       {today.meals.length > 0 && (

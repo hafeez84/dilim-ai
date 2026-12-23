@@ -40,7 +40,9 @@
     "same": "Gleich wie letzte Woche",
     "ahead": "Seit zwei Wochen bist du dem Plan voraus. Wie machen wir weiter?",
     "ask": "Wie machen wir weiter?",
-    "rapid": "Seit zwei Wochen nimmst du jede Woche mehr als 1 % deines Gewichts ab. Deiner Gesundheit zuliebe machen wir etwas langsamer.",
+    "rapid": "Seit zwei Wochen nimmst du schneller ab als Plan und Empfehlung. Lass uns etwas bremsen, für deine Muskeln.",
+    "earlyWater": "In den ersten Wochen sinkt die Waage oft schnell: ein Teil ist Wasser. Fett geht langsamer.",
+    "slowing": "Ein Teil des frühen Verlusts war Wasser; langsamer ist jetzt normal. Dein Trend passt zum Plan.",
     "options": {
       "same": "Im gleichen Tempo weiter",
       "faster": "Schneller",

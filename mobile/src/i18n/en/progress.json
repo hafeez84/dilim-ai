@@ -40,7 +40,9 @@
     "same": "Same as last week",
     "ahead": "You have been ahead of plan for two weeks. How shall we go on?",
     "ask": "How shall we go on?",
-    "rapid": "For two weeks you have lost more than 1% of your weight each week. For your health, let's slow down a little.",
+    "rapid": "For two weeks you've lost faster than your plan and the safe limit. Let's slow down a little to protect your muscle.",
+    "earlyWater": "The scale often drops fast in the first weeks: part of it is water. Fat goes more slowly.",
+    "slowing": "Part of the early drop was water, so slowing now is normal. Your overall trend matches the plan.",
     "options": {
       "same": "Keep the same pace",
       "faster": "Speed up",

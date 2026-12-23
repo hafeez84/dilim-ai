@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 import { localToday } from './day';
 import { formatLongDate, type Lang, type Units } from './format';
 import { lastWeek, needsConfirmation, planSegments, type Point } from './progressView';
-import { addDays, aheadKg, mondayOf, planLine, weighInOptions, type IsoDate, type Plan, type Profile } from './rules';
+import { addDays, aheadKg, mondayOf, planLine, scaleNote, weighInOptions, type IsoDate, type Plan, type Profile } from './rules';
 import { useSession } from './session';
 import { supabase } from './supabase';
 
@@ -111,6 +111,8 @@ export function weighInChoices(j: Journey, weightKg10: number) {
   const ahead = (plan: StoredPlan | undefined, kg: number, date: IsoDate) => plan !== undefined && aheadKg(plan, kg, date) > 0;
   return {
     options,
+    /** D140: why the scale moves as it does (boards 138, 139). */
+    note: scaleNote(j.active, weightKg10, j.today, history, dietStart),
     lastWeek: week,
     previous: history[history.length - 1],
     aheadTwoWeeks: week !== undefined && ahead(j.active, weightKg10, j.today) && ahead(planOn(j.plans, week.date), week.weightKg10, week.date),

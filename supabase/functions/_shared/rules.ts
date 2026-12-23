@@ -289,6 +289,11 @@ export const PARAMS = deepFreeze(
     rapidLossWeeks: 2,
     rapidLossPlanFactor: 1.5, // D137: and more than this times the plan's own weekly rate
     rapidLossQuietDays: 14, // D137: weeks that begin in the first days of dieting do not count
+    earlyWaterDays: 14, // D140: the early-water note in the first days of dieting
+    earlyWaterMaxKgWeek: 3, // D140: a faster loss gets no reassurance
+    slowingUntilDay: 28, // D140: the slowing note from earlyWaterDays + 1 to this day
+    slowingFactor: 0.6, // D140: slowing means at most this share of the early weekly loss
+    scaleNoteMinDays: 5, // D140: the shortest interval a weekly rate is read from
     waterGoalMl: 2000,
     hotDayExtraMl: 500,
     hotDayHighC: 30,
@@ -532,6 +537,42 @@ function rapidLoss(
     current = before;
   }
   return true;
+}
+
+export type ScaleNote = "earlyWater" | "slowing" | null;
+
+/** D140: the hint on board 35 that explains the scale, for a weigh-in of `weightKg10` on `onDate`.
+ * `earlyWater` (boards 138): in the first 14 days of dieting the loss since the latest weigh-in at
+ * least 5 days earlier is above the plan's rate but at most 3 kg a week. `slowing` (board 139):
+ * on days 15 to 28 that loss is at most 0.6 times the early weekly loss (start weight to the last
+ * weigh-in of days 5 to 14) and the total loss is not behind the plan. `history` holds the earlier
+ * weigh-ins; the start weight is the latest one on or before `dietStart`. */
+export function scaleNote(
+  plan: Plan,
+  weightKg10: number,
+  onDate: IsoDate,
+  history: readonly WeighIn[],
+  dietStart: IsoDate = plan.startDate,
+): ScaleNote {
+  const rate = plan.deficitKcal * 7 * 10 / PARAMS.kcalPerKg; // kg10 a week
+  const day = daysBetween(dietStart, onDate);
+  const minDays = PARAMS.scaleNoteMinDays;
+  const prev = latest(history.filter((w) => w.date <= addDays(onDate, -minDays)));
+  if (rate <= 0 || !prev || day <= 0) return null;
+  const weekly = (from: WeighIn, to: WeighIn) =>
+    (from.weightKg10 - to.weightKg10) * 7 / daysBetween(from.date, to.date);
+  const now = { date: onDate, weightKg10 };
+  const loss = weekly(prev, now);
+  if (day <= PARAMS.earlyWaterDays) {
+    return loss > rate && loss <= PARAMS.earlyWaterMaxKgWeek * 10 ? "earlyWater" : null;
+  }
+  if (day > PARAMS.slowingUntilDay || loss <= 0) return null;
+  const start = latest(history.filter((w) => w.date <= dietStart));
+  const early = latest(history.filter((w) => w.date <= addDays(dietStart, PARAMS.earlyWaterDays)));
+  if (!start || !early || early.date < addDays(dietStart, minDays)) return null;
+  const earlyLoss = weekly(start, early);
+  const onPlan = start.weightKg10 - weightKg10 >= rate * day / 7;
+  return earlyLoss > 0 && loss <= PARAMS.slowingFactor * earlyLoss && onPlan ? "slowing" : null;
 }
 
 /** The choices after a weigh-in. `history` holds the earlier weigh-ins, for the rapid-loss

@@ -119,7 +119,7 @@ function WeighIn({ journey, back }: { journey: Journey; back: { label: string; o
         />
         {choosing && (
           <View style={styles.options} accessibilityRole="radiogroup">
-            <Text style={styles.hint}>{t(slowDown ? 'weighIn.rapid' : c.aheadTwoWeeks ? 'weighIn.ahead' : 'weighIn.ask')}</Text>
+            <Text style={styles.hint}>{t(slowDown ? 'weighIn.rapid' : c.note ? `weighIn.${c.note}` : c.aheadTwoWeeks ? 'weighIn.ahead' : 'weighIn.ask')}</Text>
             {offered.map((key) => {
               const option = c.options[key];
               return (

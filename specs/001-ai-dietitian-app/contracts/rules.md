@@ -115,6 +115,17 @@ new grace period), and (2) the weekly loss is more than `max(1% of the weight at
 beginning, 1.5 × plan.deficit × 7 / 7700)`. If an interval is missing or begins earlier, there is
 no warning. A plan without a deficit has a rate of 0, so only the 1% counts.
 
+**The note on the weigh-in screen (D140).** `scaleNote` returns `earlyWater`, `slowing` or nothing; it
+changes no number of the plan. With `r = plan.deficit × 7 / 7700` (kg a week), `d` the days from
+`dietStart` (as above) to the weigh-in, `prev` the latest earlier weigh-in at least 5 days before it and
+`L = (prev − weight) × 7 / days between them`: `earlyWater` when `r > 0`, `0 < d ≤ 14` and
+`r < L ≤ 3.0`. `slowing` when `r > 0`, `15 ≤ d ≤ 28`, `L > 0`, `L ≤ 0.6 × E` and the total loss since the
+start weight is at least `r × d / 7`, where `E` is the early weekly loss: from the start weight to the last
+weigh-in on or before `dietStart + 14 days` (which must be at least 5 days after the start), scaled to 7
+days; without such a weigh-in, or with `E ≤ 0`, there is no note. The screen shows one line: the
+rapid-loss warning before `earlyWater` before `slowing` before "ahead". The 3.0 and the 0.6 are parameters
+(`earlyWaterMaxKgWeek`, `slowingFactor`) awaiting the registered dietitian.
+
 | Reference: woman, plan deficit 950 (0.864 kg a week, 1.5 times is 1.295), dieting since day 0 | Warning |
 |---|---|
 | day 7: 82.0, day 14: 80.9, day 21: 80.0 (0.9 lost; under 1.295) | no (the rule before D137 warned here) |

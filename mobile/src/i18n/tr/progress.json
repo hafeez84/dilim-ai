@@ -40,7 +40,9 @@
     "same": "Geçen haftayla aynı",
     "ahead": "İki haftadır planın önündesin. Nasıl devam edelim?",
     "ask": "Nasıl devam edelim?",
-    "rapid": "İki haftadır her hafta kilonun %1'inden fazlasını verdin. Sağlığın için biraz yavaşlayalım.",
+    "rapid": "İki haftadır planından da sağlıklı sınırdan da hızlı veriyorsun. Sağlığın ve kasların için biraz yavaşlayalım.",
+    "earlyWater": "İlk haftalarda tartının hızlı düşmesi normal: bunun bir kısmı su. Yağ kaybı daha yavaş ilerler.",
+    "slowing": "İlk düşüşün bir kısmı suydu; şimdi yavaşlaması normal. Genel gidişin plana uygun.",
     "options": {
       "same": "Aynı hızda devam",
       "faster": "Hızlan",

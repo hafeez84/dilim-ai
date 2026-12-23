@@ -39,6 +39,7 @@ import {
   recordedOnTime,
   recovery,
   roundTo,
+  scaleNote,
   season,
   servedIn,
   streak,
@@ -550,6 +551,49 @@ Deno.test("weighInOptions: rapid-loss warning reads the plan's own rate and skip
   assertEquals(warned([[35, 767], [42, 753]], [49, 739], changed, WOMAN, DAY0), true);
   // the same weights are quiet for a user whose diet began on day 28
   assertEquals(warned([[35, 767], [42, 753]], [49, 739], changed, WOMAN, dd(28)), false);
+});
+
+// D140: the scale's hint. A plan of 770 kcal a day loses 0.7 kg (7 kg×10) a week.
+const NOTE_PLAN: Plan = { ...FAST_PLAN, deficitKcal: 770 };
+const note = (history: [number, number][], on: [number, number], plan: Plan = NOTE_PLAN) =>
+  scaleNote(
+    plan,
+    on[1],
+    dd(on[0]),
+    history.map(([d, kg10]) => ({ date: dd(d), weightKg10: kg10 })),
+    DAY0,
+  );
+
+Deno.test("scaleNote: early water in the first 14 days (D140)", () => {
+  assertEquals(note([[0, 840]], [7, 820]), "earlyWater"); // 2.0 kg a week
+  assertEquals(note([[-7, 850]], [0, 840]), null); // day 0
+  assertEquals(note([[-6, 850]], [1, 840]), "earlyWater"); // day 1
+  assertEquals(note([[0, 840]], [14, 810]), "earlyWater"); // day 14, 1.5 kg a week
+  assertEquals(note([[0, 840]], [15, 810]), null); // day 15, and no early weigh-in for slowing
+  assertEquals(note([[0, 840]], [7, 833]), null); // exactly the plan's rate
+  assertEquals(note([[0, 840]], [7, 832]), "earlyWater");
+  assertEquals(note([[0, 840]], [7, 810]), "earlyWater"); // exactly 3.0 kg a week
+  assertEquals(note([[0, 840]], [7, 809]), null); // 3.1 kg a week
+  assertEquals(note([[3, 840]], [7, 820]), null); // no weigh-in 5 days before
+  assertEquals(note([[0, 840]], [7, 820], { ...NOTE_PLAN, deficitKcal: 0 }), null);
+  assertEquals(note([[0, 840]], [7, 820], { ...NOTE_PLAN, deficitKcal: -275 }), null);
+});
+
+Deno.test("scaleNote: slowing on days 15 to 28 when not behind the plan (D140)", () => {
+  const early: [number, number][] = [[0, 840], [7, 822], [14, 810]]; // 1.5 kg a week, 0.6 is 0.9
+  assertEquals(note(early, [15, 818]), "slowing"); // day 15: 0.35 kg a week since day 7
+  assertEquals(note(early, [15, 810]), null); // 1.05 kg a week is not slowing
+  const later: [number, number][] = [...early, [21, 805]];
+  assertEquals(note(later, [28, 800]), "slowing"); // day 28
+  assertEquals(note(later, [29, 800]), null); // day 29
+  assertEquals(note(later, [28, 806]), null); // a gain
+  // early 0.5 kg a week (0.6 is 0.3); 28 days on the plan ask for 2.8 kg
+  const slow: [number, number][] = [[0, 840], [14, 830], [21, 815]];
+  assertEquals(note(slow, [28, 812]), "slowing"); // 2.8 kg in all, 0.3 kg a week
+  assertEquals(note(slow, [28, 813]), null); // 2.7 kg: behind the plan
+  assertEquals(note([[0, 840], [21, 810]], [28, 805]), null); // no weigh-in on days 5 to 14
+  assertEquals(note([[0, 840], [3, 830], [21, 810]], [28, 805]), null); // day 3 is too early
+  assertEquals(note(later, [28, 800], { ...NOTE_PLAN, deficitKcal: 0 }), null);
 });
 
 Deno.test("mealBudget: smallest main meal, largest budget, Ramadan", () => {
