@@ -29,10 +29,29 @@
       "detail": "Snow"
     }
   },
+  "accent": {
+    "title": "Colour",
+    "text": "Changes the colour of the app's buttons and highlights.",
+    "lime": "Green",
+    "pink": "Pink"
+  },
+  "icon": {
+    "title": "App icon",
+    "text": "Changes the icon on your home screen.",
+    "names": {
+      "Default": "Default",
+      "Yilbasi": "New Year",
+      "Ramazan": "Ramadan",
+      "Ilkbahar": "Spring",
+      "Yaz": "Summer",
+      "Sonbahar": "Autumn",
+      "Kis": "Winter"
+    }
+  },
   "city": "Weather city",
   "useLocation": "Use my location",
   "motion": "Let snow and rain move",
-  "note": "The theme changes how the Today screen looks. Buttons and colours stay the same in every theme.",
+  "note": "The theme changes how the Today screen looks. The colour you choose stays the same in every theme.",
   "credit": "Weather data: MET Norway",
   "close": "Close",
   "first": {

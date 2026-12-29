@@ -23,6 +23,7 @@ import { firstGraceNotice, identify, refreshSubscription, restore, useSubscripti
 import { backToToday, overrideScanNow, resumeQueued } from '@/lib/scanFlow';
 import { SessionProvider, useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
+import { useAccent } from '@/theme/accent';
 import { colors, fontFamily, space } from '@/theme/tokens';
 
 void SplashScreen.preventAutoHideAsync();
@@ -94,6 +95,8 @@ function Routes() {
   // The store knows the user by our id (D66); the subscription is read again whenever the app
   // comes back to the foreground, so a lapsed or unconfirmed subscription shows at once.
   const userId = planSaved ? (session?.user.id ?? null) : null;
+  // The pink look (D148): reopens the screens of a reload that changed it, and follows the profile.
+  useAccent(ready, userId);
   useEffect(() => {
     if (!ready) return;
     void identify(userId);

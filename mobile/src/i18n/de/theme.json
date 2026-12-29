@@ -29,10 +29,29 @@
       "detail": "Schnee"
     }
   },
+  "accent": {
+    "title": "Farbe",
+    "text": "Ändert die Farbe der Schaltflächen und Hervorhebungen der App.",
+    "lime": "Grün",
+    "pink": "Rosa"
+  },
+  "icon": {
+    "title": "App-Symbol",
+    "text": "Ändert das Symbol auf deinem Home-Bildschirm.",
+    "names": {
+      "Default": "Standard",
+      "Yilbasi": "Silvester",
+      "Ramazan": "Ramadan",
+      "Ilkbahar": "Frühling",
+      "Yaz": "Sommer",
+      "Sonbahar": "Herbst",
+      "Kis": "Winter"
+    }
+  },
   "city": "Stadt für das Wetter",
   "useLocation": "Meinen Standort verwenden",
   "motion": "Schnee und Regen bewegen lassen",
-  "note": "Das Design ändert, wie der Heute-Bildschirm aussieht. Schaltflächen und Farben bleiben in jedem Design gleich.",
+  "note": "Das Design ändert, wie der Heute-Bildschirm aussieht. Die gewählte Farbe bleibt in jedem Design gleich.",
   "credit": "Wetterdaten: MET Norway",
   "close": "Schließen",
   "first": {

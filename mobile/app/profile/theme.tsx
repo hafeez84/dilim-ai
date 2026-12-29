@@ -2,11 +2,14 @@
 // weather, and whether snow and rain move. Each is a settings column the user's session writes at
 // once (D17); a change that is not saved goes back. "Konumumu kullan" opens the system's location
 // popup (board 76) and keeps only the nearest province (D72); refused, the list still works.
-// Development only: `?preset=board`.
+// "Renk" (D148): the accent, saved with the profile; a change reloads the app (src/theme/accent.ts),
+// which reopens this screen. "Uygulama simgesi" (D150): the alternate icons; iOS shows its own
+// notice when the icon changes (board 167). Development only: `?preset=board`.
+import { getAppIconName, setAlternateAppIcon, supportsAlternateIcons } from 'expo-alternate-app-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Image, Linking, ScrollView, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
 
 import { Pressable } from '@/components/Motion';
 import { Card } from '@/components/Card';
@@ -23,8 +26,10 @@ import { useFocused } from '@/lib/profile';
 import { season as seasonOf, type Season } from '@/lib/rules';
 import { useSession } from '@/lib/session';
 import { cityFromLocation, loadLook, provinceNames, saveLook, type Look, type LookPatch } from '@/lib/weather';
+import { chooseAccent, currentAccent } from '@/theme/accent';
+import { APP_ICONS, type AppIcon } from '@/theme/appIcons';
 import { seasonArt } from '@/theme/seasons';
-import { colors, radius, size, space, typography } from '@/theme/tokens';
+import { accents, cardShadow, colors, radius, size, space, typography, type Accent } from '@/theme/tokens';
 
 /** Board 31: blocks 14 apart, tiles 10 apart, the motion row 54 high. */
 const GAP = 14;
@@ -34,6 +39,24 @@ const CHECK = 22;
 const ROW = 66;
 const LIST_HEIGHT = 5.5 * ROW;
 const SEASONS: readonly Season[] = ['spring', 'summer', 'autumn', 'winter'];
+const ACCENTS: readonly Accent[] = ['lime', 'pink'];
+/** Board 31's "Renk" rows: 48 high, radius 14, a 24-point swatch. */
+const ACCENT_ROW = 48;
+const SWATCH = 24;
+/** Board 31's icons: 38 points, radius 9, the chosen one ringed 2 points out by 1.5. */
+const ICON = 38;
+const ICON_RADIUS = 9;
+const RING_GAP = 2;
+const ICON_ART: Record<AppIcon | 'Default', ImageSourcePropType> = {
+  Default: require('../../assets/icons/default.png'),
+  Yilbasi: require('../../assets/icons/yilbasi.png'),
+  Ramazan: require('../../assets/icons/ramazan.png'),
+  Ilkbahar: require('../../assets/icons/ilkbahar.png'),
+  Yaz: require('../../assets/icons/yaz.png'),
+  Sonbahar: require('../../assets/icons/sonbahar.png'),
+  Kis: require('../../assets/icons/kis.png'),
+};
+const ICONS = ['Default', ...APP_ICONS] as const;
 
 const board: Look | null = __DEV__ ? { theme: 'auto', weather_motion: true, city: 'İstanbul', weather: { temp_c: 2, high_c: 4, condition: 'snow' } } : null;
 
@@ -44,6 +67,8 @@ export default function ThemeScreen() {
   const { session, timeZone } = useSession();
   const userId = session?.user.id;
   const back = { label: t('common:actions.back'), onPress: () => (router.canGoBack() ? router.back() : router.replace('/profile')) };
+  const [accent, setAccent] = useState(currentAccent);
+  const [icon, setIcon] = useState<AppIcon | 'Default'>(() => (getAppIconName() as AppIcon | null) ?? 'Default');
   if (!look) return <Screen back={back} title={t('title')} headerGap={GAP}>{null}</Screen>;
 
   const change = async (patch: LookPatch) => {
@@ -66,6 +91,19 @@ export default function ThemeScreen() {
       back={back}
       change={(patch) => void change(patch)}
       locate={() => void locate()}
+      accent={accent}
+      pickAccent={(next) => {
+        if (next === accent || preset || !userId) return setAccent(next);
+        setAccent(next);
+        // Saved: the app reloads into this screen in the new colour. Not saved: the choice goes back.
+        void chooseAccent(userId, next, ['/profile', '/profile/theme']).then((saved) => saved || setAccent(accent));
+      }}
+      icon={icon}
+      pickIcon={(next) => {
+        if (next === icon) return;
+        setIcon(next);
+        void setAlternateAppIcon(next === 'Default' ? null : next).catch(() => setIcon(icon));
+      }}
     />
   );
 }
@@ -77,9 +115,13 @@ type ThemeViewProps = {
   back: { label: string; onPress: () => void };
   change: (patch: LookPatch) => void;
   locate: () => void;
+  accent: Accent;
+  pickAccent: (accent: Accent) => void;
+  icon: AppIcon | 'Default';
+  pickIcon: (icon: AppIcon | 'Default') => void;
 };
 
-function ThemeView({ look, today, back, change, locate }: ThemeViewProps) {
+function ThemeView({ look, today, back, change, locate, accent, pickAccent, icon, pickIcon }: ThemeViewProps) {
   const { t } = useTranslation('theme');
   const lang = useLang();
   const [listOpen, setListOpen] = useState(false);
@@ -134,6 +176,66 @@ function ThemeView({ look, today, back, change, locate }: ThemeViewProps) {
             );
           })}
         </View>
+
+        <View style={styles.setting}>
+          <View style={styles.settingText}>
+            <Text style={styles.settingTitle}>{t('accent.title')}</Text>
+            <Text style={styles.settingNote}>{t('accent.text')}</Text>
+          </View>
+          <View style={styles.accents} accessibilityRole="radiogroup" accessibilityLabel={t('accent.title')}>
+            {ACCENTS.map((a) => {
+              const selected = a === accent;
+              return (
+                <Pressable
+                  key={a}
+                  onPress={() => pickAccent(a)}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: selected }}
+                  style={[styles.accentRow, selected && styles.accentRowOn]}
+                >
+                  <View style={[styles.swatch, { backgroundColor: accents[a].accent }]} />
+                  <Text style={[styles.accentName, selected && styles.accentNameOn]}>{t(`accent.${a}`)}</Text>
+                  {selected ? (
+                    <View style={styles.check}>
+                      <Icon name="check" color={colors.onAccent} size={14} strokeWidth={3} />
+                    </View>
+                  ) : (
+                    <View style={styles.ring} />
+                  )}
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+
+        {supportsAlternateIcons && (
+          <View style={[styles.setting, styles.iconSetting]}>
+            <View style={styles.settingText}>
+              <Text style={styles.settingTitle}>{t('icon.title')}</Text>
+              <Text style={styles.settingNote}>{t('icon.text')}</Text>
+            </View>
+            <View style={styles.icons} accessibilityRole="radiogroup" accessibilityLabel={t('icon.title')}>
+              {ICONS.map((name) => {
+                const selected = name === icon;
+                return (
+                  <Pressable
+                    key={name}
+                    onPress={() => pickIcon(name)}
+                    accessibilityRole="radio"
+                    accessibilityLabel={t(`icon.names.${name}`)}
+                    accessibilityState={{ checked: selected }}
+                    style={styles.iconCell}
+                  >
+                    <View>
+                      {selected && <View style={styles.iconRing} />}
+                      <Image source={ICON_ART[name]} style={styles.icon} accessible={false} />
+                    </View>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        )}
 
         <ListGroup cornerRadius={radius.panel}>
           <Pressable onPress={() => setListOpen(true)} accessibilityRole="button" style={styles.row}>
@@ -201,6 +303,43 @@ const styles = StyleSheet.create({
   tileName: { ...typography.itemTitle, lineHeight: 17, color: colors.text },
   tileDetail: { ...typography.fine, lineHeight: 14.5, color: colors.textMuted },
   check: { width: CHECK, height: CHECK, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill, backgroundColor: colors.accent },
+  // Board 31's "Renk" and "Uygulama simgesi" cards: 14 by 16, radius 20, the card shadow.
+  setting: { gap: space.ml, paddingVertical: GAP, paddingHorizontal: space.xxl, borderRadius: radius.panel, backgroundColor: colors.card, ...cardShadow },
+  iconSetting: { gap: space.lg },
+  settingText: { gap: 3 },
+  settingTitle: { ...typography.buttonSecondary, lineHeight: 18, color: colors.text },
+  settingNote: { ...typography.note, lineHeight: 18.2, color: colors.textMuted },
+  accents: { flexDirection: 'row', gap: TILE_GAP },
+  accentRow: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.ml,
+    height: ACCENT_ROW,
+    paddingHorizontal: space.lg,
+    borderWidth: size.borderSelected,
+    borderColor: colors.line,
+    borderRadius: radius.controlSmall,
+    backgroundColor: colors.card,
+  },
+  accentRowOn: { borderColor: colors.selectedLine, backgroundColor: colors.selected },
+  swatch: { width: SWATCH, height: SWATCH, borderRadius: radius.pill },
+  accentName: { ...typography.bodySmallStrong, lineHeight: 17, flexGrow: 1, flexShrink: 1, color: colors.text },
+  accentNameOn: { fontFamily: typography.itemTitle.fontFamily },
+  ring: { width: CHECK, height: CHECK, borderWidth: size.borderSelected, borderColor: colors.lineStrong, borderRadius: radius.pill },
+  icons: { flexDirection: 'row', gap: space.xs, paddingTop: space.xxs, paddingBottom: space.xs },
+  iconCell: { flex: 1, alignItems: 'center' },
+  icon: { width: ICON, height: ICON, borderRadius: ICON_RADIUS },
+  iconRing: {
+    position: 'absolute',
+    top: -(RING_GAP + size.borderSelected),
+    left: -(RING_GAP + size.borderSelected),
+    width: ICON + 2 * (RING_GAP + size.borderSelected),
+    height: ICON + 2 * (RING_GAP + size.borderSelected),
+    borderWidth: size.borderSelected,
+    borderColor: colors.selectedLine,
+    borderRadius: ICON_RADIUS + RING_GAP + size.borderSelected,
+  },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.lg, minHeight: size.listRow },
   motion: { minHeight: size.listRow, justifyContent: 'center' },
   rowLabel: { ...typography.row, flexShrink: 1, color: colors.text },

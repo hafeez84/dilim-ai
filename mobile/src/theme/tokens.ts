@@ -54,6 +54,8 @@ export const colors = {
   /** The camera view stays dark on every theme. */
   cameraView: '#0F1110',
   onCamera: '#F4F5F4',
+  /** The mark's skin: lime in both looks (D148), never `accent`. */
+  markSkin: '#A3E635',
   /** The mark's flesh and its seeds, eyes and smile on the light canvas (board 00, D144). */
   markFlesh: '#F4F5F4',
   markSeed: '#111412',
@@ -83,6 +85,51 @@ export const pills = {
   leave: { color: colors.fatInk, background: colors.fatTint },
   info: { color: colors.proteinInk, background: 'rgba(59, 130, 246, 0.14)' },
 } as const;
+
+/** The accent set (D148, build-state/light-palette.md "Pink look"): lime for everyone, pink by
+ * default when board 02 is "Kadın"; fat moves to violet in the pink look so the two never mean
+ * the same. The lime values repeat `colors` above, which the app config also reads. */
+export type Accent = 'lime' | 'pink';
+
+export const accents = {
+  lime: {
+    accent: '#A3E635',
+    accentInk: '#4D7C0F',
+    accentInkOnSelected: '#3F6212',
+    selected: 'rgba(163, 230, 53, 0.18)',
+    selectedLine: '#84CC16',
+    accentTint: 'rgba(163, 230, 53, 0.14)',
+    accentTintLine: 'rgba(132, 204, 22, 0.45)',
+    fat: '#EC4899',
+    fatInk: '#BE185D',
+    fatTint: 'rgba(236, 72, 153, 0.14)',
+  },
+  pink: {
+    accent: '#F472B6',
+    accentInk: '#BE185D',
+    accentInkOnSelected: '#BE185D',
+    selected: 'rgba(244, 114, 182, 0.18)',
+    selectedLine: '#EC4899',
+    accentTint: 'rgba(244, 114, 182, 0.14)',
+    accentTintLine: 'rgba(236, 72, 153, 0.45)',
+    fat: '#8B5CF6',
+    fatInk: '#6D28D9',
+    fatTint: 'rgba(139, 92, 246, 0.14)',
+  },
+} as const satisfies Record<Accent, Partial<Record<keyof typeof colors, string>>>;
+
+/** The theme screen's choice wins; without one, board 02's answer decides. */
+export const accentFor = (sex: string | null | undefined, choice: Accent | null | undefined): Accent =>
+  choice ?? (sex === 'female' ? 'pink' : 'lime');
+
+/** Writes the accent set into `colors` and `pills`. Screens read both when their modules load, so
+ * this runs before any screen (index.ts) and a change reloads the app (src/theme/accent.ts). */
+export function applyAccent(accent: Accent) {
+  const set = accents[accent];
+  Object.assign(colors, set);
+  Object.assign(pills.all, { color: set.accentInk, background: set.accentTint });
+  Object.assign(pills.leave, { color: set.fatInk, background: set.fatTint });
+}
 
 /** Card shadow (0 1px 3px rgba(17,20,18,.06)): iOS shadow plus Android elevation. */
 export const cardShadow = {

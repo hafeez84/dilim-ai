@@ -6,6 +6,7 @@ import tr from './locales/tr.json';
 import trProfile from './src/i18n/tr/profile.json';
 import { withHealthPrivacyLink } from './plugins/withHealthPrivacyLink';
 import { config } from './src/lib/config';
+import { APP_ICONS } from './src/theme/appIcons';
 import { colors } from './src/theme/tokens';
 
 const canvas = colors.canvas;
@@ -145,6 +146,14 @@ export default (): ExpoConfig => withHealthPrivacyLink(withAppleSignInFlag({
     }],
     'react-native-health-connect',
     ['expo-build-properties', { android: { minSdkVersion: 26 } }],
+    // The occasion icons the theme screen offers (D150, board 31; art in assets/icons/, f97): iOS
+    // 1024 px without alpha, Android the same art as a foreground on the lime tile. The default
+    // icon above is `default.png`; src/theme/appIcons.ts lists the names.
+    ['expo-alternate-app-icons', APP_ICONS.map((name) => ({
+      name,
+      ios: `./assets/icons/${name.toLowerCase()}.png`,
+      android: { foregroundImage: `./assets/icons/${name.toLowerCase()}-foreground.png`, backgroundColor: colors.accent },
+    }))],
   ],
   experiments: { typedRoutes: true },
 }));

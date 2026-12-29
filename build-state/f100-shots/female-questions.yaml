@@ -1,0 +1,360 @@
+# The questions of the onboarding (D141) from the first one to the notification question, answered
+# with ordinary values; run by the sign-up flows with runFlow. The wheels and the rulers keep
+# their starting values (170 cm, 70.0 kg, the birth date of a 30-year-old), which are answers too.
+# It ends on the invite code (board 151), which each flow answers its own way.
+appId: com.dilimai.app
+---
+- extendedWaitUntil:
+    visible: "What is your sex?"
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn: "Female"
+- tapOn: "Continue"
+- waitForAnimationToEnd
+# A tap that lands while the screen is still settling is lost: once more if it is still here and the next one is not.
+- runFlow:
+    when:
+      visible: "What is your sex?"
+      notVisible: "How many days a week do you work out?"
+    commands:
+      - tapOn: "Continue"
+
+- extendedWaitUntil:
+    visible: "How many days a week do you work out?"
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: 03-workouts-pink
+- tapOn: "Back"
+- waitForAnimationToEnd
+- takeScreenshot: 02-sex-pink
+- tapOn: "Continue"
+- extendedWaitUntil:
+    visible: "How many days a week do you work out?"
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn: "0-2 days.*"
+- tapOn: "Continue"
+- waitForAnimationToEnd
+# A tap that lands while the screen is still settling is lost: once more if it is still here and the next one is not.
+- runFlow:
+    when:
+      visible: "How many days a week do you work out?"
+      notVisible: "When were you born?"
+    commands:
+      - tapOn: "Continue"
+
+- extendedWaitUntil:
+    visible: "When were you born?"
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn: "Continue"
+- waitForAnimationToEnd
+# A tap that lands while the screen is still settling is lost: once more if it is still here and the next one is not.
+- runFlow:
+    when:
+      visible: "When were you born?"
+      notVisible: "Where did you hear about Dilim AI."
+    commands:
+      - tapOn: "Continue"
+
+- extendedWaitUntil:
+    visible: "Where did you hear about Dilim AI."
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn: "Friends or family"
+- tapOn: "Continue"
+- waitForAnimationToEnd
+# A tap that lands while the screen is still settling is lost: once more if it is still here and the next one is not.
+- runFlow:
+    when:
+      visible: "Where did you hear about Dilim AI."
+      notVisible: "Have you used a calorie-counting app before."
+    commands:
+      - tapOn: "Continue"
+
+- extendedWaitUntil:
+    visible: "Have you used a calorie-counting app before."
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn: "No"
+- tapOn: "Continue"
+- waitForAnimationToEnd
+# A tap that lands while the screen is still settling is lost: once more if it is still here and the next one is not.
+- runFlow:
+    when:
+      visible: "Have you used a calorie-counting app before."
+      notVisible: "Not a short diet, a plan that lasts"
+    commands:
+      - tapOn: "Continue"
+
+- extendedWaitUntil:
+    visible: "Not a short diet, a plan that lasts"
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn: "Continue"
+- waitForAnimationToEnd
+# A tap that lands while the screen is still settling is lost: once more if it is still here and the next one is not.
+- runFlow:
+    when:
+      visible: "Not a short diet, a plan that lasts"
+      notVisible: "How tall are you."
+    commands:
+      - tapOn: "Continue"
+
+- extendedWaitUntil:
+    visible: "How tall are you."
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn: "Continue"
+- waitForAnimationToEnd
+# A tap that lands while the screen is still settling is lost: once more if it is still here and the next one is not.
+- runFlow:
+    when:
+      visible: "How tall are you."
+      notVisible: "How much do you weigh now."
+    commands:
+      - tapOn: "Continue"
+
+- extendedWaitUntil:
+    visible: "How much do you weigh now."
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn: "Continue"
+- waitForAnimationToEnd
+# A tap that lands while the screen is still settling is lost: once more if it is still here and the next one is not.
+- runFlow:
+    when:
+      visible: "How much do you weigh now."
+      notVisible: "Are you working with a dietitian or a trainer at the moment."
+    commands:
+      - tapOn: "Continue"
+
+- extendedWaitUntil:
+    visible: "Are you working with a dietitian or a trainer at the moment."
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn: "No"
+- tapOn: "Continue"
+- waitForAnimationToEnd
+# A tap that lands while the screen is still settling is lost: once more if it is still here and the next one is not.
+- runFlow:
+    when:
+      visible: "Are you working with a dietitian or a trainer at the moment."
+      notVisible: "What is your goal."
+    commands:
+      - tapOn: "Continue"
+
+- extendedWaitUntil:
+    visible: "What is your goal."
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn: "Lose weight"
+- tapOn: "Continue"
+- waitForAnimationToEnd
+# A tap that lands while the screen is still settling is lost: once more if it is still here and the next one is not.
+- runFlow:
+    when:
+      visible: "What is your goal."
+      notVisible: "What is your target weight."
+    commands:
+      - tapOn: "Continue"
+
+- extendedWaitUntil:
+    visible: "What is your target weight."
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn: "Continue"
+- waitForAnimationToEnd
+# A tap that lands while the screen is still settling is lost: once more if it is still here and the next one is not.
+- runFlow:
+    when:
+      visible: "What is your target weight."
+      notVisible: "Is there anything we should keep in mind."
+    commands:
+      - tapOn: "Continue"
+
+- extendedWaitUntil:
+    visible: "Is there anything we should keep in mind."
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn: "None"
+- tapOn: "Continue"
+- waitForAnimationToEnd
+# A tap that lands while the screen is still settling is lost: once more if it is still here and the next one is not.
+- runFlow:
+    when:
+      visible: "Is there anything we should keep in mind."
+      notVisible: ".*starts with a plan"
+    commands:
+      - tapOn: "Continue"
+
+- extendedWaitUntil:
+    visible: ".*starts with a plan"
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn: "Continue"
+- waitForAnimationToEnd
+# A tap that lands while the screen is still settling is lost: once more if it is still here and the next one is not.
+- runFlow:
+    when:
+      visible: ".*starts with a plan"
+      notVisible: "How fast do you want to reach your goal."
+    commands:
+      - tapOn: "Continue"
+
+- extendedWaitUntil:
+    visible: "How fast do you want to reach your goal."
+    timeout: 10000
+- waitForAnimationToEnd
+- takeScreenshot: 10-pace-pink
+- tapOn: "Continue"
+- waitForAnimationToEnd
+# A tap that lands while the screen is still settling is lost: once more if it is still here and the next one is not.
+- runFlow:
+    when:
+      visible: "How fast do you want to reach your goal."
+      notVisible: "You say it, I'll count it"
+    commands:
+      - tapOn: "Continue"
+
+- extendedWaitUntil:
+    visible: "You say it, I'll count it"
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn: "Continue"
+- waitForAnimationToEnd
+# A tap that lands while the screen is still settling is lost: once more if it is still here and the next one is not.
+- runFlow:
+    when:
+      visible: "You say it, I'll count it"
+      notVisible: "What do you find hardest."
+    commands:
+      - tapOn: "Continue"
+
+- extendedWaitUntil:
+    visible: "What do you find hardest."
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn: "Continue"
+- waitForAnimationToEnd
+# A tap that lands while the screen is still settling is lost: once more if it is still here and the next one is not.
+- runFlow:
+    when:
+      visible: "What do you find hardest."
+      notVisible: "What should your menu leave out."
+    commands:
+      - tapOn: "Continue"
+
+- extendedWaitUntil:
+    visible: "What should your menu leave out."
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn: "Continue"
+- waitForAnimationToEnd
+# A tap that lands while the screen is still settling is lost: once more if it is still here and the next one is not.
+- runFlow:
+    when:
+      visible: "What should your menu leave out."
+      notVisible: "What do you want to achieve."
+    commands:
+      - tapOn: "Continue"
+
+- extendedWaitUntil:
+    visible: "What do you want to achieve."
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn: "Have more energy during the day"
+- tapOn: "Continue"
+- waitForAnimationToEnd
+# A tap that lands while the screen is still settling is lost: once more if it is still here and the next one is not.
+- runFlow:
+    when:
+      visible: "What do you want to achieve."
+      notVisible: "When do you eat your meals."
+    commands:
+      - tapOn: "Continue"
+
+- extendedWaitUntil:
+    visible: "When do you eat your meals."
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn: "Continue"
+- waitForAnimationToEnd
+# A tap that lands while the screen is still settling is lost: once more if it is still here and the next one is not.
+- runFlow:
+    when:
+      visible: "When do you eat your meals."
+      notVisible: "The first month makes the biggest difference"
+    commands:
+      - tapOn: "Continue"
+
+- extendedWaitUntil:
+    visible: "The first month makes the biggest difference"
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn: "Continue"
+- waitForAnimationToEnd
+# A tap that lands while the screen is still settling is lost: once more if it is still here and the next one is not.
+- runFlow:
+    when:
+      visible: "The first month makes the biggest difference"
+      notVisible: "We've started to get to know you"
+    commands:
+      - tapOn: "Continue"
+
+- extendedWaitUntil:
+    visible: "We've started to get to know you"
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn: "Continue"
+- waitForAnimationToEnd
+# A tap that lands while the screen is still settling is lost: once more if it is still here and the next one is not.
+- runFlow:
+    when:
+      visible: "We've started to get to know you"
+      notVisible: "Add the calories you burn to your daily target."
+    commands:
+      - tapOn: "Continue"
+
+- extendedWaitUntil:
+    visible: "Add the calories you burn to your daily target."
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn: "No"
+- waitForAnimationToEnd
+# A tap that lands while the screen is still settling is lost: once more if it is still here and the next one is not.
+- runFlow:
+    when:
+      visible: "Add the calories you burn to your daily target."
+      notVisible: "Track your movement too."
+    commands:
+      - tapOn: "No"
+
+- extendedWaitUntil:
+    visible: "Track your movement too."
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn: "Not now"
+- waitForAnimationToEnd
+# A tap that lands while the screen is still settling is lost: once more if it is still here and the next one is not.
+- runFlow:
+    when:
+      visible: "Track your movement too."
+      notVisible: "We'll let you know when it's time to eat"
+    commands:
+      - tapOn: "Not now"
+
+- extendedWaitUntil:
+    visible: "We'll let you know when it's time to eat"
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn: "Not now"
+- waitForAnimationToEnd
+# A tap that lands while the screen is still settling is lost: once more if it is still here and the next one is not.
+- runFlow:
+    when:
+      visible: "We'll let you know when it's time to eat"
+      notVisible: "Do you have an invite code."
+    commands:
+      - tapOn: "Not now"
+

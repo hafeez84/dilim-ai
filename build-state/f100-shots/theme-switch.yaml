@@ -1,0 +1,21 @@
+# f100: on the theme screen, Green turns the app lime (a reload that reopens this screen), then
+# the New Year icon brings iOS's notice (board 167).
+appId: com.dilimai.app
+---
+- extendedWaitUntil:
+    visible: "Colour"
+    timeout: 10000
+- tapOn: "Green"
+- extendedWaitUntil:
+    visible: "Colour"
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: theme-lime
+- scrollUntilVisible:
+    element: "New Year"
+- tapOn: "New Year"
+- extendedWaitUntil:
+    visible: ".*changed the icon.*"
+    timeout: 10000
+- takeScreenshot: icon-notice
+- tapOn: "OK"

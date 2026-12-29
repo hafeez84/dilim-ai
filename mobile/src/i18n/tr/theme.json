@@ -29,10 +29,29 @@
       "detail": "Kar"
     }
   },
+  "accent": {
+    "title": "Renk",
+    "text": "Uygulamanın düğme ve vurgu rengini değiştirir.",
+    "lime": "Yeşil",
+    "pink": "Pembe"
+  },
+  "icon": {
+    "title": "Uygulama simgesi",
+    "text": "Ana ekrandaki simgeyi değiştirir.",
+    "names": {
+      "Default": "Varsayılan",
+      "Yilbasi": "Yılbaşı",
+      "Ramazan": "Ramazan",
+      "Ilkbahar": "İlkbahar",
+      "Yaz": "Yaz",
+      "Sonbahar": "Sonbahar",
+      "Kis": "Kış"
+    }
+  },
   "city": "Hava durumu şehri",
   "useLocation": "Konumumu kullan",
   "motion": "Kar ve yağmur hareket etsin",
-  "note": "Tema, Bugün ekranının görünümünü değiştirir. Düğmeler ve renkler her temada aynı kalır.",
+  "note": "Tema, Bugün ekranının görünümünü değiştirir. Seçtiğin renk her temada aynı kalır.",
   "credit": "Hava verisi: MET Norway",
   "close": "Kapat",
   "first": {

@@ -1,0 +1,26 @@
+# f100: a woman's sign-up (D148): "Female" on board 02 turns the app pink; then every question,
+# the plan and the account by e-mail code. Run by build-state/f100-shots/walk.sh.
+appId: com.dilimai.app
+---
+- extendedWaitUntil:
+    visible: "Start"
+    timeout: 20000
+- tapOn: "Start"
+- runFlow: female-questions.yaml
+- extendedWaitUntil:
+    visible: "Do you have an invite code."
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn: "Skip"
+- runFlow: ../../e2e/signup-plan.yaml
+- tapOn: "Continue with e-mail"
+- extendedWaitUntil:
+    visible: "Your e-mail address"
+    timeout: 10000
+- tapOn: "E-mail"
+- inputText: ${EMAIL}
+- hideKeyboard
+- tapOn: "Send code"
+- extendedWaitUntil:
+    visible: "Enter the code"
+    timeout: 15000
