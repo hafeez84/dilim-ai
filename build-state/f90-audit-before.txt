@@ -1,0 +1,39 @@
+# npm audit report
+
+domutils  <=4.0.2
+Severity: high
+domutils: Many nodes from deeply nested or wide documents cause excessive CPU use in removeSubsets() - https://github.com/advisories/GHSA-42h4-gpjh-8xhf
+domutils: Deeply nested documents make find() and findAll() take quadratic time - https://github.com/advisories/GHSA-qx47-vpjg-465w
+domutils: Deeply nested documents overflow the call stack during text extraction - https://github.com/advisories/GHSA-f3vc-4w2g-4762
+domutils: Deeply nested documents overflow the call stack in findOne(), existsOne() and getElementById() - https://github.com/advisories/GHSA-5pwf-qwq7-cwxj
+domutils: Comparing the positions of deeply nested nodes takes quadratic time - https://github.com/advisories/GHSA-pvqx-4ghw-x6gp
+domutils: Nested feed items multiply media objects in getFeed() - https://github.com/advisories/GHSA-67qx-9g9r-35qr
+fix available via `npm audit fix --force`
+Will install react-native-svg@9.12.0, which is a breaking change
+node_modules/domutils
+  css-select  <=6.0.0
+  Depends on vulnerable versions of domutils
+  node_modules/css-select
+    react-native-svg  >=9.13.0
+    Depends on vulnerable versions of css-select
+    node_modules/react-native-svg
+
+node-forge  <=1.4.6
+Severity: high
+Forge: Certificates can be changed without invalidating their signature through another encoding - https://github.com/advisories/GHSA-4f24-j528-49r3
+Forge: X.509 name constraints are not applied to SmtpUTF8Mailbox names - https://github.com/advisories/GHSA-8vcw-c7rf-mfwq
+Forge: Certificates can be issued for a different name if a name has characters above 0xFF - https://github.com/advisories/GHSA-v27q-xm59-5w47
+Forge: Restrictions of an issuer in the CA store are not enforced by verifyCertificateChain() - https://github.com/advisories/GHSA-j9p8-jr9h-jf4f
+Forge: Host name check of forge.http ignores the names in subjectAltName - https://github.com/advisories/GHSA-9qhm-wq3j-j774
+ Forge: Certificates can be changed without invalidating their signature through a misplaced "=" in base64 data - https://github.com/advisories/GHSA-q5xr-2c22-5qfr
+Forge: X.509 name constraints bypass via multi-valued RDNs in directory names - https://github.com/advisories/GHSA-cr65-7wx4-q5vw
+fix available via `npm audit fix`
+node_modules/node-forge
+
+4 high severity vulnerabilities
+
+To address issues that do not require attention, run:
+  npm audit fix
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
