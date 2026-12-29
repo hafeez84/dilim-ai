@@ -25,7 +25,8 @@
 //   `tool_choice`, `cache_control` and thinking blocks with an empty signature; it refuses
 //   `provider.zdr` (no free endpoint is zero-retention), so ZDR is a paid-tier field only.
 
-export type Route = "plate" | "text" | "label" | "chat" | "menu" | "review";
+/** `list` reads a dietitian's list from a photo (D152). */
+export type Route = "plate" | "text" | "label" | "chat" | "menu" | "review" | "list";
 
 /** The one model of the free tier; a route can move to another `:free` id in one line below. */
 export const FREE_MODEL = "nvidia/nemotron-3.5-super-vl:free";
@@ -75,6 +76,7 @@ export function routesFor(
     chat: { ...CHAT_ROUTE, ...haiku() },
     menu: { ...MENU_ROUTE, ...sonnet() },
     review: { ...REVIEW_ROUTE, ...sonnet() },
+    list: { ...HAIKU_ROUTE, ...haiku() },
   } as Record<Route, RouteConfig>;
 }
 

@@ -101,6 +101,7 @@ route uses tools with `strict: true` and `tool_choice: {type: "auto"}`.
 | `menu` | `menu` | per-meal calorie targets for the days to fill, last menu's dishes | `WeekMenu` | validate, retry once, scale, or fail |
 | `chat` | `chat` | conversation, tools | text stream | store message, extract action |
 | `review` | `review` | the week's statistics sheet | `WeekReview` | check every note against the sheet |
+| `list` | `list-read` | one photo of a dietitian's list | `ListReading` (`_shared/listRoute.ts`): slots, options and lines as written, each line's amount, unit, food name and confidence; no food id and no calories | match every line to a food and exchange group in code, count calories from the food list (D152) |
 
 ### `PlateAnalysis`
 

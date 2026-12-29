@@ -20,7 +20,8 @@ python3 data/foods/build_foods.py -v     # the same, printing every food
 | `dishes/*.csv` | The recipes, nine files by kind of food. This is what a dietitian reviews and edits |
 | `ingredients.src.csv` | 164 ingredients and the USDA food each one stands for |
 | `ingredients.csv` | The same ingredients with their nutrients per 100 g, resolved from USDA |
-| `foods_tr.csv` | The result: one row per food with its names and portion labels in three languages, calories, protein, carbohydrate, fat, fibre, sugar, sodium |
+| `measures.csv` | Household measures (yk, tk, su bardağı, çay bardağı, fincan, dilim, adet, kase, avuç) in grams per food type, each with its source |
+| `foods_tr.csv` | The result: one row per food with its names and portion labels in three languages, exchange group, calories, protein, carbohydrate, fat, fibre, sugar, sodium |
 | `build_foods.py` | The calculation and its checks |
 
 Portion labels are written in Turkish ("1 kase (250 g)"); the script translates them with a
@@ -29,6 +30,50 @@ small word table ("1 bowl (250 g)", "1 Schale (250 g)").
 The build fails if a recipe names an unknown ingredient, a portion label has no translation, a slug or name is used twice, the
 calories disagree with the macros by more than 15%, the calorie density is impossible, or one
 portion holds more sodium than a whole day's limit.
+
+## Exchange groups (provisional, D152, D153)
+
+A dietitian's list in Turkey is an exchange list: an option can be replaced by another of the same
+group and about the same energy. Every dish line names its group (the sixth field); the app offers
+a swap only inside one group (never for `none`). The groups were filled on 29 December 2026 with
+the rules below and wait for the registered dietitian's review with the recipes. The build fails
+when a group does not fit the food's category.
+
+| Group | Holds | Rule used to fill it |
+|---|---|---|
+| `starch` | bread, rice, bulgur, pasta, potato | category bread or grain, no meat, fish or milk in it, at most 40 % of its energy from fat (börek, pide, dürüm, pizza, poğaça, fries: `none`) |
+| `lean_protein` | grilled chicken and turkey breast, white fish, palamut, tuna, steak, pastırma, lor, çökelek | category protein with under 20 % of its energy from carbohydrate and at most 40 % from fat; lor and çökelek by hand (cheese counts as a protein exchange, as in Turkish exchange lists) |
+| `fatty_protein` | medium and fatty meat, köfte, kebap, sucuk, eggs, white cheese, kaşar | the same, over 40 % from fat; beyaz peynir and kaşar by hand. Kavurma never replaces chicken breast |
+| `milk` | milk, yoghurt, ayran, kefir, cacık, milk coffee | by hand among category dairy |
+| `fruit` | fresh and dried fruit | category fruit |
+| `fat` | oil, butter, olives, nuts, seeds, avocado, cream cheese | category fat; krem peynir by hand |
+| `free_vegetable` | salads, zeytinyağlı and other vegetable dishes without meat | category vegetable without meat or fish |
+| `none` | soups, mixed dishes, legume dishes, sweets, drinks, meat-and-vegetable dishes | everything else; tavuklu salata and karides güveç by hand |
+
+Borderline cases a dietitian should look at: tavuk şiş (41 % fat) and kuzu tandır (43 %) fall in
+`fatty_protein`; patates salatası, mercimek köftesi and patatesli gözleme in `starch`; mücver,
+yumurtalı ıspanak and the fried vegetables in `free_vegetable`.
+
+## Household measures
+
+`measures.csv` turns a list's spoon and glass amounts into grams when the unit is not the food's own
+portion unit (a food's own label always wins: "2 yk lor" is lor's "2 yemek kaşığı (50 g)"). A row
+applies to a food's slug, its category, or `*` for any food; the most specific row is used. The
+build checks every row and writes `supabase/functions/_shared/measures.json` for the server.
+
+Sources of the `source` column, checked on 29 December 2026:
+
+- **V**: yemek.com, "Su Bardağı, Çay Bardağı ve Gram Karşılıkları" (https://yemek.com/bardak-olculeri/):
+  standard su bardağı 200 ml, çay bardağı 100 ml, kahve fincanı 75 ml.
+- **K**: yemek.com, "Mutfak Ölçü Birimleri" (https://yemek.com/mutfak-olcu-birimleri/): yemek kaşığı
+  15 ml, tatlı kaşığı 5 ml. Another source gives a tatlı kaşığı as 8 to 10 ml; lists differ by
+  about 25 %.
+- **U**: USDA FoodData Central, SR Legacy household weights (the food's `fdc_id` is given), read
+  through the FDC API.
+- **L**: this food list's own portion labels (the slugs are given).
+
+Liquids are counted at 1 g per ml, as the list's drinks are. None of these figures is from a
+Turkish exchange-list table: TÜBER's and Hacettepe's tables could not be read on 29 December 2026.
 
 ## Sources and licences
 

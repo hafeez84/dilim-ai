@@ -467,6 +467,14 @@ import_map = "./functions/deno.json"
 verify_jwt = true
 import_map = "./functions/deno.json"
 
+[functions.list-read]
+verify_jwt = true
+import_map = "./functions/deno.json"
+
+[functions.list-swap]
+verify_jwt = true
+import_map = "./functions/deno.json"
+
 # RevenueCat's webhook, with STORE_WEBHOOK_SECRET as its authorization header (guard.ts checks it).
 [functions.store-webhook]
 verify_jwt = false

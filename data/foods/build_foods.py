@@ -6,16 +6,18 @@
 
   python3 data/foods/build_foods.py
       computes every dish in dishes/*.csv from its recipe and writes foods_tr.csv, then checks it.
-      Also writes supabase/seed/foods.sql, the same foods as the shared rows of the foods table (commit it with the CSV).
+      Also writes supabase/seed/foods.sql, the same foods as the shared rows of the foods table (commit it with the CSV),
+      and supabase/functions/_shared/measures.json, the household measures of measures.csv for the dietitian's list (D153).
 
-Dish lines:  slug;name_tr;name_en;name_de;category;slots;portion_label_tr;portion_g;contains;season;recipe
+Dish lines:  slug;name_tr;name_en;name_de;category;group;slots;portion_label_tr;portion_g;contains;season;recipe
+  group: the exchange group (D153, provisional until the registered dietitian signs), one of GROUPS; README has the rules.
   portion_label_tr is "<number> <unit>" with an optional "(<amount> g|ml)"; its English and German forms come from UNITS below.
   recipe is "ingredient=grams,ingredient=grams" for ONE portion, raw weights, added fat and salt included.
   slots: any of B (breakfast) L (lunch) D (dinner) S (snack) E (evening snack); "-" when not a menu item.
   contains: any of meat_poultry seafood gluten lactose nuts, separated by spaces; "-" for none.
   season: months 1-12 separated by spaces; "-" for all year.
 """
-import csv, pathlib, re, sys
+import csv, json, pathlib, re, sys
 
 HERE = pathlib.Path(__file__).parent
 NUTRIENTS = {"kcal": ("Energy", "KCAL"), "protein_g": ("Protein", "G"), "fat_g": ("Total lipid (fat)", "G"), "carbs_g": ("Carbohydrate, by difference", "G"),
@@ -23,6 +25,11 @@ NUTRIENTS = {"kcal": ("Energy", "KCAL"), "protein_g": ("Protein", "G"), "fat_g":
 FIELDS = list(NUTRIENTS)
 CATEGORIES = {"protein", "vegetable", "fruit", "bread", "grain", "dairy", "fat", "sweet", "sugary_drink", "drink", "mixed"}
 SLOTS = {"B": "breakfast", "L": "lunch", "D": "dinner", "S": "snack", "E": "evening_snack"}
+# Exchange groups (D152, D153) and the categories each may hold; "none" (no swap is offered) fits every category.
+GROUPS = {"starch": {"bread", "grain"}, "lean_protein": {"protein", "dairy"}, "fatty_protein": {"protein", "dairy"}, "milk": {"dairy"},
+          "fruit": {"fruit"}, "fat": {"fat", "dairy"}, "free_vegetable": {"vegetable"}, "none": CATEGORIES}
+# The household measures a dietitian's list is written in (measures.csv); "yk", "tk" are read as yemek kaşığı, tatlı kaşığı.
+MEASURE_UNITS = {"yemek kaşığı", "tatlı kaşığı", "su bardağı", "çay bardağı", "fincan", "dilim", "adet", "kase", "avuç"}
 EXCLUSIONS = {"meat_poultry", "seafood", "gluten", "lactose", "nuts"}
 # Portion labels are written in Turkish and translated here. unit: (English one, English many, German one, German many)
 UNITS = {"porsiyon": ("portion", "portions", "Portion", "Portionen"), "adet": ("piece", "pieces", "Stück", "Stück"), "dilim": ("slice", "slices", "Scheibe", "Scheiben"),
@@ -95,8 +102,8 @@ def build():
         for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             if not line.strip() or line.startswith("#"): continue
             parts = line.split(";")
-            if len(parts) != 11: problems.append(f"{path.name}:{n} has {len(parts)} fields"); continue
-            slug, name_tr, name_en, name_de, cat, slots, label, grams, contains, season, recipe = [p.strip() for p in parts]
+            if len(parts) != 12: problems.append(f"{path.name}:{n} has {len(parts)} fields"); continue
+            slug, name_tr, name_en, name_de, cat, group, slots, label, grams, contains, season, recipe = [p.strip() for p in parts]
             tot = dict.fromkeys(FIELDS, 0.0); raw = 0.0
             for item in recipe.split(","):
                 k, _, g = item.partition("=")
@@ -104,11 +111,12 @@ def build():
                 g = float(g); raw += g
                 for f in FIELDS: tot[f] += float(ing[k.strip()][f]) * g / 100
             if cat not in CATEGORIES: problems.append(f"{slug}: category {cat}")
+            if cat not in GROUPS.get(group, ()): problems.append(f"{slug}: exchange group '{group}' for category {cat}")
             if slots != "-" and not set(slots) <= set(SLOTS): problems.append(f"{slug}: slots {slots}")
             if contains != "-" and not set(contains.split()) <= EXCLUSIONS: problems.append(f"{slug}: contains {contains}")
             labels = translate_label(label, cat)
             if not labels: problems.append(f"{slug}: portion label '{label}' has no translation"); labels = ("", "")
-            foods.append({"slug": slug, "portion_label_en": labels[0], "portion_label_de": labels[1], "name_tr": name_tr, "name_en": name_en, "name_de": name_de, "category": cat,
+            foods.append({"slug": slug, "portion_label_en": labels[0], "portion_label_de": labels[1], "name_tr": name_tr, "name_en": name_en, "name_de": name_de, "category": cat, "exchange_group": group,
                           "menu_slots": " ".join(SLOTS[s] for s in slots) if slots != "-" else "", "portion_label_tr": label, "portion_g": float(grams),
                           "contains": "" if contains == "-" else contains, "in_season": "" if season == "-" else season,
                           "kcal": round(tot["kcal"]), "protein_g": round(tot["protein_g"], 1), "carbs_g": round(tot["carbs_g"], 1), "fat_g": round(tot["fat_g"], 1),
@@ -123,11 +131,33 @@ def build():
         per100 = 100 * f["kcal"] / f["portion_g"]
         if per100 > 900 or (per100 < 5 and f["category"] not in ("drink",)): problems.append(f"{f['slug']}: {round(per100)} kcal per 100 g")
         if f["sodium_mg"] > 2300: problems.append(f"{f['slug']}: sodium {f['sodium_mg']} mg in one portion")
-    cols = ["slug", "name_tr", "name_en", "name_de", "category", "menu_slots", "portion_label_tr", "portion_label_en", "portion_label_de", "portion_g", "contains", "in_season", "kcal", "protein_g", "carbs_g", "fat_g", "fiber_g", "sugar_g", "sodium_mg", "recipe"]
+    cols = ["slug", "name_tr", "name_en", "name_de", "category", "exchange_group", "menu_slots", "portion_label_tr", "portion_label_en", "portion_label_de", "portion_g", "contains", "in_season", "kcal", "protein_g", "carbs_g", "fat_g", "fiber_g", "sugar_g", "sodium_mg", "recipe"]
     with open(HERE / "foods_tr.csv", "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=cols, delimiter=";", lineterminator="\n", extrasaction="ignore"); w.writeheader(); w.writerows(foods)
     write_seed(foods, cols[:-1])
+    problems += write_measures(foods)
     return foods, problems
+
+
+def write_measures(foods):
+    """measures.csv -> supabase/functions/_shared/measures.json ({unit: {applies_to: grams}}); returns its problems. applies_to is
+    a food's slug, a category or "*"; the most specific row wins (dietitianList.ts gramsOf)."""
+    problems, out = [], {}
+    known = {"*"} | CATEGORIES | {f["slug"] for f in foods}
+    for n, r in enumerate(csv.DictReader(open(HERE / "measures.csv", newline="", encoding="utf-8"), delimiter=";"), 2):
+        where = f"measures.csv:{n}"
+        if r["unit"] not in MEASURE_UNITS: problems.append(f"{where}: unit '{r['unit']}'")
+        if r["applies_to"] not in known: problems.append(f"{where}: applies_to '{r['applies_to']}'")
+        if not r["source"].strip(): problems.append(f"{where}: no source")
+        try: grams = float(r["grams"])
+        except ValueError: grams = 0
+        if not 0 < grams <= 500: problems.append(f"{where}: grams '{r['grams']}'")
+        if r["applies_to"] in out.get(r["unit"], {}): problems.append(f"{where}: {r['unit']} for {r['applies_to']} twice")
+        out.setdefault(r["unit"], {})[r["applies_to"]] = grams
+    problems += [f"measures.csv: no row for {u}" for u in sorted(MEASURE_UNITS - set(out))]
+    (HERE.parent.parent / "supabase" / "functions" / "_shared" / "measures.json").write_text(
+        json.dumps(out, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return problems
 
 
 def write_seed(foods, cols):

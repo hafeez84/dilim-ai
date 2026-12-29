@@ -1,0 +1,19 @@
+unit;applies_to;grams;source
+su bardağı;*;200;V: su bardağı 200 ml, at 1 g/ml as the list counts drinks (sut, kefir, su: 1 su bardağı (200 ml))
+çay bardağı;*;100;V: çay bardağı 100 ml, at 1 g/ml (cay: 1 çay bardağı (100 ml))
+fincan;*;200;L: bitki_cayi, filtre_kahve, cappuccino 1 fincan (200 ml); a Turkish coffee cup is 60 ml in the list (turk_kahvesi), 75 ml in V
+yemek kaşığı;*;15;K: yemek kaşığı 15 ml, at 1 g/ml
+yemek kaşığı;grain;10;U 168935: cooked white rice 158 g a cup (236.6 ml), so 10 g in 15 ml
+yemek kaşığı;dairy;25;L: lor_peyniri, cokelek 2 yemek kaşığı (50 g); heaped, as cheese and yoghurt are served by the spoon
+yemek kaşığı;fat;10;L: zeytinyagi 1 yemek kaşığı (10 g); USDA 171413 gives 13.5 g of olive oil a tablespoon, the list's figure is kept
+yemek kaşığı;sweet;20;U 169641 jam 20 g, 168820 molasses 20 g, 169640 honey 21 g a tablespoon
+tatlı kaşığı;*;5;K: tatlı kaşığı 5 ml, at 1 g/ml
+tatlı kaşığı;fat;5;L: tereyagi 1 tatlı kaşığı (5 g); USDA 171413 olive oil 4.5 g a teaspoon
+tatlı kaşığı;sweet;7;L: bal 1 tatlı kaşığı (7 g); USDA 169655 sugar 4.2 g a teaspoon
+dilim;bread;28;L: tam_bugday_ekmegi 1 dilim (28 g), beyaz_ekmek 25 g, cavdar_ekmegi 30 g; USDA 174924 white bread 25 to 29 g a slice
+dilim;dairy;30;L: beyaz_peynir 1 dilim (30 g), kasar_peyniri 25 g
+adet;fruit;170;L: a medium fruit, elma 180 g, portakal 180 g, armut 170 g, seftali 150 g
+adet;protein;50;U 171287: a large egg 50 g (medium 44 g)
+kase;*;250;L: the soups, kuru_fasulye, yulaf_ezmesi_sutlu 1 kase (250 g)
+kase;dairy;200;L: yogurt, cacik 1 kase (200 g)
+avuç;*;25;L: antep_fistigi, yer_fistigi, kaju, kuru_uzum 1 avuç (25 g); USDA 170581 hazelnuts 28 g an ounce (21 kernels)

@@ -309,3 +309,31 @@ null) and `water_glasses` (1 to 4, or null), so the card and the chip are drawn 
 "Düzelt" calls the database function `close_meal_proposal(p_proposal)` (migration 0020): it sets
 the caller's open proposal to `replaced` and returns `replaced`, `used` or `not_found`. When an
 answer fails, the water `log_water` added during it is deleted again.
+
+## Added on 29 December 2026: the dietitian's list (D143, D152, D153)
+
+`POST list-read` (user session). Consent and a daily cap of 5 (`ai_reservations`, route `list`)
+are checked; no subscription, as the list is read during the onboarding.
+
+- `{ kind: "photo", image: { media_type: "image/jpeg", data } }`: the model (route `list`)
+  transcribes the list; code matches every line to a food and its exchange group and counts its
+  calories (`_shared/dietitianList.ts`). The list is stored in `dietitian_lists` with status
+  `read`; the photo is not kept. Response: `{ id, week, notes, slots, day_kcal: { min, max },
+  to_check }`. Each slot is `{ title, kind, start, end, options }`, each option `{ days_min,
+  days_max, items, kcal }`, each item the line as read (`text, amount, unit, name, fixed, note,
+  confidence`) with `status` (`ok`, `unread`, `no_food`, `no_amount`; only `ok` lines count),
+  `food_id, group, multiple, grams, kcal`. `to_check` counts the lines that are not `ok`.
+  Errors: `unreadable` (dark, blurry, not a list), `ai_unavailable`, `daily_limit`,
+  `consent_required`.
+- `{ kind: "line", text }`: one line the user corrected (board 173), parsed and counted without a
+  model call. Response: `{ item }`.
+
+The app confirms a list by setting its row to `confirmed` with `confirmed_at` (at most one per
+user; the previous one is set to `replaced` with `replaced_at` first), through row-level security.
+
+`POST list-swap` (user session), `{ list_id, slot, option, item }` (indexes into the stored
+slots): `{ item: { food_id, group, kcal }, swaps: [{ food_id, name, multiple, portion_label,
+grams, kcal, delta_kcal, in_list }] }`, at most five foods of the same exchange group served in
+that slot, none of the user's exclusions, one or half a portion within 10 % of the line's
+calories, foods on the list first, then the closest. Empty for group `none` (board 176). No model
+call. The app stores the chosen swap in `list_swaps` for the day.

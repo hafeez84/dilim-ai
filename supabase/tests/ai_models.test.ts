@@ -46,7 +46,7 @@ Deno.test("ai_models: only the service role reads or writes it", async () => {
     assertEquals(error, null);
     assertEquals(
       data!.map((r) => r.route),
-      ["chat", "label", "menu", "plate", "review", "text"],
+      ["chat", "label", "list", "menu", "plate", "review", "text"],
     );
     assert(data!.every((r) => typeof r.model === "string" && r.model.length > 0));
     assert(data!.every((r) => r.model_unpaid === null), "nothing seeded for non-paying users");

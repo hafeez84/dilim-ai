@@ -548,11 +548,18 @@ Deno.test("claude", async (t) => {
       },
     );
 
-    await t.step("the routes are those of ai_calls.route in 0001_core.sql", async () => {
-      const sql = await Deno.readTextFile(
-        new URL("../../migrations/0001_core.sql", import.meta.url),
-      );
-      const check = sql.match(/route text not null check \(route in \(([^)]*)\)\)/)![1]!;
+    await t.step("the routes are those of ai_calls.route in the latest migration", () => {
+      // 0001_core.sql's check, or the latest that replaces it (0024: route list).
+      const dir = new URL("../../migrations/", import.meta.url);
+      const names = [...Deno.readDirSync(dir)].map((e) => e.name).filter((n) => n.endsWith(".sql"))
+        .sort();
+      const sql = names.map((n) => Deno.readTextFileSync(new URL(n, dir))).join("\n");
+      const checks = [
+        ...sql.matchAll(
+          /(?:route text not null|ai_calls_route_check)\s+check \(route in \(([^)]*)\)\)/g,
+        ),
+      ];
+      const check = checks.at(-1)![1]!;
       const routes = [...check.matchAll(/'([^']*)'/g)].map(([, r]) => r).sort();
       assertEquals(Object.keys(ROUTES).sort(), routes);
     });

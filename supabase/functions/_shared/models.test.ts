@@ -5,7 +5,7 @@
 import { assert, assertEquals, assertThrows } from "@std/assert";
 import { chooseRoute, forUser, FREE_MODEL, type Route, routesFor, tierOf } from "./models.ts";
 
-const ROUTE_NAMES: Route[] = ["plate", "text", "label", "chat", "menu", "review"];
+const ROUTE_NAMES: Route[] = ["plate", "text", "label", "chat", "menu", "review", "list"];
 
 Deno.test("the tier is free when AI_TIER is unset, empty or free, paid when paid, else an error", () => {
   for (const value of [undefined, "", "free"]) assertEquals(tierOf(value), "free", String(value));
