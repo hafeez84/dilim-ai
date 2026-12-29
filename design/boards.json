@@ -310,7 +310,7 @@
    "title": "Theme settings",
    "row": 3,
    "w": 390,
-   "h": 844,
+   "h": 1024,
    "route": "app/profile/theme.tsx",
    "story": "US9"
   },
@@ -1653,6 +1653,26 @@
    "h": 844,
    "route": "app/paywall.tsx (pink accent, D148)",
    "story": "US7"
+  },
+  {
+   "no": "166",
+   "file": "UygulamaSimgeleri",
+   "title": "App icons: default and the six seasonal icons on a home screen",
+   "row": 0,
+   "w": 1200,
+   "h": 680,
+   "route": "mobile/assets/icons/ (alternate app icons, not a screen; D149, D150)",
+   "story": "US9"
+  },
+  {
+   "no": "167",
+   "file": "SimgeDegisti",
+   "title": "Popup: iOS notice after the app icon is changed",
+   "row": 10,
+   "w": 390,
+   "h": 844,
+   "route": "system dialog, opened from profile/theme.tsx after an icon is picked (iOS only, D150)",
+   "story": "US9"
   }
  ]
 }
