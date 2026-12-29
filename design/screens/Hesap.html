@@ -5,6 +5,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>19 Save account · Dilim AI</title>
 <link rel="stylesheet" href="../base.css">
+<!-- Motion (D141), for the app to match:
+- Progress bar: the lime fill grows from the previous step's share (93%) to this step's (96%), 400 ms, ease-out (cubic-bezier(0.2, 0.8, 0.2, 1)); the small mark rides on its end.
+- The two sign-in buttons fade in and rise 14 px, 350 ms ease-out, 80 ms apart. They work once the first two boxes are ticked (drawn ticked here); before that they are greyed (#2A302D, text #7B8380).
+- The iPhone shows both buttons; Android shows Google only (D115). Both open the system sheet, then Today in its first-day state (board 27).
+-->
+<style>
+/* Motion used on the onboarding boards (D141); the comment at the top of each board says which parts move. */
+@property --n { syntax: '<integer>'; inherits: false; initial-value: 0; }
+@keyframes bar { from { width: var(--from); } }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes draw { from { stroke-dashoffset: 1; } }
+@keyframes pop { from { opacity: 0; transform: scale(0.3); } }
+@keyframes grow { from { transform: scaleY(0); } }
+@keyframes slide { from { transform: translateX(var(--dx)); } }
+@keyframes count { from { --n: 0; } to { --n: var(--to); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes dim { from { opacity: 0.4; } }
+.rise { animation: rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.draw { stroke-dasharray: 1; animation: draw 1.2s cubic-bezier(0.4, 0, 0.2, 1) 0.2s both; }
+.pop { transform-box: fill-box; transform-origin: center; animation: pop 0.3s cubic-bezier(0.2, 0.8, 0.2, 1.4) 1.4s both; }
+.count { counter-reset: n var(--n); animation: count 1s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s both; }
+.count::before { content: counter(n); }
+</style>
 </head>
 <body>
 <div style="width: 390px; height: 844px; box-sizing: border-box; padding: 16px 20px 24px; display: flex; flex-direction: column; justify-content: space-between; background: #0F1110; color: #F4F5F4; font-family: 'Inter', Arial, sans-serif">
@@ -13,31 +37,20 @@
 <a href="PlanHazir.html" aria-label="Geri" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex-shrink: 0; box-sizing: border-box; border: 1px solid #2A302D; border-radius: 999px; background: #181D1B; color: #F4F5F4; text-decoration: none">
 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
 </a>
-<div style="flex-grow: 1; height: 4px; border-radius: 999px; background: #2A302D"><div style="width: 94%; height: 4px; border-radius: 999px; background: #A3E635"></div></div>
+<div style="flex-grow: 1; height: 4px; border-radius: 999px; background: #2A302D"><div style="position: relative; width: 96%; height: 4px; border-radius: 999px; background: #A3E635; --from: 93%; animation: bar 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both"></div></div>
 </div>
 <div style="display: flex; flex-direction: column; gap: 8px">
 <h1 style="margin: 0; font-size: 28px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em">İlerlemeni kaydet</h1>
 <p style="margin: 0; font-size: 15px; line-height: 1.45; font-weight: 400; color: #9CA3A0">Planın ve kayıtların hesabında saklanır.</p>
 </div>
 </div>
-<div style="display: flex; flex-direction: column; gap: 10px">
-<div style="display: flex; flex-direction: column">
-<label for="kosul" style="display: flex; align-items: flex-start; gap: 12px; min-height: 44px; padding: 6px 0; box-sizing: border-box; font-size: 14px; line-height: 1.45; font-weight: 400; color: #D4D8D6; cursor: pointer">
-<input id="kosul" type="checkbox" style="width: 20px; height: 20px; margin: 0; accent-color: #A3E635; color-scheme: dark; flex-shrink: 0">
-Kullanım Koşulları'nı ve Gizlilik Politikası'nı kabul ediyorum.
-</label>
-<label for="kvkk" style="display: flex; align-items: flex-start; gap: 12px; min-height: 44px; padding: 6px 0; box-sizing: border-box; font-size: 14px; line-height: 1.45; font-weight: 400; color: #D4D8D6; cursor: pointer">
-<input id="kvkk" type="checkbox" style="width: 20px; height: 20px; margin: 0; accent-color: #A3E635; color-scheme: dark; flex-shrink: 0">
-Sağlık verilerimin KVKK kapsamında işlenmesine açık rıza veriyorum.
-</label>
-<label for="haber" style="display: flex; align-items: flex-start; gap: 12px; min-height: 44px; padding: 6px 0; box-sizing: border-box; font-size: 14px; line-height: 1.45; font-weight: 400; color: #D4D8D6; cursor: pointer">
-<input id="haber" type="checkbox" style="width: 20px; height: 20px; margin: 0; accent-color: #A3E635; color-scheme: dark; flex-shrink: 0">
-Yenilik ve kampanyalardan haberdar olmak istiyorum.
-</label>
-</div>
-<div style="display: flex; flex-direction: column; gap: 10px; margin-top: 10px">
-<a href="BugunBos.html" aria-disabled="true" style="display: flex; align-items: center; justify-content: center; height: 54px; border-radius: 16px; background: #2A302D; color: #7B8380; font-size: 16px; font-weight: 600; text-decoration: none">Apple ile devam et</a>
-<a href="BugunBos.html" aria-disabled="true" style="display: flex; align-items: center; justify-content: center; height: 54px; box-sizing: border-box; border: 1px solid #2A302D; border-radius: 16px; background: #181D1B; color: #7B8380; font-size: 16px; font-weight: 600; text-decoration: none">Google ile devam et</a>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<a href="BugunBos.html" class="rise" style="display: flex; align-items: center; justify-content: center; height: 54px; border-radius: 999px; background: #F4F5F4; color: #0F1110; font-size: 16px; font-weight: 600; text-decoration: none">Apple ile devam et</a>
+<a href="BugunBos.html" class="rise" style="animation-delay: 80ms; display: flex; align-items: center; justify-content: center; height: 54px; box-sizing: border-box; border: 1px solid #2A302D; border-radius: 999px; background: #181D1B; color: #F4F5F4; font-size: 16px; font-weight: 600; text-decoration: none">Google ile devam et</a>
+<div style="display: flex; flex-direction: column; margin-top: 10px">
+<label for="kosul" style="display: flex; align-items: flex-start; gap: 12px; min-height: 40px; padding: 4px 0; box-sizing: border-box; font-size: 13px; line-height: 1.45; color: #D4D8D6; cursor: pointer"><input id="kosul" type="checkbox" checked style="width: 20px; height: 20px; margin: 0; accent-color: #A3E635; color-scheme: dark; flex-shrink: 0">Kullanım Koşulları'nı ve Gizlilik Politikası'nı kabul ediyorum.</label>
+<label for="kvkk" style="display: flex; align-items: flex-start; gap: 12px; min-height: 40px; padding: 4px 0; box-sizing: border-box; font-size: 13px; line-height: 1.45; color: #D4D8D6; cursor: pointer"><input id="kvkk" type="checkbox" checked style="width: 20px; height: 20px; margin: 0; accent-color: #A3E635; color-scheme: dark; flex-shrink: 0">Sağlık verilerimin KVKK kapsamında işlenmesine açık rıza veriyorum.</label>
+<label for="haber" style="display: flex; align-items: flex-start; gap: 12px; min-height: 40px; padding: 4px 0; box-sizing: border-box; font-size: 13px; line-height: 1.45; color: #D4D8D6; cursor: pointer"><input id="haber" type="checkbox" style="width: 20px; height: 20px; margin: 0; accent-color: #A3E635; color-scheme: dark; flex-shrink: 0">Yenilik ve kampanyalardan haberdar olmak istiyorum.</label>
 </div>
 </div>
 <p style="margin: 0; font-size: 12px; line-height: 1.5; font-weight: 400; color: #9CA3A0; text-align: center">Dilim AI tıbbi tavsiye yerine geçmez.</p>

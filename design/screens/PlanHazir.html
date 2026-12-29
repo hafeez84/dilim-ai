@@ -5,56 +5,76 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>18 Plan ready · Dilim AI</title>
 <link rel="stylesheet" href="../base.css">
+<!-- Motion (D141), for the app to match:
+- The check pops in (scale 0.3 to 1, 300 ms, slight overshoot). The chart's line draws itself left to right, 1.2 s ease-in-out from 200 ms; the area under it fades in;
+  the start point and the target label pop in at 1.4 s. The cards below fade in and rise 14 px, 350 ms, 100 ms apart. The page scrolls; Başlayalım stays pinned at the bottom over a fade.
+- Every number is from the rules for the chosen pace (Yavaş: 3 Haziran 2027, 168 gün, 0,5 kg a week, 2.050 kcal; macros 140 / 220 / 68 g).
+-->
+<style>
+/* Motion used on the onboarding boards (D141); the comment at the top of each board says which parts move. */
+@property --n { syntax: '<integer>'; inherits: false; initial-value: 0; }
+@keyframes bar { from { width: var(--from); } }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes draw { from { stroke-dashoffset: 1; } }
+@keyframes pop { from { opacity: 0; transform: scale(0.3); } }
+@keyframes grow { from { transform: scaleY(0); } }
+@keyframes slide { from { transform: translateX(var(--dx)); } }
+@keyframes count { from { --n: 0; } to { --n: var(--to); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes dim { from { opacity: 0.4; } }
+.rise { animation: rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.draw { stroke-dasharray: 1; animation: draw 1.2s cubic-bezier(0.4, 0, 0.2, 1) 0.2s both; }
+.pop { transform-box: fill-box; transform-origin: center; animation: pop 0.3s cubic-bezier(0.2, 0.8, 0.2, 1.4) 1.4s both; }
+.count { counter-reset: n var(--n); animation: count 1s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s both; }
+.count::before { content: counter(n); }
+</style>
 </head>
 <body>
-<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 32px 20px 24px; display: flex; flex-direction: column; justify-content: space-between; background: #0F1110; color: #F4F5F4; font-family: 'Inter', Arial, sans-serif">
-<div style="display: flex; flex-direction: column; gap: 20px">
-<div style="display: flex; flex-direction: column; gap: 10px">
-<div style="display: flex; align-items: center; justify-content: space-between"><span style="padding: 3px 10px; border-radius: 999px; background: #A3E635; color: #0F1110; font-size: 12px; line-height: 1.4; font-weight: 600">Planın hazır</span><svg width="56" height="56" viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 13C20 8.5 8.5 9 7 20.5C5.6 31.5 13 44 19.2 44C21.6 44 22.4 43 24 43C25.6 43 26.4 44 28.8 44C35 44 42.4 31.5 41 20.5C39.5 9 28 8.5 24 13Z" fill="#A3E635"/><path d="M24 17.5C21 14 12.5 14.2 11.3 22C10.2 29.8 15.6 39.5 19.8 39.5C21.6 39.5 22.6 38.7 24 38.7C25.4 38.7 26.4 39.5 28.2 39.5C32.4 39.5 37.8 29.8 36.7 22C35.5 14.2 27 14 24 17.5Z" fill="#F4F5F4"/><path d="M18.8 28.2C19.6 25.8 21.8 25.8 22.6 28.2M25.4 28.2C26.2 25.8 28.4 25.8 29.2 28.2" stroke="#0F1110" stroke-width="1.6" stroke-linecap="round"/><path d="M20.8 32.8C22.4 35.8 25.6 35.8 27.2 32.8" stroke="#0F1110" stroke-width="1.6" stroke-linecap="round"/><path d="M24 12.5C24 9 25 6.5 27.5 4.5" stroke="#A3E635" stroke-width="2.4" stroke-linecap="round"/></svg></div>
-<h1 style="margin: 0; font-size: 30px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em">3 Haziran 2027'ye kadar <span style="color: #A3E635">12 kg</span> vereceksin</h1>
-<p style="margin: 0; font-size: 14px; line-height: 1.45; font-weight: 400; color: #9CA3A0">Yavaş plan · 168 gün · haftada yaklaşık 0,5 kg</p>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 24px 20px 24px; display: flex; flex-direction: column; justify-content: space-between; background: #0F1110; color: #F4F5F4; font-family: 'Inter', Arial, sans-serif; position: relative; overflow: hidden; justify-content: flex-start">
+<div style="display: flex; flex-direction: column; gap: 18px; overflow: hidden">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding-top: 8px">
+<span style="display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 999px; background: #A3E635; animation: pop 0.3s cubic-bezier(0.2, 0.8, 0.2, 1.4) both"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0F1110" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>
+<h1 style="margin: 0; font-size: 26px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; text-align: center">Hedef: 3 Haziran 2027'ye kadar <span style="color: #A3E635">12 kg</span> vermek</h1>
+<p style="margin: 0; font-size: 14px; line-height: 1.45; color: #9CA3A0">Yavaş plan · 168 gün · haftada yaklaşık 0,5 kg</p>
 </div>
-<div style="display: flex; flex-direction: column; gap: 14px; padding: 18px; border: 1px solid #2A302D; border-radius: 24px; background: #181D1B">
+<div class="rise" style="display: flex; flex-direction: column; gap: 14px; padding: 20px 0 20px; border: 1px solid #2A302D; border-radius: 24px; background: #181D1B; overflow: hidden; gap: 10px; padding: 18px 0 14px">
+<span style="padding: 0 18px; font-size: 16px; font-weight: 600">Tahmini ilerlemen</span>
+<svg width="348" height="130" viewBox="0 0 348 130" aria-hidden="true" style="display: block">
+<defs><linearGradient id="g3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A3E635" stop-opacity="0.2"/><stop offset="1" stop-color="#A3E635" stop-opacity="0"/></linearGradient></defs>
+<path d="M0 30H348M0 70H348" stroke="#2A302D" stroke-dasharray="3 5"/>
+<path d="M0 110H348" stroke="#4B5350"/>
+<path d="M20 22C60 40 110 62 180 80S290 104 322 108V110H20Z" fill="url(#g3)" style="animation: fade 1.2s ease 0.2s both"/>
+<path class="draw" pathLength="1" d="M20 22C60 40 110 62 180 80S290 104 322 108" stroke="#A3E635" stroke-width="3" fill="none" stroke-linecap="round"/>
+<circle class="pop" cx="20" cy="22" r="6" fill="#0F1110" stroke="#F4F5F4" stroke-width="2.5"/>
+<circle class="pop" cx="322" cy="108" r="6" fill="#0F1110" stroke="#A3E635" stroke-width="2.5"/>
+<g class="pop"><rect x="246" y="52" width="88" height="40" rx="10" fill="#0F1110" stroke="#A3E635"/><text x="290" y="68" text-anchor="middle" fill="#9CA3A0" font-size="11" font-family="Inter, Arial" font-weight="500">Hedef</text><text x="290" y="84" text-anchor="middle" fill="#F4F5F4" font-size="13" font-family="Inter, Arial" font-weight="700">80,0 kg</text></g>
+<g class="pop"><text x="34" y="18" fill="#F4F5F4" font-size="12" font-family="Inter, Arial" font-weight="600">92,0 kg</text></g>
+</svg>
+<div style="display: flex; justify-content: space-between; padding: 0 18px; font-size: 12px; font-weight: 500; color: #9CA3A0"><span>Bugün</span><span>3 Haziran 2027</span></div>
+</div>
+<div class="rise" style="animation-delay: 100ms; display: flex; flex-direction: column; gap: 12px; padding: 18px; border: 1px solid #2A302D; border-radius: 24px; background: #181D1B">
 <div style="display: flex; align-items: baseline; justify-content: space-between">
-<span style="font-size: 14px; line-height: 1.4; font-weight: 500; color: #9CA3A0">Günlük hedefin</span>
-<span style="font-size: 32px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em">2.050 <span style="font-size: 16px; font-weight: 600; color: #9CA3A0">kcal</span></span>
+<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600">Günlük önerin</span><span style="font-size: 12px; color: #9CA3A0">İstediğin zaman değiştirebilirsin</span></span>
+<span style="font-size: 30px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em">2.050 <span style="font-size: 15px; font-weight: 600; color: #9CA3A0">kcal</span></span>
 </div>
 <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px">
-<div style="display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 14px; background: #0F1110">
-<span style="font-size: 18px; line-height: 1.2; font-weight: 700; color: #60A5FA">140 g</span>
-<span style="font-size: 12px; line-height: 1.3; font-weight: 500; color: #9CA3A0">Protein</span>
-</div>
-<div style="display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 14px; background: #0F1110">
-<span style="font-size: 18px; line-height: 1.2; font-weight: 700; color: #FBBF24">220 g</span>
-<span style="font-size: 12px; line-height: 1.3; font-weight: 500; color: #9CA3A0">Karbonhidrat</span>
-</div>
-<div style="display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 14px; background: #0F1110">
-<span style="font-size: 18px; line-height: 1.2; font-weight: 700; color: #F472B6">68 g</span>
-<span style="font-size: 12px; line-height: 1.3; font-weight: 500; color: #9CA3A0">Yağ</span>
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 14px; background: #0F1110"><span style="font-size: 18px; line-height: 1.2; font-weight: 700; color: #60A5FA">140 g</span><span style="font-size: 12px; line-height: 1.3; font-weight: 500; color: #9CA3A0">Protein</span></div>
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 14px; background: #0F1110"><span style="font-size: 18px; line-height: 1.2; font-weight: 700; color: #FBBF24">220 g</span><span style="font-size: 12px; line-height: 1.3; font-weight: 500; color: #9CA3A0">Karbonhidrat</span></div>
+<div style="display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 14px; background: #0F1110"><span style="font-size: 18px; line-height: 1.2; font-weight: 700; color: #F472B6">68 g</span><span style="font-size: 12px; line-height: 1.3; font-weight: 500; color: #9CA3A0">Yağ</span></div>
 </div>
 </div>
-</div>
-<div style="display: flex; flex-direction: column; gap: 14px">
-<h2 style="margin: 0; font-size: 15px; line-height: 1.4; font-weight: 600">Hedefine nasıl ulaşırsın?</h2>
-<div style="display: flex; align-items: center; gap: 12px">
-<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A3E635" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
-<span style="font-size: 15px; line-height: 1.4; font-weight: 400">Her öğünden önce tabağını çek</span>
-</div>
-<div style="display: flex; align-items: center; gap: 12px">
-<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A3E635" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M5 12l5 5 9-10"/></svg>
-<span style="font-size: 15px; line-height: 1.4; font-weight: 400">Diyetisyenin porsiyon önerisine uy</span>
-</div>
-<div style="display: flex; align-items: center; gap: 12px">
-<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A3E635" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>
-<span style="font-size: 15px; line-height: 1.4; font-weight: 400">Haftalık menünü takip et</span>
-</div>
-<div style="display: flex; align-items: center; gap: 12px">
-<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A3E635" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M4 20V4M4 20h16M8 16l4-5 3 3 5-7"/></svg>
-<span style="font-size: 15px; line-height: 1.4; font-weight: 400">Her pazartesi tartıl, planını güncelle</span>
+<div class="rise" style="animation-delay: 200ms; display: flex; flex-direction: column; gap: 12px; padding: 18px; border: 1px solid #2A302D; border-radius: 24px; background: #181D1B">
+<h2 style="margin: 0; font-size: 16px; line-height: 1.4; font-weight: 600">Hedefine nasıl ulaşırsın?</h2>
+<div style="display: flex; align-items: center; gap: 12px"><span style="color: #A3E635; display: flex"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4zM8.5 13a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0"/></svg></span><span style="font-size: 15px">Her öğünden önce tabağını çek</span></div>
+<div style="display: flex; align-items: center; gap: 12px"><span style="color: #A3E635; display: flex"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span><span style="font-size: 15px">Diyetisyenin porsiyon önerisine uy</span></div>
+<div style="display: flex; align-items: center; gap: 12px"><span style="color: #A3E635; display: flex"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM4 10h16M8 3v4M16 3v4"/></svg></span><span style="font-size: 15px">Haftalık menünü takip et</span></div>
+<div style="display: flex; align-items: center; gap: 12px"><span style="color: #A3E635; display: flex"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V4M4 20h16M8 16l4-5 3 3 5-7"/></svg></span><span style="font-size: 15px">Her pazartesi tartıl, planını güncelle</span></div>
 </div>
 </div>
-</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 20px 24px; background: linear-gradient(rgba(15, 17, 16, 0), #0F1110 40%)">
 <a href="Hesap.html" style="display: flex; align-items: center; justify-content: center; height: 52px; border-radius: 16px; background: #A3E635; color: #0F1110; font-size: 16px; font-weight: 600; text-decoration: none">Başlayalım</a>
+</div>
 </div>
 </body>
 </html>

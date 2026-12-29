@@ -116,7 +116,7 @@
   {
    "no": "10",
    "file": "Plan",
-   "title": "Pace plans",
+   "title": "Pace slider",
    "row": 1,
    "w": 390,
    "h": 844,
@@ -130,7 +130,7 @@
    "row": 1,
    "w": 390,
    "h": 844,
-   "route": "app/setup/obstacles.tsx",
+   "route": "app/(onboarding)/obstacles.tsx (also opened from the notes screen)",
    "story": "US3"
   },
   {
@@ -140,7 +140,7 @@
    "row": 1,
    "w": 390,
    "h": 844,
-   "route": "app/setup/exclusions.tsx",
+   "route": "app/(onboarding)/exclusions.tsx (also opened from the profile)",
    "story": "US4"
   },
   {
@@ -150,7 +150,7 @@
    "row": 1,
    "w": 390,
    "h": 844,
-   "route": "app/setup/meal-times.tsx",
+   "route": "app/(onboarding)/meal-times.tsx (also opened from the profile)",
    "story": "US3"
   },
   {
@@ -160,7 +160,7 @@
    "row": 1,
    "w": 390,
    "h": 844,
-   "route": "app/setup/health-sync.tsx",
+   "route": "app/(onboarding)/health-sync.tsx (also opened from the profile)",
    "story": "US11"
   },
   {
@@ -170,7 +170,7 @@
    "row": 1,
    "w": 390,
    "h": 844,
-   "route": "app/setup/notifications.tsx",
+   "route": "app/(onboarding)/notifications.tsx",
    "story": "US3"
   },
   {
@@ -730,7 +730,7 @@
    "row": 7,
    "w": 390,
    "h": 844,
-   "route": "system dialog, opened from setup/notifications.tsx",
+   "route": "system dialog, opened from (onboarding)/notifications.tsx",
    "story": "US3"
   },
   {
@@ -740,7 +740,7 @@
    "row": 7,
    "w": 390,
    "h": 844,
-   "route": "system sheet, opened from setup/health-sync.tsx",
+   "route": "system sheet, opened from (onboarding)/health-sync.tsx",
    "story": "US11"
   },
   {
@@ -1402,6 +1402,136 @@
    "h": 844,
    "route": "app/weigh-in.tsx (rapid loss)",
    "story": "US5"
+  },
+  {
+   "no": "141",
+   "file": "Kaynak",
+   "title": "Where did you hear about us",
+   "row": 1,
+   "w": 390,
+   "h": 844,
+   "route": "app/(onboarding)/source.tsx",
+   "story": "US1"
+  },
+  {
+   "no": "142",
+   "file": "DigerUygulama",
+   "title": "Tried other calorie apps",
+   "row": 1,
+   "w": 390,
+   "h": 844,
+   "route": "app/(onboarding)/other-apps.tsx",
+   "story": "US1"
+  },
+  {
+   "no": "143",
+   "file": "AraTakip",
+   "title": "Interstitial: a plan that lasts (chart)",
+   "row": 1,
+   "w": 390,
+   "h": 844,
+   "route": "app/(onboarding)/chart-plan.tsx",
+   "story": "US1"
+  },
+  {
+   "no": "144",
+   "file": "Uzman",
+   "title": "Working with a dietitian or trainer",
+   "row": 1,
+   "w": 390,
+   "h": 844,
+   "route": "app/(onboarding)/expert.tsx",
+   "story": "US1"
+  },
+  {
+   "no": "145",
+   "file": "AraPlan",
+   "title": "Interstitial: the plan starts",
+   "row": 1,
+   "w": 390,
+   "h": 844,
+   "route": "app/(onboarding)/plan-start.tsx",
+   "story": "US1"
+  },
+  {
+   "no": "146",
+   "file": "AraKolay",
+   "title": "Interstitial: logging by photo is quicker",
+   "row": 1,
+   "w": 390,
+   "h": 844,
+   "route": "app/(onboarding)/photo-quicker.tsx",
+   "story": "US1"
+  },
+  {
+   "no": "147",
+   "file": "Amac",
+   "title": "What you want to achieve",
+   "row": 1,
+   "w": 390,
+   "h": 844,
+   "route": "app/(onboarding)/accomplish.tsx",
+   "story": "US1"
+  },
+  {
+   "no": "148",
+   "file": "AraPotansiyel",
+   "title": "Interstitial: the first thirty days (chart)",
+   "row": 1,
+   "w": 390,
+   "h": 844,
+   "route": "app/(onboarding)/chart-habit.tsx",
+   "story": "US1"
+  },
+  {
+   "no": "149",
+   "file": "Tesekkur",
+   "title": "Thank you",
+   "row": 1,
+   "w": 390,
+   "h": 844,
+   "route": "app/(onboarding)/thanks.tsx",
+   "story": "US1"
+  },
+  {
+   "no": "150",
+   "file": "YakilanKalori",
+   "title": "Add burned calories to the daily target",
+   "row": 1,
+   "w": 390,
+   "h": 844,
+   "route": "app/(onboarding)/burned-calories.tsx",
+   "story": "US11"
+  },
+  {
+   "no": "151",
+   "file": "DavetKodu",
+   "title": "Invite code (optional)",
+   "row": 1,
+   "w": 390,
+   "h": 844,
+   "route": "app/(onboarding)/invite-code.tsx",
+   "story": "US13"
+  },
+  {
+   "no": "152",
+   "file": "HazirHepsi",
+   "title": "All set, plan next",
+   "row": 1,
+   "w": 390,
+   "h": 844,
+   "route": "app/(onboarding)/all-set.tsx",
+   "story": "US1"
+  },
+  {
+   "no": "153",
+   "file": "Hazirlaniyor",
+   "title": "Generating the plan",
+   "row": 1,
+   "w": 390,
+   "h": 844,
+   "route": "app/(onboarding)/generating.tsx",
+   "story": "US1"
   }
  ]
 }
