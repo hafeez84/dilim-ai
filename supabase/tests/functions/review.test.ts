@@ -340,6 +340,8 @@ Deno.test("review", async (t) => {
         (await admin.from("plans").update({ start_date: "2026-11-01" }).eq("user_id", me.id))
           .error,
       );
+      // The reference user's weigh-ins sit in December 2026; real last week may include them.
+      throwIf((await admin.from("weigh_ins").delete().eq("user_id", me.id)).error);
       const token = await signIn(me.email);
       const today = await localDateOf(me.id);
       const thisWeek = mondayOf(today);
