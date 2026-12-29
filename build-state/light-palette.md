@@ -37,3 +37,24 @@ The status bar is dark content. Photos and the camera screen stay dark (a camera
 - Muted text on a #E6E8E4 chip: #3F4541.
 - The "half" pill text: #92400E.
 - Lime rings and chart lines stay lime though under 3:1 as graphics (brand); numbers beside them carry the meaning.
+
+## Pink look (D148, f94)
+
+Same as the light palette except these tokens. Canvas, cards, lines, text, protein, carbs and the
+season colours do not change. The apple-slice mark keeps its lime. Ratios are WCAG, computed with
+`design/tools/to_light.py`'s formula; "selected" is the tint over the canvas (the worse case).
+
+| Token | Lime look | Pink look | Ratio |
+|---|---|---|---|
+| accent | #A3E635 | #F472B6 | onAccent on it 7.00; as a graphic on canvas 2.46 (like lime, a fill only) |
+| onAccent | #111412 | #111412 | |
+| accentInk | #4D7C0F (#3F6212 on the tint) | #BE185D everywhere | canvas 5.62, card 6.04, selected 4.79 |
+| selected | rgba(163,230,53,.18) | rgba(244,114,182,.18) | text 14.71, textSoft 7.79; textMuted 3.96, so #3F4541 on it as in lime |
+| selectedLine | #84CC16 | #EC4899 | 3.53 on white |
+| fat | #EC4899 | #8B5CF6 (violet) | graphic 4.23 on white, 3.94 on canvas |
+| fatInk (fat number, "Bırak" pill text) | #BE185D | #6D28D9 | card 7.10, canvas 6.61, on its 14 % tint 5.97 |
+| fat tint (pill) | rgba(236,72,153,.14) | rgba(139,92,246,.14) | |
+
+Why violet for fat: teal reads as "good" next to a pink accent; violet is apart from blue in hue
+(258 vs 217) and from amber, and passes 3:1 as a bar. The "Bırak" pill follows fat as it does in
+the lime look. Generated twins: `python3 design/tools/to_pink.py` (boards 158 to 165).

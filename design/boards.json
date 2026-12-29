@@ -10,7 +10,8 @@
   "7. Sign-in, popups and error states",
   "8. States added with the specification",
   "9. Added after the competitor study",
-  "10. Found during the build"
+  "10. Found during the build",
+  "11. Pembe görünüm (D148): the pink twins of the boards that show the accent most"
  ],
  "boards": [
   {
@@ -19,7 +20,7 @@
    "title": "Brand sheet",
    "row": 0,
    "w": 1200,
-   "h": 760,
+   "h": 900,
    "route": "src/theme/tokens.ts (not a screen)",
    "story": "Foundation"
   },
@@ -1572,6 +1573,86 @@
    "h": 844,
    "route": "app/profile/reminders.tsx (move reminder without health data, D146)",
    "story": "US11"
+  },
+  {
+   "no": "158",
+   "file": "Bugun2Pembe",
+   "title": "Today (winter theme), pink look (twin of 21)",
+   "row": 11,
+   "w": 390,
+   "h": 844,
+   "route": "app/(tabs)/index.tsx (pink accent, D148)",
+   "story": "US2"
+  },
+  {
+   "no": "159",
+   "file": "CinsiyetPembe",
+   "title": "Sex, pink look (twin of 02), Kadın chosen",
+   "row": 11,
+   "w": 390,
+   "h": 844,
+   "route": "app/(onboarding)/sex.tsx (pink accent, D148)",
+   "story": "US1"
+  },
+  {
+   "no": "160",
+   "file": "PlanPembe",
+   "title": "Pace slider, pink look (twin of 10)",
+   "row": 11,
+   "w": 390,
+   "h": 844,
+   "route": "app/(onboarding)/pace.tsx (pink accent, D148)",
+   "story": "US1"
+  },
+  {
+   "no": "161",
+   "file": "PlanHazirPembe",
+   "title": "Plan ready, pink look (twin of 18)",
+   "row": 11,
+   "w": 390,
+   "h": 844,
+   "route": "app/(onboarding)/plan-ready.tsx (pink accent, D148)",
+   "story": "US1"
+  },
+  {
+   "no": "162",
+   "file": "Oneri2Pembe",
+   "title": "Portion advice, pink look (twin of 24)",
+   "row": 11,
+   "w": 390,
+   "h": 844,
+   "route": "app/scan/advice.tsx (pink accent, D148)",
+   "story": "US2"
+  },
+  {
+   "no": "163",
+   "file": "MenuPembe",
+   "title": "Weekly menu, pink look (twin of 32)",
+   "row": 11,
+   "w": 390,
+   "h": 844,
+   "route": "app/(tabs)/menu.tsx (pink accent, D148)",
+   "story": "US4"
+  },
+  {
+   "no": "164",
+   "file": "IlerlemePembe",
+   "title": "Progress, pink look (twin of 34)",
+   "row": 11,
+   "w": 390,
+   "h": 844,
+   "route": "app/(tabs)/progress.tsx (pink accent, D148)",
+   "story": "US5"
+  },
+  {
+   "no": "165",
+   "file": "DenemePembe",
+   "title": "Free trial, shown after the first advice, pink look (twin of 20)",
+   "row": 11,
+   "w": 390,
+   "h": 844,
+   "route": "app/paywall.tsx (pink accent, D148)",
+   "story": "US7"
   }
  ]
 }
