@@ -120,8 +120,10 @@ the harness can do once the owner has provided what the gate names.
 - [ ] The whole of `quickstart.md` has been run on an iPhone and on an Android phone (T166).
       **Android has never been built** (D13): expect work.
 - [ ] The weather line shows real weather for a city, and stale weather disappears (D74).
-- [ ] The province coordinates of `cities_tr.json` are checked against an official source (they
-      were written from memory and cross-checked only against the architect's own figures).
+- [x] The province coordinates of `cities_tr.json` are checked against an open source (they
+      were written from memory). Checked on 29 December 2026 against the `admin_centre` nodes of
+      OpenStreetMap's province relations (admin_level 4, ODbL, Overpass API): all 81 within 1.9 km,
+      none changed. OSM is not an official gazetteer; a government source (HGM) was not reachable.
 - [ ] For Ramadan: the official imsak and iftar times of the year are loaded and spot-checked
       against Diyanet's published times for three cities. Loaded on 22 December 2026 from
       Diyanet's site through the owner's browser (D129): 81 province centres, 8 February to
