@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>171 Reading the dietitian's list · Dilim AI</title>
+<link rel="stylesheet" href="../base.css">
+<!-- Motion (D141), for the app to match:
+- The percentage counts from 0 to 100 and the pink bar fills in 5 s, linear, while the model reads the photo; the real wait decides, the five seconds are the shortest.
+- Each check pops in (300 ms) a second after the one above, and its line turns from grey to dark.
+- When the reading is done the screen moves on to Listeni kontrol et by itself; if it fails it says so like board 41 (not drawn again).
+-->
+<style>
+/* Motion used on the onboarding boards (D141); the comment at the top of each board says which parts move. */
+@property --n { syntax: '<integer>'; inherits: false; initial-value: 0; }
+@keyframes bar { from { width: var(--from); } }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes draw { from { stroke-dashoffset: 1; } }
+@keyframes pop { from { opacity: 0; transform: scale(0.3); } }
+@keyframes grow { from { transform: scaleY(0); } }
+@keyframes slide { from { transform: translateX(var(--dx)); } }
+@keyframes count { from { --n: 0; } to { --n: var(--to); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes dim { from { opacity: 0.4; } }
+.rise { animation: rise 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.draw { stroke-dasharray: 1; animation: draw 1.2s cubic-bezier(0.4, 0, 0.2, 1) 0.2s both; }
+.pop { transform-box: fill-box; transform-origin: center; animation: pop 0.3s cubic-bezier(0.2, 0.8, 0.2, 1.4) 1.4s both; }
+.count { counter-reset: n var(--n); animation: count 1s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s both; }
+.count::before { content: counter(n); }
+</style>
+</head>
+<body>
+<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 16px 20px 24px; display: flex; flex-direction: column; justify-content: space-between; background: #F6F7F5; color: #111412; font-family: 'Inter', Arial, sans-serif; position: relative">
+<a href="ListeKontrol.html" aria-label="Listeni kontrol et ekranına geç" style="position: absolute; inset: 0; z-index: 1"></a>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 18px; margin-top: 120px">
+<span style="font-size: 64px; line-height: 1; font-weight: 700; letter-spacing: -0.04em; font-variant-numeric: tabular-nums">%<span class="count" style="--to: 100; animation-duration: 5s; animation-delay: 0s; animation-timing-function: linear"></span></span>
+<h1 style="margin: 0; font-size: 24px; line-height: 1.25; font-weight: 700; letter-spacing: -0.02em; text-align: center">Listen okunuyor</h1>
+<div style="width: 100%; height: 8px; border-radius: 999px; background: #E6E8E4; overflow: hidden"><div style="width: 100%; height: 8px; border-radius: 999px; background: #F472B6; --from: 0%; animation: bar 5s linear both"></div></div>
+<span style="font-size: 14px; color: #6B716D">Kalorileri kendi besin listemizden hesaplıyoruz</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 14px; padding: 20px; border: 0; border-radius: 24px; background: #FFFFFF; margin-bottom: 120px; box-shadow: 0 1px 3px rgba(17, 20, 18, 0.06)">
+<span style="font-size: 15px; font-weight: 600">Listenden</span>
+<div style="display: flex; align-items: center; gap: 12px; font-size: 15px; line-height: 1.4"><span style="position: relative; display: flex; width: 22px; height: 22px; flex-shrink: 0"><span style="position: absolute; inset: 0; box-sizing: border-box; border: 1.5px solid #C9CDC8; border-radius: 999px"></span><span style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border-radius: 999px; background: #F472B6; animation: pop 0.3s cubic-bezier(0.2, 0.8, 0.2, 1.4) 0.6s both"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111412" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span></span><span style="color: #111412; animation: dim 0.3s ease 0.6s both">Öğünler ve saatler</span></div>
+<div style="display: flex; align-items: center; gap: 12px; font-size: 15px; line-height: 1.4"><span style="position: relative; display: flex; width: 22px; height: 22px; flex-shrink: 0"><span style="position: absolute; inset: 0; box-sizing: border-box; border: 1.5px solid #C9CDC8; border-radius: 999px"></span><span style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border-radius: 999px; background: #F472B6; animation: pop 0.3s cubic-bezier(0.2, 0.8, 0.2, 1.4) 1.6s both"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111412" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span></span><span style="color: #111412; animation: dim 0.3s ease 1.6s both">Seçenekler ve ölçüler</span></div>
+<div style="display: flex; align-items: center; gap: 12px; font-size: 15px; line-height: 1.4"><span style="position: relative; display: flex; width: 22px; height: 22px; flex-shrink: 0"><span style="position: absolute; inset: 0; box-sizing: border-box; border: 1.5px solid #C9CDC8; border-radius: 999px"></span><span style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border-radius: 999px; background: #F472B6; animation: pop 0.3s cubic-bezier(0.2, 0.8, 0.2, 1.4) 2.6s both"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111412" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span></span><span style="color: #111412; animation: dim 0.3s ease 2.6s both">Yiyecekleri eşleştiriyoruz</span></div>
+<div style="display: flex; align-items: center; gap: 12px; font-size: 15px; line-height: 1.4"><span style="position: relative; display: flex; width: 22px; height: 22px; flex-shrink: 0"><span style="position: absolute; inset: 0; box-sizing: border-box; border: 1.5px solid #C9CDC8; border-radius: 999px"></span><span style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border-radius: 999px; background: #F472B6; animation: pop 0.3s cubic-bezier(0.2, 0.8, 0.2, 1.4) 3.6s both"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111412" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span></span><span style="color: #111412; animation: dim 0.3s ease 3.6s both">Kaç gün ve sabit olanlar</span></div>
+<div style="display: flex; align-items: center; gap: 12px; font-size: 15px; line-height: 1.4"><span style="position: relative; display: flex; width: 22px; height: 22px; flex-shrink: 0"><span style="position: absolute; inset: 0; box-sizing: border-box; border: 1.5px solid #C9CDC8; border-radius: 999px"></span><span style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border-radius: 999px; background: #F472B6; animation: pop 0.3s cubic-bezier(0.2, 0.8, 0.2, 1.4) 4.6s both"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#111412" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span></span><span style="color: #111412; animation: dim 0.3s ease 4.6s both">Diyetisyeninin notları</span></div>
+</div>
+</div>
+</body>
+</html>

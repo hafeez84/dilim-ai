@@ -11,7 +11,8 @@
   "8. States added with the specification",
   "9. Added after the competitor study",
   "10. Found during the build",
-  "11. Pembe görünüm (D148): the pink twins of the boards that show the accent most"
+  "11. Pembe görünüm (D148): the pink twins of the boards that show the accent most",
+  "12. Diyetisyenimin listesi (D143, D151, D152): Selin, a synthetic list, pink look"
  ],
  "boards": [
   {
@@ -1673,6 +1674,136 @@
    "h": 844,
    "route": "system dialog, opened from profile/theme.tsx after an icon is picked (iOS only, D150)",
    "story": "US9"
+  },
+  {
+   "no": "168",
+   "file": "ListeSoru",
+   "title": "Use the dietitian's list or the app's plan",
+   "row": 12,
+   "w": 390,
+   "h": 844,
+   "route": "app/(onboarding)/dietitian-list.tsx (after board 144 answers Evet)",
+   "story": "US1"
+  },
+  {
+   "no": "169",
+   "file": "ListeFoto",
+   "title": "Photo of the dietitian's list: camera, library, tips",
+   "row": 12,
+   "w": 390,
+   "h": 844,
+   "route": "app/(onboarding)/dietitian-list-photo.tsx",
+   "story": "US1"
+  },
+  {
+   "no": "170",
+   "file": "ListeKamera",
+   "title": "Camera, dietitian's list (one page)",
+   "row": 12,
+   "w": 390,
+   "h": 844,
+   "route": "app/dietitian-list/camera.tsx",
+   "story": "US1"
+  },
+  {
+   "no": "171",
+   "file": "ListeOkunuyor",
+   "title": "Reading the dietitian's list",
+   "row": 12,
+   "w": 390,
+   "h": 844,
+   "route": "app/dietitian-list/reading.tsx",
+   "story": "US1"
+  },
+  {
+   "no": "172",
+   "file": "ListeKontrol",
+   "title": "Check the read list: slots, options, marked lines, confirm",
+   "row": 12,
+   "w": 390,
+   "h": 844,
+   "route": "app/dietitian-list/check.tsx (in the onboarding confirm leads on to board 07; after Yeni liste yükle to board 177)",
+   "story": "US1"
+  },
+  {
+   "no": "173",
+   "file": "ListeSatir",
+   "title": "Popup: correct a line of the list",
+   "row": 12,
+   "w": 390,
+   "h": 844,
+   "route": "src/components/Sheet.tsx, in dietitian-list/check.tsx",
+   "story": "US1"
+  },
+  {
+   "no": "174",
+   "file": "BugunListe",
+   "title": "Today for a list user: the current slot's options",
+   "row": 12,
+   "w": 390,
+   "h": 844,
+   "route": "app/(tabs)/index.tsx (dietitian's list, D152)",
+   "story": "US2"
+  },
+  {
+   "no": "175",
+   "file": "ListeAlternatif",
+   "title": "Popup: suggest something else (same exchange group, energy within 10 %)",
+   "row": 12,
+   "w": 390,
+   "h": 844,
+   "route": "src/components/Sheet.tsx, in (tabs)/index.tsx and the list screen (D152)",
+   "story": "US2"
+  },
+  {
+   "no": "176",
+   "file": "ListeAlternatifYok",
+   "title": "Popup: no swap fits",
+   "row": 12,
+   "w": 390,
+   "h": 844,
+   "route": "src/components/Sheet.tsx, in (tabs)/index.tsx (no food of the same group and energy)",
+   "story": "US2"
+  },
+  {
+   "no": "177",
+   "file": "ListeHafta",
+   "title": "The dietitian's list, replacing the weekly menu",
+   "row": 12,
+   "w": 390,
+   "h": 844,
+   "route": "app/(tabs)/menu.tsx (dietitian's list, D152)",
+   "story": "US4"
+  },
+  {
+   "no": "178",
+   "file": "ListeBirak",
+   "title": "Popup: back to the app's own plan",
+   "row": 12,
+   "w": 390,
+   "h": 844,
+   "route": "src/components/ConfirmDialog.tsx, in (tabs)/menu.tsx (dietitian's list)",
+   "story": "US4"
+  },
+  {
+   "no": "179",
+   "file": "BugunListeGece",
+   "title": "Today for a list user, evening: fixed item, the sleep rule, the list's water goal",
+   "row": 12,
+   "w": 390,
+   "h": 844,
+   "route": "app/(tabs)/index.tsx (dietitian's list, last slot)",
+   "story": "US2"
+  },
+  {
+   "no": "180",
+   "file": "MainIkiYol",
+   "title": "Welcome, variant with two ways in (D151; board 01 has the subtitle instead)",
+   "row": 12,
+   "w": 390,
+   "h": 844,
+   "route": "app/index.tsx (variant, not chosen)",
+   "story": "US1"
   }
  ]
 }
