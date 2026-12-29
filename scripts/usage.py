@@ -12,7 +12,7 @@ name of CLAUDE_CONFIG_DIR, so each signed-in account on this Mac is measured on 
 """
 import json, os, pathlib, time
 
-STOP_WEEK, PAUSE_SESSION = 35, 80
+STOP_WEEK, PAUSE_SESSION = 101, 80  # owner, 29 Dec 2026: no week line this week (free reset); was 35
 
 if __name__ == "__main__":
     account = pathlib.Path(os.environ.get("CLAUDE_CONFIG_DIR", "~/.claude")).name.lstrip(".")
