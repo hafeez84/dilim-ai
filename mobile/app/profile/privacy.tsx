@@ -191,5 +191,5 @@ const styles = StyleSheet.create({
   heading: { ...typography.label, paddingHorizontal: space.xs, color: colors.textMuted },
   switches: { paddingVertical: 0 },
   divider: { borderBottomWidth: 1, borderBottomColor: colors.line },
-  error: { ...typography.noteStrong, paddingHorizontal: space.xs, color: colors.carbs },
+  error: { ...typography.noteStrong, paddingHorizontal: space.xs, color: colors.carbsInk },
 });

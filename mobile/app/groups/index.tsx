@@ -71,7 +71,7 @@ export default function GroupsScreen() {
   const footer = (
     <View style={styles.footer}>
       <Pressable onPress={() => router.push('/groups/new')} accessibilityRole="button" style={styles.create}>
-        <Icon name="plus" color={colors.accent} size={size.iconSmall} strokeWidth={2.5} />
+        <Icon name="plus" color={colors.accentInk} size={size.iconSmall} strokeWidth={2.5} />
         <Text style={styles.createText}>{t('create')}</Text>
       </Pressable>
       <Pressable onPress={() => router.push('/groups/blocked')} accessibilityRole="link" style={styles.blockedLink}>
@@ -138,10 +138,10 @@ export default function GroupsScreen() {
 const styles = StyleSheet.create({
   blocks: { gap: GAP },
   intro: { ...typography.bodySmall, color: colors.textMuted },
-  error: { ...typography.note, textAlign: 'center', color: colors.carbs },
+  error: { ...typography.note, textAlign: 'center', color: colors.carbsInk },
   list: { gap: GAP },
   card: { flexDirection: 'row', alignItems: 'center', gap: space.lg, padding: space.lg, borderRadius: radius.panel },
-  cardMember: { borderWidth: size.borderSelected, borderColor: colors.accent, backgroundColor: colors.selected },
+  cardMember: { borderWidth: size.borderSelected, borderColor: colors.selectedLine, backgroundColor: colors.selected },
   thumb: {
     width: THUMB,
     height: THUMB,
@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
   },
   joinText: { ...typography.itemTitle, lineHeight: normal(14), color: colors.onAccent },
   memberTag: { height: ROW_HEIGHT, paddingHorizontal: space.lg, flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
-  memberText: { ...typography.itemTitle, lineHeight: normal(14), color: colors.accent },
+  memberText: { ...typography.itemTitle, lineHeight: normal(14), color: colors.accentInk },
   footer: { gap: space.xs },
   create: {
     height: size.button,

@@ -161,5 +161,5 @@ const styles = StyleSheet.create({
   options: { gap: space.ml },
   hint: { ...typography.bodySmall, color: colors.textSoft },
   footer: { gap: space.md },
-  error: { ...typography.note, textAlign: 'center', color: colors.carbs },
+  error: { ...typography.note, textAlign: 'center', color: colors.carbsInk },
 });

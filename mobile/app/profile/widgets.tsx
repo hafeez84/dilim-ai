@@ -123,7 +123,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.sheet,
     backgroundColor: colors.card,
   },
-  leftNumber: { ...typography.number, color: colors.accent },
+  leftNumber: { ...typography.number, color: colors.accentInk },
   leftLabel: { ...typography.caption, color: colors.textMuted },
   nextTile: {
     flex: 1,

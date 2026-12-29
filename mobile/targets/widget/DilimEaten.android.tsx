@@ -11,13 +11,13 @@ import { widgetProps, type WidgetProps } from '../../src/lib/widgetData';
 
 const DilimEaten = (p: WidgetProps) => {
   'widget';
-  const card = '#181D1B';
-  const accent = '#A3E635';
-  const muted = '#9CA3A0';
+  const card = '#FFFFFF';
+  const accentInk = '#4D7C0F';
+  const muted = '#6B716D';
   if (p.left === '') {
     return (
       <Box contentAlignment="center" modifiers={[fillMaxSize(), background(card), cornerRadius(28), openURL(p.todayUrl)]}>
-        <Text color={accent} style={{ fontSize: 15, fontWeight: '700' }}>
+        <Text color={accentInk} style={{ fontSize: 15, fontWeight: '700' }}>
           {p.name}
         </Text>
       </Box>
@@ -26,7 +26,7 @@ const DilimEaten = (p: WidgetProps) => {
   return (
     <Box contentAlignment="center" modifiers={[fillMaxSize(), background(card), cornerRadius(28), openURL(p.todayUrl)]}>
       <Column horizontalAlignment="center">
-        <Text color={accent} style={{ fontSize: 28, fontWeight: '700' }}>
+        <Text color={accentInk} style={{ fontSize: 28, fontWeight: '700' }}>
           {p.eaten}
         </Text>
         <Spacer modifiers={[height(2)]} />

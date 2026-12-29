@@ -106,7 +106,7 @@ export default function BlockedScreen() {
 const styles = StyleSheet.create({
   blocks: { gap: GAP },
   intro: { ...typography.bodySmall, lineHeight: 21, color: colors.textMuted },
-  error: { ...typography.note, textAlign: 'center', color: colors.carbs },
+  error: { ...typography.note, textAlign: 'center', color: colors.carbsInk },
   empty: { ...typography.bodySmall, color: colors.textMuted },
   card: {
     paddingHorizontal: space.xxl,

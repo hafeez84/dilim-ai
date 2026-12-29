@@ -75,7 +75,7 @@ function Step({ icon, label, onPress, disabled }: { icon: 'minus' | 'plus'; labe
 
 /** The dietitian's one line in a tinted box: lime, or amber when it warns. */
 export function NoteBox({ text, warn = false }: { text: string; warn?: boolean }) {
-  const look = warn ? pills.half : { color: colors.accent, background: 'rgba(163, 230, 53, 0.12)' };
+  const look = warn ? pills.half : pills.all;
   return (
     <View style={[styles.note, { backgroundColor: look.background }]}>
       <Text style={[styles.noteText, { color: look.color }]}>{text}</Text>

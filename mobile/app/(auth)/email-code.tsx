@@ -90,5 +90,5 @@ const styles = StyleSheet.create({
   block: { gap: space.x4 },
   field: { gap: space.md },
   // Warnings are amber on the boards (board 79).
-  error: { ...typography.noteStrong, color: colors.carbs },
+  error: { ...typography.noteStrong, color: colors.carbsInk },
 });

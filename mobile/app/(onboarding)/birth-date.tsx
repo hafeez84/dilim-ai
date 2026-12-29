@@ -72,7 +72,7 @@ export default function BirthDateScreen() {
         <View />
         <View style={styles.stop}>
           <View style={styles.stopIcon}>
-            <Icon name="info" color={colors.carbs} size={40} />
+            <Icon name="info" color={colors.carbsInk} size={40} />
           </View>
           <Text style={styles.stopTitle} accessibilityRole="header">
             {t('underAge.title', { product: config.productName, age: PARAMS.minAge })}

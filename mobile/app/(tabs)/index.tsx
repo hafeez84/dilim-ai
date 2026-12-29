@@ -213,7 +213,7 @@ function TodayView({ today, lock }: { today: Today; lock: Lock }) {
             accessibilityLabel={today.streak > 0 ? t('streak.label', { count: today.streak }) : t('streak.none')}
             style={[styles.streak]}
           >
-            <Icon name="flame" color={today.streak > 0 ? colors.accent : colors.textMuted} size={14} />
+            <Icon name="flame" color={today.streak > 0 ? colors.accentInk : colors.textMuted} size={14} />
             <Text style={[styles.streakText, today.streak === 0 && styles.muted]}>
               {t(today.streak === 1 ? 'streak.one' : 'streak.other', { count: today.streak })}
             </Text>
@@ -294,7 +294,7 @@ function NextCard({ title, time, body, snapLabel, onSnap }: NextCardProps) {
         <Text style={styles.nextBody}>{body}</Text>
       </View>
       <Pressable onPress={onSnap} accessibilityRole="button" style={[styles.snap]}>
-        <Icon name="camera" color={colors.accent} size={size.icon} />
+        <Icon name="camera" color={colors.accentInk} size={size.icon} />
         <Text style={styles.snapText}>{snapLabel}</Text>
       </Pressable>
     </View>
@@ -351,7 +351,7 @@ const styles = StyleSheet.create({
   nextTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md },
   nextTitle: { ...typography.heading, letterSpacing: -0.18, flexShrink: 1, color: colors.onAccent },
   timePill: { paddingVertical: PILL_PADDING_Y, paddingHorizontal: space.ml, borderRadius: radius.pill, backgroundColor: colors.canvas },
-  timeText: { ...typography.label, color: colors.accent },
+  timeText: { ...typography.label, color: colors.accentInk },
   nextBody: { ...typography.bodySmallStrong, color: colors.onAccent },
   snap: {
     flexDirection: 'row',
@@ -367,7 +367,7 @@ const styles = StyleSheet.create({
     gap: space.lg,
     padding: space.xxl,
     borderWidth: size.borderSelected,
-    borderColor: colors.accent,
+    borderColor: colors.selectedLine,
     borderRadius: radius.card,
     backgroundColor: colors.selected,
   },

@@ -49,7 +49,6 @@ const inputText = { fontFamily: fontFamily[400], fontSize: 16 };
 const itemText = { ...bubbleText, fontFamily: fontFamily[600] };
 const portionText = { fontFamily: fontFamily[400], fontSize: 12, lineHeight: 16.8 };
 const PILL_PADDING_Y = 5;
-const PILL_TINT = 'rgba(163, 230, 53, 0.12)';
 /** The header's 6-point margin plus the column's 10-point gap. */
 const HEADER_GAP = 16;
 
@@ -157,7 +156,7 @@ export default function DietitianTab() {
           item === 'pill' ? (
             pill && (
               <View key="pill" style={styles.pill}>
-                <Icon name="check" color={colors.accent} size={14} strokeWidth={2.5} />
+                <Icon name="check" color={colors.accentInk} size={14} strokeWidth={2.5} />
                 <Text style={styles.pillText}>
                   {t(pill.count === 1 ? 'today.one' : 'today.other', { count: pill.count, kcal: formatNumber(pill.kcal, lang) })}
                 </Text>
@@ -195,8 +194,8 @@ export default function DietitianTab() {
           placeholder={t('input')}
           accessibilityLabel={t('input')}
           placeholderTextColor={colors.textMuted}
-          selectionColor={colors.accent}
-          cursorColor={colors.accent}
+          selectionColor={colors.accentInk}
+          cursorColor={colors.accentInk}
           keyboardAppearance="dark"
           maxLength={2000}
           returnKeyType="send"
@@ -231,7 +230,7 @@ function act(action: ChatAction | null) {
 function Chip({ text, style }: { text: string; style?: StyleProp<ViewStyle> }) {
   return (
     <Grow style={[styles.pill, style]}>
-      <Icon name="check" color={colors.accent} size={14} strokeWidth={2.5} />
+      <Icon name="check" color={colors.accentInk} size={14} strokeWidth={2.5} />
       <Text style={styles.pillText}>{text}</Text>
     </Grow>
   );
@@ -411,9 +410,9 @@ const styles = StyleSheet.create({
     paddingVertical: PILL_PADDING_Y,
     paddingHorizontal: space.lg,
     borderRadius: radius.pill,
-    backgroundColor: PILL_TINT,
+    backgroundColor: colors.accentTint,
   },
-  pillText: { ...pillText, color: colors.accent },
+  pillText: { ...pillText, color: colors.accentInk },
   turn: { gap: space.ml },
   card: {
     alignSelf: 'flex-start',

@@ -119,9 +119,9 @@ function PlanReady({ option }: { option: NonNullable<ReturnType<typeof chosenOpt
         </View>
         <DailyTarget label={t('plan.target')} value={number(kcal)} unit={t('units.kcal')} gap={space.xl}>
           <View style={styles.macros}>
-            <Macro value={`${number(protein)} ${t('units.g')}`} label={t('plan.protein')} color={colors.protein} />
-            <Macro value={`${number(carbs)} ${t('units.g')}`} label={t('plan.carbs')} color={colors.carbs} />
-            <Macro value={`${number(fat)} ${t('units.g')}`} label={t('plan.fat')} color={colors.fat} />
+            <Macro value={`${number(protein)} ${t('units.g')}`} label={t('plan.protein')} color={colors.proteinInk} />
+            <Macro value={`${number(carbs)} ${t('units.g')}`} label={t('plan.carbs')} color={colors.carbsInk} />
+            <Macro value={`${number(fat)} ${t('units.g')}`} label={t('plan.fat')} color={colors.fatInk} />
           </View>
         </DailyTarget>
         <View style={styles.list}>
@@ -130,7 +130,7 @@ function PlanReady({ option }: { option: NonNullable<ReturnType<typeof chosenOpt
           </Text>
           {list.map((item, i) => (
             <Enter key={item.text} delay={motion.planReady.start + motion.planReady.rows + enterDelay(i)} style={styles.item}>
-              <Icon name={item.icon} color={colors.accent} size={22} />
+              <Icon name={item.icon} color={colors.accentInk} size={22} />
               <Text style={styles.itemText}>{t(item.text)}</Text>
             </Enter>
           ))}
@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
   badgeText: { ...typography.label, color: colors.onAccent },
   // Board 18: 30/1.15/700, −0.02 em.
   title: { fontFamily: fontFamily[700], fontSize: 30, lineHeight: 34.5, letterSpacing: -0.6, color: colors.text },
-  accent: { color: colors.accent },
+  accent: { color: colors.accentInk },
   summary: { ...typography.bodySmall, color: colors.textMuted },
   summaryKeep: { lineHeight: 21 },
   macros: { flexDirection: 'row', gap: space.md },

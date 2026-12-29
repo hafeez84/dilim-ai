@@ -26,7 +26,6 @@ import { colors, fontFamily, radius, size, space, typography } from '@/theme/tok
 const noop = () => {};
 const back = { label: 'Geri', onPress: () => (router.canGoBack() ? router.back() : router.replace('/')) };
 /** Card border of the winter theme (board 21); the season themes come with a later task. */
-const WINTER_BORDER = 'rgba(186, 230, 253, 0.35)';
 
 export default function ComponentsGallery() {
   if (!__DEV__) return <Redirect href="/" />;
@@ -304,7 +303,7 @@ function DataBoard() {
             <Text style={styles.mealCardBody}>Yemeden önce tabağını çek. Bu öğün için bütçen 650 kcal.</Text>
           </View>
           <Pressable onPress={noop} accessibilityRole="button" style={styles.snapButton}>
-            <Icon name="camera" color={colors.accent} size={size.icon} />
+            <Icon name="camera" color={colors.accentInk} size={size.icon} />
             <Text style={styles.snapButtonText}>Tabağı çek</Text>
           </Pressable>
         </View>
@@ -339,9 +338,9 @@ function Plain({ onOpen }: { onOpen: () => void }) {
 }
 
 const addTiles: readonly { icon: IconName; color: string; label: string }[] = [
-  { icon: 'barcode', color: colors.accent, label: 'Barkod oku' },
-  { icon: 'search', color: colors.accent, label: 'Yemek ara' },
-  { icon: 'dumbbell', color: colors.accent, label: 'Egzersiz ekle' },
+  { icon: 'barcode', color: colors.accentInk, label: 'Barkod oku' },
+  { icon: 'search', color: colors.accentInk, label: 'Yemek ara' },
+  { icon: 'dumbbell', color: colors.accentInk, label: 'Egzersiz ekle' },
   { icon: 'drop', color: colors.protein, label: 'Su ekle' },
 ];
 
@@ -385,7 +384,7 @@ function SheetBoard() {
                 <Text style={styles.quickSubtitle}>{item.subtitle}</Text>
               </View>
               <View style={styles.quickAdd}>
-                <Icon name="plus" color={colors.accent} size={size.iconSmall} />
+                <Icon name="plus" color={colors.accentInk} size={size.iconSmall} />
               </View>
             </Pressable>
           ))}
@@ -524,7 +523,7 @@ const styles = StyleSheet.create({
   info: { gap: space.sm, borderRadius: radius.panel },
   infoTitle: { ...typography.heading, color: colors.text },
   infoText: { ...typography.bodySmall, color: colors.textMuted },
-  accent: { color: colors.accent },
+  accent: { color: colors.accentInk },
   dateRow: { flexDirection: 'row', gap: space.ml },
   dateCell: { flex: 1 },
   today: { flex: 1, backgroundColor: colors.canvas },
@@ -533,13 +532,13 @@ const styles = StyleSheet.create({
   dateLine: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   dateText: { ...typography.caption, color: colors.season.winter },
   hello: { ...typography.greeting, color: colors.text },
-  dayCard: { gap: space.xl, borderColor: WINTER_BORDER },
+  dayCard: { gap: space.xl, borderColor: colors.seasonLine.winter },
   mealCard: { gap: space.lg, padding: space.xxl, borderRadius: radius.card, backgroundColor: colors.accent },
   mealCardText: { gap: space.xs },
   mealCardTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md },
   mealCardTitle: { ...typography.heading, letterSpacing: -0.18, flexShrink: 1, color: colors.onAccent },
   timePill: { paddingVertical: 3, paddingHorizontal: space.ml, borderRadius: radius.pill, backgroundColor: colors.canvas },
-  timePillText: { ...typography.label, color: colors.accent },
+  timePillText: { ...typography.label, color: colors.accentInk },
   mealCardBody: { ...typography.bodySmallStrong, color: colors.onAccent },
   snapButton: {
     flexDirection: 'row',

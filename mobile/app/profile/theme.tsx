@@ -194,7 +194,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.panel,
     backgroundColor: colors.card,
   },
-  tileOn: { borderWidth: size.borderSelected, borderColor: colors.accent },
+  tileOn: { borderWidth: size.borderSelected, borderColor: colors.selectedLine },
   tileText: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md, paddingVertical: space.ml, paddingHorizontal: space.lg },
   tileNames: { flexShrink: 1, gap: space.xxs },
   // The board's spans keep the browser's normal line height (about 1.2).

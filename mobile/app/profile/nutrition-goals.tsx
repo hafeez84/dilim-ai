@@ -26,9 +26,9 @@ const kcalFigure = { fontFamily: fontFamily[700], fontSize: 36, lineHeight: 36, 
 const kcalUnit = { fontFamily: fontFamily[600], fontSize: 15, letterSpacing: 0 };
 
 const MACROS = [
-  { key: 'protein', color: colors.protein },
-  { key: 'carbs', color: colors.carbs },
-  { key: 'fat', color: colors.fat },
+  { key: 'protein', color: colors.proteinInk },
+  { key: 'carbs', color: colors.carbsInk },
+  { key: 'fat', color: colors.fatInk },
 ] as const;
 
 const targetsOf = (p: ProfileData): Targets => ({ kcal: p.plan.targetKcal, protein: p.plan.protein, carbs: p.plan.carbs, fat: p.plan.fat });
@@ -190,7 +190,7 @@ const styles = StyleSheet.create({
   macroValue: { ...typography.buttonSecondary, width: MACRO_VALUE_WIDTH, textAlign: 'center', color: colors.text },
   step: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.line },
   safety: { ...typography.note, lineHeight: 19.5, paddingHorizontal: space.xs, color: colors.textMuted },
-  refused: { color: colors.carbs },
+  refused: { color: colors.carbsInk },
   reset: { alignSelf: 'flex-start', justifyContent: 'center', minHeight: 44, paddingHorizontal: space.xs },
-  resetText: { ...typography.row, color: colors.accent },
+  resetText: { ...typography.row, color: colors.accentInk },
 });

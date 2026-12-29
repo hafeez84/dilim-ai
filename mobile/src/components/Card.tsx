@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { Pressable } from '@/components/Motion';
-import { colors, radius, space } from '@/theme/tokens';
+import { cardShadow, colors, radius, space } from '@/theme/tokens';
 
 type CardProps = {
   children: ReactNode;
@@ -38,5 +38,6 @@ const styles = StyleSheet.create({
     borderColor: colors.line,
     borderRadius: radius.card,
     backgroundColor: colors.card,
+    ...cardShadow,
   },
 });

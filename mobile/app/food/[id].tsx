@@ -130,9 +130,9 @@ export default function FoodScreen() {
           </View>
           <MacroCells
             cells={[
-              { label: t('protein'), value: grams(portion.protein_g), color: colors.protein },
-              { label: t('carbs'), value: grams(portion.carbs_g), color: colors.carbs },
-              { label: t('fat'), value: grams(portion.fat_g), color: colors.fat },
+              { label: t('protein'), value: grams(portion.protein_g), color: colors.proteinInk },
+              { label: t('carbs'), value: grams(portion.carbs_g), color: colors.carbsInk },
+              { label: t('fat'), value: grams(portion.fat_g), color: colors.fatInk },
             ]}
           />
         </View>
@@ -201,5 +201,5 @@ const styles = StyleSheet.create({
   chipText: { ...chip, fontFamily: fontFamily[500], color: colors.text },
   chipTextOn: { fontFamily: fontFamily[600], color: colors.canvas },
   footer: { gap: space.md },
-  error: { ...typography.bodySmall, textAlign: 'center', color: colors.carbs },
+  error: { ...typography.bodySmall, textAlign: 'center', color: colors.carbsInk },
 });

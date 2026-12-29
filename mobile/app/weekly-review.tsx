@@ -141,7 +141,7 @@ export default function WeeklyReviewScreen() {
 
         {!review ? (
           <View style={styles.preparing} accessible accessibilityLiveRegion="polite">
-            <ActivityIndicator color={colors.accent} />
+            <ActivityIndicator color={colors.accentInk} />
             <Text style={styles.preparingText}>{t('review.preparing')}</Text>
           </View>
         ) : (
@@ -164,7 +164,7 @@ export default function WeeklyReviewScreen() {
                 {review.went_well.map((line) => (
                   <View key={line} style={styles.row}>
                     <View style={styles.check}>
-                      <Icon name="check" color={colors.accent} size={18} strokeWidth={2.5} />
+                      <Icon name="check" color={colors.accentInk} size={18} strokeWidth={2.5} />
                     </View>
                     <Text style={styles.rowText}>{line}</Text>
                   </View>
@@ -217,7 +217,7 @@ const styles = StyleSheet.create({
   stat: { flex: 1, gap: 3, padding: space.lg, borderWidth: 1, borderColor: colors.line, borderRadius: radius.control, backgroundColor: colors.card },
   statValue: { ...typography.stat, color: colors.text },
   statLabel: { ...typography.caption, color: colors.textMuted },
-  accent: { color: colors.accent },
+  accent: { color: colors.accentInk },
   card: { gap: space.ml, padding: space.xxl, borderWidth: 1, borderColor: colors.line, borderRadius: radius.panel, backgroundColor: colors.card },
   cardTitle: { ...typography.noteStrong, color: colors.textMuted },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: space.ml },

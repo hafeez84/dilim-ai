@@ -202,7 +202,7 @@ const styles = StyleSheet.create({
   marker: { position: 'absolute', ...MARKER, marginLeft: -MARKER.width / 2, borderRadius: 2, backgroundColor: colors.text },
   legend: { flexDirection: 'row', justifyContent: 'space-between', gap: space.md },
   legendText: { ...small, fontFamily: fontFamily[500], color: colors.textMuted },
-  advised: { fontFamily: fontFamily[600], color: colors.accent },
+  advised: { fontFamily: fontFamily[600], color: colors.accentInk },
   items: { paddingVertical: space.xs, paddingHorizontal: space.xxl },
   item: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.lg, minHeight: ROW_HEIGHT },
   itemLine: { borderBottomWidth: 1, borderColor: colors.line },
@@ -234,5 +234,5 @@ const styles = StyleSheet.create({
   ateAll: { borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
   secondaryText: secondary,
   text: { color: colors.text },
-  accent: { color: colors.accent },
+  accent: { color: colors.accentInk },
 });

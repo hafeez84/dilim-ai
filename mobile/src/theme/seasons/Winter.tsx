@@ -3,7 +3,7 @@ import { Circle, G, Path } from 'react-native-svg';
 
 import { Art, type LayerProps } from './Art';
 
-const SNOW = '#E0F2FE';
+const SNOW = '#7DD3FC';
 
 /** [cx, cy, r, opacity] as the boards draw them. */
 type Dot = readonly [number, number, number, number];

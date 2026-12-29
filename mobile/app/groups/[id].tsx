@@ -199,8 +199,8 @@ export default function GroupFeedScreen() {
             placeholder={t('feed.placeholder')}
             accessibilityLabel={t('feed.placeholder')}
             placeholderTextColor={colors.textMuted}
-            selectionColor={colors.accent}
-            cursorColor={colors.accent}
+            selectionColor={colors.accentInk}
+            cursorColor={colors.accentInk}
             keyboardAppearance="dark"
             returnKeyType="send"
             submitBehavior="submit"
@@ -301,7 +301,7 @@ const styles = StyleSheet.create({
   members: { fontFamily: fontFamily[500], fontSize: 12, lineHeight: normal(12), color: colors.textMuted },
   feed: { flex: 1 },
   feedContent: { gap: space.xl },
-  error: { ...typography.note, textAlign: 'center', color: colors.carbs },
+  error: { ...typography.note, textAlign: 'center', color: colors.carbsInk },
   empty: { ...typography.bodySmall, color: colors.textMuted },
   card: { gap: space.ml, padding: space.xl, borderWidth: 1, borderColor: colors.line, borderRadius: radius.panel, backgroundColor: colors.card },
   postHeader: { flexDirection: 'row', alignItems: 'center', gap: space.ml },
@@ -313,7 +313,7 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', gap: space.xxl },
   action: { height: size.touch, justifyContent: 'center' },
   actionText: { ...typography.note, fontFamily: fontFamily[500], lineHeight: normal(13) },
-  liked: { fontFamily: fontFamily[600], color: colors.accent },
+  liked: { fontFamily: fontFamily[600], color: colors.accentInk },
   muted: { color: colors.textMuted },
   composer: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   input: {

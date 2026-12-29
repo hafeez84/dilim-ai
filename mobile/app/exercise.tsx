@@ -136,7 +136,7 @@ function Choice({ label, selected, onPress, tone }: ChoiceProps) {
       <Text
         style={
           kindTile
-            ? [selected ? typography.buttonSecondary : typography.row, { color: selected ? colors.accent : colors.text }]
+            ? [selected ? typography.buttonSecondary : typography.row, { color: selected ? colors.accentInk : colors.text }]
             : [selected ? choiceTextOn : choiceText, { color: selected ? colors.onAccent : colors.text }]
         }
       >
@@ -155,12 +155,12 @@ const styles = StyleSheet.create({
   kind: { flexBasis: '40%', minHeight: KIND_HEIGHT, borderRadius: radius.control },
   small: { minHeight: CHOICE_HEIGHT, borderRadius: radius.controlSmall },
   off: { borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
-  kindOn: { borderWidth: size.borderSelected, borderColor: colors.accent, backgroundColor: colors.selected },
+  kindOn: { borderWidth: size.borderSelected, borderColor: colors.selectedLine, backgroundColor: colors.selected },
   smallOn: { backgroundColor: colors.text },
   burned: { gap: space.sm, padding: CARD_PADDING },
   burnedTop: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: space.md },
   burnedNumber: { ...burnedNumber, color: colors.text },
   muted: { color: colors.textMuted },
   footer: { gap: space.md },
-  error: { ...typography.note, textAlign: 'center', color: colors.carbs },
+  error: { ...typography.note, textAlign: 'center', color: colors.carbsInk },
 });

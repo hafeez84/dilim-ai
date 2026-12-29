@@ -93,7 +93,7 @@ const styles = StyleSheet.create({
   date: { ...typography.bodySmallStrong, color: colors.textMuted },
   end: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
   change: { ...typography.noteStrong, color: colors.textMuted },
-  toward: { color: colors.accent },
+  toward: { color: colors.accentInk },
   start: { ...typography.note, fontFamily: fontFamily[500], color: colors.textMuted },
   weight: { ...weightText, minWidth: WEIGHT_WIDTH, textAlign: 'right', color: colors.text },
 });

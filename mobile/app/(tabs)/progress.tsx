@@ -183,7 +183,7 @@ function WeightChart({ journey, segments, units, lang, label }: ChartProps) {
       {points.length > 1 && (
         <Path
           d={points.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x} ${p.y}`).join('')}
-          stroke={colors.accent}
+          stroke={colors.selectedLine}
           strokeWidth={2.5}
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -192,8 +192,8 @@ function WeightChart({ journey, segments, units, lang, label }: ChartProps) {
           fill="none"
         />
       )}
-      {points.slice(0, -1).map((p, i) => reached(i) && <Circle key={`${p.x}-${p.y}`} cx={p.x} cy={p.y} r={3.5} fill={colors.card} stroke={colors.accent} strokeWidth={2} />)}
-      {latest && reached(points.length - 1) && <Circle cx={latest.x} cy={latest.y} r={5.5} fill={colors.accent} />}
+      {points.slice(0, -1).map((p, i) => reached(i) && <Circle key={`${p.x}-${p.y}`} cx={p.x} cy={p.y} r={3.5} fill={colors.card} stroke={colors.selectedLine} strokeWidth={2} />)}
+      {latest && reached(points.length - 1) && <Circle cx={latest.x} cy={latest.y} r={5.5} fill={colors.selectedLine} />}
       {c.grid.map((g) => (
         <SvgText key={g.kg10} x={4} y={g.y + 4} {...text}>
           {formatNumber(g.kg10 / 10, lang, g.kg10 % 10 === 0 ? 0 : 1)}
@@ -228,17 +228,17 @@ const styles = StyleSheet.create({
   fill: { height: BAR, borderRadius: radius.pill, backgroundColor: colors.accent },
   wayRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: space.md },
   way: { ...typography.note, lineHeight: 18.2, color: colors.textMuted },
-  lost: { fontFamily: fontFamily[600], color: colors.accent },
+  lost: { fontFamily: fontFamily[600], color: colors.accentInk },
   plain: { color: colors.text },
   chartHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   chartLink: { flexDirection: 'row', alignItems: 'center', gap: space.xs, height: 44 },
   chartTitle: { ...typography.bodyStrong, fontFamily: fontFamily[600], color: colors.text },
   legend: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  legendLine: { width: 14, height: 3, borderRadius: 2, backgroundColor: colors.accent },
+  legendLine: { width: 14, height: 3, borderRadius: 2, backgroundColor: colors.selectedLine },
   legendText: { ...typography.caption, lineHeight: 16.8, color: colors.textMuted },
   ahead: { ...typography.bodySmall, lineHeight: 19.6, color: colors.textSoft },
-  accentStrong: { fontFamily: fontFamily[600], color: colors.accent },
+  accentStrong: { fontFamily: fontFamily[600], color: colors.accentInk },
   behind: { fontFamily: fontFamily[600], color: colors.text },
   tiles: { flexDirection: 'row', gap: space.ml },
   tile: { flex: 1, gap: space.xs, padding: space.xxl, borderWidth: 1, borderColor: colors.line, borderRadius: radius.panel, backgroundColor: colors.card },

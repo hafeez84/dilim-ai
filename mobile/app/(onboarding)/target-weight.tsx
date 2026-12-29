@@ -98,5 +98,5 @@ const styles = StyleSheet.create({
   // Board 08: 18/1.25/700, −0.01 em; 14/1.5/400.
   cardTitle: { fontFamily: fontFamily[700], fontSize: 18, lineHeight: 22.5, letterSpacing: -0.18, color: colors.text },
   cardText: { ...typography.bodySmall, lineHeight: 21, color: colors.textMuted },
-  accent: { color: colors.accent },
+  accent: { color: colors.accentInk },
 });

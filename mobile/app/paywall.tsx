@@ -29,8 +29,6 @@ const TITLE = { ...typography.title, fontSize: 30, lineHeight: 32, letterSpacing
 const PLAN_HEIGHT = 50;
 const DOT = 10;
 const LINK_HEIGHT = 22;
-const GUARANTEE_BORDER = 'rgba(163, 230, 53, 0.35)';
-const GUARANTEE_BACKGROUND = 'rgba(163, 230, 53, 0.08)';
 const timelineNote = { ...typography.note, lineHeight: 18.2 };
 
 const leave = () => (router.canGoBack() ? router.back() : router.replace('/'));
@@ -129,7 +127,7 @@ export default function PaywallScreen() {
           <View style={styles.features}>
             {(['portions', 'menu', 'reminders'] as const).map((key) => (
               <View key={key} style={styles.feature}>
-                <Icon name="check" color={colors.accent} size={size.icon} />
+                <Icon name="check" color={colors.accentInk} size={size.icon} />
                 <Text style={styles.featureText}>{t(`paywall.features.${key}`)}</Text>
               </View>
             ))}
@@ -139,7 +137,7 @@ export default function PaywallScreen() {
           </Pressable>
 
           {plans === null ? (
-            <ActivityIndicator color={colors.accent} />
+            <ActivityIndicator color={colors.accentInk} />
           ) : plans.length === 0 ? (
             <Text style={styles.error}>{t('paywall.unavailable')}</Text>
           ) : (
@@ -172,7 +170,7 @@ export default function PaywallScreen() {
           {/* Inside the scrolling part, so that the dates above it stay in view on a phone
               shorter than the board (D25). */}
           <Pressable onPress={() => router.push('/guarantee')} accessibilityRole="button" style={styles.guarantee}>
-            <Icon name="shield" color={colors.accent} size={size.icon} />
+            <Icon name="shield" color={colors.accentInk} size={size.icon} />
             <Text style={styles.guaranteeText}>{t('paywall.guarantee', { days: PARAMS.guarantee.days })}</Text>
             <Icon name="chevronRight" color={colors.textMuted} size={size.iconSmall} />
           </Pressable>
@@ -231,15 +229,15 @@ const styles = StyleSheet.create({
   notNow: { minHeight: size.touch, justifyContent: 'center' },
   notNowText: { ...typography.bodySmallStrong, color: colors.textMuted },
   title: { ...TITLE, color: colors.text },
-  accent: { color: colors.accent },
+  accent: { color: colors.accentInk },
   features: { gap: space.xs },
   feature: { flexDirection: 'row', alignItems: 'flex-start', gap: space.lg },
   featureText: { ...typography.bodyStrong, flexShrink: 1, color: colors.text },
   why: { alignSelf: 'flex-start', minHeight: LINK_HEIGHT, justifyContent: 'center' },
-  whyText: { ...typography.itemTitle, color: colors.accent },
+  whyText: { ...typography.itemTitle, color: colors.accentInk },
   plans: { gap: space.sm },
   plan: { flexDirection: 'row', alignItems: 'center', gap: space.lg, minHeight: PLAN_HEIGHT, paddingHorizontal: space.xl, borderRadius: radius.tile },
-  planOn: { borderWidth: size.borderSelected, borderColor: colors.accent, backgroundColor: colors.selected },
+  planOn: { borderWidth: size.borderSelected, borderColor: colors.selectedLine, backgroundColor: colors.selected },
   planOff: { borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
   radio: { width: size.radio, height: size.radio, borderRadius: radius.pill },
   radioOn: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accent },
@@ -271,11 +269,11 @@ const styles = StyleSheet.create({
     paddingVertical: space.sm,
     paddingHorizontal: space.xl,
     borderWidth: 1,
-    borderColor: GUARANTEE_BORDER,
+    borderColor: colors.accentTintLine,
     borderRadius: radius.control,
-    backgroundColor: GUARANTEE_BACKGROUND,
+    backgroundColor: colors.accentTint,
   },
   guaranteeText: { ...typography.noteStrong, fontFamily: fontFamily[500], flexGrow: 1, flexShrink: 1, color: colors.text },
   fine: { ...typography.fine, textAlign: 'center', color: colors.textMuted },
-  error: { ...typography.note, textAlign: 'center', color: colors.carbs },
+  error: { ...typography.note, textAlign: 'center', color: colors.carbsInk },
 });

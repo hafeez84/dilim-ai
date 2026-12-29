@@ -254,8 +254,8 @@ export default function SearchScreen() {
               accessibilityLabel={t('search.label')}
               placeholder={t('search.placeholder')}
               placeholderTextColor={colors.textMuted}
-              selectionColor={colors.accent}
-              cursorColor={colors.accent}
+              selectionColor={colors.accentInk}
+              cursorColor={colors.accentInk}
               keyboardAppearance="dark"
               returnKeyType="search"
               autoCorrect={false}
@@ -311,7 +311,7 @@ function ListRow({ row, addLabel }: { row: Row; addLabel: string }) {
         </View>
       </Pressable>
       <Pressable onPress={row.onAdd} accessibilityRole="button" accessibilityLabel={addLabel} style={styles.add}>
-        <Icon name="plus" color={colors.accent} size={size.iconSmall} strokeWidth={2.5} />
+        <Icon name="plus" color={colors.accentInk} size={size.iconSmall} strokeWidth={2.5} />
       </Pressable>
     </View>
   );
@@ -320,7 +320,7 @@ function ListRow({ row, addLabel }: { row: Row; addLabel: string }) {
 function FooterButton({ label, icon = false, onPress }: { label: string; icon?: boolean; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" style={styles.footerButton}>
-      {icon && <Icon name="mic" color={colors.accent} size={size.iconSmall} />}
+      {icon && <Icon name="mic" color={colors.accentInk} size={size.iconSmall} />}
       <Text style={styles.footerText}>{label}</Text>
     </Pressable>
   );
@@ -376,7 +376,7 @@ const styles = StyleSheet.create({
   cardTitle: { ...cardTitle, color: colors.text },
   cardBody: { ...cardText, color: colors.textMuted },
   hint: { ...hint, paddingHorizontal: space.xs, color: colors.textMuted },
-  error: { ...typography.bodySmall, color: colors.carbs },
+  error: { ...typography.bodySmall, color: colors.carbsInk },
   footer: { flexDirection: 'row', gap: space.ml },
   footerButton: {
     flex: 1,

@@ -84,8 +84,8 @@ const styles = StyleSheet.create({
   divider: { borderBottomWidth: 1, borderBottomColor: colors.line },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.lg },
   label: { ...typography.row, flexShrink: 1, color: colors.text },
-  destructive: { color: colors.fat },
+  destructive: { color: colors.fatInk },
   valueSmall: { ...typography.bodySmall, flexShrink: 1, color: colors.textMuted },
   value: { ...typography.body, flexShrink: 1, color: colors.textMuted },
-  accent: { color: colors.accent },
+  accent: { color: colors.accentInk },
 });

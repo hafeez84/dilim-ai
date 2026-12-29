@@ -46,8 +46,8 @@ export function TextField({ label, labelColor, small = false, onFocus, onBlur, .
           onBlur?.(e);
         }}
         placeholderTextColor={colors.textMuted}
-        selectionColor={colors.accent}
-        cursorColor={colors.accent}
+        selectionColor={colors.accentInk}
+        cursorColor={colors.accentInk}
         keyboardAppearance="dark"
         style={[styles.input, small && styles.inputSmall, focused && styles.focused]}
       />
@@ -206,7 +206,7 @@ function StepButton({ icon, label, onPress }: { icon: 'minus' | 'plus'; label: s
       accessibilityLabel={label}
       style={styles.stepButton}
     >
-      <Icon name={icon} color={colors.accent} size={size.icon} />
+      <Icon name={icon} color={colors.accentInk} size={size.icon} />
     </Pressable>
   );
 }
@@ -273,7 +273,7 @@ const styles = StyleSheet.create({
     color: colors.text,
   },
   inputSmall: { ...inputTextSmall, minHeight: INPUT_HEIGHT_SMALL },
-  focused: { borderWidth: size.borderSelected, borderColor: colors.accent },
+  focused: { borderWidth: size.borderSelected, borderColor: colors.selectedLine },
   select: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -324,6 +324,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.controlSmall,
     backgroundColor: colors.card,
   },
-  codeBoxActive: { borderWidth: size.borderSelected, borderColor: colors.accent },
+  codeBoxActive: { borderWidth: size.borderSelected, borderColor: colors.selectedLine },
   codeDigit: { ...codeDigit, color: colors.text },
 });

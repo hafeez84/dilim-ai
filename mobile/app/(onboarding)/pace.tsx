@@ -106,7 +106,7 @@ function NoDeficit({ question, option, pregnancy }: { question: Question; option
       <View style={styles.noPlan}>
         <View style={styles.intro}>
           <View style={styles.heart}>
-            <Icon name="heart" color={colors.fat} size={40} />
+            <Icon name="heart" color={colors.fatInk} size={40} />
           </View>
           <Text style={styles.title} accessibilityRole="header">
             {t(`pace.${kind}.title`)}
@@ -130,8 +130,8 @@ function NoDeficit({ question, option, pregnancy }: { question: Question; option
 
 // Notice boxes of boards 84 (amber) and 86 (blue): the tone at 35 % for the border, 10 % behind.
 type Tone = { icon: string; border: string; background: string };
-const amber: Tone = { icon: colors.carbs, border: 'rgba(251, 191, 36, 0.35)', background: 'rgba(251, 191, 36, 0.1)' };
-const blue: Tone = { icon: colors.protein, border: 'rgba(96, 165, 250, 0.35)', background: 'rgba(96, 165, 250, 0.1)' };
+const amber: Tone = { icon: colors.carbsInk, border: colors.carbsTintLine, background: colors.carbsTint };
+const blue: Tone = { icon: colors.proteinInk, border: colors.proteinTintLine, background: colors.proteinTint };
 
 function Notice({ icon, tone, text }: { icon: IconName; tone: Tone; text: string }) {
   return (

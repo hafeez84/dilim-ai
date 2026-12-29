@@ -13,14 +13,15 @@ import { widgetProps, type WidgetProps } from '../../src/lib/widgetData';
 
 const DilimWidget = (p: WidgetProps, env: WidgetEnvironment) => {
   'widget';
-  // tokens.ts: canvas, card, line, accent, onAccent, textMuted, text.
-  const canvas = '#0F1110';
-  const card = '#181D1B';
-  const line = '#2A302D';
+  // tokens.ts: canvas, card, line, accent, accentInk, onAccent, textMuted, text.
+  const canvas = '#F6F7F5';
+  const card = '#FFFFFF';
+  const line = '#E6E8E4';
   const accent = '#A3E635';
-  const onAccent = '#0F1110';
-  const muted = '#9CA3A0';
-  const ink = '#F4F5F4';
+  const accentInk = '#4D7C0F';
+  const onAccent = '#111412';
+  const muted = '#6B716D';
+  const ink = '#111412';
   const fill = frame({ maxWidth: Infinity, maxHeight: Infinity });
   // Board 66's card: radius 28 with a 1-point line, drawn as the line's shape behind the card's.
   const tile = (content: React.JSX.Element, inner: ReturnType<typeof frame>[]) => (
@@ -30,7 +31,7 @@ const DilimWidget = (p: WidgetProps, env: WidgetEnvironment) => {
   );
   const left = (
     <VStack spacing={4}>
-      <Text modifiers={[font({ size: 40, weight: 'bold' }), foregroundStyle(accent)]}>{p.left}</Text>
+      <Text modifiers={[font({ size: 40, weight: 'bold' }), foregroundStyle(accentInk)]}>{p.left}</Text>
       <Text modifiers={[font({ size: 12, weight: 'medium' }), foregroundStyle(muted)]}>{p.leftLabel}</Text>
     </VStack>
   );
@@ -39,7 +40,7 @@ const DilimWidget = (p: WidgetProps, env: WidgetEnvironment) => {
   if (p.left === '') {
     return (
       <VStack modifiers={[fill, containerBackground(card, 'widget'), widgetURL(p.todayUrl)]}>
-        <Text modifiers={[font({ size: 17, weight: 'bold' }), foregroundStyle(accent)]}>{p.name}</Text>
+        <Text modifiers={[font({ size: 17, weight: 'bold' }), foregroundStyle(accentInk)]}>{p.name}</Text>
       </VStack>
     );
   }

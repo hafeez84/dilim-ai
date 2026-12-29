@@ -172,5 +172,5 @@ const styles = StyleSheet.create({
   inviteLink: { ...typography.bodyStrong, color: colors.text },
   inviteNote: { ...typography.note, lineHeight: 18.2, color: colors.textMuted },
   footer: { gap: space.md },
-  error: { ...typography.note, textAlign: 'center', color: colors.carbs },
+  error: { ...typography.note, textAlign: 'center', color: colors.carbsInk },
 });

@@ -140,8 +140,8 @@ export default function VoiceSheet() {
               onChangeText={write}
               placeholder={t('voice.placeholder')}
               placeholderTextColor={colors.textMuted}
-              selectionColor={colors.accent}
-              cursorColor={colors.accent}
+              selectionColor={colors.accentInk}
+              cursorColor={colors.accentInk}
               keyboardAppearance="dark"
               multiline
               maxLength={TEXT_MAX}
@@ -179,7 +179,7 @@ const styles = StyleSheet.create({
   mic: { width: MIC, height: MIC, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill, backgroundColor: colors.accent },
   transcript: { textAlign: 'center', color: colors.text },
   note: { ...typography.bodySmall, textAlign: 'center', color: colors.textMuted },
-  error: { ...typography.note, textAlign: 'center', color: colors.carbs },
+  error: { ...typography.note, textAlign: 'center', color: colors.carbsInk },
   input: {
     ...transcriptText,
     alignSelf: 'stretch',

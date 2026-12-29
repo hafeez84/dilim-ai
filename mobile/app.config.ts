@@ -30,7 +30,7 @@ export default (): ExpoConfig => withHealthPrivacyLink(withAppleSignInFlag({
   version: '1.0.0',
   platforms: ['ios', 'android'],
   orientation: 'portrait',
-  userInterfaceStyle: 'dark',
+  userInterfaceStyle: 'light',
   backgroundColor: canvas,
   icon: './assets/icon.png',
   ios: {

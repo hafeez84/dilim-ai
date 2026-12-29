@@ -33,7 +33,6 @@ import { chargeTextKey, guaranteeRowShown } from '@/lib/purchaseState';
 import { useSession } from '@/lib/session';
 import { colors, fontFamily, radius, size, space, typography } from '@/theme/tokens';
 
-const CANCELLED_PILL = 'rgba(244, 114, 182, 0.16)';
 const STEP = 28;
 /** i18next context: the texts name Google Play on Android (key_android), the App Store otherwise. */
 const store = Platform.OS === 'android' ? 'android' : undefined;
@@ -127,7 +126,7 @@ export default function SubscriptionScreen() {
             </View>
           ) : state === 'cancelled' ? (
             <View style={[styles.card, styles.cardOff]}>
-              <Pill label={t('screen.status.cancelled')} color={colors.fat} background={CANCELLED_PILL} />
+              <Pill label={t('screen.status.cancelled')} color={colors.fatInk} background={colors.fatTint} />
               <Text style={styles.cardTitle}>{t('screen.cancelledTitle', { date: endDate })}</Text>
               <Text style={styles.cardText}>{t('screen.cancelledText')}</Text>
             </View>
@@ -200,7 +199,7 @@ function Row({ label, value, destructive = false, onPress }: RowProps) {
       <Text style={[styles.rowLabel, destructive && styles.destructive]}>{label}</Text>
       <View style={styles.rowEnd}>
         {value !== undefined && <Text style={styles.rowValue}>{value}</Text>}
-        <Icon name="chevronRight" color={destructive ? colors.fat : colors.textMuted} size={size.iconSmall} />
+        <Icon name="chevronRight" color={destructive ? colors.fatInk : colors.textMuted} size={size.iconSmall} />
       </View>
     </Pressable>
   );
@@ -210,7 +209,7 @@ const styles = StyleSheet.create({
   blank: { flex: 1, backgroundColor: colors.canvas },
   top: { gap: space.xxl },
   card: { gap: space.ml, padding: 18, borderRadius: radius.card },
-  cardOn: { borderWidth: size.borderSelected, borderColor: colors.accent, backgroundColor: colors.selected },
+  cardOn: { borderWidth: size.borderSelected, borderColor: colors.selectedLine, backgroundColor: colors.selected },
   cardOff: { borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
   pill: { alignSelf: 'flex-start', paddingVertical: 3, paddingHorizontal: space.ml, borderRadius: radius.pill },
   pillText: { ...typography.label },
@@ -220,11 +219,11 @@ const styles = StyleSheet.create({
   divider: { borderBottomWidth: 1, borderBottomColor: colors.line },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.lg, minHeight: size.listRow },
   rowLabel: { ...typography.row, flexShrink: 1, color: colors.text },
-  destructive: { color: colors.fat },
+  destructive: { color: colors.fatInk },
   rowEnd: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   rowValue: { ...typography.bodySmall, color: colors.textMuted },
   note: { ...typography.note, lineHeight: 19.5, paddingHorizontal: space.xs, color: colors.textMuted },
-  error: { ...typography.note, textAlign: 'center', color: colors.carbs },
+  error: { ...typography.note, textAlign: 'center', color: colors.carbsInk },
   storeNote: {
     ...typography.bodySmallStrong,
     paddingVertical: space.xl,

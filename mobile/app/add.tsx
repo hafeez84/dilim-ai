@@ -25,11 +25,11 @@ const frequentHeading = { fontFamily: fontFamily[600], fontSize: 13, lineHeight:
 const frequentSubtitle = { fontFamily: fontFamily[400], fontSize: 12, lineHeight: 15.6 };
 
 const tiles: readonly { icon: IconName; color: string; label: string; open: () => void }[] = [
-  { icon: 'barcode', color: colors.accent, label: 'barcode', open: () => router.replace('/scan/barcode') },
+  { icon: 'barcode', color: colors.accentInk, label: 'barcode', open: () => router.replace('/scan/barcode') },
   // The sheet is a modal that cannot stay under a pushed screen, so the search reopens it on its
   // back button (board 47) when it came from here.
-  { icon: 'search', color: colors.accent, label: 'search', open: () => router.replace({ pathname: '/food/search', params: { from: 'add' } }) },
-  { icon: 'dumbbell', color: colors.accent, label: 'exercise', open: () => router.replace('/exercise') },
+  { icon: 'search', color: colors.accentInk, label: 'search', open: () => router.replace({ pathname: '/food/search', params: { from: 'add' } }) },
+  { icon: 'dumbbell', color: colors.accentInk, label: 'exercise', open: () => router.replace('/exercise') },
   { icon: 'drop', color: colors.protein, label: 'water', open: () => router.replace('/water') },
 ];
 
@@ -116,7 +116,7 @@ export default function AddSheet() {
                 <Text style={styles.frequentSubtitle}>{t('frequentRow', { kcal: formatNumber(meal.kcal, lang) })}</Text>
               </View>
               <View style={styles.frequentPlus}>
-                <Icon name="plus" color={colors.accent} size={size.iconSmall} />
+                <Icon name="plus" color={colors.accentInk} size={size.iconSmall} />
               </View>
             </Pressable>
           ))}

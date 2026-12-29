@@ -171,8 +171,8 @@ export default function CommentsScreen() {
             placeholder={t('comments.placeholder')}
             accessibilityLabel={t('comments.placeholder')}
             placeholderTextColor={colors.textMuted}
-            selectionColor={colors.accent}
-            cursorColor={colors.accent}
+            selectionColor={colors.accentInk}
+            cursorColor={colors.accentInk}
             keyboardAppearance="dark"
             returnKeyType="send"
             submitBehavior="submit"
@@ -227,7 +227,7 @@ const styles = StyleSheet.create({
   close: { width: size.touch, height: size.touch, marginRight: -10, alignItems: 'center', justifyContent: 'center' },
   list: { flexGrow: 0, flexShrink: 1 },
   listContent: { gap: space.xxl },
-  error: { ...typography.note, textAlign: 'center', color: colors.carbs },
+  error: { ...typography.note, textAlign: 'center', color: colors.carbsInk },
   empty: { ...typography.bodySmall, color: colors.textMuted },
   comment: { flexDirection: 'row', alignItems: 'flex-start', gap: space.ml },
   commentText: { flexShrink: 1, gap: space.xxs },

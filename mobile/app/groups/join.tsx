@@ -67,5 +67,5 @@ export default function JoinGroupScreen() {
 const styles = StyleSheet.create({
   blocks: { gap: space.xxl },
   line: { ...typography.body, color: colors.textMuted },
-  error: { ...typography.note, textAlign: 'center', color: colors.carbs },
+  error: { ...typography.note, textAlign: 'center', color: colors.carbsInk },
 });

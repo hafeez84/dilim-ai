@@ -12,19 +12,20 @@ import { widgetProps, type WidgetProps } from '../../src/lib/widgetData';
 
 const DilimWidget = (p: WidgetProps) => {
   'widget';
-  // tokens.ts: canvas/onAccent, card, line, accent, textMuted, text.
-  const card = '#181D1B';
-  const line = '#2A302D';
+  // tokens.ts: canvas/onAccent, card, line, accent, accentInk, textMuted, text.
+  const card = '#FFFFFF';
+  const line = '#E6E8E4';
   const accent = '#A3E635';
-  const onAccent = '#0F1110';
-  const muted = '#9CA3A0';
-  const ink = '#F4F5F4';
+  const accentInk = '#4D7C0F';
+  const onAccent = '#111412';
+  const muted = '#6B716D';
+  const ink = '#111412';
 
   // Signed out or without a plan: the name, and a tap opens the app.
   if (p.left === '') {
     return (
       <Box contentAlignment="center" modifiers={[fillMaxSize(), background(card), cornerRadius(28), openURL(p.todayUrl)]}>
-        <Text color={accent} style={{ fontSize: 17, fontWeight: '700' }}>
+        <Text color={accentInk} style={{ fontSize: 17, fontWeight: '700' }}>
           {p.name}
         </Text>
       </Box>
@@ -35,7 +36,7 @@ const DilimWidget = (p: WidgetProps) => {
     <Row modifiers={[fillMaxSize()]}>
       <Box modifiers={[width(150), fillMaxHeight(), background(line), cornerRadius(28), paddingAll(1), openURL(p.todayUrl)]}>
         <Column horizontalAlignment="center" verticalArrangement="center" modifiers={[fillMaxSize(), background(card), cornerRadius(27)]}>
-          <Text color={accent} style={{ fontSize: 40, fontWeight: '700' }}>
+          <Text color={accentInk} style={{ fontSize: 40, fontWeight: '700' }}>
             {p.left}
           </Text>
           <Spacer modifiers={[height(4)]} />

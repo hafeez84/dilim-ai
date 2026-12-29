@@ -82,7 +82,7 @@ export function ConfirmDialog({ visible, title, message, warning, actions, layou
   );
 }
 
-const tones = { default: colors.text, accent: colors.accent, destructive: colors.fat } as const;
+const tones = { default: colors.text, accent: colors.accentInk, destructive: colors.fatInk } as const;
 
 const styles = StyleSheet.create({
   backdrop: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.x3, backgroundColor: backdropColor },
@@ -92,7 +92,7 @@ const styles = StyleSheet.create({
   title: { ...titleText, textAlign: 'center', color: colors.text },
   message: { ...typography.note, textAlign: 'center', color: colors.dialogText },
   // Amber is the carbohydrate colour; the boards use it for warnings too.
-  warning: { ...typography.note, fontFamily: fontFamily[600], textAlign: 'center', color: colors.carbs },
+  warning: { ...typography.note, fontFamily: fontFamily[600], textAlign: 'center', color: colors.carbsInk },
   row: { flexDirection: 'row', borderTopWidth: 1, borderColor: colors.dialogLine },
   action: { alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.md },
   stackAction: { borderTopWidth: 1, borderColor: colors.dialogLine },

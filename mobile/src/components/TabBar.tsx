@@ -33,7 +33,7 @@ export function TabBar({ active, labels, addLabel, accessibilityLabel, onTabPres
   const insets = useSafeAreaInsets();
   const tab = (key: Tab) => {
     const current = key === active;
-    const color = current ? colors.accent : colors.textMuted;
+    const color = current ? colors.accentInk : colors.textMuted;
     return (
       <Pressable
         key={key}

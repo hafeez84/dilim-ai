@@ -35,8 +35,6 @@ const SPINNER_STROKE = 6;
 /** Board 92's text is at most 300 wide and the block sits 40 points above the middle. */
 const PREPARING_TEXT_WIDTH = 300;
 const PREPARING_LIFT = 40;
-/** Text of the unavailable "Değiştir" (board 91), as Button's disabled text. */
-const DISABLED_TEXT = '#7B8380';
 const subtitleText = { ...typography.note, lineHeight: 18.2 };
 const rowText = { ...typography.note, lineHeight: 16.9 };
 const dayNumber = { ...typography.button, lineHeight: 19.2 };
@@ -335,7 +333,7 @@ function ChangesCard({ left, renews, onPress }: { left: number; renews: string; 
         accessibilityState={{ disabled: usedUp }}
         style={[styles.changeButton, usedUp && styles.changeButtonOff]}
       >
-        <Icon name="refresh" color={usedUp ? DISABLED_TEXT : colors.onAccent} size={size.iconSmall} />
+        <Icon name="refresh" color={usedUp ? colors.disabledText : colors.onAccent} size={size.iconSmall} />
         <Text style={[styles.changeButtonText, usedUp && styles.changeButtonTextOff]}>{t('change.button')}</Text>
       </Pressable>
     </View>
@@ -516,7 +514,7 @@ const styles = StyleSheet.create({
   },
   changeButtonOff: { backgroundColor: colors.line },
   changeButtonText: { ...typography.itemTitle, color: colors.onAccent },
-  changeButtonTextOff: { color: DISABLED_TEXT },
+  changeButtonTextOff: { color: colors.disabledText },
   dots: { flexDirection: 'row', gap: space.xs },
   dotsBig: { gap: 5, flexShrink: 0 },
   dot: { width: 10, height: 10, borderRadius: radius.pill },
@@ -541,7 +539,7 @@ const styles = StyleSheet.create({
   centreTitle: { ...typography.cardTitle, textAlign: 'center', color: colors.text },
   centreText: { ...preparingText, maxWidth: PREPARING_TEXT_WIDTH, textAlign: 'center', color: colors.textMuted },
   retry: { alignSelf: 'stretch' },
-  error: { ...typography.note, textAlign: 'center', color: colors.carbs },
+  error: { ...typography.note, textAlign: 'center', color: colors.carbsInk },
 });
 
 // The placeholders' sizes: board 32's title lines, day chips, four meal rows and the changes card.

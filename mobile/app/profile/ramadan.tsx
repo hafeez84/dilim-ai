@@ -224,7 +224,7 @@ function RamadanView({ stored, preset, back }: { stored: Data; preset: boolean; 
 const styles = StyleSheet.create({
   blocks: { gap: GAP },
   fasting: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.lg, padding: space.xxl, borderRadius: radius.panel },
-  fastingOn: { borderWidth: size.borderSelected, borderColor: colors.accent, backgroundColor: colors.selected },
+  fastingOn: { borderWidth: size.borderSelected, borderColor: colors.selectedLine, backgroundColor: colors.selected },
   fastingOff: { borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
   fastingText: { flexShrink: 1, gap: 3 },
   fastingLabel: { ...typography.button, lineHeight: normal(16), color: colors.text },
@@ -258,7 +258,7 @@ const styles = StyleSheet.create({
   rowNote: { ...typography.note, lineHeight: normal(13), color: colors.textMuted },
   rowKcal: { ...typography.itemTitle, lineHeight: normal(14), color: colors.text },
   footer: { gap: space.md },
-  error: { ...typography.note, textAlign: 'center', color: colors.carbs },
+  error: { ...typography.note, textAlign: 'center', color: colors.carbsInk },
   list: { height: LIST_HEIGHT },
   listContent: { gap: space.ml },
 });

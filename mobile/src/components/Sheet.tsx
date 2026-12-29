@@ -22,10 +22,9 @@ import { useReduceMotion } from '@/lib/motion';
 import { colors, radius, size, space, typography } from '@/theme/tokens';
 
 /**
- * Behind sheets and dialogs. The boards draw `colors.scrim` opaque because they cannot show the
- * screen underneath; at 80 % it looks the same over the canvas and lets the screen show faintly.
+ * Behind sheets and dialogs: `colors.scrim`, a 40 % dark veil that lets the screen show through.
  */
-export const backdropColor = 'rgba(7, 9, 8, 0.8)';
+export const backdropColor = colors.scrim;
 
 const PADDING_TOP = 12;
 const PADDING_BOTTOM = 28;

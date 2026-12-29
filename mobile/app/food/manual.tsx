@@ -76,13 +76,13 @@ export default function ManualScreen() {
         <Text style={styles.hint}>{t('manual.hint')}</Text>
         <View style={styles.row}>
           <View style={styles.cell}>
-            <TextField small label={t('manual.protein')} labelColor={colors.protein} keyboardType="decimal-pad" maxLength={NUMBER_MAX} {...field('protein')} />
+            <TextField small label={t('manual.protein')} labelColor={colors.proteinInk} keyboardType="decimal-pad" maxLength={NUMBER_MAX} {...field('protein')} />
           </View>
           <View style={styles.cell}>
-            <TextField small label={t('manual.carbs')} labelColor={colors.carbs} keyboardType="decimal-pad" maxLength={NUMBER_MAX} {...field('carbs')} />
+            <TextField small label={t('manual.carbs')} labelColor={colors.carbsInk} keyboardType="decimal-pad" maxLength={NUMBER_MAX} {...field('carbs')} />
           </View>
           <View style={styles.cell}>
-            <TextField small label={t('manual.fat')} labelColor={colors.fat} keyboardType="decimal-pad" maxLength={NUMBER_MAX} {...field('fat')} />
+            <TextField small label={t('manual.fat')} labelColor={colors.fatInk} keyboardType="decimal-pad" maxLength={NUMBER_MAX} {...field('fat')} />
           </View>
         </View>
         <Toggle checked={keep} onChange={setKeep} label={t('manual.keep')} />
@@ -97,5 +97,5 @@ const styles = StyleSheet.create({
   cell: { flex: 1 },
   hint: { ...typography.note, color: colors.textMuted },
   footer: { gap: space.md },
-  error: { ...typography.note, textAlign: 'center', color: colors.carbs },
+  error: { ...typography.note, textAlign: 'center', color: colors.carbsInk },
 });

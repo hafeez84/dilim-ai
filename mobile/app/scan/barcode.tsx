@@ -30,7 +30,7 @@ const devStyles = __DEV__
   ? StyleSheet.create({
       row: { position: 'absolute', top: space.xxl, left: 0, right: 0, flexDirection: 'row', justifyContent: 'center', gap: space.md },
       sample: { paddingVertical: space.xs, paddingHorizontal: space.ml, borderRadius: radius.pill, backgroundColor: colors.dialog },
-      text: { ...typography.label, color: colors.carbs },
+      text: { ...typography.label, color: colors.carbsInk },
     })
   : null;
 
@@ -107,7 +107,7 @@ export default function BarcodeScreen() {
           />
         )}
         <View style={styles.box} pointerEvents="none">
-          {busy && <ActivityIndicator color={colors.accent} accessibilityLabel={t('barcode.reading')} />}
+          {busy && <ActivityIndicator color={colors.accentInk} accessibilityLabel={t('barcode.reading')} />}
         </View>
         <Text style={styles.hint} pointerEvents="none">
           {t(failed ? 'barcode.failed' : 'barcode.hint')}
@@ -158,7 +158,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.line,
     borderRadius: radius.sheet,
-    backgroundColor: colors.card,
+    backgroundColor: colors.cameraView,
   },
   box: {
     width: BOX.width,
@@ -178,10 +178,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.xl,
     overflow: 'hidden',
     borderRadius: radius.pill,
-    backgroundColor: colors.canvas,
-    color: colors.textMuted,
+    backgroundColor: colors.cameraView,
+    color: colors.onCamera,
   },
   linkArea: { flexGrow: 1, alignItems: 'center', justifyContent: 'center' },
   link: { minHeight: size.touch, justifyContent: 'center', paddingHorizontal: space.xxl },
-  linkText: { ...link, color: colors.accent },
+  linkText: { ...link, color: colors.accentInk },
 });

@@ -3,8 +3,6 @@ import { ActivityIndicator, StyleSheet, Text, type TextStyle, type ViewStyle } f
 import { Pressable } from '@/components/Motion';
 import { colors, radius, size, space, typography } from '@/theme/tokens';
 
-/** Text of a disabled button (boards 110 GarantiDurum, 91 MenuHakBitti); not in the tokens. */
-const DISABLED_TEXT = '#7B8380';
 /** Sign-in buttons are 2 points taller than the others (boards 19 Hesap, 70 Giris). */
 const PROVIDER_HEIGHT = 54;
 
@@ -31,7 +29,7 @@ type ButtonProps = {
 
 export function Button({ label, onPress, variant = 'primary', disabled = false, loading = false, accessibilityHint }: ButtonProps) {
   const look = looks[variant];
-  const color = disabled ? DISABLED_TEXT : look.color;
+  const color = disabled ? colors.disabledText : look.color;
   return (
     <Pressable
       onPress={onPress}
@@ -71,7 +69,7 @@ const looks: Record<ButtonVariant, Look> = {
   link: {
     container: { minHeight: size.touch, alignSelf: 'flex-start', paddingHorizontal: 0 },
     text: typography.row,
-    color: colors.accent,
+    color: colors.accentInk,
     filled: false,
   },
   light: {
@@ -95,7 +93,7 @@ const looks: Record<ButtonVariant, Look> = {
   danger: {
     container: { minHeight: size.button, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.canvas },
     text: typography.button,
-    color: colors.fat,
+    color: colors.fatInk,
     filled: true,
   },
 };

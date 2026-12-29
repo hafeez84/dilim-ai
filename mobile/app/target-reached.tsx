@@ -38,9 +38,9 @@ function TargetReached({ journey }: { journey: Journey }) {
   const plan = journey.active;
   const units = journey.units;
   const macros = [
-    { key: 'protein', grams: plan.protein, color: colors.protein },
-    { key: 'carbs', grams: plan.carbs, color: colors.carbs },
-    { key: 'fat', grams: plan.fat, color: colors.fat },
+    { key: 'protein', grams: plan.protein, color: colors.proteinInk },
+    { key: 'carbs', grams: plan.carbs, color: colors.carbsInk },
+    { key: 'fat', grams: plan.fat, color: colors.fatInk },
   ] as const;
 
   return (
@@ -97,7 +97,7 @@ function TargetReached({ journey }: { journey: Journey }) {
           </Text>
           {(['advice', 'menu', 'weigh'] as const).map((key) => (
             <View key={key} style={styles.nextRow}>
-              <Icon name="checkCircle" color={colors.accent} size={22} />
+              <Icon name="checkCircle" color={colors.accentInk} size={22} />
               <Text style={styles.nextText}>{t(`target.next.${key}`)}</Text>
             </View>
           ))}
@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
   pill: { alignSelf: 'flex-start', paddingVertical: PILL_PADDING_Y, paddingHorizontal: space.ml, borderRadius: radius.pill, backgroundColor: colors.accent },
   pillText: { ...typography.label, color: colors.onAccent },
   headline: { ...headline, color: colors.text },
-  accent: { color: colors.accent },
+  accent: { color: colors.accentInk },
   started: { ...typography.bodySmall, lineHeight: 21, color: colors.textMuted },
   card: { gap: space.xl, padding: CARD_PADDING, borderWidth: 1, borderColor: colors.line, borderRadius: radius.card, backgroundColor: colors.card },
   kcalRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: space.md },

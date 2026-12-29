@@ -92,9 +92,9 @@ export default function ProductScreen() {
           </View>
           <MacroCells
             cells={[
-              { label: t('protein'), value: grams(portion.protein_g), color: colors.protein },
-              { label: t('carbs'), value: grams(portion.carbs_g), color: colors.carbs },
-              { label: t('fat'), value: grams(portion.fat_g), color: colors.fat },
+              { label: t('protein'), value: grams(portion.protein_g), color: colors.proteinInk },
+              { label: t('carbs'), value: grams(portion.carbs_g), color: colors.carbsInk },
+              { label: t('fat'), value: grams(portion.fat_g), color: colors.fatInk },
             ]}
           />
           {product.source === 'barcode' && <Text style={styles.source}>{t('product.source')}</Text>}
@@ -133,5 +133,5 @@ const styles = StyleSheet.create({
   kcalUnit: { ...kcalUnit, color: colors.textMuted },
   source: { ...typography.caption, color: colors.textMuted },
   footer: { gap: space.md },
-  error: { ...typography.bodySmall, textAlign: 'center', color: colors.carbs },
+  error: { ...typography.bodySmall, textAlign: 'center', color: colors.carbsInk },
 });

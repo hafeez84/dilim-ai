@@ -130,7 +130,7 @@ function ShareIcon() {
 function LeaveIcon() {
   return (
     <Svg width={ICON} height={ICON} viewBox="0 0 24 24" fill="none" accessible={false}>
-      <Path d="M9 5H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3M16 17l5-5-5-5M21 12H9" stroke={colors.fat} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+      <Path d="M9 5H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h3M16 17l5-5-5-5M21 12H9" stroke={colors.fatInk} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
     </Svg>
   );
 }
@@ -138,7 +138,7 @@ function LeaveIcon() {
 function TrashIcon() {
   return (
     <Svg width={ICON} height={ICON} viewBox="0 0 24 24" fill="none" accessible={false}>
-      <Path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" stroke={colors.fat} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+      <Path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" stroke={colors.fatInk} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
     </Svg>
   );
 }
@@ -149,7 +149,7 @@ const styles = StyleSheet.create({
   row: { height: 56, flexDirection: 'row', alignItems: 'center', gap: space.xl, paddingHorizontal: space.xxl },
   line: { borderBottomWidth: 1, borderBottomColor: colors.line },
   rowText: { ...typography.option, color: colors.text },
-  destructive: { color: colors.fat },
+  destructive: { color: colors.fatInk },
   cancel: { height: size.touch, alignItems: 'center', justifyContent: 'center' },
   cancelText: { ...typography.row, color: colors.text },
 });

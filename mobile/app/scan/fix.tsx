@@ -111,8 +111,8 @@ export default function FixScreen() {
                 onChangeText={(value) => change(i, { name: value })}
                 accessibilityLabel={t('fix.name')}
                 maxLength={80}
-                selectionColor={colors.accent}
-                cursorColor={colors.accent}
+                selectionColor={colors.accentInk}
+                cursorColor={colors.accentInk}
                 keyboardAppearance="dark"
                 returnKeyType="done"
                 style={styles.name}
@@ -141,7 +141,7 @@ export default function FixScreen() {
           accessibilityRole="button"
           style={styles.add}
         >
-          <Icon name="plus" color={colors.accent} size={size.iconSmall} strokeWidth={2.5} />
+          <Icon name="plus" color={colors.accentInk} size={size.iconSmall} strokeWidth={2.5} />
           <Text style={styles.addText}>{t('fix.add')}</Text>
         </Pressable>
 
@@ -157,8 +157,8 @@ export default function FixScreen() {
             placeholder={t('fix.notePlaceholder')}
             placeholderTextColor={colors.textMuted}
             maxLength={300}
-            selectionColor={colors.accent}
-            cursorColor={colors.accent}
+            selectionColor={colors.accentInk}
+            cursorColor={colors.accentInk}
             keyboardAppearance="dark"
             style={styles.note}
           />
@@ -206,7 +206,7 @@ const styles = StyleSheet.create({
     borderColor: colors.lineStrong,
     borderRadius: radius.control,
   },
-  addText: { ...add, color: colors.accent },
+  addText: { ...add, color: colors.accentInk },
   noteBlock: { gap: space.md },
   noteLabel: { ...typography.noteStrong, color: colors.textMuted },
   note: {

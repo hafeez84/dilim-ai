@@ -185,8 +185,8 @@ function FlagIcon() {
 function BlockIcon() {
   return (
     <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" accessible={false}>
-      <Circle cx={12} cy={12} r={9} stroke={colors.fat} strokeWidth={2} />
-      <Path d="M5.6 5.6l12.8 12.8" stroke={colors.fat} strokeWidth={2} strokeLinecap="round" />
+      <Circle cx={12} cy={12} r={9} stroke={colors.fatInk} strokeWidth={2} />
+      <Path d="M5.6 5.6l12.8 12.8" stroke={colors.fatInk} strokeWidth={2} strokeLinecap="round" />
     </Svg>
   );
 }
@@ -197,7 +197,7 @@ const styles = StyleSheet.create({
   row: { height: 56, flexDirection: 'row', alignItems: 'center', gap: space.xl, paddingHorizontal: space.xxl },
   line: { borderBottomWidth: 1, borderBottomColor: colors.line },
   rowText: { ...typography.option, color: colors.text },
-  destructive: { color: colors.fat },
+  destructive: { color: colors.fatInk },
   cancel: { height: size.touch, alignItems: 'center', justifyContent: 'center' },
   cancelText: { ...typography.row, color: colors.text },
 });

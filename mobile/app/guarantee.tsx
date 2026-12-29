@@ -46,7 +46,7 @@ export default function GuaranteeTermsScreen() {
           <Text style={styles.heading}>{t('terms.yourPart')}</Text>
           {[t('terms.logMeals', { days: g.days, logged: g.minLoggedDays }), t('terms.weighIn')].map((line) => (
             <View key={line} style={styles.line}>
-              <Icon name="check" color={colors.accent} size={size.icon} />
+              <Icon name="check" color={colors.accentInk} size={size.icon} />
               <Text style={styles.lineText}>{line}</Text>
             </View>
           ))}
@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
   badge: { alignSelf: 'flex-start', paddingVertical: 3, paddingHorizontal: space.ml, borderRadius: radius.pill, backgroundColor: colors.accent },
   badgeText: { ...typography.label, color: colors.onAccent },
   title: { ...TITLE, color: colors.text },
-  accent: { color: colors.accent },
+  accent: { color: colors.accentInk },
   card: { gap: space.lg, padding: space.xxl, borderWidth: 1, borderColor: colors.line, borderRadius: radius.card, backgroundColor: colors.card },
   heading: { ...typography.noteStrong, color: colors.textMuted },
   line: { flexDirection: 'row', alignItems: 'flex-start', gap: space.lg },

@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
   },
   label: { ...label, flexShrink: 1, color: colors.textMuted },
-  big: { ...big, color: colors.carbs },
+  big: { ...big, color: colors.carbsInk },
   unit: unit,
   options: { gap: OPTIONS_GAP },
   section: { ...section, color: colors.textMuted },

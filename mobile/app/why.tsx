@@ -10,7 +10,6 @@ import { PRE_MEAL_MINUTES } from '@/lib/reminderPlan';
 import { colors, radius, size, space, typography } from '@/theme/tokens';
 
 /** The chatbot's grey circle (board 103); not in the tokens. */
-const BOT_ICON = '#6B7370';
 const TITLE = { ...typography.figure, lineHeight: 29.9 };
 const rows = ['plan', 'menu', 'memory', 'reminders', 'plate'] as const;
 
@@ -34,11 +33,11 @@ export default function WhyScreen() {
           {rows.map((row) => (
             <View key={row} style={styles.card}>
               <View style={styles.line}>
-                <Icon name="minusCircle" color={BOT_ICON} size={size.iconSmall} />
+                <Icon name="minusCircle" color={colors.textMuted} size={size.iconSmall} />
                 <Text style={styles.bot}>{t(`why.rows.${row}.bot`)}</Text>
               </View>
               <View style={styles.line}>
-                <Icon name="checkCircle" color={colors.accent} size={size.iconSmall} />
+                <Icon name="checkCircle" color={colors.accentInk} size={size.iconSmall} />
                 <Text style={styles.us}>{t(`why.rows.${row}.us`, { minutes: PRE_MEAL_MINUTES })}</Text>
               </View>
             </View>
@@ -52,7 +51,7 @@ export default function WhyScreen() {
 const styles = StyleSheet.create({
   top: { gap: space.xxl },
   title: { ...TITLE, color: colors.text },
-  accent: { color: colors.accent },
+  accent: { color: colors.accentInk },
   cards: { gap: space.md },
   card: {
     gap: space.md,

@@ -100,7 +100,7 @@ function Radio({ selected }: { selected: boolean }) {
 
 const styles = StyleSheet.create({
   footer: { gap: space.md },
-  error: { ...typography.note, textAlign: 'center', color: colors.carbs },
+  error: { ...typography.note, textAlign: 'center', color: colors.carbsInk },
   // Board 96 keeps the question, the note and the reasons in one block at the top: 16 between
   // the note and the card (the intro's own gap is 6), the button alone at the bottom.
   top: { gap: space.xxl },

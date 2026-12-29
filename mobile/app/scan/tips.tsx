@@ -38,7 +38,7 @@ export default function TipsScreen() {
         </Text>
         {tips.map((tip) => (
           <View key={tip.icon} style={styles.row}>
-            <Icon name={tip.icon} color={colors.accent} size={ICON} />
+            <Icon name={tip.icon} color={colors.accentInk} size={ICON} />
             <Text style={styles.text}>{t(tip.text)}</Text>
           </View>
         ))}

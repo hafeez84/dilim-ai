@@ -51,7 +51,7 @@ const devStyles = __DEV__
   ? StyleSheet.create({
       row: { position: 'absolute', top: space.xxl, left: 0, right: 0, flexDirection: 'row', justifyContent: 'center', gap: space.md },
       sample: { paddingVertical: space.xs, paddingHorizontal: space.ml, borderRadius: radius.pill, backgroundColor: colors.dialog },
-      text: { ...typography.label, color: colors.carbs },
+      text: { ...typography.label, color: colors.carbsInk },
     })
   : null;
 
@@ -237,7 +237,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.line,
     borderRadius: radius.sheet,
-    backgroundColor: colors.card,
+    backgroundColor: colors.cameraView,
   },
   hintRow: { position: 'absolute', left: 0, right: 0, bottom: space.xxl, alignItems: 'center' },
   hint: {
@@ -247,8 +247,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.xl,
     overflow: 'hidden',
     borderRadius: radius.pill,
-    backgroundColor: colors.canvas,
-    color: colors.textMuted,
+    backgroundColor: colors.cameraView,
+    color: colors.onCamera,
   },
   shutterArea: { flexGrow: 1, alignItems: 'center', justifyContent: 'center' },
   manual: { position: 'absolute', top: 0, bottom: 0, right: 0, justifyContent: 'center' },

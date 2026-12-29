@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
   pill: { paddingVertical: PILL_PADDING_Y, paddingHorizontal: space.ml, borderRadius: radius.pill },
   pitch: { gap: space.lg },
   title: { ...typography.display, color: colors.text },
-  accent: { color: colors.accent },
+  accent: { color: colors.accentInk },
   // 15/1.5 and 13/1.5 on this board; the tokens' body and note use 1.45.
   body: { ...typography.body, lineHeight: 22.5, color: colors.textMuted },
   actions: { gap: space.md },

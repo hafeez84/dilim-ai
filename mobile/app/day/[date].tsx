@@ -24,7 +24,6 @@ const SCORE_BAR = 8;
 const TILE_BAR = 5;
 const ROW_HEIGHT = 64;
 const PILL_HEIGHT = 36;
-const FIBRE = '#A78BFA';
 const MAX_SCORE = 10;
 const scoreTitle = { fontFamily: fontFamily[600], fontSize: 15, lineHeight: 18 };
 const scoreNumber = { fontFamily: fontFamily[700], fontSize: 26, lineHeight: 26, letterSpacing: -0.52 };
@@ -84,13 +83,13 @@ function Detail({ day, date }: { day: DayDetail; date: IsoDate }) {
               <Text style={[styles.scoreNumber, styles.muted]}>–</Text>
             )}
           </View>
-          <Bar share={day.health ? day.health.score / MAX_SCORE : 0} color={colors.accent} height={SCORE_BAR} />
+          <Bar share={day.health ? day.health.score / MAX_SCORE : 0} color={colors.accentInk} height={SCORE_BAR} />
           {tipText ? <Text style={styles.tip}>{tipText}</Text> : null}
         </Card>
       )}
 
       <View style={styles.tiles}>
-        <Tile label={t('fibre')} value={t('grams', { value: n(day.nutrients.fibre) })} share={day.nutrients.fibre / h.fibreGoalG} color={FIBRE} foot={t('fibreGoal', { value: n(h.fibreGoalG) })} />
+        <Tile label={t('fibre')} value={t('grams', { value: n(day.nutrients.fibre) })} share={day.nutrients.fibre / h.fibreGoalG} color={colors.fibre} foot={t('fibreGoal', { value: n(h.fibreGoalG) })} />
         <Tile label={t('sugar')} value={t('grams', { value: n(day.nutrients.sugar) })} share={day.nutrients.sugar / h.sugarLimitG} color={colors.fat} foot={t('sugarLimit', { value: n(h.sugarLimitG) })} />
         <Tile label={t('sodium')} value={t('mg', { value: n(day.nutrients.sodium) })} share={day.nutrients.sodium / h.sodiumLimitMg} color={colors.carbs} foot={t('sodiumLimit', { value: n(h.sodiumLimitMg) })} />
       </View>
@@ -102,7 +101,7 @@ function Detail({ day, date }: { day: DayDetail; date: IsoDate }) {
         color={colors.protein}
         onPress={() => go('/water')}
       />
-      <Row title={t('movement')} subtitle={movement || t('noMovement')} action={t('addExercise')} color={colors.accent} onPress={() => go('/exercise')} />
+      <Row title={t('movement')} subtitle={movement || t('noMovement')} action={t('addExercise')} color={colors.accentInk} onPress={() => go('/exercise')} />
     </View>
   );
 }
@@ -158,7 +157,7 @@ const styles = StyleSheet.create({
   scoreCard: { gap: space.ml, padding: CARD_PADDING },
   scoreTop: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: space.md },
   scoreTitle: { ...scoreTitle, color: colors.text },
-  scoreNumber: { ...scoreNumber, color: colors.accent },
+  scoreNumber: { ...scoreNumber, color: colors.accentInk },
   scoreUnit: { ...scoreUnit, letterSpacing: 0, color: colors.textMuted },
   tip: { ...typography.note, color: colors.textMuted },
   muted: { color: colors.textMuted },

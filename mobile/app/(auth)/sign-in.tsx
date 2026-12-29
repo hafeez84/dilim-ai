@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
   lockupText: { ...typography.lockup, color: colors.text },
   actions: { gap: space.ml },
   // Warnings are amber on the boards (board 79).
-  error: { ...typography.noteStrong, color: colors.carbs },
+  error: { ...typography.noteStrong, color: colors.carbsInk },
   help: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   helpText: { ...typography.bodySmallStrong, color: colors.textMuted },
 });

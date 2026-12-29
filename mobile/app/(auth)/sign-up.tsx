@@ -140,6 +140,6 @@ const styles = StyleSheet.create({
   actions: { gap: space.ml },
   buttons: { gap: space.ml, marginTop: space.ml },
   // Warnings are amber on the boards (board 79).
-  error: { ...typography.noteStrong, color: colors.carbs },
+  error: { ...typography.noteStrong, color: colors.carbsInk },
   disclaimer: { ...typography.fine, textAlign: 'center', color: colors.textMuted },
 });

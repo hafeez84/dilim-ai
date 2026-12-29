@@ -2,53 +2,85 @@
 // Plain values, no React Native imports: app.config.ts reads the canvas colour from here.
 
 export const colors = {
-  canvas: '#0F1110',
-  card: '#181D1B',
-  line: '#2A302D',
+  canvas: '#F6F7F5',
+  card: '#FFFFFF',
+  line: '#E6E8E4',
   /** Unselected radio ring, sheet grabber, dashed border. */
-  lineStrong: '#4B5350',
-  text: '#F4F5F4',
-  textMuted: '#9CA3A0',
+  lineStrong: '#C9CDC8',
+  text: '#111412',
+  textMuted: '#6B716D',
   /** Secondary body copy on the canvas (welcome note, plan card text). */
-  textSoft: '#D4D8D6',
+  textSoft: '#3F4541',
   /** Long reading text (guarantee terms, reviews). */
-  textReading: '#E5E8E6',
+  textReading: '#2A2F2C',
   /** The brand lime: primary buttons, selection, progress. Text on it is `onAccent`. */
   accent: '#A3E635',
-  onAccent: '#0F1110',
+  onAccent: '#111412',
+  /** Lime's meaning as text, icon or tick on the light canvas or a card (lime itself fails contrast there). */
+  accentInk: '#4D7C0F',
+  /** Border of a selected option, tile or card. */
+  selectedLine: '#84CC16',
   /** Background of a selected option (with a 1.5 px `accent` border). */
-  selected: 'rgba(163, 230, 53, 0.1)',
+  selected: 'rgba(163, 230, 53, 0.18)',
   /** Backdrop behind sheets and dialogs. */
-  scrim: '#070908',
+  scrim: 'rgba(17, 20, 18, 0.4)',
   /** System-style alert box. */
-  dialog: '#232A27',
-  dialogLine: '#3A423F',
-  dialogText: '#C5CAC8',
-  protein: '#60A5FA',
-  carbs: '#FBBF24',
-  fat: '#F472B6',
+  dialog: '#FFFFFF',
+  dialogLine: '#E6E8E4',
+  dialogText: '#3F4541',
+  protein: '#3B82F6',
+  carbs: '#F59E0B',
+  fat: '#EC4899',
+  /** The macro colours as text or an icon on white: darker, WCAG AA (also the pills' text). */
+  proteinInk: '#1D4ED8',
+  carbsInk: '#B45309',
+  fatInk: '#BE185D',
+  /** Tints for notice boxes and pills: the hue at 14 % behind, 35 % for a border. */
+  accentTint: 'rgba(163, 230, 53, 0.14)',
+  accentTintLine: 'rgba(132, 204, 22, 0.45)',
+  carbsTint: 'rgba(245, 158, 11, 0.12)',
+  carbsTintLine: 'rgba(245, 158, 11, 0.4)',
+  proteinTint: 'rgba(59, 130, 246, 0.12)',
+  proteinTintLine: 'rgba(59, 130, 246, 0.35)',
+  fatTint: 'rgba(236, 72, 153, 0.14)',
+  /** Text of a disabled button. */
+  disabledText: '#8A908B',
+  /** The camera view stays dark on every theme. */
+  cameraView: '#0F1110',
+  onCamera: '#F4F5F4',
+  /** Fibre bars (day detail). */
+  fibre: '#7C3AED',
   /** The season themes of Today (boards 21, 28 to 30): the date line in the season's colour. */
   season: {
-    spring: '#F9A8D4',
-    summer: '#FDE047',
-    autumn: '#FB923C',
-    winter: '#BAE6FD',
+    spring: '#DB2777',
+    summer: '#CA8A04',
+    autumn: '#EA580C',
+    winter: '#0284C7',
   },
   /** The calorie card's border under each season theme. */
   seasonLine: {
-    spring: 'rgba(249, 168, 212, 0.35)',
-    summer: 'rgba(253, 224, 71, 0.35)',
-    autumn: 'rgba(251, 146, 60, 0.4)',
-    winter: 'rgba(186, 230, 253, 0.35)',
+    spring: 'rgba(219, 39, 119, 0.3)',
+    summer: 'rgba(202, 138, 4, 0.3)',
+    autumn: 'rgba(234, 88, 12, 0.3)',
+    winter: 'rgba(2, 132, 199, 0.3)',
   },
 } as const;
 
-/** Plate verdict pills ("Tamamı", "Yarısı", "Bırak") and other tinted pills: text colour on a 16 % tint. */
+/** Plate verdict pills ("Tamamı", "Yarısı", "Bırak") and other tinted pills: darker text on a 14 % tint. */
 export const pills = {
-  all: { color: colors.accent, background: 'rgba(163, 230, 53, 0.16)' },
-  half: { color: colors.carbs, background: 'rgba(251, 191, 36, 0.16)' },
-  leave: { color: colors.fat, background: 'rgba(244, 114, 182, 0.16)' },
-  info: { color: colors.protein, background: 'rgba(96, 165, 250, 0.16)' },
+  all: { color: colors.accentInk, background: colors.accentTint },
+  half: { color: colors.carbsInk, background: 'rgba(245, 158, 11, 0.14)' },
+  leave: { color: colors.fatInk, background: colors.fatTint },
+  info: { color: colors.proteinInk, background: 'rgba(59, 130, 246, 0.14)' },
+} as const;
+
+/** Card shadow (0 1px 3px rgba(17,20,18,.06)): iOS shadow plus Android elevation. */
+export const cardShadow = {
+  shadowColor: '#111412',
+  shadowOffset: { width: 0, height: 1 },
+  shadowOpacity: 0.06,
+  shadowRadius: 3,
+  elevation: 1,
 } as const;
 
 /**

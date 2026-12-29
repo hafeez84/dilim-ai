@@ -187,7 +187,7 @@ export default function DietitianNotesScreen() {
               {done.map((note) => (
                 <View key={note.id} style={styles.doneRow}>
                   <View style={styles.check}>
-                    <Icon name="check" color={colors.accent} size={size.iconSmall} strokeWidth={2.5} />
+                    <Icon name="check" color={colors.accentInk} size={size.iconSmall} strokeWidth={2.5} />
                   </View>
                   <Text style={styles.doneText}>{note.text}</Text>
                 </View>

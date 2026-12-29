@@ -20,7 +20,6 @@ import { backToToday } from '@/lib/scanFlow';
 import { useSession } from '@/lib/session';
 import { colors, fontFamily, radius, size, space, typography } from '@/theme/tokens';
 
-const AMBER_TINT = 'rgba(251, 191, 36, 0.1)';
 const BAR = 6;
 const ROW = 48;
 const STEP = 24;
@@ -67,8 +66,8 @@ function Standing({ view: { standing: g, goal, units, firstPayment } }: { view: 
 
   // Lime while running and for what was met, amber for what was missed (boards 112, 115); the
   // change is grey when the user's part was not done, as it no longer counts (board 115).
-  const tone = (ok: boolean) => (!final || ok ? colors.accent : colors.carbs);
-  const changeTone = g.status === 'not_eligible' || g.status === 'closed' ? colors.textMuted : g.onTrack ? colors.accent : g.status === 'running' ? colors.textMuted : colors.carbs;
+  const tone = (ok: boolean) => (!final || ok ? colors.accentInk : colors.carbsInk);
+  const changeTone = g.status === 'not_eligible' || g.status === 'closed' ? colors.textMuted : g.onTrack ? colors.accentInk : g.status === 'running' ? colors.textMuted : colors.carbsInk;
 
   const missing = [
     !loggedOk && t('status.notEligible.loggedMissing', { need: p.minLoggedDays, count: g.loggedDays }),
@@ -77,11 +76,11 @@ function Standing({ view: { standing: g, goal, units, firstPayment } }: { view: 
 
   const box: { icon: IconName; color: string; background: string; text: string } | null =
     g.status === 'running'
-      ? { icon: 'check', color: colors.accent, background: colors.selected, text: t(g.onTrack ? 'status.running.note' : 'status.running.behind') }
+      ? { icon: 'check', color: colors.accentInk, background: colors.selected, text: t(g.onTrack ? 'status.running.note' : 'status.running.behind') }
       : g.status === 'claimable'
-        ? { icon: 'alert', color: colors.carbs, background: AMBER_TINT, text: t('status.claimable.note') }
+        ? { icon: 'alert', color: colors.carbsInk, background: colors.carbsTint, text: t('status.claimable.note') }
         : g.status === 'met'
-          ? { icon: 'check', color: colors.accent, background: colors.selected, text: t('status.met.note', { changed }) }
+          ? { icon: 'check', color: colors.accentInk, background: colors.selected, text: t('status.met.note', { changed }) }
           : g.status === 'not_eligible'
             ? { icon: 'alert', color: colors.textMuted, background: colors.card, text: t('status.notEligible.note', { missing: missing.join(t('status.notEligible.and')) }) }
             : null;
@@ -143,7 +142,7 @@ function Requested({ view }: { view: GuaranteeView }) {
     <View style={styles.top}>
       <View style={styles.claimCard}>
         <View style={styles.claimHead}>
-          <Icon name="check" color={colors.accent} size={22} />
+          <Icon name="check" color={colors.accentInk} size={22} />
           <Text style={styles.day}>{t('requested.title')}</Text>
         </View>
         <Text style={styles.claimAmount}>{t('requested.amount', { price: priceOf(claim, lang) })}</Text>
@@ -229,7 +228,7 @@ function Footer({ view, reload }: { view: GuaranteeView; reload: () => void }) {
 
 const styles = StyleSheet.create({
   top: { gap: space.xxl },
-  error: { ...typography.note, textAlign: 'center', color: colors.carbs },
+  error: { ...typography.note, textAlign: 'center', color: colors.carbsInk },
   dayCard: { gap: space.ml, padding: 18, borderWidth: 1, borderColor: colors.line, borderRadius: radius.card, backgroundColor: colors.card },
   dayHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
   day: { ...typography.cardTitle, color: colors.text },

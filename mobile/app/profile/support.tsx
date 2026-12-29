@@ -55,8 +55,8 @@ export default function SupportScreen() {
             maxLength={MAX_LENGTH}
             placeholder={t('support.placeholder')}
             placeholderTextColor={colors.textMuted}
-            selectionColor={colors.accent}
-            cursorColor={colors.accent}
+            selectionColor={colors.accentInk}
+            cursorColor={colors.accentInk}
             keyboardAppearance="dark"
             textAlignVertical="top"
             accessibilityLabel={t('support.label')}
@@ -94,5 +94,5 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     color: colors.text,
   },
-  error: { ...typography.noteStrong, color: colors.carbs },
+  error: { ...typography.noteStrong, color: colors.carbsInk },
 });

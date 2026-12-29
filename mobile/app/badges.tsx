@@ -103,7 +103,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
   },
   streakRow: { flexDirection: 'row', alignItems: 'baseline', gap: space.md },
-  streak: { ...streakFigure, color: colors.accent },
+  streak: { ...streakFigure, color: colors.accentInk },
   inARow: { ...inARow, color: colors.text },
   week: { alignSelf: 'stretch', flexDirection: 'row', gap: space.sm },
   day: { flex: 1, alignItems: 'center', gap: space.sm },

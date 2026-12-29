@@ -18,7 +18,6 @@ import { colors, fontFamily, radius, size, space, typography } from '@/theme/tok
 
 // Board 63: the code is 30/700 with 0.08em tracking (2.4 at 30), not the tokens' 40 figure.
 const CODE = { fontFamily: fontFamily[700], fontSize: 30, lineHeight: 30, letterSpacing: 2.4 };
-const CARD_BACKGROUND = 'rgba(163, 230, 53, 0.08)';
 
 export default function InviteFriendScreen() {
   const { t } = useTranslation('profile');
@@ -119,12 +118,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     borderWidth: 1,
     borderStyle: 'dashed',
-    borderColor: colors.accent,
+    borderColor: colors.selectedLine,
     borderRadius: radius.card,
-    backgroundColor: CARD_BACKGROUND,
+    backgroundColor: colors.accentTint,
   },
   cardLabel: { ...typography.note, fontFamily: fontFamily[500], color: colors.textMuted },
-  code: { ...CODE, color: colors.accent },
+  code: { ...CODE, color: colors.accentInk },
   copy: {
     height: size.touch,
     paddingHorizontal: 18,
@@ -137,5 +136,5 @@ const styles = StyleSheet.create({
   },
   copyText: { ...typography.itemTitle, color: colors.text },
   disabled: { opacity: 0.5 },
-  error: { ...typography.note, textAlign: 'center', color: colors.carbs },
+  error: { ...typography.note, textAlign: 'center', color: colors.carbsInk },
 });

@@ -296,7 +296,7 @@ const styles = StyleSheet.create({
   noteTitle: { ...noteTitle, color: colors.textMuted },
   noteText: { ...noteText, color: colors.textSoft },
   actions: { gap: space.md },
-  error: { ...typography.note, textAlign: 'center', color: colors.carbs },
+  error: { ...typography.note, textAlign: 'center', color: colors.carbsInk },
   dislike: { minHeight: DISLIKE_HEIGHT, alignItems: 'center', justifyContent: 'center' },
   dislikeText: { fontFamily: fontFamily[500], fontSize: 14, lineHeight: 18.2, textAlign: 'center', color: colors.textMuted },
 });

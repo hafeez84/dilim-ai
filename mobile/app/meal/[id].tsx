@@ -92,9 +92,9 @@ function MealDetail({ meal, userId }: { meal: Meal; userId: string }) {
   const number = (n: number) => formatNumber(n, lang);
   const grams = (key: 'protein_g' | 'carbs_g' | 'fat_g') => t('grams', { value: number(eaten(meal.items, key)) });
   const macros = [
-    { label: t('today:macros.protein'), value: grams('protein_g'), color: colors.protein },
-    { label: t('today:macros.carbs'), value: grams('carbs_g'), color: colors.carbs },
-    { label: t('today:macros.fat'), value: grams('fat_g'), color: colors.fat },
+    { label: t('today:macros.protein'), value: grams('protein_g'), color: colors.proteinInk },
+    { label: t('today:macros.carbs'), value: grams('carbs_g'), color: colors.carbsInk },
+    { label: t('today:macros.fat'), value: grams('fat_g'), color: colors.fatInk },
   ];
 
   const save = async () => {
@@ -264,7 +264,7 @@ function EditMeal({ meal, userId }: { meal: Meal; userId: string }) {
           accessibilityRole="button"
           style={styles.addMissing}
         >
-          <Icon name="plus" color={colors.accent} size={size.iconSmall} strokeWidth={2.5} />
+          <Icon name="plus" color={colors.accentInk} size={size.iconSmall} strokeWidth={2.5} />
           <Text style={styles.addMissingText}>{t('fix.addMissing')}</Text>
         </Pressable>
       </View>
@@ -440,9 +440,9 @@ const styles = StyleSheet.create({
     borderColor: colors.lineStrong,
     borderRadius: radius.control,
   },
-  addMissingText: { ...typography.buttonSecondary, color: colors.accent },
+  addMissingText: { ...typography.buttonSecondary, color: colors.accentInk },
   footer: { gap: space.xs },
   delete: { minHeight: size.touch, alignItems: 'center', justifyContent: 'center' },
   // Pink is the destructive colour of the dialogs (ConfirmDialog).
-  deleteText: { ...typography.row, color: colors.fat },
+  deleteText: { ...typography.row, color: colors.fatInk },
 });

@@ -12,15 +12,16 @@ import { widgetProps, type WidgetProps } from '../../src/lib/widgetData';
 
 const DilimBoth = (p: WidgetProps) => {
   'widget';
-  const card = '#181D1B';
-  const line = '#2A302D';
+  const card = '#FFFFFF';
+  const line = '#E6E8E4';
   const accent = '#A3E635';
-  const muted = '#9CA3A0';
-  const ink = '#F4F5F4';
+  const accentInk = '#4D7C0F';
+  const muted = '#6B716D';
+  const ink = '#111412';
   if (p.left === '') {
     return (
       <Box contentAlignment="center" modifiers={[fillMaxSize(), background(card), cornerRadius(28), openURL(p.todayUrl)]}>
-        <Text color={accent} style={{ fontSize: 15, fontWeight: '700' }}>
+        <Text color={accentInk} style={{ fontSize: 15, fontWeight: '700' }}>
           {p.name}
         </Text>
       </Box>

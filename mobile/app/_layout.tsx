@@ -8,7 +8,7 @@ import { router, Stack, useGlobalSearchParams, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AppState, StyleSheet, View } from 'react-native';
+import { AppState, StatusBar, StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { OfflineScreen } from '@/components/OfflineScreen';
@@ -114,6 +114,8 @@ function Routes() {
   // they are. Routes outside every guard (app/dev/, development builds only) are always reachable.
   return (
     <View style={styles.root}>
+      {/* Light canvas (D144): dark status-bar icons. */}
+      <StatusBar barStyle="dark-content" />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.canvas }, animation: reduceMotion ? 'fade' : 'default' }}>
         {/* An invite link (story 12) opens before sign-in too: the screen keeps the token. */}
         <Stack.Screen name="groups/join" />
