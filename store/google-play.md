@@ -51,9 +51,9 @@ Code findings for the architect (not changed here):
 | App name (30), Turkish (default language) | `Dilim AI: AI Diyetisyen` (23/30) fallback: `Dilim AI: Beslenme Koçu` (23/30) |
 | App name (30), English (United States) | `Dilim AI: Your AI Dietitian` (27/30) |
 | App name (30), German | `Dilim AI: KI-Ernährungsberater` (30/30) |
-| Short description (80), Turkish | `Tabağının fotoğrafını çek; ne kadarını yiyeceğini sana özel plan söylesin.` (74/80) |
-| Short description (80), English | `Photograph your plate; a plan made for you says how much of it to eat.` (70/80) |
-| Short description (80), German | `Fotografiere deinen Teller; dein persönlicher Plan sagt, wie viel du isst.` (74/80) |
+| Short description (80), Turkish | `Cebindeki uygun fiyatlı diyetisyen; diyetisyeninin listesini de takip eder.` (75/80) |
+| Short description (80), English | `The affordable pocket dietitian; it also follows your own dietitian's list.` (75/80) |
+| Short description (80), German | `Der günstige Berater in deiner Tasche; folgt auch dem Plan deiner Beratung.` (75/80) |
 | Default language | Turkish (tr-TR); add English (en-US) and German (de-DE) as translations |
 | App or game | App |
 | Free or paid | Free (with in-app purchases). A free app cannot be made paid later |
@@ -74,23 +74,27 @@ payment sentence changed to Google Play's.
 Turkish:
 
 ```
-Dilim AI, tabağına bakıp "hepsini ye, yarısını ye, bırak" diyen yapay zekâ diyetisyenin.
+Dilim AI, cebindeki uygun fiyatlı diyetisyen: tabağına bakıp "hepsini ye, yarısını ye, bırak" der.
 
 Yemeden önce tabağının fotoğrafını çek. Dilim AI tabakta ne olduğunu tanır, bugün ne yediğini ve hedefini bilir, o öğüne ne kadar yer kaldığını hesaplar ve her yemek için net bir öneri verir. Kalori saymak sana kalmaz.
+
+Zaten bir diyetisyenin mi var? Dilim AI onun yerine geçmez, onunla birlikte çalışır: diyetisyeninin listesine göre öğünlerini ve kalorini takip eder, liste sıkıcı gelince aynı gruptan, yaklaşık aynı enerjide başka yiyecekler önerir ve iki görüşme arasında seni yolda tutar.
 
 NELER YAPAR
 • Sana özel plan: yaşına, boyuna, kilona, hedefine ve temposuna göre günlük kalori ve makro hedefi. Üç tempo: en hızlı güvenli, dengeli, yavaş. Hedefin sabit kurallarla ve güvenlik sınırlarıyla hesaplanır.
 • Tabak önerisi: her öğünde, o öğünün bütçesine göre porsiyon önerisi.
+• Diyetisyeninin listesi: listenin fotoğrafını çek, uygulama okusun, sen kontrol et. Her öğünde listendeki seçenekleri görürsün; canın başka bir şey istediğinde aynı gruptan, enerjisi ±%10 içinde alternatifler gelir (ızgara tavuk yerine ızgara hindi gibi). Listenin saatleri, günleri ve kuralları değişmez.
 • Haftalık menü: Türk mutfağından, kalori hedefine göre. Beğenmediğin menüyü haftada üç kez değiştirebilirsin; istemediğin yemeği bir daha önermez.
 • Haftalık tartı: tartıldıkça planın güncellenir; aynı hızda devam, hızlan ya da yavaşla.
 • Seni tanıyan diyetisyen: ne yediğini, neyi sevdiğini, nerede zorlandığını hatırlar; sorduğunda senin verinle cevap verir.
-• Başka kayıt yolları: barkod, etiket fotoğrafı, yemek arama, sesle söyleme, elle ekleme.
+• Sesle kayıt: "Sen söyle, ben hesaplayayım." Ne yediğini söyle, hesabı Dilim AI yapsın.
+• Başka kayıt yolları: barkod, etiket fotoğrafı, yemek arama, elle ekleme.
 • Su, egzersiz ve günün sağlık puanı.
 • Ana ekran ve kilit ekranı araçları: kalan kalorin ve sıradaki öğünün tek bakışta.
-• Sağlık verisi (isteğe bağlı): izin verirsen adımların, egzersizlerin ve kilon yalnızca okunur, hiçbir şey yazılmaz.
+• Sağlık verisi (isteğe bağlı): izin verirsen adımların, egzersizlerin ve kilon yalnızca okunur, hiçbir şey yazılmaz. Hareket hatırlatması (isteğe bağlı): iki saat neredeyse hiç kıpırdamadıysan, günde en fazla iki kez nazikçe hatırlatır.
 • Gruplar: arkadaşlarınla özel bir grup kur, davet bağlantısıyla çağır, birbirinizi destekleyin.
 • Ramazan modu: gün iftar ve sahura göre planlanır.
-• Mevsime ve havaya göre değişen ana ekran.
+• Mevsime ve havaya göre değişen ana ekran ve istersen yılbaşı, Ramazan ve mevsimlere özel uygulama simgeleri.
 
 SONUÇ GARANTİSİ
 Planı 30 gün uygula: 30 günün en az 24'ünde öğünlerini kaydet, her hafta tartıl. Planın öngördüğü değişimin yarısına ulaşamazsan ilk ödemenin tamamını geri veririz. Ayrıntılar uygulamada.
@@ -110,28 +114,32 @@ Verilerin senindir: hepsini indirebilir, hesabını ve verilerini silebilirsin. 
 
 Dilim AI tıbbi cihaz değildir; hastalık teşhis etmez, tedavi etmez, önlemez ve tıbbi tavsiye yerine geçmez. Bir sağlık sorunun varsa, hamileysen ya da ilaç kullanıyorsan önce hekimine danış.
 ```
-(2808/4000 characters)
+(3661/4000 characters)
 
 English:
 
 ```
-Dilim AI is an AI dietitian that looks at your plate and says "eat all of it, eat half, leave it".
+Dilim AI is the affordable dietitian in your pocket: it looks at your plate and says "eat all of it, eat half, leave it".
 
 Photograph your plate before you eat. Dilim AI recognises what is on it, knows what you have eaten today and what your target is, works out how much room this meal has, and gives clear advice for each item. You do not count calories yourself.
+
+Already have a dietitian? Dilim AI does not replace them, it works alongside: it tracks your meals and calories against your dietitian's list, suggests other foods of the same group and about the same energy when the list gets boring, and keeps you going between visits.
 
 WHAT IT DOES
 • A plan made for you: a daily calorie and macro target from your age, height, weight, goal and pace. Three paces: fastest safe, balanced, slow. Your target comes from fixed rules with safety limits.
 • Plate advice at every meal, against that meal's budget.
+• Your dietitian's list: photograph it, the app reads it, you check it. At every meal you see the options on your list; when you fancy something else you get alternatives from the same group within ±10 % of the energy (grilled turkey instead of grilled chicken, say). The list's times, days and rules do not change.
 • A weekly menu from Turkish cuisine at your calorie target. Change it up to three times a week; a dish you do not want is not suggested again.
 • A weekly weigh-in that updates the plan: keep the pace, speed up or slow down.
 • A dietitian that knows you: it remembers what you eat, what you like and where you struggle, and answers from your own data.
-• Other ways to log: barcode, a photo of the nutrition label, food search, voice, manual entry.
+• Voice logging: "You say it, I count it." Say what you ate and Dilim AI does the sums.
+• Other ways to log: barcode, a photo of the nutrition label, food search, manual entry.
 • Water, exercise and a health score for the day.
 • Home-screen and lock-screen widgets: your calories left and your next meal at a glance.
-• Health data (optional): if you allow it, your steps, workouts and weight are only read; nothing is written.
+• Health data (optional): if you allow it, your steps, workouts and weight are only read; nothing is written. Move reminder (optional): if you have hardly moved for two hours, a gentle nudge, at most twice a day.
 • Groups: start a private group with friends, invite them with a link and support each other.
 • Ramadan mode: the day is planned around iftar and sahur.
-• A home screen that follows the season and the weather.
+• A home screen that follows the season and the weather, and, if you like, app icons for New Year, Ramadan and the seasons.
 
 RESULT GUARANTEE
 Follow the plan for 30 days: log your meals on at least 24 of them and weigh in every week. If you reach less than half of the change the plan predicted, we refund your first payment in full. Details are in the app.
@@ -151,28 +159,32 @@ Your data is yours: download all of it, or delete your account and data, from th
 
 Dilim AI is not a medical device. It does not diagnose, treat, cure or prevent any condition and does not replace medical advice. If you have a health condition, are pregnant or take medication, talk to your doctor first.
 ```
-(2987/4000 characters)
+(3849/4000 characters)
 
 German:
 
 ```
-Dilim AI ist ein KI-Ernährungsberater, der auf deinen Teller schaut und sagt: „alles essen, die Hälfte essen, liegen lassen“.
+Dilim AI ist der günstige Ernährungsberater in deiner Tasche: Er schaut auf deinen Teller und sagt: „alles essen, die Hälfte essen, liegen lassen“.
 
 Fotografiere deinen Teller vor dem Essen. Dilim AI erkennt, was darauf liegt, weiß, was du heute gegessen hast und was dein Ziel ist, berechnet, wie viel Platz diese Mahlzeit hat, und gibt dir für jedes Gericht einen klaren Rat. Kalorien zählen musst du nicht.
 
+Schon in Beratung? Dilim AI ersetzt sie nicht, sondern arbeitet mit: Die App verfolgt Mahlzeiten und Kalorien nach dem Plan deiner Beratung, schlägt bei Langeweile Gleichwertiges vor und begleitet dich zwischen den Terminen.
+
 WAS ES KANN
 • Ein Plan für dich: Tagesziel für Kalorien und Makros aus Alter, Größe, Gewicht, Ziel und Tempo. Drei Tempi: schnellstes sicheres, ausgewogen, langsam. Dein Ziel entsteht aus festen Regeln mit Sicherheitsgrenzen.
-• Tellerempfehlung bei jeder Mahlzeit, passend zum Budget dieser Mahlzeit.
-• Ein Wochenmenü aus der türkischen Küche für dein Kalorienziel. Du kannst es dreimal pro Woche ändern; ein Gericht, das du nicht magst, wird nicht wieder vorgeschlagen.
+• Tellerempfehlung bei jeder Mahlzeit, passend zu deren Budget.
+• Der Plan deiner Beratung: Foto machen, die App liest ihn, du prüfst ihn. Willst du etwas anderes, gibt es Alternativen derselben Gruppe mit ±10 % Energie (Pute statt Hähnchen). Zeiten, Tage und Regeln bleiben unverändert.
+• Ein Wochenmenü aus der türkischen Küche für dein Kalorienziel. Dreimal pro Woche änderbar; ein Gericht, das du nicht magst, kommt nicht wieder.
 • Wöchentliches Wiegen passt den Plan an: Tempo halten, schneller oder langsamer.
 • Ein Berater, der dich kennt: Er merkt sich, was du isst, was du magst und wo es schwerfällt, und antwortet mit deinen eigenen Daten.
-• Weitere Wege zum Eintragen: Barcode, Foto des Etiketts, Suche, Sprache, von Hand.
+• Eintragen per Sprache: „Sen söyle, ben hesaplayayım“: Du sagst, Dilim AI rechnet.
+• Weitere Wege zum Eintragen: Barcode, Foto des Etiketts, Suche, von Hand.
 • Wasser, Bewegung und ein Gesundheitswert für den Tag.
 • Widgets für Home- und Sperrbildschirm: verbleibende Kalorien und nächste Mahlzeit auf einen Blick.
-• Gesundheitsdaten (optional): Wenn du es erlaubst, werden Schritte, Workouts und Gewicht nur gelesen; es wird nichts geschrieben.
+• Gesundheitsdaten (optional): Wenn du es erlaubst, werden Schritte, Workouts und Gewicht nur gelesen; es wird nichts geschrieben. Bewegungserinnerung (optional): nach zwei Stunden Stillsitzen, höchstens zweimal täglich.
 • Gruppen: Gründe mit Freunden eine private Gruppe, lade sie per Link ein und unterstützt euch gegenseitig.
 • Ramadan-Modus: Der Tag richtet sich nach Iftar und Sahur.
-• Ein Startbildschirm, der Jahreszeit und Wetter folgt.
+• Ein Startbildschirm, der Jahreszeit und Wetter folgt, auf Wunsch mit saisonalen App-Symbolen.
 
 ERGEBNISGARANTIE
 Halte dich 30 Tage an den Plan: Trage an mindestens 24 Tagen deine Mahlzeiten ein und wiege dich jede Woche. Erreichst du weniger als die Hälfte der vom Plan vorhergesagten Veränderung, erstatten wir deine erste Zahlung vollständig. Einzelheiten in der App.
@@ -192,7 +204,7 @@ Deine Daten gehören dir: Du kannst alles herunterladen oder Konto und Daten in 
 
 Dilim AI ist kein Medizinprodukt. Die App stellt keine Diagnose, behandelt, heilt oder verhindert keine Krankheit und ersetzt keine ärztliche Beratung. Bei einer Erkrankung, in der Schwangerschaft oder wenn du Medikamente nimmst, sprich zuerst mit deiner Ärztin oder deinem Arzt.
 ```
-(3317/4000 characters)
+(3959/4000 characters)
 
 If "diyetisyen" is not allowed: replace it by "beslenme koçu" as described in `app-store.md`.
 
@@ -214,10 +226,10 @@ Captions (the same eight as on the App Store; baked into the pictures):
 |---|---|---|---|---|
 | 1 | plate | **Hepsini ye, yarısını ye, bırak** / Tabağını çek; her yemek için net öneri. | **Eat all, half, or leave it** / Photograph your plate, get a clear call per item. | **Alles, halb oder liegen lassen** / Teller fotografieren, für jedes Gericht ein klarer Rat. |
 | 2 | plan | **Sana özel plan** / Kilona ve hedefine göre; hızlı, dengeli ya da yavaş. | **A plan made for you** / From your weight and goal: fast, balanced or slow. | **Ein Plan nur für dich** / Aus Gewicht und Ziel: schnell, ausgewogen oder langsam. |
-| 3 | menu | **Haftalık Türk mutfağı menüsü** / Kalori hedefine göre, haftada 3 kez değiştirilebilir. | **Your week of Turkish meals** / Fits your calorie target; change it 3 times a week. | **Dein Wochenmenü, türkisch** / Passt zu deinem Kalorienziel, 3 Änderungen pro Woche. |
-| 4 | chat | **Seni tanıyan diyetisyen** / Senin verinle cevap verir, her şeyi hatırlar. | **A dietitian who knows you** / Answers from your own data and remembers it all. | **Ein Berater, der dich kennt** / Antwortet mit deinen Daten und merkt sich alles. |
-| 5 | progress | **Her hafta planın güncellenir** / Tartıl; aynı hızda devam et, hızlan ya da yavaşla. | **Your plan adapts every week** / Weigh in; keep the pace, speed up or slow down. | **Dein Plan passt sich an** / Wiegen; Tempo halten, schneller oder langsamer. |
-| 6 | widget | **Ana ekranda kalan kalorin** / Ana ve kilit ekranı araçları, tek bakışta. | **Calories left, on your screen** / Home and lock-screen widgets, at a glance. | **Restkalorien im Blick** / Widgets für Home- und Sperrbildschirm. |
+| 3 | list | **Listen sıkıcı olmasın** / Aynı gruptan, ±%10 enerjide alternatifler; planı diyetisyenin belirler. | **Your dietitian's list, varied** / Swaps of the same group and energy; your dietitian's plan stays. | **Dein Plan, mit Abwechslung** / Gleichwertige Alternativen; der Plan deiner Beratung bleibt. |
+| 4 | menu | **Haftalık Türk mutfağı menüsü** / Kalori hedefine göre, haftada 3 kez değiştirilebilir. | **Your week of Turkish meals** / Fits your calorie target; change it 3 times a week. | **Dein Wochenmenü, türkisch** / Passt zu deinem Kalorienziel, 3 Änderungen pro Woche. |
+| 5 | chat | **Seni tanıyan diyetisyen** / Senin verinle cevap verir, her şeyi hatırlar. | **A dietitian who knows you** / Answers from your own data and remembers it all. | **Ein Berater, der dich kennt** / Antwortet mit deinen Daten und merkt sich alles. |
+| 6 | progress | **Her hafta planın güncellenir** / Tartıl; aynı hızda devam et, hızlan ya da yavaşla. | **Your plan adapts every week** / Weigh in; keep the pace, speed up or slow down. | **Dein Plan passt sich an** / Wiegen; Tempo halten, schneller oder langsamer. |
 | 7 | guarantee | **30 gün sonuç garantisi** / Planı uygula; yeterli sonuç yoksa ilk ödeme iade. | **30-day result guarantee** / Follow the plan; too little result, first payment back. | **30 Tage Ergebnisgarantie** / Plan befolgt, zu wenig Ergebnis: erste Zahlung zurück. |
 | 8 | groups | **Arkadaşlarınla birlikte** / Özel grup kur, davet bağlantısıyla çağır. | **Do it together** / Start a private group, invite friends with a link. | **Gemeinsam statt allein** / Private Gruppe gründen, Freunde per Link einladen. |
 
@@ -316,10 +328,14 @@ RevenueCat, Expo; the functions run on HTTPS only).
 | Financial info > Purchase history | Yes (subscription state, product, first amount, via RevenueCat) | No | Optional | App functionality |
 | Location > Approximate location | Yes (one low-accuracy fix, matched on the phone to a province; only the province is stored; conservative answer, see the privacy note in `app-store.md`) | No | Optional | App functionality |
 | Device or other IDs | Yes (the push token) | No | Optional | App functionality |
+| Health and fitness > Health info (the dietitian's list, D143, D152) | Yes (the read list: slots, times, options, matched foods and calories, the dietitian's written rules; the swaps chosen per day. The photo is sent once for reading and is not kept) | No | Optional (only users who bring a list) | App functionality, Personalization |
+| App activity > Other user-generated content / App interactions (onboarding answers, D142) | Yes (where the user heard of the app, another calorie app used, a dietitian or trainer used, the goal; kept for the owner's statistics) | No | Optional (each question can be skipped) | Analytics |
 | Audio (voice or sound recordings) | **No** (on-device recognition; only the text is sent) | | | |
 | Web browsing, Contacts, Calendar, Files, App info and performance (crash logs, diagnostics) | **No** | | | |
 
 No data is used for advertising or marketing, none is sold.
+
+Step counts for the move reminder (D146) add no row: the last two hours of steps are read on the phone to schedule a local notification and are not sent or stored (`notifications.ts`, `movePlan.ts`); the daily totals are the Fitness row above. Needs the lawyer: the same five points as in `app-store.md` under App Privacy (list photo as special-category data, the Analytics purpose of the onboarding answers, no retention limit for old lists, transfer abroad, the conservative Health answer). "Optional" for the onboarding answers: the four fields are optional in `onboardingFlow.ts` (FR-161) and never hold a resume back; I did not check that every screen shows a visible skip button.
 
 ## Health apps declaration (App content > Health apps)
 
@@ -341,7 +357,7 @@ paste the English text):
 
 | Permission | Data type group | Justification to paste |
 |---|---|---|
-| `android.permission.health.READ_STEPS` | Activity and fitness: Steps | "Dilim AI reads the user's daily step count, read only, after the user turns on health sync, to include walking in the day's calorie target and to show it on the day screen. Nothing is written back and nothing is read in the background." |
+| `android.permission.health.READ_STEPS` | Activity and fitness: Steps | "Dilim AI reads the user's daily step count, read only, after the user turns on health sync, to include walking in the day's calorie target, to show it on the day screen and, if the user turns on the move reminder, to send at most two reminders a day after about two hours with almost no steps (the last two hours are read on the phone only and are not sent or stored). Nothing is written back and nothing is read in the background." |
 | `android.permission.health.READ_EXERCISE` | Activity and fitness: Exercise sessions | "Dilim AI reads the minutes of the user's workouts, read only, to add the energy of real exercise to the day's calorie allowance (optional setting) and to show it in the day's summary." |
 | `android.permission.health.READ_WEIGHT` | Body composition: Weight | "Dilim AI reads the user's weight records, read only, to offer them as a weigh-in so that the weekly review and the calorie plan follow the real weight without typing it twice." |
 

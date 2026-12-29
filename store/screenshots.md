@@ -8,10 +8,10 @@ Written 22 December 2026 (package f68, task T165). Captured by package f69 on 22
 ## What the next builder needs to know first
 
 - **Order sells.** The first three pictures are the only ones most visitors see without
-  scrolling: plate advice, plan, menu. Do not reorder.
+  scrolling: plate advice, plan, the dietitian's list (since 29 December 2026; the menu is fourth). Do not reorder.
 - **Each picture** is the app screen in a phone frame under a text band: the **headline** (at most
-  30 characters, bold, Inter 700, lime `#A3E635` on the dark canvas `#0F1110`) and the **sub-line**
-  (regular, white) from the table at the end. The band's layout is the builder's to design; keep
+  30 characters, bold, Inter 700; the app is light since D144, so the band follows board 00's light palette) and the **sub-line**
+  (regular) from the table at the end. The band's layout is the builder's to design; keep
   the brand sheet (board 00, `design/screens/Marka.html`) as the reference. Same layout on every
   picture and language. The headline and sub-line are in the table, character counts checked.
 - **Real app, real data.** Screens come from the running app (development build, because the
@@ -67,6 +67,35 @@ Written 22 December 2026 (package f68, task T165). Captured by package f69 on 22
 
 ## The eight pictures
 
+## After D141 to D154 (29 December 2026, package f103)
+
+- **Light look.** The app is light now (D144), so every picture is captured from the light app. Board 00 is the
+  reference for the band. Re-capture all eight; the old dark pictures are out of date.
+- **Two marketing lines (D151).** Line 1, the person without a dietitian, is pictures 1, 2 and 4 to 6 (plate, plan, menu,
+  chat, progress): they sell "the affordable dietitian in your pocket". Line 2, the person who already has a dietitian,
+  is the new **picture 3**. The set keeps eight pictures: the widget picture is dropped from the eight (its text stays
+  below as a spare) because it shows the least that competitors do not.
+- **Pink look (D148).** Only picture 3 uses it: its user is Selin (a woman, the list's synthetic client, boards 172 to
+  177), whose app is pink, and it shows a second audience at a glance. Every other picture is Deniz (lime). The owner may
+  prefer all lime or all pink: it is a capture setting (the user's sex), not a redraw. One set serves all
+  languages and storefronts; stores do not take pictures per audience.
+- **Not shown**: the seasonal icons (an icon is not a screen; if wanted, one picture of the theme screen, board Tema, can
+  replace the spare) and the move reminder (a notification is never shown in a store picture, see above).
+
+### 3. list: the dietitian's list with a swap (boards 174 and 175, BugunListe and ListeAlternatif)
+
+- **Route**: Today for a list user (`/(tabs)/index`, board 174), then the sheet "Başka bir şey öner" (board 175,
+  `src/components/Sheet.tsx`) opened from the Akşam slot's "ızgara tavuk göğsü" line. Capture the sheet open.
+- **Data state**: Selin's synthetic list (`SELIN_READING` in `supabase/functions/_shared/listRoute.ts`), Monday 28
+  December at 19:05, the sheet showing exactly what `swaps()` returns for her grilled chicken breast: **Izgara hindi
+  göğsü** 215 kcal, "Listende var", 9 kcal az; **Izgara palamut** 238 kcal, 14 kcal fazla (board 175 and
+  `dietitianList.test.ts`). Fixture and stub only: the real list the owner supplied is a person's health data and never
+  goes on a store picture.
+- **Not**: a real dietitian's name, a total the app does not compute, or a refund or result claim. The sheet's last line
+  ("Diyetisyeninin planı aynı kalır...") stays in view: it is the point of the picture.
+- **Blocker**: reading a real list needs a vision model and paid calls are not allowed yet (D123); the picture comes from
+  the stub, like picture 1.
+
 ### 1. plate: "Tabağını çek" answered with eat all, half, leave (board 24, Oneri2)
 
 - **Route** (f83): the real flow, not the board preset (`?preset=board` shows hard-coded Turkish text whatever the
@@ -96,14 +125,14 @@ Written 22 December 2026 (package f68, task T165). Captured by package f69 on 22
   out and uses the development preset (`?preset=reference&today=2026-12-28`); it is taken last.
 - Spare if the plan screen cannot be reached with Deniz's numbers: board 10 (`/(onboarding)/pace`).
 
-### 3. menu: the weekly Turkish menu (board 32, Menu)
+### 4. menu: the weekly Turkish menu (board 32, Menu)
 
 - **Route**: `/(tabs)/menu`, fixture option `--menu`.
 - **Data state**: the current week, Monday to Sunday, the day of the story day selected, the
   change counter showing three changes left. Not the "being prepared" (board 92) or "failed"
   (board 136) state.
 
-### 4. chat: the dietitian that knows you (boards 25 and 137, Diyetisyen and DiyetisyenKayit)
+### 5. chat: the dietitian that knows you (boards 25 and 137, Diyetisyen and DiyetisyenKayit)
 
 - **Route**: `/(tabs)/dietitian`.
 - **Chosen in f83: board 137's proposal card** instead of the plain answer of board 25. The user writes "Az önce bir
@@ -115,13 +144,13 @@ Written 22 December 2026 (package f68, task T165). Captured by package f69 on 22
 - **Data state**: the chat is emptied (and the open proposal deleted) before the sentence is sent, so each run starts
   clean. The card is not saved: the picture is taken before "Kaydet".
 
-### 5. progress: the weight line against the plan (board 34, Ilerleme)
+### 6. progress: the weight line against the plan (board 34, Ilerleme)
 
 - **Route**: `/(tabs)/progress`, fixture option `--history` (28 days of logs and weigh-ins) and
   `--review`.
 - **Data state**: the weight line from 92.0 kg towards 80.0 kg, the weekly pace row, the streak.
 
-### 6. widget: calories left on the home screen and the lock screen (boards 66, Widget)
+### (spare, dropped from the eight on 29 December 2026) widget: calories left on the home screen and the lock screen (boards 66, Widget)
 
 - **iPhone**: a real home-screen picture of the simulator with the medium widget "kcal kaldı /
   Bütçe / Tabağı çek" added and the story day's data (the f63 and f67 shots in `build-state/` show
@@ -165,10 +194,10 @@ Written 22 December 2026 (package f68, task T165). Captured by package f69 on 22
 |---|---|---|---|---|
 | 1 | plate | **Hepsini ye, yarısını ye, bırak** / Tabağını çek; her yemek için net öneri. | **Eat all, half, or leave it** / Photograph your plate, get a clear call per item. | **Alles, halb oder liegen lassen** / Teller fotografieren, für jedes Gericht ein klarer Rat. |
 | 2 | plan | **Sana özel plan** / Kilona ve hedefine göre; hızlı, dengeli ya da yavaş. | **A plan made for you** / From your weight and goal: fast, balanced or slow. | **Ein Plan nur für dich** / Aus Gewicht und Ziel: schnell, ausgewogen oder langsam. |
-| 3 | menu | **Haftalık Türk mutfağı menüsü** / Kalori hedefine göre, haftada 3 kez değiştirilebilir. | **Your week of Turkish meals** / Fits your calorie target; change it 3 times a week. | **Dein Wochenmenü, türkisch** / Passt zu deinem Kalorienziel, 3 Änderungen pro Woche. |
-| 4 | chat | **Seni tanıyan diyetisyen** / Senin verinle cevap verir, her şeyi hatırlar. | **A dietitian who knows you** / Answers from your own data and remembers it all. | **Ein Berater, der dich kennt** / Antwortet mit deinen Daten und merkt sich alles. |
-| 5 | progress | **Her hafta planın güncellenir** / Tartıl; aynı hızda devam et, hızlan ya da yavaşla. | **Your plan adapts every week** / Weigh in; keep the pace, speed up or slow down. | **Dein Plan passt sich an** / Wiegen; Tempo halten, schneller oder langsamer. |
-| 6 | widget | **Ana ekranda kalan kalorin** / Ana ve kilit ekranı araçları, tek bakışta. | **Calories left, on your screen** / Home and lock-screen widgets, at a glance. | **Restkalorien im Blick** / Widgets für Home- und Sperrbildschirm. |
+| 3 | list | **Listen sıkıcı olmasın** / Aynı gruptan, ±%10 enerjide alternatifler; planı diyetisyenin belirler. | **Your dietitian's list, varied** / Swaps of the same group and energy; your dietitian's plan stays. | **Dein Plan, mit Abwechslung** / Gleichwertige Alternativen; der Plan deiner Beratung bleibt. |
+| 4 | menu | **Haftalık Türk mutfağı menüsü** / Kalori hedefine göre, haftada 3 kez değiştirilebilir. | **Your week of Turkish meals** / Fits your calorie target; change it 3 times a week. | **Dein Wochenmenü, türkisch** / Passt zu deinem Kalorienziel, 3 Änderungen pro Woche. |
+| 5 | chat | **Seni tanıyan diyetisyen** / Senin verinle cevap verir, her şeyi hatırlar. | **A dietitian who knows you** / Answers from your own data and remembers it all. | **Ein Berater, der dich kennt** / Antwortet mit deinen Daten und merkt sich alles. |
+| 6 | progress | **Her hafta planın güncellenir** / Tartıl; aynı hızda devam et, hızlan ya da yavaşla. | **Your plan adapts every week** / Weigh in; keep the pace, speed up or slow down. | **Dein Plan passt sich an** / Wiegen; Tempo halten, schneller oder langsamer. |
 | 7 | guarantee | **30 gün sonuç garantisi** / Planı uygula; yeterli sonuç yoksa ilk ödeme iade. | **30-day result guarantee** / Follow the plan; too little result, first payment back. | **30 Tage Ergebnisgarantie** / Plan befolgt, zu wenig Ergebnis: erste Zahlung zurück. |
 | 8 | groups | **Arkadaşlarınla birlikte** / Özel grup kur, davet bağlantısıyla çağır. | **Do it together** / Start a private group, invite friends with a link. | **Gemeinsam statt allein** / Private Gruppe gründen, Freunde per Link einladen. |
 

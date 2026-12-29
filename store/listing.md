@@ -8,7 +8,7 @@ now lives only there.
 |---|---|
 | `app-store.md` | App Store Connect, page by page: names, subtitle, promotional text, description, keywords, what's new, URLs, categories, age rating, App Privacy labels, subscriptions, review notes, export compliance, HealthKit, Sign in with Apple, account deletion. Turkish, English, German. |
 | `google-play.md` | Play Console: title, short and full description, graphics, content rating, target audience, Data safety, health apps and Health Connect declarations, app access, subscriptions. Turkish, English, German. |
-| `screenshots.md` | The eight pictures both stores share: route, data state, headline and sub-line in three languages, sizes. Picked up by package f69. |
+| `screenshots.md` | The eight pictures both stores share: route, data state, headline and sub-line in three languages, sizes. Picked up by package f69; picture 3 (the dietitian's list) added by f103. |
 | `guarantee.md` | What the publisher does with a result-guarantee claim (unchanged). |
 
 Each of the first two files begins with "Waiting for the owner": the accounts, legal name,
@@ -27,6 +27,16 @@ the owner can supply. Fields that need them hold the project's [BRACKET] placeho
 - The Ramadan mode is not advertised with iftar or sahur times until the owner supplies them
   (D79): the first release's description lists it as "the day planned around iftar and sahur",
   which stays true only after the times are loaded: remove that bullet if the release ships first.
+- Added 29 December 2026 (package f103, D141 to D154): the descriptions now speak to two people (D151).
+  "Affordable" ("uygun fiyatlı", "günstig") is a claim about price: it carries no number and no comparison with a
+  dietitian's fee (D153 keeps "Tek seans ücretinden az" out until sourced); the lawyer reads it with the rest. The
+  second line says the app works with a dietitian and never replaces one: keep that sentence in every language.
+- **Remove a bullet if its feature has not shipped in the build the store reviews**: on 29 December 2026 the
+  dietitian's list exists on the server only (`list-read`, `list-swap`, stub, no paid vision model; no screens in
+  `mobile/app/` yet), and the seasonal app icons (D150) are not built. The move reminder and voice logging are built.
+  The list paragraph, the list bullet, the list picture 3 and the What's New words about it go together.
+- Privacy answers for the list, the onboarding answers and the step count are in `app-store.md` (App Privacy) and
+  `google-play.md` (Data safety); five points are for the lawyer, listed under the table.
 
 ## Open items that touch the launch checklist (`checklists/launch.md`, section 7)
 
