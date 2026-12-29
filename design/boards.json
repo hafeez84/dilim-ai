@@ -1456,7 +1456,7 @@
   {
    "no": "146",
    "file": "AraKolay",
-   "title": "Interstitial: logging by photo is quicker",
+   "title": "Interstitial: logging by voice or photo is quicker",
    "row": 1,
    "w": 390,
    "h": 844,
@@ -1532,6 +1532,46 @@
    "h": 844,
    "route": "app/(onboarding)/generating.tsx",
    "story": "US1"
+  },
+  {
+   "no": "154",
+   "file": "HareketBildirim",
+   "title": "Lock screen: move reminder in the two tones",
+   "row": 10,
+   "w": 390,
+   "h": 844,
+   "route": "src/lib/reminderPlan.ts (local notification, D146, D147)",
+   "story": "US3"
+  },
+  {
+   "no": "155",
+   "file": "BildirimTon",
+   "title": "Lock screen: meal reminder in the two tones",
+   "row": 10,
+   "w": 390,
+   "h": 844,
+   "route": "src/lib/reminderPlan.ts (local notification, D147)",
+   "story": "US3"
+  },
+  {
+   "no": "156",
+   "file": "HareketTeklif",
+   "title": "Popup: offer the move reminder",
+   "row": 10,
+   "w": 390,
+   "h": 844,
+   "route": "app/(onboarding)/health-sync.tsx and profile health screen, after health data is allowed (D146)",
+   "story": "US11"
+  },
+  {
+   "no": "157",
+   "file": "HareketAdim",
+   "title": "Popup: move reminder needs step data",
+   "row": 10,
+   "w": 390,
+   "h": 844,
+   "route": "app/profile/reminders.tsx (move reminder without health data, D146)",
+   "story": "US11"
   }
  ]
 }
