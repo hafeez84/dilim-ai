@@ -29,3 +29,11 @@ fails contrast, so it uses `accentInk`.
 
 Every text/background pair must pass WCAG AA (4.5:1 for body, 3:1 for 18px+ or bold 14px+).
 The status bar is dark content. Photos and the camera screen stay dark (a camera is dark everywhere).
+
+## Corrections from f88 (AA checked on every board; these win over the table above)
+
+- Season date line: spring #BE185D, summer #A16207, autumn #C2410C, winter #0369A1.
+- On the selected lime tint: accentInk becomes #3F6212 and textMuted #3F4541.
+- Muted text on a #E6E8E4 chip: #3F4541.
+- The "half" pill text: #92400E.
+- Lime rings and chart lines stay lime though under 3:1 as graphics (brand); numbers beside them carry the meaning.

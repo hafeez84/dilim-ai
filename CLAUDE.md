@@ -93,9 +93,10 @@ reference only.
   by `python3 data/foods/build_foods.py`, which must report no problems.
 - A screen is drawn in `design/screens/` and added to `design/boards.json` before it is built.
   Run `python3 design/build.py` afterwards; it must report 0 problems.
-- Design language: dark canvas `#0F1110`, cards `#181D1B`, lines `#2A302D`, lime `#A3E635` with
-  dark text on it, Inter 400 to 700, phone boards 390×844. Board 00 is the brand sheet. Copy an
-  existing board's markup instead of inventing styles.
+- Design language (light since D144): canvas `#F6F7F5`, white cards with a soft shadow, lines `#E6E8E4`,
+  text `#111412`, lime `#A3E635` as a fill only with dark text on it (`#4D7C0F` for lime meaning as text or
+  icon), the camera stays dark; Inter 400 to 700, phone boards 390×844. Board 00 is the brand sheet with
+  every token. Copy an existing board's markup instead of inventing styles.
 - The sample user on the boards is Deniz (92.0 kg to 80.0 kg, 2,050 kcal, story day 28 December
   2026). Keep new boards consistent with those numbers.
 
