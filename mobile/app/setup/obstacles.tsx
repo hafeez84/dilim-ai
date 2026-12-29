@@ -6,13 +6,11 @@ import { StyleSheet, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { OptionRow } from '@/components/OptionRow';
 import { Screen, ScreenTitle } from '@/components/Screen';
+import { OBSTACLES, OBSTACLE_ICONS, type Obstacle } from '@/lib/onboardingFlow';
 import { useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
 import { space } from '@/theme/tokens';
 
-/** The `obstacle` type of 0001_core.sql, in the board's order. */
-const obstacles = ['consistency', 'portions', 'eating_out', 'sweets', 'cooking'] as const;
-type Obstacle = (typeof obstacles)[number];
 
 /** Opened from the dietitian's notes (board 26), so it goes back there, or to Today when opened on its own. */
 const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'));
@@ -52,14 +50,14 @@ export default function ObstaclesScreen() {
     >
       <ScreenTitle title={t('obstacles.title')} subtitle={t('obstacles.subtitle')} />
       <View style={styles.options}>
-        {obstacles.map((o) => (
+        {OBSTACLES.map((o) => (
           <OptionRow
             key={o}
+            icon={OBSTACLE_ICONS[o]}
             label={t(`obstacles.options.${o}`)}
             selected={chosen?.includes(o) ?? false}
             onPress={() => toggle(o)}
             multiple
-            compact
           />
         ))}
       </View>

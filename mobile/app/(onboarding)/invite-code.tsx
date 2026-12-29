@@ -45,6 +45,7 @@ export default function InviteCodeScreen() {
             }}
             placeholder={t('invite.placeholder')}
             placeholderTextColor={colors.textMuted}
+            accessible
             accessibilityLabel={t('invite.placeholder')}
             maxLength={CODE_LENGTH}
             autoCapitalize="characters"
@@ -75,7 +76,9 @@ export default function InviteCodeScreen() {
 }
 
 const styles = StyleSheet.create({
-  block: { gap: space.md, marginTop: -LIFT },
+  // Lifted by padding, not by a negative margin: the block's wrapper would be 0 high, and iOS leaves
+  // what is outside a 0-high view out of the accessibility tree (the field was not reachable).
+  block: { gap: space.md, paddingBottom: LIFT * 2 },
   // Board 151: a white field 60 high, padding 0 8 0 16, radius 16; the button 40 high, radius 12.
   field: { flexDirection: 'row', alignItems: 'center', gap: space.ml, height: 60, paddingLeft: space.xxl, paddingRight: space.md, borderRadius: radius.control, backgroundColor: colors.card, ...cardShadow },
   input: { flex: 1, minWidth: 0, fontFamily: fontFamily[500], fontSize: 16, letterSpacing: 0.64, color: colors.text },

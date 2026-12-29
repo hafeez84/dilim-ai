@@ -105,9 +105,10 @@ export function Wheel({ items, index, onChange, flex = 1, label, delay = 0 }: Wh
     setCenter(next);
     onChange(next);
   };
-  const placing = useRef(false);
+  // Only the finger's scrolls are answers: the late events of the placing and of step() are not.
+  const touched = useRef(false);
   const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-    if (!placing.current) pick(Math.round(event.nativeEvent.contentOffset.y / WHEEL_ROW));
+    if (touched.current) pick(Math.round(event.nativeEvent.contentOffset.y / WHEEL_ROW));
   };
   const step = (by: number) => {
     pick(shown + by);
@@ -122,14 +123,14 @@ export function Wheel({ items, index, onChange, flex = 1, label, delay = 0 }: Wh
         // Placed once laid out, as the ruler is (no contentOffset prop: it would follow the index);
         // the scrolls of the placing are not answers.
         onLayout={() => {
-          placing.current = true;
           list.current?.scrollTo({ y: (index + 1) * WHEEL_ROW, animated: false });
           requestAnimationFrame(() => {
             list.current?.scrollTo({ y: index * WHEEL_ROW, animated: false });
             setCenter(index);
-            placing.current = false;
           });
         }}
+        onScrollBeginDrag={() => (touched.current = true)}
+        onMomentumScrollEnd={() => (touched.current = false)}
         snapToInterval={WHEEL_ROW}
         decelerationRate="fast"
         onScroll={onScroll}
@@ -214,15 +215,11 @@ export function Ruler({ value, min, max, onChange, shade, label, valueText }: Ru
   // Placed once laid out (no contentOffset: as a prop it would follow every value and fight the
   // finger). iOS draws the ticks near that offset only after the content has scrolled (the view
   // culling of the new architecture starts from 0), so it is set a tenth off and then exactly.
-  const placing = useRef(false);
+  const touched = useRef(false);
   const place = () => {
     const at = offsetOf(shown.current);
-    placing.current = true;
     list.current?.scrollTo({ x: at + TICK_GAP, animated: false });
-    requestAnimationFrame(() => {
-      list.current?.scrollTo({ x: at, animated: false });
-      placing.current = false;
-    });
+    requestAnimationFrame(() => list.current?.scrollTo({ x: at, animated: false }));
   };
   return (
     <View
@@ -243,7 +240,9 @@ export function Ruler({ value, min, max, onChange, shade, label, valueText }: Ru
           snapToInterval={TICK_GAP}
           decelerationRate="fast"
           showsHorizontalScrollIndicator={false}
-          onScroll={(event) => !placing.current && pick(min + Math.round(event.nativeEvent.contentOffset.x / TICK_GAP))}
+          onScrollBeginDrag={() => (touched.current = true)}
+          onMomentumScrollEnd={() => (touched.current = false)}
+          onScroll={(event) => touched.current && pick(min + Math.round(event.nativeEvent.contentOffset.x / TICK_GAP))}
           scrollEventThrottle={16}
         >
           {/* The kilograms before the drawn ones are an empty stretch of the same width. */}

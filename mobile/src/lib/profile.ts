@@ -237,11 +237,11 @@ export async function deleteAccount() {
 export const sendSupport = (message: string) => callFunction<null>('account', { action: 'support', message });
 
 /** What the app keeps on the phone for a user: Today's copy and plate photos waiting to be sent
- * (day.ts, offlineQueue.ts), sign-up answers not sent yet (onboardingStore.tsx) and the scheduled
+ * (day.ts, offlineQueue.ts), the move reminder's marks (notifications.ts), sign-up answers not sent yet (onboardingStore.tsx) and the scheduled
  * reminders. Removed at sign-out and after the account is deleted; the session itself goes with
  * the sign-out. */
 async function forgetDevice() {
-  const keys = (await AsyncStorage.getAllKeys()).filter((k) => k.startsWith('today:') || k.startsWith('scanQueue:'));
+  const keys = (await AsyncStorage.getAllKeys()).filter((k) => k.startsWith('today:') || k.startsWith('scanQueue:') || k.startsWith('move:'));
   await Promise.all([
     AsyncStorage.multiRemove(keys),
     SecureStore.deleteItemAsync('dilim.onboarding'),

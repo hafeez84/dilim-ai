@@ -68,7 +68,7 @@ export function Screen({ children, footer, back, title, largeTitle = false, prog
       )}
       <KeyboardAvoidingView style={styles.body} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
         <ScrollView
-          style={styles.body}
+          style={styles.scroll}
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
@@ -120,7 +120,9 @@ const styles = StyleSheet.create({
   title: { ...typography.header, flexShrink: 1, color: colors.text },
   largeTitle: { fontSize: 22, lineHeight: 24.2, letterSpacing: -0.44 },
   body: { flex: 1 },
-  content: { flexGrow: 1, justifyContent: 'space-between', gap: space.xxl },
+  // As wide as the screen, so a block may run edge to edge (the rulers); the content keeps the padding.
+  scroll: { flex: 1, marginHorizontal: -size.screenSide },
+  content: { flexGrow: 1, paddingHorizontal: size.screenSide, justifyContent: 'space-between', gap: space.xxl },
   titleBlock: { gap: space.md },
   screenTitle: { ...typography.title, color: colors.text },
   subtitle: { ...typography.body, color: colors.textMuted },

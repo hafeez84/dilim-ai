@@ -100,7 +100,7 @@ export default function GroupsScreen() {
                   </View>
                   <View style={styles.groupText}>
                     <Text style={styles.groupName}>{group.name}</Text>
-                    <Text style={styles.groupLine}>{memberLine(group.member_count, group.description, lang)}</Text>
+                    <Text style={[styles.groupLine, group.is_member && styles.onSelected]}>{memberLine(group.member_count, group.description, lang)}</Text>
                   </View>
                   {group.is_member ? (
                     <View style={styles.memberTag}>
@@ -165,7 +165,8 @@ const styles = StyleSheet.create({
   },
   joinText: { ...typography.itemTitle, lineHeight: normal(14), color: colors.onAccent },
   memberTag: { height: ROW_HEIGHT, paddingHorizontal: space.lg, flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
-  memberText: { ...typography.itemTitle, lineHeight: normal(14), color: colors.accentInk },
+  memberText: { ...typography.itemTitle, lineHeight: normal(14), color: colors.accentInkOnSelected },
+  onSelected: { color: colors.textMutedOnSelected },
   footer: { gap: space.xs },
   create: {
     height: size.button,

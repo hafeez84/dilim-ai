@@ -22,8 +22,6 @@ export const motion = {
     /** Welcome: it drops `from` points in `duration`, then one soft bounce of `bounce` points, each way in `bounceDuration`. */
     drop: { duration: 320, from: 24, bounce: 5, bounceDuration: 110 },
   },
-  /** D132, welcome (board 01): when each part starts, in ms; the card's rows `rowStep` apart, each chip `chip` after its row. */
-  welcome: { rows: 180, rowStep: 90, chip: 80, headline: 620, text: 700, actions: 780 },
   /**
    * D132, plan ready (boards 18, 89): `count` dots fly `near` to `far` points from the character
    * and fade in `duration`, spread over `span` degrees from `from` (0 is right, 90 down).

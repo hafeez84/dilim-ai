@@ -3,15 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { Button } from '@/components/Button';
-import type { IconName } from '@/components/Icon';
 import { Rise, RISE } from '@/components/Onboarding';
 import { OptionRow } from '@/components/OptionRow';
 import { Screen, ScreenTitle } from '@/components/Screen';
-import { EXCLUSIONS, type Exclusion } from '@/lib/onboardingFlow';
+import { EXCLUSIONS, EXCLUSION_ICONS, type Exclusion } from '@/lib/onboardingFlow';
 import { useQuestion } from '@/lib/onboardingStore';
 import { space } from '@/theme/tokens';
 
-const icons: Record<Exclusion, IconName> = { meat_poultry: 'meat', seafood: 'fish', gluten: 'wheat', lactose: 'milk', nuts: 'nut' };
 /** Board 12: rows 56 high, 8 apart, square checks. */
 const ROW = 56;
 
@@ -32,7 +30,7 @@ export default function ExclusionsScreen() {
       <View style={{ gap: space.md }}>
         {EXCLUSIONS.map((e, i) => (
           <Rise key={e} delay={i * RISE.stagger}>
-            <OptionRow icon={icons[e]} label={t(`exclusions.options.${e}`)} selected={chosen?.includes(e) ?? false} onPress={() => toggle(e)} height={ROW} multiple square />
+            <OptionRow icon={EXCLUSION_ICONS[e]} label={t(`exclusions.options.${e}`)} selected={chosen?.includes(e) ?? false} onPress={() => toggle(e)} height={ROW} multiple square />
           </Rise>
         ))}
         <Rise delay={EXCLUSIONS.length * RISE.stagger}>

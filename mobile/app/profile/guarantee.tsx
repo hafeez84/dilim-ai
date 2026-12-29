@@ -76,11 +76,11 @@ function Standing({ view: { standing: g, goal, units, firstPayment } }: { view: 
 
   const box: { icon: IconName; color: string; background: string; text: string } | null =
     g.status === 'running'
-      ? { icon: 'check', color: colors.accentInk, background: colors.selected, text: t(g.onTrack ? 'status.running.note' : 'status.running.behind') }
+      ? { icon: 'check', color: colors.accentInkOnSelected, background: colors.selected, text: t(g.onTrack ? 'status.running.note' : 'status.running.behind') }
       : g.status === 'claimable'
         ? { icon: 'alert', color: colors.carbsInk, background: colors.carbsTint, text: t('status.claimable.note') }
         : g.status === 'met'
-          ? { icon: 'check', color: colors.accentInk, background: colors.selected, text: t('status.met.note', { changed }) }
+          ? { icon: 'check', color: colors.accentInkOnSelected, background: colors.selected, text: t('status.met.note', { changed }) }
           : g.status === 'not_eligible'
             ? { icon: 'alert', color: colors.textMuted, background: colors.card, text: t('status.notEligible.note', { missing: missing.join(t('status.notEligible.and')) }) }
             : null;

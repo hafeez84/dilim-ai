@@ -2,6 +2,7 @@
 // interrupted sign-up resumes (FR-001, FR-009). Pure: no React, no clock of its own, no network;
 // every plan number comes from the rules module.
 import { formatNumber, type Lang } from './format';
+import type { IconName } from '@/components/Icon';
 import {
   minimumTargetKg10,
   paceOptions,
@@ -25,9 +26,12 @@ export type Accomplish = (typeof ACCOMPLISH)[number];
 /** Board 11: the `obstacle` type of 0001_core.sql, in the board's order. */
 export const OBSTACLES = ['consistency', 'portions', 'eating_out', 'sweets', 'cooking'] as const;
 export type Obstacle = (typeof OBSTACLES)[number];
+/** The icons of boards 11 and 12, in the onboarding and in the profile's setup screens. */
+export const OBSTACLE_ICONS: Record<Obstacle, IconName> = { consistency: 'calendar', portions: 'bowl', eating_out: 'cutlery', sweets: 'cake', cooking: 'pot' };
 /** Board 12: the `exclusion` type of 0001_core.sql, in the board's order. */
 export const EXCLUSIONS = ['meat_poultry', 'seafood', 'gluten', 'lactose', 'nuts'] as const;
 export type Exclusion = (typeof EXCLUSIONS)[number];
+export const EXCLUSION_ICONS: Record<Exclusion, IconName> = { meat_poultry: 'meat', seafood: 'fish', gluten: 'wheat', lactose: 'milk', nuts: 'nut' };
 export type MealTimes = { breakfast: string; lunch: string; snack: string; dinner: string };
 
 export type OnboardingAnswers = {

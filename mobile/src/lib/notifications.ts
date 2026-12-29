@@ -220,6 +220,11 @@ export async function askPermission(): Promise<boolean> {
   return granted;
 }
 
+/** True once the user has answered the system's dialog (the onboarding asks it: board 15). */
+export async function permissionAnswered(): Promise<boolean> {
+  return (await Notifications.getPermissionsAsync()).status !== Notifications.PermissionStatus.UNDETERMINED;
+}
+
 function open(response: Notifications.NotificationResponse | null) {
   const kind = response?.notification.request.content.data?.kind;
   if (typeof kind !== 'string' || !(kind in destination)) return;

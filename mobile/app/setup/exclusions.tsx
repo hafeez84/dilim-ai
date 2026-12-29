@@ -6,19 +6,22 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { View } from 'react-native';
 
 import { Button } from '@/components/Button';
-import { OptionGrid, OptionTile } from '@/components/OptionRow';
+import { OptionRow } from '@/components/OptionRow';
 import { Screen, ScreenTitle } from '@/components/Screen';
 import type { Exclusion } from '@/lib/api';
+import { EXCLUSIONS, EXCLUSION_ICONS } from '@/lib/onboardingFlow';
 import { askMenu, errorShown, hasMenu, menuToday } from '@/lib/menu';
 import { planUpdate } from '@/lib/profile';
 import { mondayOf } from '@/lib/rules';
 import { useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
+import { space } from '@/theme/tokens';
 
-/** The `exclusion` type of 0001_core.sql, in the board's order. */
-const exclusions: readonly Exclusion[] = ['meat_poultry', 'seafood', 'gluten', 'lactose', 'nuts'];
+/** Board 12: rows 56 high, 8 apart, square checks (as in the onboarding). */
+const ROW = 56;
 
 /** Back to the menu tab (or the profile) that opened it, or to the menu when opened on its own. */
 const leave = () => (router.canGoBack() ? router.back() : router.replace('/menu'));
@@ -71,20 +74,23 @@ export default function ExclusionsScreen() {
       footer={<Button label={t('exclusions.save')} onPress={() => void send(everything ? [] : chosen)} disabled={first === null} loading={busy} />}
     >
       <ScreenTitle title={t('exclusions.title')} subtitle={t('exclusions.subtitle')} />
-      <OptionGrid>
-        {exclusions.map((e) => (
-          <OptionTile key={e} label={t(`exclusions.options.${e}`)} selected={!everything && chosen.includes(e)} onPress={() => toggle(e)} height={72} />
+      <View style={{ gap: space.md }}>
+        {EXCLUSIONS.map((e) => (
+          <OptionRow key={e} icon={EXCLUSION_ICONS[e]} label={t(`exclusions.options.${e}`)} selected={!everything && chosen.includes(e)} onPress={() => toggle(e)} height={ROW} multiple square />
         ))}
-        <OptionTile
+        <OptionRow
+          icon="bowl"
           label={t('exclusions.everything')}
           selected={everything}
           onPress={() => {
             setEverything(true);
             setChosen([]);
           }}
-          height={72}
+          height={ROW}
+          multiple
+          square
         />
-      </OptionGrid>
+      </View>
     </Screen>
   );
 }

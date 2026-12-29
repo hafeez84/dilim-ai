@@ -1014,9 +1014,9 @@ the same day. Section 6 of that report maps each complaint to the change.
 
 | Board | Change | Story | Requirement |
 |---|---|---|---|
-| 01 | Welcome says: 9 questions, 2 minutes, first plate free, trial length and yearly price | 1 | FR-160 |
-| 02 to 10 | Sign-up is these nine questions only; progress bars follow | 1 | FR-001 |
-| 11, 12, 13, 14, 15 | No longer part of sign-up; asked later in context (obstacles, exclusions, meal times, health data, reminders) | 3, 4, 11 | FR-161 |
+| 01 | Welcome says: 17 questions, about 3 minutes, first plate free, trial length and yearly price (D142) | 1 | FR-160 |
+| 02 to 10, 141 to 153 | Sign-up is the new onboarding (D141): every question is asked up front, with a progress bar that follows | 1 | FR-001 |
+| 11, 12, 13, 14, 15 | Part of the onboarding again (D141, D142): obstacles, exclusions, meal times, health data, reminders; opened from the profile or the notes they return there | 1, 3, 4, 11 | FR-161 |
 | 16, 17 | Retired: the summary and the waiting screen (kept in `design/screens-before-redesign/`) | 1 | FR-001 |
 | 19, 72, 27 | The account leads to the first plate, which is free | 2 | FR-162 |
 | 20 | Trial screen redrawn: both plans with full amounts, the three dates, "Şimdi değil" | 7 | FR-163, FR-164 |

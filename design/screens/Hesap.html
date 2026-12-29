@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="../base.css">
 <!-- Motion (D141), for the app to match:
 - Progress bar: the lime fill grows from the previous step's share (93%) to this step's (96%), 400 ms, ease-out (cubic-bezier(0.2, 0.8, 0.2, 1)); the small mark rides on its end.
-- The two sign-in buttons fade in and rise 14 px, 350 ms ease-out, 80 ms apart. They work once the first two boxes are ticked (drawn ticked here); before that they are greyed (#E6E8E4, text #6B716D).
+- The two sign-in buttons fade in and rise 14 px, 350 ms ease-out, 80 ms apart. The three boxes sit above the buttons, drawn unticked (D139); the buttons work once the first two are ticked and are greyed before that (#E6E8E4, text #6B716D), as drawn here.
 - The iPhone shows both buttons; Android shows Google only (D115). Both open the system sheet, then Today in its first-day state (board 27).
 -->
 <style>
@@ -44,13 +44,15 @@
 <p style="margin: 0; font-size: 15px; line-height: 1.45; font-weight: 400; color: #6B716D">Planın ve kayıtların hesabında saklanır.</p>
 </div>
 </div>
-<div style="display: flex; flex-direction: column; gap: 12px">
-<a href="BugunBos.html" class="rise" style="display: flex; align-items: center; justify-content: center; height: 54px; border-radius: 999px; background: #111412; color: #FFFFFF; font-size: 16px; font-weight: 600; text-decoration: none">Apple ile devam et</a>
-<a href="BugunBos.html" class="rise" style="animation-delay: 80ms; display: flex; align-items: center; justify-content: center; height: 54px; box-sizing: border-box; border: 0; border-radius: 999px; background: #FFFFFF; color: #111412; font-size: 16px; font-weight: 600; text-decoration: none; box-shadow: 0 1px 3px rgba(17, 20, 18, 0.06)">Google ile devam et</a>
-<div style="display: flex; flex-direction: column; margin-top: 10px">
-<label for="kosul" style="display: flex; align-items: flex-start; gap: 12px; min-height: 40px; padding: 4px 0; box-sizing: border-box; font-size: 13px; line-height: 1.45; color: #3F4541; cursor: pointer"><input id="kosul" type="checkbox" checked style="width: 20px; height: 20px; margin: 0; accent-color: #A3E635; color-scheme: light; flex-shrink: 0">Kullanım Koşulları'nı ve Gizlilik Politikası'nı kabul ediyorum.</label>
-<label for="kvkk" style="display: flex; align-items: flex-start; gap: 12px; min-height: 40px; padding: 4px 0; box-sizing: border-box; font-size: 13px; line-height: 1.45; color: #3F4541; cursor: pointer"><input id="kvkk" type="checkbox" checked style="width: 20px; height: 20px; margin: 0; accent-color: #A3E635; color-scheme: light; flex-shrink: 0">Sağlık verilerimin KVKK kapsamında işlenmesine açık rıza veriyorum.</label>
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; margin-top: 0">
+<label for="kosul" style="display: flex; align-items: flex-start; gap: 12px; min-height: 40px; padding: 4px 0; box-sizing: border-box; font-size: 13px; line-height: 1.45; color: #3F4541; cursor: pointer"><input id="kosul" type="checkbox" style="width: 20px; height: 20px; margin: 0; accent-color: #A3E635; color-scheme: light; flex-shrink: 0">Kullanım Koşulları'nı ve Gizlilik Politikası'nı kabul ediyorum.</label>
+<label for="kvkk" style="display: flex; align-items: flex-start; gap: 12px; min-height: 40px; padding: 4px 0; box-sizing: border-box; font-size: 13px; line-height: 1.45; color: #3F4541; cursor: pointer"><input id="kvkk" type="checkbox" style="width: 20px; height: 20px; margin: 0; accent-color: #A3E635; color-scheme: light; flex-shrink: 0">Sağlık verilerimin KVKK kapsamında işlenmesine açık rıza veriyorum.</label>
 <label for="haber" style="display: flex; align-items: flex-start; gap: 12px; min-height: 40px; padding: 4px 0; box-sizing: border-box; font-size: 13px; line-height: 1.45; color: #3F4541; cursor: pointer"><input id="haber" type="checkbox" style="width: 20px; height: 20px; margin: 0; accent-color: #A3E635; color-scheme: light; flex-shrink: 0">Yenilik ve kampanyalardan haberdar olmak istiyorum.</label>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<a href="BugunBos.html" class="rise" style="display: flex; align-items: center; justify-content: center; height: 54px; border-radius: 999px; background: #E6E8E4; color: #6B716D; font-size: 16px; font-weight: 600; text-decoration: none">Apple ile devam et</a>
+<a href="BugunBos.html" class="rise" style="animation-delay: 80ms; display: flex; align-items: center; justify-content: center; height: 54px; box-sizing: border-box; border: 0; border-radius: 999px; background: #E6E8E4; color: #6B716D; font-size: 16px; font-weight: 600; text-decoration: none">Google ile devam et</a>
 </div>
 </div>
 <p style="margin: 0; font-size: 12px; line-height: 1.5; font-weight: 400; color: #6B716D; text-align: center">Dilim AI tıbbi tavsiye yerine geçmez.</p>

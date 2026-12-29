@@ -77,20 +77,6 @@ Deno.test("a hop rises about 6 points and lands in 300 ms, happy for about 700 m
   ok(motion.character.hop.happy > motion.character.hop.duration);
 });
 
-Deno.test("the welcome sequence is over within about 1.4 s (D132)", () => {
-  const w = motion.welcome;
-  const ends = [
-    motion.character.drop.duration + 2 * motion.character.drop.bounceDuration,
-    w.rows + 3 * w.rowStep + w.chip + motion.success.duration,
-    w.headline + motion.enter.duration,
-    w.text + motion.enter.duration,
-    w.actions + motion.enter.duration,
-  ];
-  ok(Math.max(...ends) <= 1400, `${Math.max(...ends)} ms`);
-  // In order: the mark, the card's rows, then the headline, the texts and the buttons.
-  ok(w.rows < w.headline && w.headline <= w.text && w.text <= w.actions);
-});
-
 Deno.test("plan ready: about ten dots burst once in about 900 ms (D132)", () => {
   equal(motion.burst.count, 10);
   equal(motion.burst.duration, 900);

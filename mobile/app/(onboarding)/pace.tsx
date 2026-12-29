@@ -31,6 +31,9 @@ export default function PaceScreen() {
   return <Slider question={question} options={options} />;
 }
 
+/** Boards 84 to 87 draw the bar full (the board 10 slider keeps its place in the order). */
+const FULL_BAR = 1;
+
 /** The slider's stops, left to right. */
 const STOPS = ['slow', 'balanced', 'fast'] as const;
 const STOP_ICONS = { slow: 'turtle', balanced: 'walk', fast: 'run' } as const;
@@ -169,7 +172,7 @@ function Track({ index, onChoose }: { index: number; onChoose: (index: number) =
 
 function Paces({ question, options }: { question: Question; options: PlanOption[] }) {
   const { t } = useTranslation('onboarding');
-  const { answers, back, progress, advance, lang } = question;
+  const { answers, back, advance, lang } = question;
   const [picked, setPicked] = useState<Pace>();
   const selected =
     options.find((o) => o.pace === picked) ??
@@ -195,7 +198,7 @@ function Paces({ question, options }: { question: Question; options: PlanOption[
   return (
     <Screen
       back={back}
-      progress={progress}
+      progress={FULL_BAR}
       headerGap={space.x3}
       footer={selected && <Button label={t(`pace.continue.${selected.pace}`)} onPress={() => advance({ pace: selected.pace })} />}
     >
@@ -232,12 +235,12 @@ function Paces({ question, options }: { question: Question; options: PlanOption[
  * weight, and the user confirms it or changes the answer. */
 function NoDeficit({ question, option, pregnancy }: { question: Question; option: PlanOption | undefined; pregnancy: boolean }) {
   const { t } = useTranslation('onboarding');
-  const { back, progress, advance, lang } = question;
+  const { back, advance, lang } = question;
   const kind = pregnancy ? 'pregnancy' : 'eating';
   return (
     <Screen
       back={back}
-      progress={progress}
+      progress={FULL_BAR}
       footer={
         <View style={styles.actions}>
           <Button label={t('pace.keep')} onPress={() => advance({ pace: 'keep' })} />

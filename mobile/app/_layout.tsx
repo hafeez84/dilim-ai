@@ -134,6 +134,7 @@ function Routes() {
           <Stack.Screen name="meal/[id]" />
           {/* Reminders (board 58) and the questions asked later (FR-161: boards 15, 13, 11). */}
           <Stack.Screen name="profile/reminders" />
+          <Stack.Screen name="profile/notification-examples" />
           <Stack.Screen name="setup/notifications" />
           <Stack.Screen name="setup/meal-times" />
           <Stack.Screen name="setup/obstacles" />

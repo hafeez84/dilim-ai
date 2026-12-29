@@ -1,0 +1,22 @@
+# From the invite code on (boards 152, 153, 18, 19): the plan is built, then the account screen
+# with its two required consents ticked. Each flow goes on from there with its own button.
+appId: com.dilimai.app
+---
+- extendedWaitUntil:
+    visible: "Now let's build your plan"
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn: "Build my plan"
+
+- extendedWaitUntil:
+    visible: "Let's start"
+    timeout: 30000
+- waitForAnimationToEnd
+- tapOn: "Let's start"
+
+- extendedWaitUntil:
+    visible: "Save your progress"
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn: "I accept the Terms of Use and the Privacy Policy."
+- tapOn: "I explicitly consent to the processing of my health data under KVKK."

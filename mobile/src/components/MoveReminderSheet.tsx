@@ -29,7 +29,7 @@ export function MoveReminderSheet({ visible, variant, onAccept, onClose }: MoveR
   return (
     <Sheet visible={visible} onClose={onClose}>
       <View style={styles.badge}>
-        <Icon name="walk" color={colors.accentInk} size={size.icon + 4} />
+        <Icon name="walk" color={colors.accentInkOnSelected} size={size.icon + 4} />
       </View>
       <View style={styles.text}>
         <Text style={styles.title} accessibilityRole="header">{t(`moveSheet.${variant}.title`)}</Text>

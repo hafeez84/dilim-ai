@@ -136,7 +136,7 @@ function Choice({ label, selected, onPress, tone }: ChoiceProps) {
       <Text
         style={
           kindTile
-            ? [selected ? typography.buttonSecondary : typography.row, { color: selected ? colors.accentInk : colors.text }]
+            ? [selected ? typography.buttonSecondary : typography.row, { color: selected ? colors.accentInkOnSelected : colors.text }]
             : [selected ? choiceTextOn : choiceText, { color: selected ? colors.onAccent : colors.text }]
         }
       >

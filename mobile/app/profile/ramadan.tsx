@@ -145,7 +145,7 @@ function RamadanView({ stored, preset, back }: { stored: Data; preset: boolean; 
         >
           <View style={styles.fastingText}>
             <Text style={styles.fastingLabel}>{t('fasting')}</Text>
-            <Text style={styles.fastingNote}>{t('fastingNote')}</Text>
+            <Text style={[styles.fastingNote, on && styles.onSelected]}>{t('fastingNote')}</Text>
           </View>
           <View style={[styles.check, on ? styles.checkOn : styles.checkOff]}>{on && <Icon name="check" color={colors.onAccent} size={CHECK - 4} strokeWidth={3} />}</View>
         </Pressable>
@@ -228,6 +228,7 @@ const styles = StyleSheet.create({
   fastingOff: { borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
   fastingText: { flexShrink: 1, gap: 3 },
   fastingLabel: { ...typography.button, lineHeight: normal(16), color: colors.text },
+  onSelected: { color: colors.textMutedOnSelected },
   fastingNote: { ...typography.note, lineHeight: 18.2, color: colors.textMuted },
   check: { width: CHECK, height: CHECK, alignItems: 'center', justifyContent: 'center', borderRadius: 3 },
   checkOn: { backgroundColor: colors.accent },

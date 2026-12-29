@@ -2,8 +2,8 @@
 # One tap-through of a whole sign-up that starts from an invite link (f27).
 #
 # From a signed-out app: clears the sign-up answers, takes an existing profile's invite code
-# from the database, opens dilimai://invite?code=<code> on the simulator, answers the nine
-# questions with ordinary values, signs up with a fresh e-mail address (read from the local
+# from the database, opens dilimai://invite?code=<code> on the simulator, answers every
+# question of the onboarding with ordinary values, signs up with a fresh e-mail address (read from the local
 # mail catcher), and checks that the new profile is linked to the inviter (profiles.invited_by).
 #
 # Usage: e2e/signup-invite.sh            (Maestro, the app on "iPhone 17e", the stack running)

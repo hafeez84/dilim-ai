@@ -14,6 +14,7 @@ import { Screen } from '@/components/Screen';
 import { Toast } from '@/components/Toast';
 import { localToday } from '@/lib/day';
 import { formatLongDate } from '@/lib/format';
+import { permissionAnswered } from '@/lib/notifications';
 import { online } from '@/lib/offlineQueue';
 import { useLang } from '@/lib/onboardingStore';
 import { REMINDER_DAYS_BEFORE, trialDates } from '@/lib/purchaseState';
@@ -67,9 +68,13 @@ export default function PaywallScreen() {
   const dates = plan?.trial ? trialDates(today, plan.trial) : null;
   const price = plan ? priceOf(plan, lang) : '';
 
-  // When the trial starts, the questions asked "when the trial starts" follow once (FR-161, D36):
-  // board 15, then board 13. A purchase without a trial (the stores give one) or a restore goes back.
-  const done = (trialStarted: boolean) => (trialStarted ? router.replace('/setup/notifications') : leave());
+  // When the trial starts, the notification question follows (board 15, then board 13) unless the
+  // onboarding already got an answer to the system's dialog. A purchase without a trial (the
+  // stores give one) or a restore goes back.
+  const done = async (trialStarted: boolean) => {
+    if (trialStarted && !(await permissionAnswered().catch(() => true))) router.replace('/setup/notifications');
+    else leave();
+  };
   const failed = async () => setError((await online()) ? 'unknown' : 'offline');
 
   const buy = async () => {
@@ -79,7 +84,7 @@ export default function PaywallScreen() {
     setError(null);
     const outcome = await purchase(plan);
     setBusy(null);
-    if (outcome === 'done') done(trialStarts);
+    if (outcome === 'done') await done(trialStarts);
     else if (outcome === 'unavailable') setError('unavailable');
     else if (outcome === 'failed') await failed();
   };
@@ -89,7 +94,7 @@ export default function PaywallScreen() {
     setError(null);
     const outcome = await restore();
     setBusy(null);
-    if (outcome === 'done') done(false);
+    if (outcome === 'done') await done(false);
     else if (outcome === 'nothing') setToast({ text: t('nothingToRestore'), neutral: true });
     else if (outcome === 'unavailable') setError('unavailable');
     else await failed();
@@ -201,7 +206,7 @@ function PlanButton({ title, note, price, selected, onPress }: PlanButtonProps) 
       )}
       <View style={styles.planText}>
         <Text style={styles.planTitle}>{title}</Text>
-        <Text style={styles.planNote}>{note}</Text>
+        <Text style={[styles.planNote, selected && styles.onSelected]}>{note}</Text>
       </View>
       <Text style={styles.planPrice}>{price}</Text>
     </Pressable>
@@ -244,6 +249,7 @@ const styles = StyleSheet.create({
   radioOff: { borderWidth: size.borderSelected, borderColor: colors.lineStrong },
   planText: { flexGrow: 1, flexShrink: 1, gap: 1 },
   planTitle: { ...typography.buttonSecondary, color: colors.text },
+  onSelected: { color: colors.textMutedOnSelected },
   planNote: { ...typography.fine, lineHeight: 15.6, color: colors.textMuted },
   planPrice: { ...typography.buttonSecondary, fontFamily: fontFamily[700], color: colors.text },
   timeline: {

@@ -53,7 +53,7 @@ type MenuRow = Omit<WeekMenu, 'meals'> & { menu_meals: MenuMeal[] };
 /**
  * The menu of the week starting `weekStart`, or null. `asked` is false while the user never had a
  * menu: the first one is asked for after the exclusions question (FR-161, D46), so a user with any
- * menu has been asked.
+ * menu has been asked, and so has one who went through the onboarding.
  */
 export async function loadWeek(weekStart: string): Promise<{ week: Week | null; asked: boolean }> {
   const { data, error } = await supabase
@@ -66,7 +66,12 @@ export async function loadWeek(weekStart: string): Promise<{ week: Week | null; 
   if (!data) {
     const any = await supabase.from('weekly_menus').select('id').limit(1);
     if (any.error) throw any.error;
-    return { week: null, asked: any.data.length > 0 };
+    if (any.data.length > 0) return { week: null, asked: true };
+    // The onboarding asks the exclusions (board 12) and stores the answers of boards 141 to 147
+    // with the profile: a user with those answers has been asked (D141). Older profiles have none.
+    const profile = await supabase.from('profiles').select('onboarding_answers').maybeSingle();
+    if (profile.error) throw profile.error;
+    return { week: null, asked: Object.keys(profile.data?.onboarding_answers ?? {}).length > 0 };
   }
   const { menu_meals: meals, ...menu } = data;
   const [foods, logged] = await Promise.all([foodsOf(meals), loggedOf(meals.map((m) => m.id))]);
