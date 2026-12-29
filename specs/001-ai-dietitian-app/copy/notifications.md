@@ -18,10 +18,10 @@ Boards: 15 (neutral examples), 155 (meal reminder in both tones), 154 (move remi
 
 | Slot | Neutral | Women | Men |
 |---|---|---|---|
-| breakfast | Kahvaltıya {{minutes}} dakika var. Yemeden önce tabağını çekmeyi unutma. | Kahvaltıya {{minutes}} dakika kaldı! Yemeden önce tabağının fotoğrafını çekmeyi unutma, gerisini ben hallederim. | Kaptan, kahvaltıya {{minutes}} dakika var. Yemeden önce tabağı bir çek, hesabı bana bırak. |
-| lunch | Öğle yemeğine {{minutes}} dakika var. Yemeden önce tabağını çekmeyi unutma. | Öğle yemeğine {{minutes}} dakika kaldı! Yemeden önce tabağının fotoğrafını çekmeyi unutma, gerisini ben hallederim. | Kaptan, öğle yemeğine {{minutes}} dakika var. Yemeden önce tabağı bir çek, hesabı bana bırak. |
-| snack | Ara öğüne {{minutes}} dakika var. Yemeden önce tabağını çekmeyi unutma. | Ara öğüne {{minutes}} dakika kaldı! Yemeden önce tabağının fotoğrafını çekmeyi unutma, gerisini ben hallederim. | Kaptan, ara öğüne {{minutes}} dakika var. Yemeden önce tabağı bir çek, hesabı bana bırak. |
-| dinner | Akşam yemeğine {{minutes}} dakika var. Yemeden önce tabağını çekmeyi unutma. | Akşam yemeğine {{minutes}} dakika kaldı! Yemeden önce tabağının fotoğrafını çekmeyi unutma, gerisini ben hallederim. | Kaptan, akşam yemeğine {{minutes}} dakika var. Yemeden önce tabağı bir çek, hesabı bana bırak. |
+| breakfast | Kahvaltıya {{minutes}} dakika var. Yemeden önce tabağını çekmeyi unutma. | Günaydın canım ☀️ Kahvaltıya {{minutes}} dakika var. Önce tabağına bir poz verdir, hesabı ben yaparım. | Kaptan, kahvaltıya {{minutes}} dakika var. Yemeden önce tabağı bir çek, hesabı bana bırak. |
+| lunch | Öğle yemeğine {{minutes}} dakika var. Yemeden önce tabağını çekmeyi unutma. | Öğle yemeği yaklaşıyor 🍽️ {{minutes}} dakika kaldı! Tabağını bir çek, gerisi bende. | Kaptan, öğle yemeğine {{minutes}} dakika var. Yemeden önce tabağı bir çek, hesabı bana bırak. |
+| snack | Ara öğüne {{minutes}} dakika var. Yemeden önce tabağını çekmeyi unutma. | Atıştırma vakti geliyor 😋 {{minutes}} dakika kaldı. Önce bir fotoğraf, sonra afiyetle! | Kaptan, ara öğüne {{minutes}} dakika var. Yemeden önce tabağı bir çek, hesabı bana bırak. |
+| dinner | Akşam yemeğine {{minutes}} dakika var. Yemeden önce tabağını çekmeyi unutma. | Akşam yemeğine {{minutes}} dakika ✨ Tabağını çekmeden başlamak yok, anlaştık mı? | Kaptan, akşam yemeğine {{minutes}} dakika var. Yemeden önce tabağı bir çek, hesabı bana bırak. |
 
 English: "Dinner is in {{minutes}} minutes. Remember to take a photo of your plate before you eat." (and the other slots as in `en/reminders.json`).
 German: "In {{minutes}} Minuten gibt es Abendessen. Denk daran, deinen Teller vor dem Essen zu fotografieren." (and the other slots as in `de/reminders.json`).
@@ -30,10 +30,10 @@ German: "In {{minutes}} Minuten gibt es Abendessen. Denk daran, deinen Teller vo
 
 | Slot | Neutral | Women | Men |
 |---|---|---|---|
-| breakfast | Kahvaltını yaptın mı? Yaptıysan şimdi ekleyelim, günün hesabı doğru kalsın. | Kahvaltını yaptın mı? Yaptıysan hemen ekleyelim, günün hesabı tam olsun. | Hocam, kahvaltı yapıldı mı? Yapıldıysa hemen ekle, günün hesabı şaşmasın. |
-| lunch | Öğle yemeğini yedin mi? Yediysen şimdi ekleyelim, günün hesabı doğru kalsın. | Öğle yemeğini yedin mi? Yediysen hemen ekleyelim, günün hesabı tam olsun. | Hocam, öğle yemeği yendi mi? Yendiyse hemen ekle, günün hesabı şaşmasın. |
-| snack | Ara öğününü yaptın mı? Yaptıysan şimdi ekleyelim, günün hesabı doğru kalsın. | Ara öğününü yaptın mı? Yaptıysan hemen ekleyelim, günün hesabı tam olsun. | Hocam, ara öğün yapıldı mı? Yapıldıysa hemen ekle, günün hesabı şaşmasın. |
-| dinner | Akşam yemeğini yedin mi? Yediysen şimdi ekleyelim, günün hesabı doğru kalsın. | Akşam yemeğini yedin mi? Yediysen hemen ekleyelim, günün hesabı tam olsun. | Hocam, akşam yemeği yendi mi? Yendiyse hemen ekle, günün hesabı şaşmasın. |
+| breakfast | Kahvaltını yaptın mı? Yaptıysan şimdi ekleyelim, günün hesabı doğru kalsın. | Kahvaltını yaptın da bana söylemedin mi yoksa? 👀 Hemen ekleyelim, gün tam olsun. | Hocam, kahvaltı yapıldı mı? Yapıldıysa hemen ekle, günün hesabı şaşmasın. |
+| lunch | Öğle yemeğini yedin mi? Yediysen şimdi ekleyelim, günün hesabı doğru kalsın. | Öğle yemeği nasıldı, anlat bakalım 👀 Ekleyelim de günün hesabı şaşmasın. | Hocam, öğle yemeği yendi mi? Yendiyse hemen ekle, günün hesabı şaşmasın. |
+| snack | Ara öğününü yaptın mı? Yaptıysan şimdi ekleyelim, günün hesabı doğru kalsın. | Ara öğünde ne vardı, çok merak ettim 🙈 Hemen ekleyelim mi? | Hocam, ara öğün yapıldı mı? Yapıldıysa hemen ekle, günün hesabı şaşmasın. |
+| dinner | Akşam yemeğini yedin mi? Yediysen şimdi ekleyelim, günün hesabı doğru kalsın. | Akşam yemeğini kaçırdım galiba 🙈 Ne yedin, birlikte ekleyelim mi? | Hocam, akşam yemeği yendi mi? Yendiyse hemen ekle, günün hesabı şaşmasın. |
 
 English: "Did you have dinner? If so, let's add it now so your day adds up." (other slots in `en/reminders.json`).
 German: "Hast du schon zu Abend gegessen? Dann trag es jetzt ein, damit dein Tag stimmt." (other slots in `de/reminders.json`).
@@ -42,7 +42,7 @@ German: "Hast du schon zu Abend gegessen? Dann trag es jetzt ein, damit dein Tag
 
 | Neutral | Women | Men |
 |---|---|---|
-| Haftalık tartı günü. Aç karnına tartıl, planını güncelleyelim. | Bugün haftalık tartı günü! Aç karnına tartıl, planını birlikte güncelleyelim. | Haftalık tartı günü geldi kaptan. Aç karnına tartıl, planı güncelleyelim. |
+| Haftalık tartı günü. Aç karnına tartıl, planını güncelleyelim. | Pazartesi buluşmamız var 💪 Aç karnına tartıl, planını birlikte tazeleyelim. | Haftalık tartı günü geldi kaptan. Aç karnına tartıl, planı güncelleyelim. |
 
 English: "It's weekly weigh-in day. Weigh yourself before breakfast and we'll update your plan."
 German: "Heute ist Wiegetag. Wieg dich vor dem Frühstück, dann passen wir deinen Plan an."
@@ -51,7 +51,7 @@ German: "Heute ist Wiegetag. Wieg dich vor dem Frühstück, dann passen wir dein
 
 | Neutral | Women | Men |
 |---|---|---|
-| Günün özeti hazır. Bugün nasıl geçti, birlikte bakalım. | Günün özeti hazır. Gel, bugün nasıl geçti birlikte bakalım. | Günün özeti hazır hocam. Bugün nasıl geçti, bir göz atalım. |
+| Günün özeti hazır. Bugün nasıl geçti, birlikte bakalım. | Günün özeti hazır canım 🌙 Gel, bugün neler başardın bir bakalım. | Günün özeti hazır hocam. Bugün nasıl geçti, bir göz atalım. |
 
 The server's evening summary with numbers (`eveningMessage` in `supabase/functions/_shared/templates.ts`)
 is not covered here: its numbers stay as they are, and a tone for it is a change to that template.
@@ -63,7 +63,7 @@ German: "Dein Tagesrückblick ist fertig. Schauen wir gemeinsam, wie dein Tag wa
 
 | Neutral | Women | Men |
 |---|---|---|
-| Bir bardak su içme vakti. | Bir bardak su içme vakti 💧 | Su molası kaptan, bir bardak iç. |
+| Bir bardak su içme vakti. | Su molası! 💧 Bir bardak su, küçük bir mola. Hadi şimdi! | Su molası kaptan, bir bardak iç. |
 
 English: "Time for a glass of water."
 German: "Zeit für ein Glas Wasser."
@@ -72,7 +72,7 @@ German: "Zeit für ein Glas Wasser."
 
 | Neutral | Women | Men |
 |---|---|---|
-| İki saattir pek hareket etmedin. Kalkıp kısa bir yürüyüş yapmaya ne dersin? | İki saattir oturuyorsun, biraz kalkıp dolaşalım mı? Kısa bir yürüyüş çok iyi gelir. | Hocam, iki saattir yerinden kalkmadın. Hadi kalk, kısa bir tur atalım. |
+| İki saattir pek hareket etmedin. Kalkıp kısa bir yürüyüş yapmaya ne dersin? | İki saattir yerinden kıpırdamadın 🙃 Sevdiğin bir şarkıyı aç, kalk biraz dolaş! | Hocam, iki saattir yerinden kalkmadın. Hadi kalk, kısa bir tur atalım. |
 
 English: "You've barely moved in two hours. How about getting up for a short walk?"
 German: "Du hast dich seit zwei Stunden kaum bewegt. Wie wäre es mit einem kurzen Spaziergang?"
