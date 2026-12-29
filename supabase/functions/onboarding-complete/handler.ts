@@ -41,6 +41,24 @@ const Answers = {
   obstacles: z.array(Obstacle).optional(),
   exclusions: z.array(Exclusion).optional(),
   meal_times: z.object({ breakfast: Time, lunch: Time, snack: Time, dinner: Time }).optional(),
+  add_burned: z.boolean().optional(), // board 150 (D89)
+  // Boards 141, 142, 144, 147 (D142): kept for statistics, never read by a prompt builder.
+  onboarding_answers: z.strictObject({
+    source: z.enum([
+      "instagram",
+      "tiktok",
+      "youtube",
+      "google",
+      "app_store",
+      "friends",
+      "tv",
+      "other",
+    ])
+      .optional(),
+    other_apps: z.boolean().optional(),
+    expert: z.boolean().optional(),
+    accomplish: z.enum(["balanced", "energy", "routine", "feel_better"]).optional(),
+  }).optional(),
   // The values are what the phone showed; the rows record the server's text versions.
   consents: z.object({
     terms: z.string().min(1),
@@ -131,6 +149,8 @@ export const handler = handle({ auth: "user", body: Body }, async ({ body, userI
       obstacles: body.obstacles,
       exclusions: body.exclusions,
       meal_times: body.meal_times,
+      add_burned: body.add_burned,
+      onboarding_answers: body.onboarding_answers,
       language: body.language,
       timezone: body.timezone,
     },

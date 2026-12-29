@@ -1,4 +1,4 @@
-// The order of the sign-up questions (boards 02 to 10, then 18), its branches and where an
+// The order of the onboarding's screens (D141: boards 02 to 15, 141 to 153, then 18), its branches and where an
 // interrupted sign-up resumes (FR-001, FR-009). Pure: no React, no clock of its own, no network;
 // every plan number comes from the rules module.
 import { formatNumber, type Lang } from './format';
@@ -16,6 +16,20 @@ import {
   type Workouts,
 } from './rules';
 
+/** Board 141: where the user heard of us (D142: the owner's statistics only, never sent to the model). */
+export const SOURCES = ['instagram', 'tiktok', 'youtube', 'google', 'app_store', 'friends', 'tv', 'other'] as const;
+export type Source = (typeof SOURCES)[number];
+/** Board 147 (D142, as board 141). */
+export const ACCOMPLISH = ['balanced', 'energy', 'routine', 'feel_better'] as const;
+export type Accomplish = (typeof ACCOMPLISH)[number];
+/** Board 11: the `obstacle` type of 0001_core.sql, in the board's order. */
+export const OBSTACLES = ['consistency', 'portions', 'eating_out', 'sweets', 'cooking'] as const;
+export type Obstacle = (typeof OBSTACLES)[number];
+/** Board 12: the `exclusion` type of 0001_core.sql, in the board's order. */
+export const EXCLUSIONS = ['meat_poultry', 'seafood', 'gluten', 'lactose', 'nuts'] as const;
+export type Exclusion = (typeof EXCLUSIONS)[number];
+export type MealTimes = { breakfast: string; lunch: string; snack: string; dinner: string };
+
 export type OnboardingAnswers = {
   sex?: Sex;
   workouts?: Workouts;
@@ -28,28 +42,67 @@ export type OnboardingAnswers = {
   pace?: Pace;
   /** The local date on which the plan was shown; the plan's start. */
   startDate?: IsoDate;
-  /** D87: a friend-invite code from a dilimai://invite link. A stored answer only: no step,
-   * progress or completeness check reads it. */
+  /** D87: a friend-invite code from a dilimai://invite link or board 151. A stored answer only: no
+   * step, progress or completeness check reads it. */
   inviteCode?: string;
+  /** Boards 141, 142, 144, 147: stored with the profile for statistics, never sent to the model (D142). */
+  source?: Source;
+  otherApps?: boolean;
+  expert?: boolean;
+  accomplish?: Accomplish;
+  /** Boards 11, 12, 13 (FR-161): saved with the plan; left out, the profile's defaults apply. */
+  obstacles?: Obstacle[];
+  exclusions?: Exclusion[];
+  mealTimes?: MealTimes;
+  /** Board 13's "Ramazan modu", switched on once the plan is saved (plan-update). */
+  ramadanMode?: boolean;
+  /** Board 150 (D89): add logged exercise to the day's target. */
+  addBurned?: boolean;
+  /** Board 14: the phone's health data was granted; marked once the account exists. */
+  healthConnected?: boolean;
 };
 
-/** The nine questions, in order; each is a route of app/(onboarding)/. */
+/**
+ * Every screen of the onboarding with the progress bar, in the boards' order (D141, board notes in
+ * build-state/f87-calai-onboarding-boards.md); each is a route of app/(onboarding)/. Then the
+ * generating screen and the plan (no bar), then the account screen.
+ */
 export const QUESTIONS = [
   'sex',
   'workouts',
   'birth-date',
+  'source',
+  'other-apps',
+  'chart-plan',
   'height',
   'weight',
+  'expert',
   'goal',
   'target-weight',
   'health-conditions',
+  'plan-start',
   'pace',
+  'photo-quicker',
+  'obstacles',
+  'exclusions',
+  'accomplish',
+  'meal-times',
+  'chart-habit',
+  'thanks',
+  'burned-calories',
+  'health-sync',
+  'notifications',
+  'invite-code',
+  'all-set',
 ] as const;
 export type Question = (typeof QUESTIONS)[number];
-export type Step = Question | 'plan-ready';
+export type Step = Question | 'generating' | 'plan-ready';
 
-/** The bar beside the back button: question n of nine is n / 9 (boards: 11 %, 22 % … 100 %). */
-export const progressOf = (question: Question) => (QUESTIONS.indexOf(question) + 1) / QUESTIONS.length;
+/** The bars of the boards: the account screen (board 19) is step 27 of 28, so question n is n / 28
+ * (board 02: 4 %, board 141: 14 %, board 152: 93 %). */
+const BAR_STEPS = QUESTIONS.length + 2;
+export const progressOf = (question: Question) => (QUESTIONS.indexOf(question) + 1) / BAR_STEPS;
+export const SIGN_UP_PROGRESS = (QUESTIONS.length + 1) / BAR_STEPS;
 
 let todayOverride: IsoDate | undefined;
 
@@ -118,34 +171,45 @@ function needsPaceScreen(a: OnboardingAnswers, on: IsoDate): boolean {
   return noDeficitReason(a) !== null || planOptions(a, on).some((o) => o.pace !== 'keep');
 }
 
-export function nextStep(step: Step, a: OnboardingAnswers, on: IsoDate): Step {
+/** Steps a branch leaves out: the target for keeping the weight, the plan's interstitial (board 145)
+ * and the pace (board 10) when there is no pace to choose; board 145 also not before boards 85
+ * and 86, which offer no weight-loss plan. */
+function skipped(step: Step, a: OnboardingAnswers, on: IsoDate): boolean {
   switch (step) {
-    case 'goal':
-      return a.goal === 'keep' ? 'health-conditions' : 'target-weight';
-    case 'health-conditions':
-      return needsPaceScreen(a, on) ? 'pace' : 'plan-ready';
+    case 'target-weight':
+      return a.goal === 'keep';
+    case 'plan-start':
+      return !needsPaceScreen(a, on) || noDeficitReason(a) !== null;
     case 'pace':
-    case 'plan-ready':
-      return 'plan-ready';
+      return !needsPaceScreen(a, on);
     default:
-      return QUESTIONS[QUESTIONS.indexOf(step) + 1] ?? 'plan-ready';
+      return false;
   }
 }
 
-/** Where the back button goes; null on the first question (the welcome screen) and on the plan,
- * which has no back button (board 18). */
-export function previousStep(step: Step, a: OnboardingAnswers): Step | null {
-  switch (step) {
-    case 'sex':
-    case 'plan-ready':
-      return null;
-    case 'health-conditions':
-      return a.goal === 'keep' ? 'goal' : 'target-weight';
-    default:
-      return QUESTIONS[QUESTIONS.indexOf(step) - 1] ?? null;
+const ORDER: readonly Step[] = [...QUESTIONS, 'generating', 'plan-ready'];
+
+export function nextStep(step: Step, a: OnboardingAnswers, on: IsoDate): Step {
+  for (let i = ORDER.indexOf(step) + 1; i < ORDER.length; i++) {
+    const next = ORDER[i];
+    if (next && !skipped(next, a, on)) return next;
   }
+  return 'plan-ready';
 }
 
+/** Where the back button goes; null on the first question (the welcome screen), on the generating
+ * screen and on the plan, which have no back button (boards 153, 18). */
+export function previousStep(step: Step, a: OnboardingAnswers, on: IsoDate = today()): Step | null {
+  if (step === 'sex' || step === 'generating' || step === 'plan-ready') return null;
+  for (let i = ORDER.indexOf(step) - 1; i >= 0; i--) {
+    const previous = ORDER[i];
+    if (previous && !skipped(previous, a, on)) return previous;
+  }
+  return null;
+}
+
+/** The plan's answers; the other screens have defaults or are optional (FR-161), so they never
+ * hold a resume back. */
 function answered(step: Question, a: OnboardingAnswers, on: IsoDate): boolean {
   switch (step) {
     case 'sex':
@@ -166,14 +230,16 @@ function answered(step: Question, a: OnboardingAnswers, on: IsoDate): boolean {
       return a.healthConditions !== undefined;
     case 'pace':
       return chosenOption(a, on) !== undefined;
+    default:
+      return true;
   }
 }
 
 /** The first step whose answer is missing, following the branches; 'plan-ready' when none is. */
 export function resumeStep(a: OnboardingAnswers, on: IsoDate): Step {
   let step: Step = 'sex';
-  while (step !== 'plan-ready' && answered(step, a, on)) step = nextStep(step, a, on);
-  return step;
+  while (step !== 'generating' && step !== 'plan-ready' && answered(step, a, on)) step = nextStep(step, a, on);
+  return step === 'generating' ? 'plan-ready' : step;
 }
 
 // ------------------------------------------------------------------------- Turkish suffixes
@@ -192,16 +258,18 @@ function lastWord(text: string): string {
   return n % 1_000_000 ? 'bin' : 'milyon';
 }
 
-/** A Turkish number with its case ending, by vowel harmony: "2027'ye", "29,0'dan", "25,2'ye". */
-export function trCase(text: string, ending: 'dative' | 'ablative'): string {
+/** A Turkish number with its case ending, by vowel harmony: "2027'ye", "29,0'dan", "2027'de". */
+export function trCase(text: string, ending: 'dative' | 'ablative' | 'locative'): string {
   const word = lastWord(text);
   const back = /[aıou][^aıoueiöü]*$/.test(word);
+  const hard = /[çfhkpsşt]$/.test(word);
+  if (ending === 'locative') return `${text}'${hard ? 't' : 'd'}${back ? 'a' : 'e'}`;
   if (ending === 'dative') return `${text}'${/[aıoueiöü]$/.test(word) ? 'y' : ''}${back ? 'a' : 'e'}`;
-  return `${text}'${/[çfhkpsşt]$/.test(word) ? 't' : 'd'}${back ? 'an' : 'en'}`;
+  return `${text}'${hard ? 't' : 'd'}${back ? 'an' : 'en'}`;
 }
 
 /** The ending in Turkish; English and German put a preposition in the sentence instead. */
-export const inCase = (text: string, ending: 'dative' | 'ablative', lang: Lang) =>
+export const inCase = (text: string, ending: 'dative' | 'ablative' | 'locative', lang: Lang) =>
   lang === 'tr' ? trCase(text, ending) : text;
 
 /** As many decimals as the value has: 12 → "12", 92.5 → "92,5", 0.25 → "0,25". */

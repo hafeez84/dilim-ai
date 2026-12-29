@@ -15,9 +15,18 @@
   "workouts": {
     "title": "Haftada kaç gün spor yapıyorsun?",
     "subtitle": "Planını buna göre ayarlarız.",
-    "0-2": { "label": "0-2 gün", "description": "Ara sıra hareket ediyorum" },
-    "3-5": { "label": "3-5 gün", "description": "Düzenli spor yapıyorum" },
-    "6+": { "label": "6 gün ve üzeri", "description": "Yoğun antrenman yapıyorum" }
+    "0-2": {
+      "label": "0-2 gün",
+      "description": "Ara sıra hareket ediyorum"
+    },
+    "3-5": {
+      "label": "3-5 gün",
+      "description": "Düzenli spor yapıyorum"
+    },
+    "6+": {
+      "label": "6 gün ve üzeri",
+      "description": "Yoğun antrenman yapıyorum"
+    }
   },
   "birthDate": {
     "title": "Doğum tarihin nedir?",
@@ -38,12 +47,14 @@
     "subtitle": "Kalori ihtiyacın için. Rakama dokunup yaz.",
     "label": "Boy",
     "decrease": "1 cm azalt",
-    "increase": "1 cm artır"
+    "increase": "1 cm artır",
+    "wheelSubtitle": "Günlük kalori ihtiyacını hesaplamak için kullanırız."
   },
   "weight": {
     "title": "Şu an kaç kilosun?",
-    "subtitle": "Sabah aç karnına tartıldığın kiloyu yaz.",
+    "subtitle": "Sabah aç karnına tartıldığın kiloyu seç.",
     "label": "Kilo",
+    "current": "Şu anki kilon",
     "decrease": "0,1 kg azalt",
     "increase": "0,1 kg artır"
   },
@@ -56,18 +67,18 @@
   },
   "target": {
     "title": "Hedef kilon kaç?",
-    "subtitle": "Şu an {{weight}}\u00a0kg'sın.",
+    "subtitle": "Şu an {{weight}} kg'sın.",
     "label": "Hedef kilo",
-    "decrease": "0,5 kg azalt",
-    "increase": "0,5 kg artır",
-    "lose": "Hedefin: <hl>{{kg}}\u00a0kg</hl> vermek",
-    "gain": "Hedefin: <hl>{{kg}}\u00a0kg</hl> almak",
+    "lose": "Hedefin: <hl>{{kg}} kg</hl> vermek",
+    "gain": "Hedefin: <hl>{{kg}} kg</hl> almak",
     "bmiDown": "Vücut kitle indeksin {{from}} {{to}} inecek. Sağlıklı aralık {{low}} ile {{high}} arasıdır.",
     "bmiUp": "Vücut kitle indeksin {{from}} {{to}} çıkacak. Sağlıklı aralık {{low}} ile {{high}} arasıdır.",
     "nearTitle": "Hedefin şu anki kilona çok yakın",
-    "near": "Aradaki fark {{kg}}\u00a0kg'dan az olduğu için planını kilonu koruyacak şekilde kurarız.",
+    "near": "Aradaki fark {{kg}} kg'dan az olduğu için planını kilonu koruyacak şekilde kurarız.",
     "tooLowTitle": "Bu hedef sağlıklı aralığın altında",
-    "tooLow": "Bu kiloda vücut kitle indeksin {{bmi}} olur; en az {{low}} olmalı. Senin boyunda en düşük hedef {{min}}\u00a0kg."
+    "tooLow": "Bu kiloda vücut kitle indeksin {{bmi}} olur; en az {{low}} olmalı. Senin boyunda en düşük hedef {{min}} kg.",
+    "decrease": "0,5 kg azalt",
+    "increase": "0,5 kg artır"
   },
   "health": {
     "title": "Dikkat etmemiz gereken bir durum var mı?",
@@ -86,10 +97,10 @@
   "pace": {
     "title": "Hedefine ne kadar hızlı ulaşmak istersin?",
     "ways": {
-      "lose1": "{{from}}\u00a0kg'dan {{to}}\u00a0kg'a inmek için bir yol var.",
-      "lose2": "{{from}}\u00a0kg'dan {{to}}\u00a0kg'a inmek için iki yol var.",
-      "lose3": "{{from}}\u00a0kg'dan {{to}}\u00a0kg'a inmek için üç yol var.",
-      "gain": "{{from}}\u00a0kg'dan {{to}}\u00a0kg'a çıkmak için iki yol var."
+      "lose1": "{{from}} kg'dan {{to}} kg'a inmek için bir yol var.",
+      "lose2": "{{from}} kg'dan {{to}} kg'a inmek için iki yol var.",
+      "lose3": "{{from}} kg'dan {{to}} kg'a inmek için üç yol var.",
+      "gain": "{{from}} kg'dan {{to}} kg'a çıkmak için iki yol var."
     },
     "names": {
       "fast": "Hızlı",
@@ -101,10 +112,10 @@
     "easiest": "En kolay",
     "days": "{{days}} gün",
     "targetDate": "Hedef tarih: {{date}}",
-    "perDay": "Günde {{kcal}}\u00a0kcal · haftada yaklaşık {{kg}}\u00a0kg",
-    "safety": "En kısa süre güvenli sınıra göre hesaplanır: günlük açık en fazla {{deficit}}\u00a0kcal, günlük alım en az {{intake}}\u00a0kcal.",
-    "restrictedSafety": "Belirttiğin bir sağlık durumu varken günlük açık en fazla {{deficit}}\u00a0kcal olur. Hekiminin söylediği her zaman önce gelir.",
-    "gainSafety": "Daha hızlı alınan kilo çoğunlukla yağ olur. Bu yüzden günlük fazla en çok {{surplus}}\u00a0kcal.",
+    "perDay": "Günde {{kcal}} kcal · haftada yaklaşık {{kg}} kg",
+    "safety": "En kısa süre güvenli sınıra göre hesaplanır: günlük açık en fazla {{deficit}} kcal, günlük alım en az {{intake}} kcal.",
+    "restrictedSafety": "Belirttiğin bir sağlık durumu varken günlük açık en fazla {{deficit}} kcal olur. Hekiminin söylediği her zaman önce gelir.",
+    "gainSafety": "Daha hızlı alınan kilo çoğunlukla yağ olur. Bu yüzden günlük fazla en çok {{surplus}} kcal.",
     "restricted": {
       "diabetes": "Diyabet belirttiğin için hızlı planı kapattık. Başlamadan önce hekimine danış.",
       "hypertension": "Yüksek tansiyon belirttiğin için hızlı planı kapattık. Başlamadan önce hekimine danış.",
@@ -129,19 +140,32 @@
       "notice": "Önce bir hekimle ya da psikologla konuşmanı öneririz. Senin için en doğru yolu onlar bilir."
     },
     "keep": "Kilomu koruyarak devam et",
-    "change": "Cevabımı değiştir"
+    "change": "Cevabımı değiştir",
+    "weekly": "Haftalık kilo kaybı",
+    "speeds": {
+      "lose1": "{{from}} kg'dan {{to}} kg'a inmek için bir hız var.",
+      "lose2": "{{from}} kg'dan {{to}} kg'a inmek için iki hız var.",
+      "lose3": "{{from}} kg'dan {{to}} kg'a inmek için üç hız var."
+    },
+    "reach": "Hedefine <hl>{{date}}</hl>{{suffix}} ulaşırsın",
+    "lead": {
+      "slow": "En kolay yol.",
+      "balanced": "Önerilen yol.",
+      "fast": "En zor yol."
+    },
+    "cardNote": "{{lead}} Günde {{kcal}} kcal · haftada yaklaşık {{kg}} kg"
   },
   "plan": {
     "ready": "Planın hazır",
-    "lose": "{{date}} kadar <hl>{{kg}}\u00a0kg</hl> vereceksin",
-    "gain": "{{date}} kadar <hl>{{kg}}\u00a0kg</hl> alacaksın",
+    "lose": "{{date}} kadar <hl>{{kg}} kg</hl> vereceksin",
+    "gain": "{{date}} kadar <hl>{{kg}} kg</hl> alacaksın",
     "keep": "Kilonu <hl>korumak</hl> için günlük hedefin hazır",
     "names": {
       "fast": "Hızlı plan",
       "balanced": "Dengeli plan",
       "slow": "Yavaş plan"
     },
-    "summary": "{{plan}} · {{days}} gün · haftada yaklaşık {{kg}}\u00a0kg",
+    "summary": "{{plan}} · {{days}} gün · haftada yaklaşık {{kg}} kg",
     "keepSummary": "Koruma planı · bitiş tarihi yok",
     "target": "Günlük hedefin",
     "protein": "Protein",
@@ -154,6 +178,120 @@
     "menu": "Haftalık menünü takip et",
     "weigh": "Her pazartesi tartıl, planını güncelle",
     "weighKeep": "Her pazartesi tartıl, kilon değişirse planını güncelleyelim",
-    "start": "Başlayalım"
+    "start": "Başlayalım",
+    "goalLose": "Hedef: {{date}} kadar <hl>{{kg}} kg</hl> vermek",
+    "goalGain": "Hedef: {{date}} kadar <hl>{{kg}} kg</hl> almak",
+    "progress": "Tahmini ilerlemen",
+    "today": "Bugün",
+    "goalMark": "Hedef",
+    "daily": "Günlük önerin",
+    "dailyNote": "İstediğin zaman değiştirebilirsin"
+  },
+  "answers": {
+    "yes": "Evet",
+    "no": "Hayır"
+  },
+  "source": {
+    "title": "{{product}}'ı nereden duydun?",
+    "options": {
+      "instagram": "Instagram",
+      "tiktok": "TikTok",
+      "youtube": "YouTube",
+      "google": "Google",
+      "app_store": "Uygulama mağazası",
+      "friends": "Arkadaş ya da aile",
+      "tv": "Televizyon",
+      "other": "Başka bir yer"
+    }
+  },
+  "otherApps": {
+    "title": "Daha önce kalori sayan bir uygulama kullandın mı?"
+  },
+  "expert": {
+    "title": "Şu an bir diyetisyen ya da antrenörle çalışıyor musun?"
+  },
+  "chartPlan": {
+    "title": "Kısa bir diyet değil, kalıcı bir plan",
+    "card": "Kilonun seyri",
+    "start": "1. ay",
+    "end": "6. ay",
+    "ours": "Dilim planı",
+    "diet": "Kısa diyet",
+    "text": "Her hafta tartını görür, planını sana göre ayarlarız. Verdiğin kilo geri gelmesin diye."
+  },
+  "planStart": {
+    "lose": "<hl>{{kg}} kg</hl> vermek bir planla başlar",
+    "gain": "<hl>{{kg}} kg</hl> almak bir planla başlar",
+    "text": "Kilona, hızına ve günlük düzenine göre sana özel bir plan kuracağız."
+  },
+  "accomplish": {
+    "title": "Neyi başarmak istiyorsun?",
+    "options": {
+      "balanced": "Daha dengeli beslenmek",
+      "energy": "Gün içinde daha enerjik olmak",
+      "routine": "Yemekte bir düzen kurmak",
+      "feel_better": "Kendimi daha iyi hissetmek"
+    }
+  },
+  "chartHabit": {
+    "title": "İlk ay, en çok fark yaratan ay",
+    "card": "Alışkanlığın",
+    "d3": "3 gün",
+    "d7": "7 gün",
+    "d30": "30 gün",
+    "text": "İlk günler alışma dönemi. Bir ay boyunca her öğünü kaydedersen bu iş kendiliğinden yapılan bir alışkanlığa döner."
+  },
+  "thanks": {
+    "title": "Seni tanımaya başladık",
+    "text": "Şimdi diyetisyenini sana göre ayarlayalım.",
+    "cardTitle": "Sana göre kurulur",
+    "cardText": "Cevaplarınla planını, menünü ve önerilerini sana göre hazırlarız."
+  },
+  "burned": {
+    "title": "Yaktığın kaloriyi günlük hedefine ekleyelim mi?",
+    "subtitle": "Kaydettiğin egzersizlerin kalorisini o günün hedefine ekleriz. Adımlar eklenmez.",
+    "walk": "Yürüyüş",
+    "weights": "Ağırlık",
+    "detail": "{{minutes}} dk · orta tempo",
+    "plus": "+{{kcal}} kcal",
+    "total": "Bugünkü hedefe eklenen",
+    "daily": "Günlük hedef"
+  },
+  "healthSync": {
+    "note": "Adımların ve buradaki dakikalar günlük hedefine eklenmez."
+  },
+  "invite": {
+    "title": "Davet kodun var mı?",
+    "subtitle": "İstersen bu adımı geçebilirsin.",
+    "placeholder": "Davet kodu",
+    "send": "Gönder",
+    "skip": "Geç",
+    "wrong": "Bu kod geçerli değil. Kodsuz da devam edebilirsin."
+  },
+  "allSet": {
+    "done": "Hepsi bu kadar",
+    "title": "Şimdi planını kuralım",
+    "button": "Planımı kur"
+  },
+  "generating": {
+    "percent": "%{{n}}",
+    "title": "Planını hazırlıyoruz",
+    "text": "Kilona, hızına ve öğünlerine göre hesaplanıyor",
+    "card": "Günlük önerin için",
+    "lines": {
+      "kcal": "Kalori ihtiyacın",
+      "pace": "Hızın ve hedef tarihin",
+      "macros": "Protein, karbonhidrat ve yağ",
+      "meals": "Öğün bütçelerin",
+      "notes": "Diyetisyeninin notları"
+    }
+  },
+  "photoQuicker": {
+    "title": "Sen söyle, ben hesaplayayım",
+    "subtitle": "Ne yediğini söyle ya da tabağını çek. Kaloriyi tek tek aramakla uğraşma.",
+    "hand": "Elle",
+    "voice": "Sesle",
+    "photo": "Fotoğrafla",
+    "caption": "Bir öğünü kaydetmek için harcanan zaman"
   }
 }

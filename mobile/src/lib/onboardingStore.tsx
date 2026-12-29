@@ -109,9 +109,9 @@ export function useLang(): Lang {
 
 /** Questions answered with a picker: their "Devam et" confirms a value, and the character hops for
  * it on the next question (D132). The others hop when an option is chosen (OptionRow.tsx). */
-const PICKERS: readonly Question[] = ['birth-date', 'height', 'weight', 'target-weight'];
+const PICKERS: readonly Question[] = ['birth-date', 'height', 'weight', 'target-weight', 'pace', 'meal-times'];
 
-/** One question screen's store, progress, back button and "Devam et". */
+/** One onboarding screen's store, progress, back button and "Devam et" (questions and interstitials). */
 export function useQuestion(question: Question) {
   const { t } = useTranslation();
   const store = useOnboarding();

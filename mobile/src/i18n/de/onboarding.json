@@ -15,9 +15,18 @@
   "workouts": {
     "title": "An wie vielen Tagen pro Woche machst du Sport?",
     "subtitle": "Wir passen deinen Plan daran an.",
-    "0-2": { "label": "0-2 Tage", "description": "Ich bewege mich ab und zu" },
-    "3-5": { "label": "3-5 Tage", "description": "Ich mache regelmäßig Sport" },
-    "6+": { "label": "6 Tage oder mehr", "description": "Ich trainiere intensiv" }
+    "0-2": {
+      "label": "0-2 Tage",
+      "description": "Ich bewege mich ab und zu"
+    },
+    "3-5": {
+      "label": "3-5 Tage",
+      "description": "Ich mache regelmäßig Sport"
+    },
+    "6+": {
+      "label": "6 Tage oder mehr",
+      "description": "Ich trainiere intensiv"
+    }
   },
   "birthDate": {
     "title": "Wann bist du geboren?",
@@ -38,12 +47,14 @@
     "subtitle": "Für deinen Kalorienbedarf. Tippe auf die Zahl, um sie einzugeben.",
     "label": "Größe",
     "decrease": "1 cm weniger",
-    "increase": "1 cm mehr"
+    "increase": "1 cm mehr",
+    "wheelSubtitle": "Damit berechnen wir deinen täglichen Kalorienbedarf."
   },
   "weight": {
     "title": "Wie viel wiegst du gerade?",
-    "subtitle": "Gib dein Gewicht von morgens vor dem Frühstück ein.",
+    "subtitle": "Wähle dein Gewicht von morgens vor dem Frühstück.",
     "label": "Gewicht",
+    "current": "Dein Gewicht jetzt",
     "decrease": "0,1 kg weniger",
     "increase": "0,1 kg mehr"
   },
@@ -56,18 +67,18 @@
   },
   "target": {
     "title": "Was ist dein Zielgewicht?",
-    "subtitle": "Du wiegst gerade {{weight}}\u00a0kg.",
+    "subtitle": "Du wiegst gerade {{weight}} kg.",
     "label": "Zielgewicht",
-    "decrease": "0,5 kg weniger",
-    "increase": "0,5 kg mehr",
-    "lose": "Dein Ziel: <hl>{{kg}}\u00a0kg</hl> abnehmen",
-    "gain": "Dein Ziel: <hl>{{kg}}\u00a0kg</hl> zunehmen",
+    "lose": "Dein Ziel: <hl>{{kg}} kg</hl> abnehmen",
+    "gain": "Dein Ziel: <hl>{{kg}} kg</hl> zunehmen",
     "bmiDown": "Dein Body-Mass-Index sinkt von {{from}} auf {{to}}. Der gesunde Bereich liegt zwischen {{low}} und {{high}}.",
     "bmiUp": "Dein Body-Mass-Index steigt von {{from}} auf {{to}}. Der gesunde Bereich liegt zwischen {{low}} und {{high}}.",
     "nearTitle": "Dein Ziel liegt sehr nah an deinem Gewicht",
-    "near": "Der Unterschied ist kleiner als {{kg}}\u00a0kg, deshalb erstellen wir einen Plan, der dein Gewicht hält.",
+    "near": "Der Unterschied ist kleiner als {{kg}} kg, deshalb erstellen wir einen Plan, der dein Gewicht hält.",
     "tooLowTitle": "Dieses Ziel liegt unter dem gesunden Bereich",
-    "tooLow": "Bei diesem Gewicht wäre dein Body-Mass-Index {{bmi}}; er sollte mindestens {{low}} sein. Bei deiner Größe ist das niedrigste Ziel {{min}}\u00a0kg."
+    "tooLow": "Bei diesem Gewicht wäre dein Body-Mass-Index {{bmi}}; er sollte mindestens {{low}} sein. Bei deiner Größe ist das niedrigste Ziel {{min}} kg.",
+    "decrease": "0,5 kg weniger",
+    "increase": "0,5 kg mehr"
   },
   "health": {
     "title": "Gibt es etwas, worauf wir achten sollten?",
@@ -86,10 +97,10 @@
   "pace": {
     "title": "Wie schnell möchtest du dein Ziel erreichen?",
     "ways": {
-      "lose1": "Es gibt einen Weg, um von {{from}}\u00a0kg auf {{to}}\u00a0kg abzunehmen.",
-      "lose2": "Es gibt zwei Wege, um von {{from}}\u00a0kg auf {{to}}\u00a0kg abzunehmen.",
-      "lose3": "Es gibt drei Wege, um von {{from}}\u00a0kg auf {{to}}\u00a0kg abzunehmen.",
-      "gain": "Es gibt zwei Wege, um von {{from}}\u00a0kg auf {{to}}\u00a0kg zuzunehmen."
+      "lose1": "Es gibt einen Weg, um von {{from}} kg auf {{to}} kg abzunehmen.",
+      "lose2": "Es gibt zwei Wege, um von {{from}} kg auf {{to}} kg abzunehmen.",
+      "lose3": "Es gibt drei Wege, um von {{from}} kg auf {{to}} kg abzunehmen.",
+      "gain": "Es gibt zwei Wege, um von {{from}} kg auf {{to}} kg zuzunehmen."
     },
     "names": {
       "fast": "Schnell",
@@ -101,10 +112,10 @@
     "easiest": "Am leichtesten",
     "days": "{{days}} Tage",
     "targetDate": "Zieldatum: {{date}}",
-    "perDay": "{{kcal}}\u00a0kcal am Tag · etwa {{kg}}\u00a0kg pro Woche",
-    "safety": "Die kürzeste Dauer folgt sicheren Grenzen: ein tägliches Defizit von höchstens {{deficit}}\u00a0kcal und eine tägliche Zufuhr von mindestens {{intake}}\u00a0kcal.",
-    "restrictedSafety": "Mit einer angegebenen Erkrankung beträgt das tägliche Defizit höchstens {{deficit}}\u00a0kcal. Was dein Arzt sagt, hat immer Vorrang.",
-    "gainSafety": "Schneller zugenommenes Gewicht ist meist Fett. Deshalb beträgt der tägliche Überschuss höchstens {{surplus}}\u00a0kcal.",
+    "perDay": "{{kcal}} kcal am Tag · etwa {{kg}} kg pro Woche",
+    "safety": "Die kürzeste Dauer folgt sicheren Grenzen: ein tägliches Defizit von höchstens {{deficit}} kcal und eine tägliche Zufuhr von mindestens {{intake}} kcal.",
+    "restrictedSafety": "Mit einer angegebenen Erkrankung beträgt das tägliche Defizit höchstens {{deficit}} kcal. Was dein Arzt sagt, hat immer Vorrang.",
+    "gainSafety": "Schneller zugenommenes Gewicht ist meist Fett. Deshalb beträgt der tägliche Überschuss höchstens {{surplus}} kcal.",
     "restricted": {
       "diabetes": "Weil du Diabetes angegeben hast, haben wir den schnellen Plan abgeschaltet. Sprich vor dem Start mit deinem Arzt.",
       "hypertension": "Weil du Bluthochdruck angegeben hast, haben wir den schnellen Plan abgeschaltet. Sprich vor dem Start mit deinem Arzt.",
@@ -129,19 +140,32 @@
       "notice": "Wir empfehlen dir, zuerst mit einem Arzt oder einer Psychologin zu sprechen. Sie wissen am besten, welcher Weg für dich richtig ist."
     },
     "keep": "Weiter mit Gewicht halten",
-    "change": "Antwort ändern"
+    "change": "Antwort ändern",
+    "weekly": "Abnahme pro Woche",
+    "speeds": {
+      "lose1": "Von {{from}} kg auf {{to}} kg gibt es ein Tempo.",
+      "lose2": "Von {{from}} kg auf {{to}} kg gibt es zwei Tempi.",
+      "lose3": "Von {{from}} kg auf {{to}} kg gibt es drei Tempi."
+    },
+    "reach": "Du erreichst dein Ziel am <hl>{{date}}</hl>{{suffix}}",
+    "lead": {
+      "slow": "Der leichteste Weg.",
+      "balanced": "Der empfohlene Weg.",
+      "fast": "Der härteste Weg."
+    },
+    "cardNote": "{{lead}} {{kcal}} kcal am Tag · etwa {{kg}} kg pro Woche"
   },
   "plan": {
     "ready": "Dein Plan ist fertig",
-    "lose": "Bis zum {{date}} nimmst du <hl>{{kg}}\u00a0kg</hl> ab",
-    "gain": "Bis zum {{date}} nimmst du <hl>{{kg}}\u00a0kg</hl> zu",
+    "lose": "Bis zum {{date}} nimmst du <hl>{{kg}} kg</hl> ab",
+    "gain": "Bis zum {{date}} nimmst du <hl>{{kg}} kg</hl> zu",
     "keep": "Dein Tagesziel, um dein Gewicht zu <hl>halten</hl>, ist fertig",
     "names": {
       "fast": "Schneller Plan",
       "balanced": "Ausgewogener Plan",
       "slow": "Langsamer Plan"
     },
-    "summary": "{{plan}} · {{days}} Tage · etwa {{kg}}\u00a0kg pro Woche",
+    "summary": "{{plan}} · {{days}} Tage · etwa {{kg}} kg pro Woche",
     "keepSummary": "Plan zum Halten · ohne Enddatum",
     "target": "Dein Tagesziel",
     "protein": "Protein",
@@ -154,6 +178,120 @@
     "menu": "Folge deinem Wochenmenü",
     "weigh": "Wiege dich jeden Montag und aktualisiere deinen Plan",
     "weighKeep": "Wiege dich jeden Montag; ändert sich dein Gewicht, passen wir deinen Plan an",
-    "start": "Los geht's"
+    "start": "Los geht's",
+    "goalLose": "Ziel: bis {{date}} <hl>{{kg}} kg</hl> abnehmen",
+    "goalGain": "Ziel: bis {{date}} <hl>{{kg}} kg</hl> zunehmen",
+    "progress": "Dein erwarteter Verlauf",
+    "today": "Heute",
+    "goalMark": "Ziel",
+    "daily": "Dein Tagesziel",
+    "dailyNote": "Du kannst es jederzeit ändern"
+  },
+  "answers": {
+    "yes": "Ja",
+    "no": "Nein"
+  },
+  "source": {
+    "title": "Wie hast du von {{product}} erfahren?",
+    "options": {
+      "instagram": "Instagram",
+      "tiktok": "TikTok",
+      "youtube": "YouTube",
+      "google": "Google",
+      "app_store": "App-Store",
+      "friends": "Freunde oder Familie",
+      "tv": "Fernsehen",
+      "other": "Woanders"
+    }
+  },
+  "otherApps": {
+    "title": "Hast du schon einmal eine Kalorienzähler-App benutzt?"
+  },
+  "expert": {
+    "title": "Arbeitest du gerade mit einer Ernährungsberatung oder einem Trainer?"
+  },
+  "chartPlan": {
+    "title": "Keine kurze Diät, sondern ein Plan, der bleibt",
+    "card": "Dein Gewichtsverlauf",
+    "start": "1. Monat",
+    "end": "6. Monat",
+    "ours": "Dilim-Plan",
+    "diet": "Kurze Diät",
+    "text": "Wir sehen jede Woche dein Gewicht und passen deinen Plan an, damit das verlorene Gewicht nicht zurückkommt."
+  },
+  "planStart": {
+    "lose": "<hl>{{kg}} kg</hl> abnehmen beginnt mit einem Plan",
+    "gain": "<hl>{{kg}} kg</hl> zunehmen beginnt mit einem Plan",
+    "text": "Wir erstellen einen Plan nach deinem Gewicht, deinem Tempo und deinem Alltag."
+  },
+  "accomplish": {
+    "title": "Was möchtest du erreichen?",
+    "options": {
+      "balanced": "Ausgewogener essen",
+      "energy": "Mehr Energie am Tag",
+      "routine": "Regelmäßige Mahlzeiten",
+      "feel_better": "Mich wohler fühlen"
+    }
+  },
+  "chartHabit": {
+    "title": "Der erste Monat macht den größten Unterschied",
+    "card": "Deine Gewohnheit",
+    "d3": "3 Tage",
+    "d7": "7 Tage",
+    "d30": "30 Tage",
+    "text": "Die ersten Tage sind Eingewöhnung. Wenn du einen Monat lang jede Mahlzeit einträgst, wird es zur Gewohnheit."
+  },
+  "thanks": {
+    "title": "Wir lernen dich kennen",
+    "text": "Jetzt richten wir deinen Ernährungsberater für dich ein.",
+    "cardTitle": "Auf dich zugeschnitten",
+    "cardText": "Mit deinen Antworten bereiten wir deinen Plan, dein Menü und deine Empfehlungen vor."
+  },
+  "burned": {
+    "title": "Verbrauchte Kalorien zum Tagesziel addieren?",
+    "subtitle": "Die Kalorien deines eingetragenen Trainings kommen zum Ziel dieses Tages dazu. Schritte zählen nicht.",
+    "walk": "Gehen",
+    "weights": "Krafttraining",
+    "detail": "{{minutes}} Min. · mittleres Tempo",
+    "plus": "+{{kcal}} kcal",
+    "total": "Zum heutigen Ziel addiert",
+    "daily": "Tagesziel"
+  },
+  "healthSync": {
+    "note": "Deine Schritte und die Minuten hier kommen nicht zu deinem Tagesziel dazu."
+  },
+  "invite": {
+    "title": "Hast du einen Einladungscode?",
+    "subtitle": "Du kannst diesen Schritt überspringen.",
+    "placeholder": "Einladungscode",
+    "send": "Senden",
+    "skip": "Überspringen",
+    "wrong": "Dieser Code ist ungültig. Du kannst auch ohne Code weitermachen."
+  },
+  "allSet": {
+    "done": "Das war alles",
+    "title": "Jetzt erstellen wir deinen Plan",
+    "button": "Meinen Plan erstellen"
+  },
+  "generating": {
+    "percent": "{{n}} %",
+    "title": "Wir bereiten deinen Plan vor",
+    "text": "Berechnet aus deinem Gewicht, deinem Tempo und deinen Mahlzeiten",
+    "card": "Für deine tägliche Empfehlung",
+    "lines": {
+      "kcal": "Dein Kalorienbedarf",
+      "pace": "Dein Tempo und Zieldatum",
+      "macros": "Eiweiß, Kohlenhydrate und Fett",
+      "meals": "Deine Mahlzeitenbudgets",
+      "notes": "Die Notizen deines Ernährungsberaters"
+    }
+  },
+  "photoQuicker": {
+    "title": "Du sagst es, ich rechne",
+    "subtitle": "Sag, was du gegessen hast, oder fotografiere deinen Teller. Kein Nachschlagen einzelner Kalorien mehr.",
+    "hand": "Von Hand",
+    "voice": "Per Sprache",
+    "photo": "Per Foto",
+    "caption": "Zeit, um eine Mahlzeit einzutragen"
   }
 }

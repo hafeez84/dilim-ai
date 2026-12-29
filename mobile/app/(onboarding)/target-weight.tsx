@@ -3,20 +3,20 @@ import { Trans, useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
+import { Rise, Ruler, WEIGHT_RANGE, WeightValue } from '@/components/Onboarding';
 import { Screen, ScreenTitle } from '@/components/Screen';
-import { NumberStepper } from '@/components/TextField';
 import { formatNumber } from '@/lib/format';
 import { formatTrimmed, inCase, targetRange } from '@/lib/onboardingFlow';
 import { useQuestion } from '@/lib/onboardingStore';
 import { bmi, minimumTargetKg10, PARAMS } from '@/lib/rules';
-import { colors, fontFamily, radius, space, typography } from '@/theme/tokens';
+import { cardShadow, colors, fontFamily, radius, space, typography } from '@/theme/tokens';
 
 /** Upper end of the healthy body mass index range, shown on the board; no rule uses it. */
 const HEALTHY_BMI_MAX = 24.9;
 /** A new target starts 5 kg from the current weight. */
 const START_DISTANCE_KG10 = 50;
 
-/** Board 08 HedefKilo: the kilos to go and the body mass index change; a target under a body mass
+/** Board 08 HedefKilo: a ruler shaded between the target and the current weight, the kilos to go and the body mass index change; a target under a body mass
  * index of 18.5 is refused with the reason (FR-006, story 1 #3). */
 export default function TargetWeightScreen() {
   const { t } = useTranslation('onboarding');
@@ -26,7 +26,8 @@ export default function TargetWeightScreen() {
   const weight = answers.weightKg10 ?? 0;
   const height = answers.heightCm ?? 0;
   const lowest = minimumTargetKg10(height);
-  const range = targetRange(goal, weight);
+  const allowed = targetRange(goal, weight);
+  const range = { min: Math.max(allowed.min, WEIGHT_RANGE.min), max: Math.min(allowed.max, WEIGHT_RANGE.max) };
   const start = goal === 'gain' ? weight + START_DISTANCE_KG10 : Math.max(weight - START_DISTANCE_KG10, Math.ceil(lowest / 5) * 5);
   const target = Math.min(range.max, Math.max(range.min, draft ?? answers.targetKg10 ?? start));
 
@@ -63,40 +64,40 @@ export default function TargetWeightScreen() {
     >
       <ScreenTitle title={t('target.title')} subtitle={t('target.subtitle', { weight: oneDecimal(weight / 10) })} />
       <View style={styles.block}>
-        <NumberStepper
-          value={target / 10}
-          onChange={(value) => setDraft(Math.round(value * 10))}
-          step={0.5}
-          min={range.min / 10}
-          max={range.max / 10}
-          decimals={1}
-          unit={t('units.kg')}
-          lang={lang}
-          label={t('target.label')}
-          decreaseLabel={t('target.decrease')}
-          increaseLabel={t('target.increase')}
-        />
-        <View style={styles.card}>
+        <View style={styles.picker}>
+          <Text style={styles.label}>{t(`goal.${goal}`)}</Text>
+          <Rise>
+            <WeightValue value={oneDecimal(target / 10)} unit={t('units.kg')} />
+          </Rise>
+          <View style={styles.ruler}>
+            <Ruler
+              value={target}
+              min={range.min}
+              max={range.max}
+              onChange={setDraft}
+              shade={{ from: Math.min(target, weight), to: Math.max(target, weight) }}
+              label={t('target.label')}
+              valueText={`${oneDecimal(target / 10)} ${t('units.kg')}`}
+            />
+          </View>
+        </View>
+        <Rise delay={200} style={styles.card}>
           <Text style={styles.cardTitle}>{title}</Text>
           <Text style={styles.cardText}>{text}</Text>
-        </View>
+        </Rise>
       </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  block: { gap: 32 },
-  card: {
-    gap: space.sm,
-    padding: space.xxl,
-    borderWidth: 1,
-    borderColor: colors.line,
-    borderRadius: radius.panel,
-    backgroundColor: colors.card,
-  },
-  // Board 08: 18/1.25/700, −0.01 em; 14/1.5/400.
-  cardTitle: { fontFamily: fontFamily[700], fontSize: 18, lineHeight: 22.5, letterSpacing: -0.18, color: colors.text },
-  cardText: { ...typography.bodySmall, lineHeight: 21, color: colors.textMuted },
+  block: { gap: space.x5 },
+  picker: { alignItems: 'center', gap: space.xl },
+  label: { ...typography.bodyStrong, lineHeight: 21, color: colors.textMuted },
+  ruler: { marginTop: space.ml, alignSelf: 'stretch' },
+  card: { gap: space.sm, padding: space.xxl, borderRadius: radius.panel, backgroundColor: colors.card, ...cardShadow },
+  // Board 08: 17/1.3/700; 13/1.5/400.
+  cardTitle: { fontFamily: fontFamily[700], fontSize: 17, lineHeight: 22.1, color: colors.text },
+  cardText: { ...typography.note, lineHeight: 19.5, color: colors.textSoft },
   accent: { color: colors.accentInk },
 });

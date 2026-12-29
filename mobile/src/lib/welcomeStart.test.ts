@@ -14,14 +14,14 @@ const store = code(await read('./onboardingStore.tsx'));
 const flow = await read('./onboardingFlow.ts');
 
 Deno.test('Başla opens question 1, never the furthest step', () => {
-  match(welcome, /<Action primary label=\{t\('start'\)\} flex=\{1\.4\} onPress=\{\(\) => router\.push\(hrefOf\('sex'\)\)\}/);
+  match(welcome, /<Button label=\{t\('start'\)\} onPress=\{\(\) => router\.push\(hrefOf\('sex'\)\)\} \/>/);
   ok(!welcome.includes('resumeHref') && !welcome.includes('resumeStep') && !welcome.includes('useOnboarding'));
   match(flow, /export const QUESTIONS = \[\n  'sex',/);
 });
 
-Deno.test('Hesabım var opens sign-in and the text link is gone', () => {
-  match(welcome, /<Action label=\{t\('signIn'\)\} flex=\{[^}]*\} onPress=\{\(\) => router\.push\('\/\(auth\)\/sign-in'\)\}/);
-  ok(!welcome.includes('variant="text"') && !welcome.includes('<Button'));
+Deno.test('"Giriş yap" opens sign-in (board 01 since D141: "Hesabın var mı? Giriş yap")', () => {
+  match(welcome, /accessibilityRole="link" onPress=\{\(\) => router\.push\('\/\(auth\)\/sign-in'\)\}/);
+  equal((welcome.match(/<Button /g) ?? []).length, 1);
 });
 
 Deno.test('only the signed-in "no plan yet" path and the completeness flag still resume', async () => {

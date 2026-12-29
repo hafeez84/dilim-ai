@@ -1,19 +1,12 @@
 {
-  "card": {
-    "meal": "Akşam yemeği",
-    "badge": "Diyetisyen önerisi",
-    "kebab": "Adana kebap",
-    "bulgur": "Bulgur pilavı",
-    "lavash": "Lavaş",
-    "all": "Tamamını ye",
-    "half": "Yarısını ye",
-    "leave": "Bırak"
-  },
   "titleLead": "Sana özel",
-  "titleAccent": "yapay zekâ\ndiyetisyen",
-  "body": "Kilona ve hedefine göre plan kurar, tabağını çekince ne kadarını yiyeceğini söyler. Türk mutfağını tanır.",
-  "offer": "{{questions}} soru, yaklaşık {{minutes}} dakika. İlk tabak önerin ücretsiz.\nDevamı {{trialDays}} gün ücretsiz, sonra yılda {{price}} TL.\n{{guaranteeDays}} gün sonuç garantisi: etkisini görmezsen paran iade.",
+  "titleAccent": "yapay zekâ diyetisyen",
+  "offer": "{{questions}} soru, yaklaşık {{minutes}} dakika. İlk tabak önerin ücretsiz. Devamı {{trialDays}} gün ücretsiz, sonra yılda {{price}} TL. {{guaranteeDays}} gün sonuç garantisi.",
   "start": "Başla",
-  "signIn": "Hesabım var",
+  "signInLead": "Hesabın var mı?",
+  "signInLink": "Giriş yap",
+  "language": "Dil: {{language}}",
+  "phone": "Bugün ekranı",
+  "close": "Kapat",
   "disclaimer": "Dilim AI tıbbi tavsiye yerine geçmez. Bir sağlık sorunun varsa önce hekimine danış."
 }

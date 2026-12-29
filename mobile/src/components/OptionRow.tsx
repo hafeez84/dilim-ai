@@ -2,9 +2,9 @@ import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { cheer } from '@/components/Character';
-import { Icon } from '@/components/Icon';
+import { Icon, type IconName } from '@/components/Icon';
 import { Grow, Pressable } from '@/components/Motion';
-import { colors, pills, radius, size, space, typography } from '@/theme/tokens';
+import { cardShadow, colors, pills, radius, size, space, typography } from '@/theme/tokens';
 
 // Heights from the boards: 60 for a label (02, 07), 68 with a second line (03), 56 in the longer
 // lists of the setup boards (11), tiles 64 (09) or 72 (12).
@@ -15,6 +15,9 @@ const ROW_HEIGHT_COMPACT = 56;
 const LINE_GAP = 3;
 /** Second line of an option, 13/1.3/400 (board 03); `typography.note` has line height 1.45. */
 const secondLine = { ...typography.note, lineHeight: 16.9 };
+/** The icon's circle on the onboarding's rows, and the checkbox's corner (boards 02, 09). */
+const ICON_CIRCLE = 40;
+const SQUARE_RADIUS = 7;
 /** Pills are 3 by 10 points (board 10). */
 const BADGE_PADDING_Y = 3;
 
@@ -24,14 +27,16 @@ const choose = (selected: boolean, onPress: () => void) => () => {
   onPress();
 };
 
-/** The 22-point circle at the right of an option: lime with a check that grows in (D131), or an empty ring. */
-function Indicator({ selected }: { selected: boolean }) {
+/** The 22-point circle (or rounded square) at the right of an option: lime with a check that grows
+ * in (D131), or an empty outline. */
+function Indicator({ selected, square = false }: { selected: boolean; square?: boolean }) {
+  const shape = square && styles.square;
   return selected ? (
-    <Grow style={[styles.indicator, styles.indicatorOn]}>
+    <Grow style={[styles.indicator, styles.indicatorOn, shape]}>
       <Icon name="check" color={colors.onAccent} size={14} strokeWidth={3} />
     </Grow>
   ) : (
-    <View style={[styles.indicator, styles.indicatorOff]} />
+    <View style={[styles.indicator, styles.indicatorOff, shape]} />
   );
 }
 
@@ -45,11 +50,37 @@ type OptionRowProps = {
   multiple?: boolean;
   /** 56 points high, for the five-option lists of the setup boards (11). */
   compact?: boolean;
+  /** The onboarding's look (D141, boards 02 to 13 and 141 to 147): this icon in a 40-point circle on
+   * the left, a white row with a shadow, the boards' own height. */
+  icon?: IconName;
+  /** Row height of an icon row: 60 by default, 54 (141), 52 (09), 56 (12), 68 with a second line. */
+  height?: number;
+  /** A rounded square instead of the circle (boards 09, 12). */
+  square?: boolean;
 };
 
 /** A full-width choice with the circle indicator (boards 02, 03, 07, 09, 11). */
-export function OptionRow({ label, description, selected, onPress, multiple = false, compact = false }: OptionRowProps) {
-  const minHeight = description !== undefined ? ROW_HEIGHT_DESCRIBED : compact ? ROW_HEIGHT_COMPACT : ROW_HEIGHT;
+export function OptionRow({ label, description, selected, onPress, multiple = false, compact = false, icon, height, square = false }: OptionRowProps) {
+  const minHeight = height ?? (description !== undefined ? ROW_HEIGHT_DESCRIBED : compact ? ROW_HEIGHT_COMPACT : ROW_HEIGHT);
+  if (icon) {
+    return (
+      <Pressable
+        onPress={choose(selected, onPress)}
+        accessibilityRole={multiple ? 'checkbox' : 'radio'}
+        accessibilityState={{ checked: selected }}
+        style={[styles.iconRow, { minHeight }, selected ? styles.on : styles.raised]}
+      >
+        <View style={styles.iconCircle}>
+          <Icon name={icon} color={selected ? colors.accentInk : colors.text} size={size.icon} />
+        </View>
+        <View style={styles.iconRowText}>
+          <Text style={[selected ? typography.optionSelected : typography.option, styles.text]}>{label}</Text>
+          {description !== undefined && <Text style={[secondLine, selected ? styles.mutedOnSelected : styles.muted]}>{description}</Text>}
+        </View>
+        <Indicator selected={selected} square={square} />
+      </Pressable>
+    );
+  }
   return (
     <Pressable
       onPress={choose(selected, onPress)}
@@ -59,7 +90,7 @@ export function OptionRow({ label, description, selected, onPress, multiple = fa
     >
       <View style={styles.rowText}>
         <Text style={[selected ? typography.optionSelected : typography.option, styles.text]}>{label}</Text>
-        {description !== undefined && <Text style={[secondLine, styles.muted]}>{description}</Text>}
+        {description !== undefined && <Text style={[secondLine, selected ? styles.mutedOnSelected : styles.muted]}>{description}</Text>}
       </View>
       <Indicator selected={selected} />
     </Pressable>
@@ -83,7 +114,7 @@ export function OptionTile({ label, selected, onPress, height = 64 }: OptionTile
       accessibilityState={{ checked: selected }}
       style={[styles.tile, { minHeight: height }, selected ? styles.on : styles.off]}
     >
-      <Text style={selected ? [typography.buttonSecondary, styles.accent] : [typography.row, styles.text]}>{label}</Text>
+      <Text style={selected ? [typography.buttonSecondary, styles.accentOnSelected] : [typography.row, styles.text]}>{label}</Text>
     </Pressable>
   );
 }
@@ -130,10 +161,10 @@ export function OptionCard({ title, badge, figure, detail, note, selected, onPre
             </View>
           )}
         </View>
-        <Text style={[typography.figure, selected ? styles.accent : styles.text]}>{figure}</Text>
+        <Text style={[typography.figure, selected ? styles.accentOnSelected : styles.text]}>{figure}</Text>
       </View>
       <Text style={[typography.bodySmallStrong, styles.text]}>{detail}</Text>
-      <Text style={[typography.note, styles.muted]}>{note}</Text>
+      <Text style={[typography.note, selected ? styles.mutedOnSelected : styles.muted]}>{note}</Text>
     </Pressable>
   );
 }
@@ -149,6 +180,13 @@ const styles = StyleSheet.create({
     borderRadius: radius.control,
   },
   rowText: { flexShrink: 1, gap: LINE_GAP },
+  // Boards 02 and 141: padding 8 16 8 10, 14 between icon, text and indicator.
+  iconRow: { flexDirection: 'row', alignItems: 'center', gap: space.xl, paddingVertical: space.md, paddingLeft: space.ml, paddingRight: space.xxl, borderRadius: radius.control },
+  iconCircle: { width: ICON_CIRCLE, height: ICON_CIRCLE, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill, backgroundColor: colors.canvas },
+  iconRowText: { flex: 1, gap: space.xxs },
+  raised: { borderWidth: size.borderSelected, borderColor: 'transparent', backgroundColor: colors.card, ...cardShadow },
+  mutedOnSelected: { color: colors.textMutedOnSelected },
+  square: { borderRadius: SQUARE_RADIUS },
   tile: {
     flexBasis: '40%',
     flexGrow: 1,
@@ -166,7 +204,7 @@ const styles = StyleSheet.create({
   off: { borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
   text: { color: colors.text },
   muted: { color: colors.textMuted },
-  accent: { color: colors.accentInk },
+  accentOnSelected: { color: colors.accentInkOnSelected },
   indicator: { width: size.radio, height: size.radio, borderRadius: radius.pill },
   indicatorOn: { alignItems: 'center', justifyContent: 'center', backgroundColor: colors.accent },
   indicatorOff: { borderWidth: size.borderSelected, borderColor: colors.lineStrong },

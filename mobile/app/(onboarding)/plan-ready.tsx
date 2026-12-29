@@ -1,13 +1,15 @@
 import { router } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Animated, StyleSheet, Text, useAnimatedValue, View } from 'react-native';
+import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 
 import { Button } from '@/components/Button';
 import { Character, type CharacterHandle } from '@/components/Character';
 import { DailyTarget } from '@/components/DailyTarget';
 import { Icon, type IconName } from '@/components/Icon';
 import { Enter, Grow } from '@/components/Motion';
+import { ChartCard, ChartDot, DrawIn, Pop, Rise } from '@/components/Onboarding';
 import { Screen } from '@/components/Screen';
 import { formatLongDate, formatNumber } from '@/lib/format';
 import { useReduceMotion, useTween } from '@/lib/motion';
@@ -15,7 +17,7 @@ import { chosenOption, formatTrimmed, inCase, today } from '@/lib/onboardingFlow
 import { useLang, useOnboarding } from '@/lib/onboardingStore';
 import { macros } from '@/lib/rules';
 import { burstDots, easeOut, enterDelay, motion } from '@/theme/motion';
-import { colors, fontFamily, radius, space, typography } from '@/theme/tokens';
+import { cardShadow, colors, fontFamily, radius, space, typography } from '@/theme/tokens';
 
 /** Board 18 starts 16 points lower than the question boards (32 instead of 16), having no header. */
 const EXTRA_TOP = 16;
@@ -46,7 +48,143 @@ export default function PlanReadyScreen() {
   // The flow reaches this screen only with every answer (onboardingFlow.ts); a development preset
   // may arrive a moment after the first render.
   if (!option) return null;
-  return <PlanReady option={option} />;
+  return option.pace === 'keep' ? <PlanReady option={option} /> : <GoalReady option={option} />;
+}
+
+/** Board 18's drawing, 348 by 130: from the start weight to the target (a gain runs upwards). */
+const W = 348;
+const H = 130;
+const LOSE = 'M20 22C60 40 110 62 180 80S290 104 322 108';
+const GAIN = 'M20 108C60 90 110 68 180 50S290 26 322 22';
+const TARGET_BOX = { width: 88, height: 40, radius: 10 };
+
+/** Board 18 PlanHazir for losing or gaining (D141): the check, the goal, the expected progress drawn
+ * in, the daily target with its macros counting up to the rules' numbers, and how to get there. */
+function GoalReady({ option }: { option: NonNullable<ReturnType<typeof chosenOption>> }) {
+  const { t } = useTranslation('onboarding');
+  const lang = useLang();
+  const { answers } = useOnboarding();
+  const on = today();
+  const weight = answers.weightKg10 ?? 0;
+  const target = answers.targetKg10 ?? weight;
+  const gain = target > weight;
+  const plan = macros(option.kcal, target / 10, answers.healthConditions);
+  const still = useReduceMotion();
+  const [counting, setCounting] = useState(false);
+  useEffect(() => {
+    const start = setTimeout(() => setCounting(true), motion.planReady.start);
+    return () => clearTimeout(start);
+  }, []);
+  const to = (value: number) => (counting || still ? value : 0);
+  const kcal = Math.round(useTween(to(option.kcal)));
+  const protein = Math.round(useTween(to(plan.protein)));
+  const carbs = Math.round(useTween(to(plan.carbs)));
+  const fat = Math.round(useTween(to(plan.fat)));
+  const number = (n: number) => formatNumber(n, lang);
+  const kg = (kg10: number) => `${formatNumber(kg10 / 10, lang, 1)}\u00a0${t('units.kg')}`;
+  const date = formatLongDate(option.targetDate ?? on, lang);
+  const line = gain ? GAIN : LOSE;
+  const drawing = (children: ReactNode) => (
+    <Svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
+      {children}
+    </Svg>
+  );
+  return (
+    <Screen
+      footer={
+        <Enter delay={motion.planReady.start + motion.planReady.button}>
+          <Button label={t('plan.start')} onPress={() => router.push('/(auth)/sign-up')} />
+        </Enter>
+      }
+    >
+      <View style={styles.goal}>
+        <View style={styles.goalHead}>
+          <Pop>
+            <View style={styles.check}>
+              <Icon name="check" color={colors.onAccent} size={20} strokeWidth={2.5} />
+            </View>
+          </Pop>
+          <Text style={styles.goalTitle} accessibilityRole="header">
+            <Trans
+              t={t}
+              i18nKey={gain ? 'plan.goalGain' : 'plan.goalLose'}
+              values={{ date: inCase(date, 'dative', lang), kg: formatTrimmed(Math.abs(weight - target) / 10, lang) }}
+              components={{ hl: <Text style={styles.accent} /> }}
+            />
+          </Text>
+          <Text style={styles.goalSummary}>
+            {t('plan.summary', { plan: t(`plan.names.${option.pace}`), days: number(option.days ?? 0), kg: formatTrimmed(option.weeklyKg ?? 0, lang) })}
+          </Text>
+        </View>
+        <Rise>
+          <ChartCard style={styles.chart}>
+            <Text style={styles.cardTitle}>{t('plan.progress')}</Text>
+            <DrawIn
+              height={H}
+              area={drawing(
+                <>
+                  <Defs>
+                    <LinearGradient id="readyArea" x1="0" y1="0" x2="0" y2="1">
+                      <Stop offset="0" stopColor={colors.accent} stopOpacity={0.2} />
+                      <Stop offset="1" stopColor={colors.accent} stopOpacity={0} />
+                    </LinearGradient>
+                  </Defs>
+                  <Path d={`M0 30H${W}M0 70H${W}`} stroke={colors.line} strokeDasharray="3 5" />
+                  <Path d={`M0 110H${W}`} stroke={colors.lineStrong} />
+                  <Path d={`${line}V110H20Z`} fill="url(#readyArea)" />
+                </>,
+              )}
+              line={drawing(<Path d={line} stroke={colors.accent} strokeWidth={3} fill="none" strokeLinecap="round" />)}
+              marks={
+                <>
+                  <ChartDot cx={20} cy={gain ? 108 : 22} viewWidth={W} stroke={colors.text} />
+                  <ChartDot cx={322} cy={gain ? 22 : 108} viewWidth={W} stroke={colors.accentInk} />
+                  <Pop delay={1400} style={[styles.startLabel, { top: gain ? 112 : 6 }]}>
+                    <Text style={styles.startText}>{kg(weight)}</Text>
+                  </Pop>
+                  <Pop delay={1400} style={[styles.targetBox, { top: gain ? 38 : 52 }]}>
+                    <Text style={styles.targetLabel}>{t('plan.goalMark')}</Text>
+                    <Text style={styles.targetValue}>{kg(target)}</Text>
+                  </Pop>
+                </>
+              }
+            />
+            <View style={styles.axis}>
+              <Text style={styles.axisText}>{t('plan.today')}</Text>
+              <Text style={styles.axisText}>{date}</Text>
+            </View>
+          </ChartCard>
+        </Rise>
+        <Rise delay={100} style={styles.panel}>
+          <View style={styles.dailyRow}>
+            <View style={styles.dailyText}>
+              <Text style={styles.cardHeading}>{t('plan.daily')}</Text>
+              <Text style={styles.dailyNote}>{t('plan.dailyNote')}</Text>
+            </View>
+            <Text style={styles.dailyValue}>
+              {number(kcal)} <Text style={styles.dailyUnit}>{t('units.kcal')}</Text>
+            </Text>
+          </View>
+          <View style={styles.macros}>
+            <Macro value={`${number(protein)} ${t('units.g')}`} label={t('plan.protein')} color={colors.proteinInk} />
+            <Macro value={`${number(carbs)} ${t('units.g')}`} label={t('plan.carbs')} color={colors.carbsInk} />
+            <Macro value={`${number(fat)} ${t('units.g')}`} label={t('plan.fat')} color={colors.fatInk} />
+          </View>
+        </Rise>
+        <Rise delay={200} style={styles.panel}>
+          <Text style={styles.cardHeading} accessibilityRole="header">
+            {t('plan.how')}
+          </Text>
+          {steps.map((item) => (
+            <View key={item.text} style={styles.item}>
+              <Icon name={item.icon} color={colors.accentInk} size={22} />
+              <Text style={styles.itemText}>{t(item.text)}</Text>
+            </View>
+          ))}
+        </Rise>
+      </View>
+    </Screen>
+  );
 }
 
 /** The screen once the plan is known; its numbers count up to the rules' values (D132). */
@@ -198,6 +336,28 @@ function Macro({ value, label, color }: { value: string; label: string; color: s
 }
 
 const styles = StyleSheet.create({
+  // Board 18 (D141): 24 from the top, 18 between the blocks.
+  goal: { gap: 18, paddingTop: space.md },
+  goalHead: { alignItems: 'center', gap: space.ml },
+  check: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill, backgroundColor: colors.accent },
+  goalTitle: { fontFamily: fontFamily[700], fontSize: 26, lineHeight: 31.2, letterSpacing: -0.52, textAlign: 'center', color: colors.text },
+  goalSummary: { ...typography.bodySmall, textAlign: 'center', color: colors.textMuted },
+  chart: { gap: space.ml, paddingTop: 18, paddingBottom: space.xl },
+  cardTitle: { fontFamily: fontFamily[600], fontSize: 16, lineHeight: 21, paddingHorizontal: 18, color: colors.text },
+  startLabel: { position: 'absolute', left: `${(34 / W) * 100}%` },
+  startText: { ...typography.label, color: colors.text },
+  targetBox: { position: 'absolute', left: `${(246 / W) * 100}%`, width: TARGET_BOX.width, height: TARGET_BOX.height, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: colors.accentInk, borderRadius: TARGET_BOX.radius, backgroundColor: colors.card },
+  targetLabel: { ...typography.caption, fontSize: 11, lineHeight: 14, color: colors.textMuted },
+  targetValue: { fontFamily: fontFamily[700], fontSize: 13, lineHeight: 16, color: colors.text },
+  axis: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 18 },
+  axisText: { ...typography.caption, color: colors.textMuted },
+  panel: { gap: space.lg, padding: 18, borderRadius: radius.card, backgroundColor: colors.card, ...cardShadow },
+  dailyRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: space.md },
+  dailyText: { flexShrink: 1, gap: space.xxs },
+  cardHeading: { fontFamily: fontFamily[600], fontSize: 16, lineHeight: 22.4, color: colors.text },
+  dailyNote: { ...typography.fine, lineHeight: 16, color: colors.textMuted },
+  dailyValue: { fontFamily: fontFamily[700], fontSize: 30, lineHeight: 33, letterSpacing: -0.6, color: colors.text },
+  dailyUnit: { fontFamily: fontFamily[600], fontSize: 15, letterSpacing: 0, color: colors.textMuted },
   block: { gap: space.x3, paddingTop: EXTRA_TOP },
   head: { gap: space.ml },
   chipRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },

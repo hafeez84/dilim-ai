@@ -12,8 +12,16 @@ import {
   paceOptions,
   type Profile,
 } from "../../functions/_shared/rules.ts";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import { handler } from "../../functions/onboarding-complete/handler.ts";
 import { admin, createReference, removeUser, signIn } from "../fixtures/reference.ts";
+
+/** A client acting as the signed-in user (row-level security and column grants apply). */
+const signedInClient = (token: string) =>
+  createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { headers: { Authorization: `Bearer ${token}` } },
+  });
 
 /** The request of api.md. */
 const REQUEST = {
@@ -318,6 +326,49 @@ Deno.test("onboarding-complete", async (t) => {
           invited: false,
         }]);
         assertObjectMatch((await rows(user.id)).plans[0], { protein_g: 65, carbs_g: 295 });
+      },
+    );
+
+    await t.step(
+      "the new onboarding's answers: add_burned and boards 141, 142, 144, 147 (D142)",
+      async () => {
+        const user = await newUser();
+        const answers = {
+          source: "friends",
+          other_apps: false,
+          expert: false,
+          accomplish: "energy",
+        };
+        const reply = await post(user.token, {
+          ...REQUEST,
+          add_burned: true,
+          onboarding_answers: answers,
+        });
+        assertEquals(reply.status, 200);
+        assertObjectMatch(reply.body, { plan: REFERENCE_PLAN });
+        const row = await admin.from("profiles").select("add_burned, onboarding_answers")
+          .eq("id", user.id).single();
+        if (row.error) throw row.error;
+        assertEquals(row.data, { add_burned: true, onboarding_answers: answers });
+
+        // Left out: the defaults. An unknown answer or key is invalid and writes nothing.
+        const plain = await newUser();
+        assertEquals((await post(plain.token, REQUEST)).status, 200);
+        const plainRow = await admin.from("profiles").select("add_burned, onboarding_answers")
+          .eq("id", plain.id).single();
+        if (plainRow.error) throw plainRow.error;
+        assertEquals(plainRow.data, { add_burned: false, onboarding_answers: {} });
+        const bad = await newUser();
+        for (const wrong of [{ source: "radio" }, { age: 30 }]) {
+          const r = await post(bad.token, { ...REQUEST, onboarding_answers: wrong });
+          assertEquals([r.status, r.code], [400, "invalid"]);
+        }
+        assertEquals((await rows(bad.id)).profiles.length, 0);
+
+        // The user cannot change them (no update grant).
+        const own = await signedInClient(user.token).from("profiles")
+          .update({ onboarding_answers: {} }).eq("id", user.id);
+        assertEquals(own.error?.code, "42501");
       },
     );
 

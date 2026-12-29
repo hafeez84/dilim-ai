@@ -9,13 +9,18 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
+import { MoveReminderSheet } from '@/components/MoveReminderSheet';
 import { Screen, ScreenTitle } from '@/components/Screen';
 import { Toggle } from '@/components/Toggle';
 import { completeOnboarding, onboardingRequest } from '@/lib/api';
 import { appleAvailable, signInWithApple, signInWithGoogle } from '@/lib/auth';
 import { config } from '@/lib/config';
 import { languages } from '@/lib/format';
+import { setHealthConnected } from '@/lib/health';
+import { saveMoveReminder, takeMoveOffer } from '@/lib/notifications';
+import { SIGN_UP_PROGRESS } from '@/lib/onboardingFlow';
 import { hrefOf, OnboardingProvider, resumeHref, useOnboarding } from '@/lib/onboardingStore';
+import { saveRamadanMode } from '@/lib/ramadan';
 import { useSession } from '@/lib/session';
 import { colors, space, typography } from '@/theme/tokens';
 
@@ -40,6 +45,8 @@ function SignUpScreen() {
   const [apple, setApple] = useState(false);
   const [busy, setBusy] = useState<Provider | null>(null);
   const [error, setError] = useState<string | null>(null);
+  /** The user to whom board 156 is offered, once the plan is saved. */
+  const [offer, setOffer] = useState<string | null>(null);
   /** A sign-in started on this screen: once its session turns out to have no plan, save it. */
   const started = useRef<{ provider: Provider; givenName?: string } | null>(null);
   const consented = terms && healthData;
@@ -60,13 +67,26 @@ function SignUpScreen() {
     setError(null);
     const result = await completeOnboarding(request);
     if (result.ok) {
-      profileSaved(); // the tabs open (app/_layout.tsx)
-      await reset();
+      // Answers that need the account: the phone's health data (board 14) and Ramadan mode (board 13).
+      // Neither stops the plan from opening; both can be changed in the profile.
+      const userId = session?.user.id;
+      if (answers.healthConnected && userId) await setHealthConnected(userId, true).catch(() => undefined);
+      if (answers.ramadanMode) await saveRamadanMode(true).catch(() => undefined);
+      // Board 156 (D146): health data was allowed on board 14, so the move reminder is offered once,
+      // now that the account exists; the tabs open when the sheet closes.
+      if (answers.healthConnected && userId && (await takeMoveOffer(userId).catch(() => false))) return setOffer(userId);
+      await finish();
       return;
     }
     setBusy(null);
     const code = result.error.code;
     setError(code === 'invalid' ? 'plan_invalid' : code === 'offline' ? 'offline' : 'unknown');
+  }
+
+  /** The plan is saved: the tabs open (app/_layout.tsx) and the answers leave the phone (FR-009). */
+  async function finish() {
+    profileSaved();
+    await reset();
   }
 
   useEffect(() => {
@@ -110,10 +130,23 @@ function SignUpScreen() {
   return (
     <Screen
       back={{ label: tc('actions.back'), onPress: () => (router.canGoBack() ? router.back() : router.replace(hrefOf('plan-ready'))) }}
-      progress={0.94}
+      progress={SIGN_UP_PROGRESS}
       character={false}
       footer={<Text style={styles.disclaimer}>{t('signUp.disclaimer')}</Text>}
     >
+      <MoveReminderSheet
+        visible={offer !== null}
+        variant="offer"
+        onClose={() => {
+          setOffer(null);
+          void finish();
+        }}
+        onAccept={() => {
+          if (offer) void saveMoveReminder(offer, true);
+          setOffer(null);
+          void finish();
+        }}
+      />
       <ScreenTitle title={t('signUp.title')} subtitle={t('signUp.subtitle')} />
       <View style={styles.actions}>
         <View>

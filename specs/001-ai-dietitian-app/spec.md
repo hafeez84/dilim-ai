@@ -785,12 +785,14 @@ a second account.
 
 **Added after the competitor study** (see `research/top5-complaints.md`)
 
-- **FR-160**: Before the first question the welcome screen MUST state the number of questions,
-  the time they take, that the first plate advice is free, the trial length and the price after
-  it.
+- **FR-160**: Before the first question the welcome screen MUST state the number of questions
+  (17) and the time they take (about 3 minutes), that the first plate advice is free, the trial
+  length and the price after it (D142).
 - **FR-161**: Menu exclusions, meal times, reminders, obstacles and health data MUST each be
-  asked once, at the moment they are first needed, and MUST be skippable. Until answered,
-  defaults apply: no exclusions, meals at 08:00, 13:00, 16:30 and 19:30, reminders off.
+  asked once, in the onboarding before the plan (D141, D142), and MUST be skippable: "Her şeyi
+  yerim", the default meal times, no obstacle and "Şimdi değil" are the skip. Each stays
+  changeable later from the profile or the dietitian's notes. Until answered, defaults apply:
+  no exclusions, meals at 08:00, 13:00, 16:30 and 19:30, reminders off.
 - **FR-162**: Every new account MUST receive its first plate advice free, labelled as free,
   before any payment screen.
 - **FR-163**: Before a purchase the trial screen MUST show each plan's full amount and billing
@@ -886,8 +888,8 @@ a second account.
 
 ### Measurable Outcomes
 
-- **SC-001**: A new user gets from the welcome screen to their plan in under 2 minutes, answering
-  at most nine questions.
+- **SC-001**: A new user gets from the welcome screen to their plan in about 3 minutes, answering
+  at most 17 questions (D141, D142); the interstitial screens between them need one tap each.
 - **SC-002**: For the reference profile, every number on the screens (pace options, dates,
   targets, macros, meal budgets, weigh-in options, progress) is reproduced exactly.
 - **SC-003**: No plan, target or budget ever breaks a safety limit, verified automatically over

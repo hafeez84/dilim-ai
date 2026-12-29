@@ -22,6 +22,12 @@ export const colors = {
   selectedLine: '#84CC16',
   /** Background of a selected option (with a 1.5 px `accent` border). */
   selected: 'rgba(163, 230, 53, 0.18)',
+  /** Text on the `selected` tint (WCAG AA, build-state/light-palette.md corrections): lime's
+   * meaning as text, and the grey second line. */
+  accentInkOnSelected: '#3F6212',
+  textMutedOnSelected: '#3F4541',
+  /** Muted text on a `line`-coloured chip (time chips, the disabled "Gönder" of board 151). */
+  textOnChip: '#3F4541',
   /** Backdrop behind sheets and dialogs. */
   scrim: 'rgba(17, 20, 18, 0.4)',
   /** System-style alert box. */
@@ -48,14 +54,17 @@ export const colors = {
   /** The camera view stays dark on every theme. */
   cameraView: '#0F1110',
   onCamera: '#F4F5F4',
+  /** The mark's flesh and its seeds, eyes and smile on the light canvas (board 00, D144). */
+  markFlesh: '#F4F5F4',
+  markSeed: '#111412',
   /** Fibre bars (day detail). */
   fibre: '#7C3AED',
   /** The season themes of Today (boards 21, 28 to 30): the date line in the season's colour. */
   season: {
-    spring: '#DB2777',
-    summer: '#CA8A04',
-    autumn: '#EA580C',
-    winter: '#0284C7',
+    spring: '#BE185D',
+    summer: '#A16207',
+    autumn: '#C2410C',
+    winter: '#0369A1',
   },
   /** The calorie card's border under each season theme. */
   seasonLine: {
@@ -69,7 +78,8 @@ export const colors = {
 /** Plate verdict pills ("Tamamı", "Yarısı", "Bırak") and other tinted pills: darker text on a 14 % tint. */
 export const pills = {
   all: { color: colors.accentInk, background: colors.accentTint },
-  half: { color: colors.carbsInk, background: 'rgba(245, 158, 11, 0.14)' },
+  // Darker than carbsInk: AA on the tint (light-palette.md corrections).
+  half: { color: '#92400E', background: 'rgba(245, 158, 11, 0.14)' },
   leave: { color: colors.fatInk, background: colors.fatTint },
   info: { color: colors.proteinInk, background: 'rgba(59, 130, 246, 0.14)' },
 } as const;

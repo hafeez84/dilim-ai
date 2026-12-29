@@ -1,89 +1,76 @@
-// Board 01 Main: the welcome screen. Every number in the offer comes from config.ts (FR-160).
-// D132: the mark is sign-up's character; it drops in and blinks, the card's rows arrive one by
-// one with their chips growing in, then the headline, the texts and the buttons, all within about
-// 1.4 s. Only opacity and transform move: everything is mounted, and tappable, from the first frame.
+// Board 01 Main: the welcome screen (D141, D142). A phone shows a still picture of Today (board 21);
+// it fades in and rises, nothing else moves. Every number in the offer comes from config.ts
+// (FR-160). "Başla" always opens question 1 (D133); "Giriş yap" opens sign-in; the language pill
+// opens the choice of board 60 in a sheet (that screen itself is only reachable with a plan).
 import { router } from 'expo-router';
-import { useEffect, useRef } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Animated, ScrollView, StyleSheet, Text, useAnimatedValue, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, Text, View, type ImageSourcePropType } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Card } from '@/components/Card';
-import { Character, type CharacterHandle } from '@/components/Character';
-import { Enter, Grow, Pressable } from '@/components/Motion';
+import { BrandMark } from '@/components/BrandMark';
+import { Button } from '@/components/Button';
+import { Pressable } from '@/components/Motion';
+import { Rise } from '@/components/Onboarding';
+import { OptionRow } from '@/components/OptionRow';
+import { Sheet } from '@/components/Sheet';
 import { config } from '@/lib/config';
 import { formatNumber, languages } from '@/lib/format';
-import { useReduceMotion } from '@/lib/motion';
+import { changeLanguage } from '@/lib/i18n';
 import { hrefOf } from '@/lib/onboardingStore';
-import { easeIn, easeOut, motion } from '@/theme/motion';
-import { colors, pills, radius, size, space, typography } from '@/theme/tokens';
+import { cardShadow, colors, fontFamily, radius, space, typography } from '@/theme/tokens';
 
-/** Rows of the sample advice card (board 01). */
-const ROW_HEIGHT = 36;
-/** Pills are 3 by 10 points. */
-const PILL_PADDING_Y = 3;
-const timing = motion.welcome;
+/** Board 01's phone: 232 by 420 with a 9-point bezel; the screen inside shows Today at 0.5487. */
+const PHONE = { width: 232, height: 420, bezel: 9, radius: 40, screenRadius: 32 };
+const SCREEN_WIDTH = PHONE.width - 2 * PHONE.bezel - 2;
+const PICTURE = { width: 390, height: 722, top: 14 };
+const SCALE = SCREEN_WIDTH / PICTURE.width;
+const NOTCH = { width: 62, height: 18, top: 7 };
+/** The phone's bezel: near-black, as on the board. */
+const BEZEL = '#050605';
+const today: ImageSourcePropType = require('../assets/welcome-today.png');
 
 export default function Welcome() {
   const { t, i18n } = useTranslation('welcome');
   const insets = useSafeAreaInsets();
   const lang = languages.find((l) => l === i18n.language) ?? 'tr';
-
-  const rows = [
-    { name: t('card.kebab'), verdict: t('card.all'), tone: pills.all },
-    { name: t('card.bulgur'), verdict: t('card.half'), tone: pills.half },
-    { name: t('card.lavash'), verdict: t('card.leave'), tone: pills.leave },
-  ];
+  const [choosing, setChoosing] = useState(false);
 
   return (
     <ScrollView
       style={styles.screen}
-      contentContainerStyle={[
-        styles.content,
-        { paddingTop: insets.top + size.screenTopWide, paddingBottom: Math.max(insets.bottom, size.screenBottom) },
-      ]}
+      contentContainerStyle={[styles.content, { paddingTop: insets.top + space.x3, paddingBottom: Math.max(insets.bottom, space.x3) }]}
       showsVerticalScrollIndicator={false}
       alwaysBounceVertical={false}
     >
-      <View style={styles.lockup} accessibilityRole="header">
-        <DroppingMark />
-        <Enter>
+      <View style={styles.header}>
+        <View style={styles.lockup} accessibilityRole="header">
+          <BrandMark size={24} />
           <Text style={styles.lockupText}>{config.productName}</Text>
-        </Enter>
+        </View>
+        <Pressable
+          onPress={() => setChoosing(true)}
+          accessibilityRole="button"
+          accessibilityLabel={t('language', { language: t(`profile:languages.${lang}`) })}
+          style={styles.language}
+        >
+          <Text style={styles.languageText}>{lang.toUpperCase()}</Text>
+        </Pressable>
       </View>
 
-      <Enter delay={timing.rows}>
-        <Card style={styles.card}>
-          <View style={styles.cardTop}>
-            <Text style={styles.meal}>{t('card.meal')}</Text>
-            <Pill label={t('card.badge')} color={colors.onAccent} background={colors.accent} delay={timing.rows + timing.chip} />
-          </View>
-          {rows.map((row, i) => {
-            const at = timing.rows + (i + 1) * timing.rowStep;
-            return (
-              <Enter key={row.name} delay={at} style={[styles.row, i === 0 && styles.firstRow]}>
-                <Text style={styles.item}>{row.name}</Text>
-                <Pill label={row.verdict} color={row.tone.color} background={row.tone.background} delay={at + timing.chip} />
-              </Enter>
-            );
-          })}
-        </Card>
-      </Enter>
+      <Rise style={styles.phone}>
+        <View style={styles.phoneScreen}>
+          <Image source={today} style={styles.picture} resizeMode="cover" accessibilityLabel={t('phone')} />
+          <View style={styles.notch} />
+        </View>
+      </Rise>
 
       <View style={styles.pitch}>
-        <Enter delay={timing.headline}>
-          <Text style={styles.title} accessibilityRole="header">
-            {t('titleLead')}
-            {'\n'}
-            <Text style={styles.accent}>{t('titleAccent')}</Text>
-          </Text>
-        </Enter>
-        <Enter delay={timing.text}>
-          <Text style={styles.body}>{t('body')}</Text>
-        </Enter>
-      </View>
-
-      <Enter delay={timing.actions} style={styles.actions}>
+        <Text style={styles.title} accessibilityRole="header">
+          {t('titleLead')}
+          {'\n'}
+          <Text style={styles.accent}>{t('titleAccent')}</Text>
+        </Text>
         <Text style={styles.offer}>
           {t('offer', {
             questions: config.signUp.questions,
@@ -94,91 +81,69 @@ export default function Welcome() {
           })}
         </Text>
         {/* D133: "Başla" always opens question 1; earlier answers show filled in on each question. */}
-        <View style={styles.buttons}>
-          <Action label={t('signIn')} flex={lang === 'tr' ? 1 : 1.4} onPress={() => router.push('/(auth)/sign-in')} />
-          <Action primary label={t('start')} flex={1.4} onPress={() => router.push(hrefOf('sex'))} />
-        </View>
+        <Button label={t('start')} onPress={() => router.push(hrefOf('sex'))} />
+        <Text style={styles.signIn}>
+          {t('signInLead')}{' '}
+          <Text style={styles.signInLink} accessibilityRole="link" onPress={() => router.push('/(auth)/sign-in')}>
+            {t('signInLink')}
+          </Text>
+        </Text>
         <Text style={styles.disclaimer}>{t('disclaimer')}</Text>
-      </Enter>
+      </View>
+
+      <Sheet visible={choosing} onClose={() => setChoosing(false)} title={t('profile:rows.language')} closeLabel={t('close')}>
+        <View style={styles.languages}>
+          {languages.map((l) => (
+            <OptionRow
+              key={l}
+              label={t(`profile:languages.${l}`)}
+              selected={l === lang}
+              onPress={() => {
+                void changeLanguage(l);
+                setChoosing(false);
+              }}
+            />
+          ))}
+        </View>
+      </Sheet>
     </ScrollView>
-  );
-}
-
-/** One of board 01's two side-by-side buttons: 52 high, 16/600, no side padding on the board (8 here,
- * so that a longer label never touches the edge). Board widths are 1 to 1.4; "Ich habe ein Konto"
- * does not fit in the narrow one without wrapping, so outside Turkish the two are equally wide
- * (the Button component pads 16 a side and has no flex, so it cannot be used here). */
-function Action({ label, primary = false, flex, onPress }: { label: string; primary?: boolean; flex: number; onPress: () => void }) {
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      style={[styles.action, primary ? styles.primary : styles.secondary, { flex }]}
-    >
-      <Text style={[typography.button, styles.actionLabel, { color: primary ? colors.onAccent : colors.text }]}>{label}</Text>
-    </Pressable>
-  );
-}
-
-/** The logo's mark as the character: it drops in with one soft bounce, then blinks (D132). */
-function DroppingMark() {
-  const still = useReduceMotion();
-  const mark = useRef<CharacterHandle>(null);
-  const y = useAnimatedValue(still ? 0 : -motion.character.drop.from);
-  useEffect(() => {
-    if (still) {
-      y.setValue(0);
-      return;
-    }
-    const { duration, from, bounce, bounceDuration } = motion.character.drop;
-    const to = (toValue: number, ms: number, easing: (t: number) => number) =>
-      Animated.timing(y, { toValue, duration: ms, easing, useNativeDriver: true });
-    y.setValue(-from);
-    const drop = Animated.sequence([to(0, duration, easeIn), to(-bounce, bounceDuration, easeOut), to(0, bounceDuration, easeIn)]);
-    drop.start(({ finished }) => finished && mark.current?.blink());
-    return () => drop.stop();
-  }, [still, y]);
-  const opacity = y.interpolate({ inputRange: [-motion.character.drop.from, -motion.character.drop.from / 2, 0], outputRange: [0, 1, 1] });
-  return (
-    <Animated.View style={{ opacity, transform: [{ translateY: y }] }}>
-      <Character ref={mark} size={28} />
-    </Animated.View>
-  );
-}
-
-function Pill({ label, color, background, delay }: { label: string; color: string; background: string; delay: number }) {
-  return (
-    <Grow delay={delay} style={[styles.pill, { backgroundColor: background }]}>
-      <Text style={[typography.label, { color }]}>{label}</Text>
-    </Grow>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.canvas },
-  // The board's `justify-content: space-between`; when the blocks do not fit, they scroll.
-  content: { flexGrow: 1, justifyContent: 'space-between', gap: space.xxl, paddingHorizontal: size.screenSideWide },
-  lockup: { flexDirection: 'row', alignItems: 'center', gap: space.ml },
-  lockupText: { ...typography.lockup, color: colors.text },
-  card: { gap: space.lg },
-  cardTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md },
-  meal: { ...typography.itemTitle, flexShrink: 1, color: colors.text },
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md, minHeight: ROW_HEIGHT },
-  firstRow: { borderTopWidth: 1, borderColor: colors.line, paddingTop: space.xs },
-  item: { ...typography.bodySmallStrong, flexShrink: 1, color: colors.text },
-  pill: { paddingVertical: PILL_PADDING_Y, paddingHorizontal: space.ml, borderRadius: radius.pill },
-  pitch: { gap: space.lg },
-  title: { ...typography.display, color: colors.text },
+  // The board's `justify-content: space-between` with 20 on every side; when it does not fit, it scrolls.
+  content: { flexGrow: 1, justifyContent: 'space-between', gap: space.xxl, paddingHorizontal: space.x3 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  lockup: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  lockupText: { fontFamily: fontFamily[700], fontSize: 18, lineHeight: 21.6, letterSpacing: -0.36, color: colors.text },
+  language: { height: 32, justifyContent: 'center', paddingHorizontal: space.lg, borderRadius: radius.pill, backgroundColor: colors.card, ...cardShadow },
+  languageText: { ...typography.noteStrong, color: colors.text },
+  phone: {
+    alignSelf: 'center',
+    width: PHONE.width,
+    height: PHONE.height,
+    padding: PHONE.bezel,
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: PHONE.radius,
+    backgroundColor: BEZEL,
+    shadowColor: colors.text,
+    shadowOffset: { width: 0, height: 24 },
+    shadowOpacity: 0.12,
+    shadowRadius: 30,
+    elevation: 8,
+  },
+  phoneScreen: { flex: 1, overflow: 'hidden', borderRadius: PHONE.screenRadius, backgroundColor: colors.canvas },
+  picture: { width: SCREEN_WIDTH, height: PICTURE.height * SCALE, marginTop: PICTURE.top * SCALE },
+  notch: { position: 'absolute', top: NOTCH.top, left: (SCREEN_WIDTH - NOTCH.width) / 2, width: NOTCH.width, height: NOTCH.height, borderRadius: radius.pill, backgroundColor: BEZEL },
+  pitch: { gap: space.xl },
+  // Board 01: 32/1.12/700, −0.03 em; the offer 12/1.5; the sign-in line 15/1.4; the disclaimer 11/1.5.
+  title: { fontFamily: fontFamily[700], fontSize: 32, lineHeight: 35.84, letterSpacing: -0.96, textAlign: 'center', color: colors.text },
   accent: { color: colors.accentInk },
-  // 15/1.5 and 13/1.5 on this board; the tokens' body and note use 1.45.
-  body: { ...typography.body, lineHeight: 22.5, color: colors.textMuted },
-  actions: { gap: space.md },
-  buttons: { flexDirection: 'row', gap: space.ml },
-  action: { minHeight: size.button, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.md, borderRadius: radius.control },
-  primary: { backgroundColor: colors.accent },
-  secondary: { borderWidth: 1, borderColor: colors.line, backgroundColor: colors.card },
-  actionLabel: { textAlign: 'center' },
-  offer: { ...typography.note, lineHeight: 19.5, marginBottom: space.xs, textAlign: 'center', color: colors.textSoft },
-  disclaimer: { ...typography.fine, textAlign: 'center', color: colors.textMuted },
+  offer: { ...typography.fine, textAlign: 'center', color: colors.textSoft },
+  signIn: { ...typography.body, lineHeight: 21, textAlign: 'center', color: colors.textMuted },
+  signInLink: { fontFamily: fontFamily[600], color: colors.text },
+  disclaimer: { ...typography.fine, fontSize: 11, lineHeight: 16.5, textAlign: 'center', color: colors.textMuted },
+  languages: { gap: space.ml },
 });

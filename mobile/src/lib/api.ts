@@ -102,8 +102,12 @@ export interface OnboardingRequest {
   pace: Pace;
   /** Text versions the user accepted (config.consentTextVersions); marketing is a yes or no. */
   consents: { terms: string; health_data: string; marketing: boolean };
-  /** D87: friend-invite code from a dilimai://invite link; ignored when invalid. */
+  /** D87: friend-invite code from a dilimai://invite link or board 151; ignored when invalid. */
   invite_code?: string;
+  /** Board 150 (D89). */
+  add_burned?: boolean;
+  /** Boards 141, 142, 144, 147 (D142): stored with the profile, never sent to the model. */
+  onboarding_answers?: { source?: string; other_apps?: boolean; expert?: boolean; accomplish?: string };
   local_date: IsoDate;
   timezone: string;
   language: Lang;
@@ -131,8 +135,8 @@ export const completeOnboarding = (request: OnboardingRequest) =>
 
 /**
  * The request from the answers kept on the phone, or null while one the plan needs is missing.
- * The plan starts on the day it was shown (`startDate`); the answers asked later in context are
- * left out (decisions.md D22). Accepting the account screen's two required boxes is the consent.
+ * The plan starts on the day it was shown (`startDate`); an answer the user skipped is left out and
+ * the profile's default applies. Accepting the account screen's two required boxes is the consent.
  */
 export function onboardingRequest(
   answers: OnboardingAnswers,
@@ -154,6 +158,16 @@ export function onboardingRequest(
     health_conditions: answers.healthConditions ?? [],
     pace,
     consents: { terms: config.consentTextVersions.terms, health_data: config.consentTextVersions.health_data, marketing: extra.marketing },
+    ...(answers.obstacles ? { obstacles: answers.obstacles } : {}),
+    ...(answers.exclusions ? { exclusions: answers.exclusions } : {}),
+    ...(answers.mealTimes ? { meal_times: answers.mealTimes } : {}),
+    ...(answers.addBurned !== undefined ? { add_burned: answers.addBurned } : {}),
+    onboarding_answers: {
+      ...(answers.source ? { source: answers.source } : {}),
+      ...(answers.otherApps !== undefined ? { other_apps: answers.otherApps } : {}),
+      ...(answers.expert !== undefined ? { expert: answers.expert } : {}),
+      ...(answers.accomplish ? { accomplish: answers.accomplish } : {}),
+    },
     ...inviteField(inviteCode),
     local_date: startDate,
     timezone: extra.timezone,

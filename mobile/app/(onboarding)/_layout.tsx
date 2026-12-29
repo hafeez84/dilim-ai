@@ -5,8 +5,8 @@ import { overrideToday, type OnboardingAnswers } from '@/lib/onboardingFlow';
 import { OnboardingProvider, useOnboarding } from '@/lib/onboardingStore';
 import { colors } from '@/theme/tokens';
 
-// The nine sign-up questions and the plan (boards 02 to 10, 18 and their states 84 to 89). The
-// order and the branches live in src/lib/onboardingFlow.ts; nothing here calls the network.
+// The onboarding (D141: boards 02 to 15, 141 to 153, 18, and the states 84 to 89). The order and
+// the branches live in src/lib/onboardingFlow.ts; nothing here calls the network.
 export default function OnboardingLayout() {
   return (
     <OnboardingProvider>
@@ -39,6 +39,16 @@ const nobody: Record<keyof OnboardingAnswers, undefined> = {
   pace: undefined,
   startDate: undefined,
   inviteCode: undefined,
+  source: undefined,
+  otherApps: undefined,
+  expert: undefined,
+  accomplish: undefined,
+  obstacles: undefined,
+  exclusions: undefined,
+  mealTimes: undefined,
+  ramadanMode: undefined,
+  addBurned: undefined,
+  healthConnected: undefined,
 };
 /** The boards' reference user, Deniz (spec.md). */
 const deniz: OnboardingAnswers = {
@@ -51,6 +61,12 @@ const deniz: OnboardingAnswers = {
   targetKg10: 800,
   healthConditions: [],
   pace: 'slow', // 550 kcal, board 10 (D134)
+  source: 'friends', // board 141
+  otherApps: false,
+  expert: false,
+  obstacles: ['portions'], // board 11
+  exclusions: ['seafood'], // board 12
+  accomplish: 'energy', // board 147
 };
 /** rules_check.py, board 87; 70.0 kg gives board 85's 2,000 kcal. */
 const gainer: OnboardingAnswers = {

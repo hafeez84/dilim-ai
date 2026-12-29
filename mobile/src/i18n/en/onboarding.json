@@ -15,9 +15,18 @@
   "workouts": {
     "title": "How many days a week do you work out?",
     "subtitle": "We'll set up your plan accordingly.",
-    "0-2": { "label": "0-2 days", "description": "I move now and then" },
-    "3-5": { "label": "3-5 days", "description": "I work out regularly" },
-    "6+": { "label": "6 days or more", "description": "I train hard" }
+    "0-2": {
+      "label": "0-2 days",
+      "description": "I move now and then"
+    },
+    "3-5": {
+      "label": "3-5 days",
+      "description": "I work out regularly"
+    },
+    "6+": {
+      "label": "6 days or more",
+      "description": "I train hard"
+    }
   },
   "birthDate": {
     "title": "When were you born?",
@@ -38,12 +47,14 @@
     "subtitle": "For your calorie needs. Tap the number to type it.",
     "label": "Height",
     "decrease": "Decrease by 1 cm",
-    "increase": "Increase by 1 cm"
+    "increase": "Increase by 1 cm",
+    "wheelSubtitle": "We use it to work out your daily calorie needs."
   },
   "weight": {
     "title": "How much do you weigh now?",
-    "subtitle": "Enter your weight from the morning, before you eat.",
+    "subtitle": "Pick your weight from the morning, before you eat.",
     "label": "Weight",
+    "current": "Your weight now",
     "decrease": "Decrease by 0.1 kg",
     "increase": "Increase by 0.1 kg"
   },
@@ -56,18 +67,18 @@
   },
   "target": {
     "title": "What is your target weight?",
-    "subtitle": "You weigh {{weight}}\u00a0kg now.",
+    "subtitle": "You weigh {{weight}} kg now.",
     "label": "Target weight",
-    "decrease": "Decrease by 0.5 kg",
-    "increase": "Increase by 0.5 kg",
-    "lose": "Your goal: lose <hl>{{kg}}\u00a0kg</hl>",
-    "gain": "Your goal: gain <hl>{{kg}}\u00a0kg</hl>",
+    "lose": "Your goal: lose <hl>{{kg}} kg</hl>",
+    "gain": "Your goal: gain <hl>{{kg}} kg</hl>",
     "bmiDown": "Your body mass index will go down from {{from}} to {{to}}. The healthy range is {{low}} to {{high}}.",
     "bmiUp": "Your body mass index will go up from {{from}} to {{to}}. The healthy range is {{low}} to {{high}}.",
     "nearTitle": "Your target is very close to your weight",
-    "near": "The difference is less than {{kg}}\u00a0kg, so we will build a plan that keeps your weight.",
+    "near": "The difference is less than {{kg}} kg, so we will build a plan that keeps your weight.",
     "tooLowTitle": "This target is below the healthy range",
-    "tooLow": "At this weight your body mass index would be {{bmi}}; it should be at least {{low}}. For your height the lowest target is {{min}}\u00a0kg."
+    "tooLow": "At this weight your body mass index would be {{bmi}}; it should be at least {{low}}. For your height the lowest target is {{min}} kg.",
+    "decrease": "Decrease by 0.5 kg",
+    "increase": "Increase by 0.5 kg"
   },
   "health": {
     "title": "Is there anything we should keep in mind?",
@@ -86,10 +97,10 @@
   "pace": {
     "title": "How fast do you want to reach your goal?",
     "ways": {
-      "lose1": "There is one way to get from {{from}}\u00a0kg down to {{to}}\u00a0kg.",
-      "lose2": "There are two ways to get from {{from}}\u00a0kg down to {{to}}\u00a0kg.",
-      "lose3": "There are three ways to get from {{from}}\u00a0kg down to {{to}}\u00a0kg.",
-      "gain": "There are two ways to get from {{from}}\u00a0kg up to {{to}}\u00a0kg."
+      "lose1": "There is one way to get from {{from}} kg down to {{to}} kg.",
+      "lose2": "There are two ways to get from {{from}} kg down to {{to}} kg.",
+      "lose3": "There are three ways to get from {{from}} kg down to {{to}} kg.",
+      "gain": "There are two ways to get from {{from}} kg up to {{to}} kg."
     },
     "names": {
       "fast": "Fast",
@@ -101,10 +112,10 @@
     "easiest": "Easiest",
     "days": "{{days}} days",
     "targetDate": "Target date: {{date}}",
-    "perDay": "{{kcal}}\u00a0kcal a day · about {{kg}}\u00a0kg a week",
-    "safety": "The shortest time follows the safe limits: a daily deficit of at most {{deficit}}\u00a0kcal and a daily intake of at least {{intake}}\u00a0kcal.",
-    "restrictedSafety": "With a health condition, the daily deficit is at most {{deficit}}\u00a0kcal. What your doctor says always comes first.",
-    "gainSafety": "Weight gained faster is mostly fat. That is why the daily surplus is at most {{surplus}}\u00a0kcal.",
+    "perDay": "{{kcal}} kcal a day · about {{kg}} kg a week",
+    "safety": "The shortest time follows the safe limits: a daily deficit of at most {{deficit}} kcal and a daily intake of at least {{intake}} kcal.",
+    "restrictedSafety": "With a health condition, the daily deficit is at most {{deficit}} kcal. What your doctor says always comes first.",
+    "gainSafety": "Weight gained faster is mostly fat. That is why the daily surplus is at most {{surplus}} kcal.",
     "restricted": {
       "diabetes": "Because you mentioned diabetes, we turned off the fast plan. Talk to your doctor before you start.",
       "hypertension": "Because you mentioned high blood pressure, we turned off the fast plan. Talk to your doctor before you start.",
@@ -129,19 +140,32 @@
       "notice": "We suggest you talk to a doctor or a psychologist first. They know the best way for you."
     },
     "keep": "Continue and keep my weight",
-    "change": "Change my answer"
+    "change": "Change my answer",
+    "weekly": "Weekly weight loss",
+    "speeds": {
+      "lose1": "There is one pace to go from {{from}} kg to {{to}} kg.",
+      "lose2": "There are two paces to go from {{from}} kg to {{to}} kg.",
+      "lose3": "There are three paces to go from {{from}} kg to {{to}} kg."
+    },
+    "reach": "You reach your goal on <hl>{{date}}</hl>{{suffix}}",
+    "lead": {
+      "slow": "The easiest way.",
+      "balanced": "The recommended way.",
+      "fast": "The hardest way."
+    },
+    "cardNote": "{{lead}} {{kcal}} kcal a day · about {{kg}} kg a week"
   },
   "plan": {
     "ready": "Your plan is ready",
-    "lose": "You'll lose <hl>{{kg}}\u00a0kg</hl> by {{date}}",
-    "gain": "You'll gain <hl>{{kg}}\u00a0kg</hl> by {{date}}",
+    "lose": "You'll lose <hl>{{kg}} kg</hl> by {{date}}",
+    "gain": "You'll gain <hl>{{kg}} kg</hl> by {{date}}",
     "keep": "Your daily target to <hl>keep</hl> your weight is ready",
     "names": {
       "fast": "Fast plan",
       "balanced": "Balanced plan",
       "slow": "Slow plan"
     },
-    "summary": "{{plan}} · {{days}} days · about {{kg}}\u00a0kg a week",
+    "summary": "{{plan}} · {{days}} days · about {{kg}} kg a week",
     "keepSummary": "Keeping plan · no end date",
     "target": "Your daily target",
     "protein": "Protein",
@@ -154,6 +178,120 @@
     "menu": "Follow your weekly menu",
     "weigh": "Weigh yourself every Monday and update your plan",
     "weighKeep": "Weigh yourself every Monday; if your weight changes, we'll update your plan",
-    "start": "Let's start"
+    "start": "Let's start",
+    "goalLose": "Goal: lose <hl>{{kg}} kg</hl> by {{date}}",
+    "goalGain": "Goal: gain <hl>{{kg}} kg</hl> by {{date}}",
+    "progress": "Your expected progress",
+    "today": "Today",
+    "goalMark": "Goal",
+    "daily": "Your daily target",
+    "dailyNote": "You can change it at any time"
+  },
+  "answers": {
+    "yes": "Yes",
+    "no": "No"
+  },
+  "source": {
+    "title": "Where did you hear about {{product}}?",
+    "options": {
+      "instagram": "Instagram",
+      "tiktok": "TikTok",
+      "youtube": "YouTube",
+      "google": "Google",
+      "app_store": "App store",
+      "friends": "Friends or family",
+      "tv": "TV",
+      "other": "Somewhere else"
+    }
+  },
+  "otherApps": {
+    "title": "Have you used a calorie-counting app before?"
+  },
+  "expert": {
+    "title": "Are you working with a dietitian or a trainer at the moment?"
+  },
+  "chartPlan": {
+    "title": "Not a short diet, a plan that lasts",
+    "card": "Your weight over time",
+    "start": "Month 1",
+    "end": "Month 6",
+    "ours": "Dilim plan",
+    "diet": "Short diet",
+    "text": "We see your weigh-in every week and adjust your plan to you, so the weight you lose stays off."
+  },
+  "planStart": {
+    "lose": "Losing <hl>{{kg}} kg</hl> starts with a plan",
+    "gain": "Gaining <hl>{{kg}} kg</hl> starts with a plan",
+    "text": "We will build a plan for you around your weight, your pace and your day."
+  },
+  "accomplish": {
+    "title": "What do you want to achieve?",
+    "options": {
+      "balanced": "Eat a more balanced diet",
+      "energy": "Have more energy during the day",
+      "routine": "Build a routine around meals",
+      "feel_better": "Feel better in myself"
+    }
+  },
+  "chartHabit": {
+    "title": "The first month makes the biggest difference",
+    "card": "Your habit",
+    "d3": "3 days",
+    "d7": "7 days",
+    "d30": "30 days",
+    "text": "The first days are for getting used to it. Log every meal for a month and it becomes a habit you no longer think about."
+  },
+  "thanks": {
+    "title": "We've started to get to know you",
+    "text": "Now let's set up your dietitian for you.",
+    "cardTitle": "Built around you",
+    "cardText": "We use your answers to prepare your plan, your menu and your advice."
+  },
+  "burned": {
+    "title": "Add the calories you burn to your daily target?",
+    "subtitle": "We add the calories of the exercise you log to that day's target. Steps are not added.",
+    "walk": "Walking",
+    "weights": "Weights",
+    "detail": "{{minutes}} min · moderate",
+    "plus": "+{{kcal}} kcal",
+    "total": "Added to today's target",
+    "daily": "Daily target"
+  },
+  "healthSync": {
+    "note": "Your steps and the minutes here are not added to your daily target."
+  },
+  "invite": {
+    "title": "Do you have an invite code?",
+    "subtitle": "You can skip this step if you like.",
+    "placeholder": "Invite code",
+    "send": "Send",
+    "skip": "Skip",
+    "wrong": "This code is not valid. You can carry on without one."
+  },
+  "allSet": {
+    "done": "That's all",
+    "title": "Now let's build your plan",
+    "button": "Build my plan"
+  },
+  "generating": {
+    "percent": "{{n}}%",
+    "title": "We're preparing your plan",
+    "text": "Worked out from your weight, your pace and your meals",
+    "card": "For your daily advice",
+    "lines": {
+      "kcal": "Your calorie needs",
+      "pace": "Your pace and target date",
+      "macros": "Protein, carbohydrate and fat",
+      "meals": "Your meal budgets",
+      "notes": "Your dietitian's notes"
+    }
+  },
+  "photoQuicker": {
+    "title": "You say it, I'll count it",
+    "subtitle": "Say what you ate or photograph your plate. No more looking up calories one by one.",
+    "hand": "By hand",
+    "voice": "By voice",
+    "photo": "By photo",
+    "caption": "Time it takes to log a meal"
   }
 }

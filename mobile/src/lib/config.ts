@@ -8,7 +8,7 @@ export const config = {
   bundleId: 'com.dilimai.app',
   /** Provisional (decisions.md D5): "Beslenme koçu" is the other value. */
   personaTitle: 'Diyetisyen' as 'Diyetisyen' | 'Beslenme koçu',
-  signUp: { questions: 9, minutes: 2 },
+  signUp: { questions: 17, minutes: 3 },
   /** Provisional (decisions.md D4). */
   trialDays: 7,
   /** Shown only until the store answers with its own prices. */
