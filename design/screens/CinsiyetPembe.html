@@ -8,6 +8,7 @@
 <!-- Motion (D141), for the app to match:
 - Progress bar: the lime fill grows from the previous step's share (0%) to this step's (4%), 400 ms, ease-out (cubic-bezier(0.2, 0.8, 0.2, 1)); the small mark rides on its end.
 - Option rows: fade in and rise 14 px, 350 ms ease-out, each 60 ms after the one above. Tapping a row moves the lime border and the check to it in 150 ms; Devam et stays at the bottom.
+- Colour wipe (D148, f104): tapping “Kadın” sweeps the pink look across the board from the right edge to the left, 500 ms, ease-out (cubic-bezier(0.2, 0.8, 0.2, 1)); the selected row, its check, the progress fill and Devam et turn pink as the edge passes them. Tapping “Erkek” or “Belirtmek istemiyorum” afterwards sweeps lime back the same way. The mark stays lime. With Reduce Motion the colours change at once.
 -->
 <style>
 /* Motion used on the onboarding boards (D141); the comment at the top of each board says which parts move. */

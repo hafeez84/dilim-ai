@@ -6,7 +6,7 @@ import { colors } from '@/theme/tokens';
  * recolour it, except `onAccent`: the skin and stem dark on a lime tile, as the app icon in a
  * notification (board 15). */
 export function BrandMark({ size, onAccent = false }: { size: number; onAccent?: boolean }) {
-  const skin = onAccent ? colors.onAccent : colors.accent;
+  const skin = onAccent ? colors.onAccent : colors.markSkin;
   return (
     <Svg width={size} height={size} viewBox="0 0 48 48" fill="none" accessible={false}>
       <Path d="M24 13C20 8.5 8.5 9 7 20.5C5.6 31.5 13 44 19.2 44C21.6 44 22.4 43 24 43C25.6 43 26.4 44 28.8 44C35 44 42.4 31.5 41 20.5C39.5 9 28 8.5 24 13Z" fill={skin} />

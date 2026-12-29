@@ -7,8 +7,9 @@ import type { Sex } from '@/lib/rules';
 import { switchAccent } from '@/theme/accent';
 import { accentFor } from '@/theme/tokens';
 
-/** Board 02 Cinsiyet. The answer sets the accent (D148): pink for "Kadın", lime otherwise. A
- * change reloads the app, which reopens this board and the next one in the new colour (board 159). */
+/** Board 02 Cinsiyet. The answer sets the accent (D148): pink for "Kadın", lime otherwise. Picking
+ * sweeps the new colours across this board (f104); "Devam et" then reloads the app, which reopens
+ * this board and the next one in the new colour (board 159). */
 export default function SexScreen() {
   const { t } = useTranslation('onboarding');
   const { answers, set, advance } = useQuestion('sex');
@@ -32,6 +33,7 @@ export default function SexScreen() {
       ]}
       value={answers.sex}
       save={save}
+      accentOf={(sex) => accentFor(sex, null)}
     />
   );
 }

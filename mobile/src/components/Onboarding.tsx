@@ -12,23 +12,27 @@ import {
   useAnimatedValue,
   useWindowDimensions,
   View,
+  type HostInstance,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
   type ScrollViewInstance,
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 
 import { Button } from '@/components/Button';
 import { Character } from '@/components/Character';
-import type { IconName } from '@/components/Icon';
+import { Icon, type IconName } from '@/components/Icon';
+import { Grow } from '@/components/Motion';
 import { OptionRow } from '@/components/OptionRow';
 import { Screen, ScreenTitle } from '@/components/Screen';
 import { useReduceMotion } from '@/lib/motion';
 import type { Question } from '@/lib/onboardingFlow';
 import { useQuestion } from '@/lib/onboardingStore';
-import { cardShadow, colors, fontFamily, radius, size, space } from '@/theme/tokens';
+import { bootedAccent } from '@/theme/boot';
+import { accents, cardShadow, colors, fontFamily, radius, size, space, typography, type Accent } from '@/theme/tokens';
 
 /** The boards' entrance: fade in and rise 14 points in 350 ms, ease-out (cubic-bezier(0.2, 0.8, 0.2, 1)). */
 export const RISE = { distance: 14, duration: 350, stagger: 60 } as const;
@@ -382,36 +386,127 @@ type ChoiceScreenProps<T extends string> = {
   /** Row height and gap of the board (60/10 by default; 54/8 on board 141). */
   height?: number;
   gap?: number;
+  /** Board 02 (D148): the look a choice brings; picking one that changes it sweeps the new colours
+   * across the screen. Rows with a second line are not drawn by the sweep. */
+  accentOf?: (value: T) => Accent;
 };
 
 /** A question answered with one of a few icon rows (boards 02, 03, 07, 141, 142, 144, 147). */
-export function ChoiceScreen<T extends string>({ question, title, subtitle, choices, value, save, height, gap = space.ml }: ChoiceScreenProps<T>) {
+export function ChoiceScreen<T extends string>({ question, title, subtitle, choices, value, save, height, gap = space.ml, accentOf }: ChoiceScreenProps<T>) {
   const { t } = useTranslation('onboarding');
   const { back, progress } = useQuestion(question);
   const [picked, setPicked] = useState<T>();
   const chosen = picked ?? value;
+  const insets = useSafeAreaInsets();
+  const still = useReduceMotion();
+  const root = useRef<HostInstance>(null);
+  const rows = useRef<(HostInstance | null)[]>([]);
+  const footer = useRef<HostInstance>(null);
+  const sweep = useAnimatedValue(1);
+  const [wipe, setWipe] = useState<Wipe>();
+
+  const pick = (choice: Choice<T>, i: number) => {
+    setPicked(choice.value);
+    const box = root.current?.getBoundingClientRect();
+    const row = rows.current[i]?.getBoundingClientRect();
+    const button = footer.current?.getBoundingClientRect();
+    if (!accentOf || !box || !row || !button) return;
+    const to = accentOf(choice.value);
+    const from = wipe?.to ?? bootedAccent;
+    if (from === bootedAccent && to === bootedAccent) return setWipe(undefined);
+    // The track of StepProgress beside the back button (Screen's header); the fill stops under the
+    // mark riding its end, which stays lime and on top.
+    const left = size.screenSide + (back ? size.touch + space.xl : 0);
+    const fill = (box.width - left - size.screenSide) * Math.round(progress * 100) / 100 - FILL_UNDER_MARK;
+    const rel = (r: typeof box): Rect => ({ left: r.x - box.x, top: r.y - box.y, width: r.width, height: r.height });
+    setWipe({ from, to, width: box.width, choice: i, row: rel(row), button: rel(button), fill: { left, top: insets.top + size.screenTop + (size.touch - size.progress) / 2, width: Math.max(0, fill), height: size.progress } });
+    if (from === to) return;
+    sweep.setValue(still ? 1 : 0);
+    Animated.timing(sweep, { toValue: 1, duration: WIPE_DURATION, easing: boardEase, useNativeDriver: true }).start(({ finished }) => {
+      if (finished) setWipe((w) => (w?.to === bootedAccent ? undefined : w && { ...w, from: w.to }));
+    });
+  };
+
+  const shown = wipe && choices[wipe.choice];
+  const layer = (accent: Accent) =>
+    shown && wipe && <AccentLayer palette={accents[accent]} wipe={wipe} label={shown.label} icon={shown.icon} button={t('common:actions.continue')} />;
   return (
-    <Screen
-      back={back}
-      progress={progress}
-      footer={<Button label={t('common:actions.continue')} disabled={!chosen} onPress={() => chosen && save(chosen)} />}
-    >
-      <ScreenTitle title={title} subtitle={subtitle} />
-      <View style={{ gap }}>
-        {choices.map((choice, i) => (
-          <Rise key={choice.value} delay={i * RISE.stagger}>
-            <OptionRow
-              icon={choice.icon}
-              label={choice.label}
-              description={choice.description}
-              height={height}
-              selected={chosen === choice.value}
-              onPress={() => setPicked(choice.value)}
-            />
-          </Rise>
-        ))}
+    <View ref={root} style={styles.choiceRoot}>
+      <Screen
+        back={back}
+        progress={progress}
+        footer={
+          <View ref={footer}>
+            <Button label={t('common:actions.continue')} disabled={!chosen} onPress={() => chosen && save(chosen)} />
+          </View>
+        }
+      >
+        <ScreenTitle title={title} subtitle={subtitle} />
+        <View style={{ gap }}>
+          {choices.map((choice, i) => (
+            <Rise key={choice.value} delay={i * RISE.stagger}>
+              <View
+                ref={(v) => {
+                  rows.current[i] = v;
+                }}
+              >
+                <OptionRow
+                  icon={choice.icon}
+                  label={choice.label}
+                  description={choice.description}
+                  height={height}
+                  selected={chosen === choice.value}
+                  onPress={() => pick(choice, i)}
+                />
+              </View>
+            </Rise>
+          ))}
+        </View>
+      </Screen>
+      {wipe && (
+        <View style={styles.wipe} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          {wipe.from !== bootedAccent && layer(wipe.from)}
+          {/* Revealed from the right edge: the clip slides in from the right, its content slides back. */}
+          <Animated.View style={[styles.wipeClip, { transform: [{ translateX: sweep.interpolate({ inputRange: [0, 1], outputRange: [wipe.width, 0] }) }] }]}>
+            <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ translateX: sweep.interpolate({ inputRange: [0, 1], outputRange: [-wipe.width, 0] }) }] }]}>
+              {layer(wipe.to)}
+            </Animated.View>
+          </Animated.View>
+        </View>
+      )}
+    </View>
+  );
+}
+
+/** The colour sweep of board 02: 500 ms, ease-out, right to left (D148, f104). */
+const WIPE_DURATION = 500;
+/** Half the width of the 28-point mark at the height of the bar: the fill's end it hides. */
+const FILL_UNDER_MARK = 8;
+
+type Rect = { left: number; top: number; width: number; height: number };
+type Wipe = { from: Accent; to: Accent; width: number; choice: number; row: Rect; button: Rect; fill: Rect };
+
+/** The accent-coloured parts of board 02 in one look, drawn over the screen where they stand: the
+ * progress fill, the selected row with its check, and "Devam et" (copies of OptionRow and Button). */
+function AccentLayer({ palette, wipe, label, icon, button }: { palette: (typeof accents)[Accent]; wipe: Wipe; label: string; icon: IconName; button: string }) {
+  return (
+    <>
+      <View style={[styles.wipeFill, wipe.fill, { backgroundColor: palette.accent }]} />
+      <View style={[styles.wipeRowBack, wipe.row]}>
+        <View style={[styles.wipeRow, { borderColor: palette.selectedLine, backgroundColor: palette.selected }]}>
+          <View style={styles.wipeIcon}>
+            <Icon name={icon} color={palette.accentInk} size={size.icon} />
+          </View>
+          <Text style={[typography.optionSelected, styles.wipeLabel]}>{label}</Text>
+          <Grow style={[styles.wipeTick, { backgroundColor: palette.accent }]}>
+            <Icon name="check" color={colors.onAccent} size={14} strokeWidth={3} />
+          </Grow>
+        </View>
       </View>
-    </Screen>
+      <View style={[styles.wipeButton, wipe.button, { backgroundColor: palette.accent }]}>
+        <Text style={[typography.button, styles.wipeButtonText]}>{button}</Text>
+      </View>
+    </>
   );
 }
 
@@ -434,4 +529,17 @@ const styles = StyleSheet.create({
   chartCard: { gap: space.xl, paddingVertical: space.x3, borderRadius: radius.card, backgroundColor: colors.card, overflow: 'hidden', ...cardShadow },
   ringFaint: { opacity: 0.55 },
   ringInside: { position: 'absolute', top: 16, left: 16, right: 16, bottom: 16, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill, backgroundColor: colors.canvas },
+  choiceRoot: { flex: 1 },
+  wipe: { ...StyleSheet.absoluteFill, pointerEvents: 'none' },
+  wipeClip: { ...StyleSheet.absoluteFill, overflow: 'hidden' },
+  wipeFill: { position: 'absolute', borderRadius: radius.pill },
+  // OptionRow's selected icon row (board 02), opaque: the canvas under the tint.
+  wipeRowBack: { position: 'absolute', borderRadius: radius.control, backgroundColor: colors.canvas },
+  wipeRow: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.xl, paddingVertical: space.md, paddingLeft: space.ml, paddingRight: space.xxl, borderWidth: size.borderSelected, borderRadius: radius.control },
+  wipeIcon: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill, backgroundColor: colors.canvas },
+  wipeLabel: { flex: 1, color: colors.text },
+  wipeTick: { width: size.radio, height: size.radio, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill },
+  // Button's primary look.
+  wipeButton: { position: 'absolute', alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xxl, borderRadius: radius.control },
+  wipeButtonText: { textAlign: 'center', color: colors.onAccent },
 });

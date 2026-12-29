@@ -97,13 +97,13 @@ export function Character({ size, face = 'idle', style, ref }: CharacterProps) {
       importantForAccessibility="no-hide-descendants"
     >
       <Svg width={size} height={size} viewBox="0 0 48 48" fill="none" accessible={false}>
-        <Path d={SKIN} fill={colors.accent} />
+        <Path d={SKIN} fill={colors.markSkin} />
         <Path d={FLESH} fill={colors.markFlesh} />
         {shown === 'idle' && SEEDS.map((d) => <Path key={d} d={d} fill={colors.markSeed} />)}
         {shown === 'blink' && <Path d={SHUT} stroke={colors.markSeed} strokeWidth={1.6} strokeLinecap="round" />}
         {shown === 'happy' && <Path d={HAPPY_EYES} stroke={colors.markSeed} strokeWidth={1.6} strokeLinecap="round" />}
         <Path d={shown === 'happy' ? HAPPY_SMILE : SMILE} stroke={colors.markSeed} strokeWidth={1.6} strokeLinecap="round" />
-        <Path d={STEM} stroke={colors.accent} strokeWidth={2.4} strokeLinecap="round" />
+        <Path d={STEM} stroke={colors.markSkin} strokeWidth={2.4} strokeLinecap="round" />
       </Svg>
     </Animated.View>
   );
