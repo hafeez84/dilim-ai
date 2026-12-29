@@ -53,6 +53,10 @@ export type OnboardingAnswers = {
   source?: Source;
   otherApps?: boolean;
   expert?: boolean;
+  /** Board 168 (D143, D153 (5)): the user follows their dietitian's list. The goal is then kept
+   * (no goal, target or pace screen: the dietitian sets those), and the list is read after the
+   * account exists (D154 (2)). */
+  dietitianList?: boolean;
   accomplish?: Accomplish;
   /** Boards 11, 12, 13 (FR-161): saved with the plan; left out, the profile's defaults apply. */
   obstacles?: Obstacle[];
@@ -100,7 +104,10 @@ export const QUESTIONS = [
   'all-set',
 ] as const;
 export type Question = (typeof QUESTIONS)[number];
-export type Step = Question | 'generating' | 'plan-ready';
+/** Boards 168 and 169 (D143): after "Evet" on board 144, outside the questions so the other
+ * boards' bars stay as drawn; they show board 144's bar. */
+export type ListStep = 'list-ask' | 'list-photo';
+export type Step = Question | ListStep | 'generating' | 'plan-ready';
 
 /** The bars of the boards: the account screen (board 19) is step 27 of 28, so question n is n / 28
  * (board 02: 4 %, board 141: 14 %, board 152: 93 %). */
@@ -175,11 +182,18 @@ function needsPaceScreen(a: OnboardingAnswers, on: IsoDate): boolean {
   return noDeficitReason(a) !== null || planOptions(a, on).some((o) => o.pace !== 'keep');
 }
 
-/** Steps a branch leaves out: the target for keeping the weight, the plan's interstitial (board 145)
+/** Steps a branch leaves out: boards 168 and 169 unless a dietitian was named on board 144 (169
+ * only for "Evet, listemi takip edeyim"), the goal for a list user (D153 (5)), the target for keeping the weight, the plan's interstitial (board 145)
  * and the pace (board 10) when there is no pace to choose; board 145 also not before boards 85
  * and 86, which offer no weight-loss plan. */
 function skipped(step: Step, a: OnboardingAnswers, on: IsoDate): boolean {
   switch (step) {
+    case 'list-ask':
+      return a.expert !== true;
+    case 'list-photo':
+      return a.expert !== true || a.dietitianList !== true;
+    case 'goal':
+      return a.expert === true && a.dietitianList === true;
     case 'target-weight':
       return a.goal === 'keep';
     case 'plan-start':
@@ -191,7 +205,8 @@ function skipped(step: Step, a: OnboardingAnswers, on: IsoDate): boolean {
   }
 }
 
-const ORDER: readonly Step[] = [...QUESTIONS, 'generating', 'plan-ready'];
+const AFTER_EXPERT = QUESTIONS.indexOf('expert') + 1;
+const ORDER: readonly Step[] = [...QUESTIONS.slice(0, AFTER_EXPERT), 'list-ask', 'list-photo', ...QUESTIONS.slice(AFTER_EXPERT), 'generating', 'plan-ready'];
 
 export function nextStep(step: Step, a: OnboardingAnswers, on: IsoDate): Step {
   for (let i = ORDER.indexOf(step) + 1; i < ORDER.length; i++) {
@@ -214,8 +229,10 @@ export function previousStep(step: Step, a: OnboardingAnswers, on: IsoDate = tod
 
 /** The plan's answers; the other screens have defaults or are optional (FR-161), so they never
  * hold a resume back. */
-function answered(step: Question, a: OnboardingAnswers, on: IsoDate): boolean {
+function answered(step: Question | ListStep, a: OnboardingAnswers, on: IsoDate): boolean {
   switch (step) {
+    case 'list-ask':
+      return a.dietitianList !== undefined;
     case 'sex':
       return a.sex !== undefined;
     case 'workouts':

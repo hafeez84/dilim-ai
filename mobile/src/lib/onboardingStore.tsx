@@ -10,7 +10,7 @@ import { useTranslation } from 'react-i18next';
 import { cheer } from '@/components/Character';
 
 import { languages, type Lang } from './format';
-import { nextStep, previousStep, progressOf, resumeStep, today, type OnboardingAnswers, type Question, type Step } from './onboardingFlow';
+import { nextStep, previousStep, progressOf, resumeStep, today, type ListStep, type OnboardingAnswers, type Question, type Step } from './onboardingFlow';
 
 export type { OnboardingAnswers } from './onboardingFlow';
 
@@ -111,8 +111,9 @@ export function useLang(): Lang {
  * it on the next question (D132). The others hop when an option is chosen (OptionRow.tsx). */
 const PICKERS: readonly Question[] = ['birth-date', 'height', 'weight', 'target-weight', 'pace', 'meal-times'];
 
-/** One onboarding screen's store, progress, back button and "Devam et" (questions and interstitials). */
-export function useQuestion(question: Question) {
+/** One onboarding screen's store, progress, back button and "Devam et" (questions and interstitials).
+ * Boards 168 and 169 show board 144's bar. */
+export function useQuestion(question: Question | ListStep) {
   const { t } = useTranslation();
   const store = useOnboarding();
   const lang = useLang();
@@ -120,7 +121,7 @@ export function useQuestion(question: Question) {
   return {
     ...store,
     lang,
-    progress: progressOf(question),
+    progress: progressOf(question === 'list-ask' || question === 'list-photo' ? 'expert' : question),
     back: {
       label: t('actions.back'),
       onPress: () => {
@@ -131,7 +132,7 @@ export function useQuestion(question: Question) {
     /** Saves the answer and opens the next step. */
     advance(patch: Partial<OnboardingAnswers>) {
       set(patch);
-      if (PICKERS.includes(question)) cheer(true);
+      if (PICKERS.some((p) => p === question)) cheer(true);
       router.push(hrefOf(nextStep(question, { ...answers, ...patch }, today())));
     },
   };

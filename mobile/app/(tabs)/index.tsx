@@ -12,12 +12,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { CalorieSummary } from '@/components/CalorieSummary';
 import { Card } from '@/components/Card';
+import { ListToday } from '@/components/list/ListToday';
 import { Icon, type IconName } from '@/components/Icon';
 import { MacroBars } from '@/components/MacroBars';
 import { MealRow } from '@/components/MealRow';
 import { Enter, Leave, Pressable, Pulse, placeholder } from '@/components/Motion';
 import { Notice } from '@/components/Notice';
 import { useTodayState, type Today } from '@/lib/day';
+import { pendingListPhoto, useActiveList } from '@/lib/list';
 import { formatNumber, formatWeekdayDate } from '@/lib/format';
 import { GLASS_ML } from '@/lib/logView';
 import { useLang } from '@/lib/onboardingStore';
@@ -44,11 +46,31 @@ export default function TodayScreen() {
   const { now } = useLocalSearchParams<{ now?: string }>();
   const { today, failed, retry } = useTodayState(now);
   const lock = usePaywall();
+  const list = useActiveList();
+  useKeptListPhoto();
   // Until the stored copy or the database answers (well under a second): the day's shapes, pulsing (D131).
-  if (!today && !failed) return <TodayLoading />;
+  if ((!today && !failed) || (today && list === undefined)) return <TodayLoading />;
   // The first load failed with nothing stored: board 128, with the way to load again (D91).
   if (!today) return <TodayFailed onRetry={retry} />;
+  // A user who follows their dietitian's list (boards 174, 179; D152, D153).
+  if (list) return <ListToday today={today} list={list} onLogged={retry} />;
   return <TodayView today={today} lock={lock} />;
+}
+
+let keptPhotoOffered = false;
+
+/** D154 (2): a list photographed in the onboarding is read once the account exists (board 171).
+ * Offered once per run, so going back from the reading screen does not send it again. */
+function useKeptListPhoto() {
+  const focused = useIsFocused();
+  useEffect(() => {
+    if (!focused || keptPhotoOffered) return;
+    void pendingListPhoto().then((uri) => {
+      if (!uri || keptPhotoOffered) return;
+      keptPhotoOffered = true;
+      router.push('/list/reading');
+    });
+  }, [focused]);
 }
 
 /** Board 128: nothing to show and the load failed; "Tekrar dene" loads the day again. */

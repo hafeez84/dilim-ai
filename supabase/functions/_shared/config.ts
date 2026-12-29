@@ -21,8 +21,8 @@ export const config = {
   /** Requests per user in a rolling 24 hours (agent.md, Limits per user per day), counted in
    * ai_reservations: a chat message with tools or a menu that is asked twice is one request, not
    * the several model calls (ai_calls rows) it makes (D109). `review` is started by cron or once
-   * a week by the user. */
-  dailyCaps: { plate: 30, text: 30, label: 20, chat: 100, menu: 5, review: 5 } as Partial<
+   * a week by the user. `list`: photos of a dietitian's list read (D154 (3)). */
+  dailyCaps: { plate: 30, text: 30, label: 20, chat: 100, menu: 5, review: 5, list: 5 } as Partial<
     Record<Route, number>
   >,
   /** Calls per user in a rolling 24 hours of the actions that send mail or ask an outside

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ChoiceScreen } from '@/components/Onboarding';
 import { useQuestion } from '@/lib/onboardingStore';
 
-/** Board 144 Uzman. Kept for statistics only (D142); what follows "Evet" waits for D143. */
+/** Board 144 Uzman. Kept for statistics (D142); "Evet" leads to board 168, the dietitian's list (D143). */
 export default function ExpertScreen() {
   const { t } = useTranslation('onboarding');
   const { answers, advance } = useQuestion('expert');

@@ -42,6 +42,7 @@ const nobody: Record<keyof OnboardingAnswers, undefined> = {
   source: undefined,
   otherApps: undefined,
   expert: undefined,
+  dietitianList: undefined,
   accomplish: undefined,
   obstacles: undefined,
   exclusions: undefined,

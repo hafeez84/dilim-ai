@@ -13,9 +13,6 @@ import { SYSTEM } from "../_shared/prompts/system.ts";
 
 /** A photo of at most about 5 MB, as meal-advice. */
 const MAX_IMAGE_BASE64 = 7_000_000;
-/** List photos a user may have read in a rolling 24 hours. Provisional: it belongs in
- * config.dailyCaps (config.ts), which this package does not own. */
-export const LIST_READS_PER_DAY = 5;
 
 const Body = z.discriminatedUnion("kind", [
   z.object({
@@ -39,7 +36,7 @@ export function createHandler(clientFor: (req: Request) => Client | undefined = 
 
     if (body.kind === "line") return json({ item: resolveItem(parseLine(body.text), foods) });
 
-    await checkDailyCap(userId, "list", LIST_READS_PER_DAY);
+    await checkDailyCap(userId, "list"); // config.dailyCaps.list (D154 (3))
     const reading = await structured({
       userId,
       localDate,

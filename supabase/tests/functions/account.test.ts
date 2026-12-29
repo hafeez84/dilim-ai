@@ -72,8 +72,30 @@ Deno.test("account", async (t) => {
     string,
   ];
   // Rows in the tables the fixture leaves empty, for both users: a support message, a claim, an
-  // own food, a saved meal, a note and a chat message.
+  // own food, a saved meal, a note, a chat message, and a dietitian's list with a swap (D154 (4)).
+  const { data: food, error: foodError } = await admin.from("foods").select("id")
+    .eq("slug", "izgara_hindi").single();
+  throwIf(foodError);
   for (const id of [a, b]) {
+    const list = await admin.from("dietitian_lists").insert({
+      user_id: id,
+      slots: [],
+      status: "confirmed",
+      confirmed_at: new Date().toISOString(),
+    }).select("id").single();
+    throwIf(list.error);
+    throwIf(
+      (await admin.from("list_swaps").insert({
+        user_id: id,
+        list_id: list.data!.id,
+        local_date: "2026-12-28",
+        slot: 5,
+        option: 1,
+        item: 1,
+        food_id: food!.id,
+        multiple: 1,
+      })).error,
+    );
     throwIf(
       (await admin.from("support_messages").insert({
         user_id: id,
@@ -196,6 +218,8 @@ Deno.test("account", async (t) => {
             "chat_messages",
             "guarantee_claims",
             "support_messages",
+            "dietitian_lists",
+            "list_swaps",
           ]
         ) {
           assert(tables[name]?.length, `${name} has A's rows`);

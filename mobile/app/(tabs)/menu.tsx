@@ -13,12 +13,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { Button } from '@/components/Button';
+import { ListWeek } from '@/components/list/ListWeek';
 import { Icon } from '@/components/Icon';
 import { Pressable, Pulse, placeholder } from '@/components/Motion';
 import { Sheet } from '@/components/Sheet';
 import { formatLongDate, formatNumber, type Lang } from '@/lib/format';
 import { askMenu, errorShown, loadWeek, menuErrorKey, menuToday, useMenuDone, type Week } from '@/lib/menu';
 import { CHANGES_PER_WEEK, changesLeft, mealsOf, renewsOn, weekDays, type MenuMeal, type WeekMenu } from '@/lib/menuWeek';
+import { useActiveList } from '@/lib/list';
 import { useLang } from '@/lib/onboardingStore';
 import { slotName } from '@/lib/ramadan';
 import { mondayOf } from '@/lib/rules';
@@ -42,7 +44,15 @@ const preparingText = { ...typography.body, lineHeight: 22.5 };
 const sheetText = { ...typography.bodySmallStrong, lineHeight: 19.6 };
 const dayKeys = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
 
-export default function MenuTab() {
+/** For a user who follows their dietitian's list the tab is "Listem" (board 177, D152). */
+export default function MenuOrList() {
+  const list = useActiveList();
+  const { timeZone } = useSession();
+  if (list) return <ListWeek list={list} today={menuToday(timeZone)} />;
+  return <MenuTab />;
+}
+
+function MenuTab() {
   const { preset } = useLocalSearchParams<{ preset?: string }>();
   return __DEV__ && preset ? <PresetMenu preset={preset} /> : <LiveMenu />;
 }

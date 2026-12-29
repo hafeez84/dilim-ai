@@ -26,10 +26,12 @@ type TabBarProps = {
   accessibilityLabel: string;
   onTabPress: (tab: Tab) => void;
   onAddPress: () => void;
+  /** The menu tab is "Listem" for a user who follows their dietitian's list (board 177). */
+  list?: boolean;
 };
 
 /** Four tabs with the add button in the middle (board 21). */
-export function TabBar({ active, labels, addLabel, accessibilityLabel, onTabPress, onAddPress }: TabBarProps) {
+export function TabBar({ active, labels, addLabel, accessibilityLabel, onTabPress, onAddPress, list = false }: TabBarProps) {
   const insets = useSafeAreaInsets();
   const tab = (key: Tab) => {
     const current = key === active;
@@ -42,7 +44,7 @@ export function TabBar({ active, labels, addLabel, accessibilityLabel, onTabPres
         accessibilityState={{ selected: current }}
         style={styles.tab}
       >
-        <Icon name={icons[key]} color={color} size={TAB_ICON} />
+        <Icon name={list && key === 'menu' ? 'document' : icons[key]} color={color} size={TAB_ICON} />
         <Text style={[current ? typography.tabCurrent : typography.tab, { color }]} numberOfLines={1} adjustsFontSizeToFit>
           {labels[key]}
         </Text>

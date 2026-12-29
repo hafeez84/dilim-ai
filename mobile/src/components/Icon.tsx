@@ -101,6 +101,18 @@ const paths = {
   pencil: 'M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4',
   lock: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',
   trophy: 'M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M9.5 20l.5-3h4l.5 3',
+  /** The dietitian's list (boards 168 to 179). */
+  list: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',
+  star: 'M12 3l2.2 5.3L20 9l-4.4 3.8L17 19l-5-3-5 3 1.4-6.2L4 9l5.8-.7z',
+  frame: 'M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3',
+  flat: 'M3 17h18M6 17l2-8h8l2 8',
+  light: 'M12 4v2M12 18v2M4 12h2M18 12h2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6',
+  write: 'M4 20l4-1 11-11-3-3L5 16zM14 6l3 3',
+  swap: 'M7 7h11l-3-3M17 17H6l3 3',
+  guard: 'M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z',
+  moon: 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z',
+  document: 'M7 3h7l5 5v13H7zM14 3v5h5M10 12h6M10 16h6',
+  soup: 'M4 11h16a8 8 0 0 1-16 0zM9 7.500c0-1 1-1.500 1-2.500M14 7.500c0-1 1-1.500 1-2.500',
 } as const;
 
 export type IconName = keyof typeof paths;
