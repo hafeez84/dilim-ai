@@ -2,6 +2,7 @@
 // names: steps, workouts and weight; nothing is written. See healthNative.ios.ts for the split.
 import {
   aggregateGroupByPeriod,
+  aggregateRecord,
   getGrantedPermissions,
   getSdkStatus,
   initialize,
@@ -76,5 +77,13 @@ export const nativeHealthProvider: HealthProvider | null = {
       to,
       phoneDay,
     );
+  },
+  async steps(start, end) {
+    await initialize();
+    const total = await aggregateRecord({
+      recordType: 'Steps',
+      timeRangeFilter: { operator: 'between', startTime: start.toISOString(), endTime: end.toISOString() },
+    });
+    return total.COUNT_TOTAL;
   },
 };

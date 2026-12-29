@@ -2,11 +2,30 @@
   "title": "Reminders",
   "channel": "Reminders",
   "items": {
-    "pre_meal": { "label": "Before meals", "detail": "{{minutes}} minutes before every meal" },
-    "missed_meal": { "label": "Missed meal", "detail": "Ask {{minutes}} minutes later if nothing is logged" },
-    "weigh_in": { "label": "Weekly weigh-in", "detail": "Monday {{time}}" },
-    "evening": { "label": "Evening summary", "detail": "Every day at {{time}}" },
-    "water": { "label": "Remind me to drink water", "detail": "Every {{hours}} hours during the day" }
+    "pre_meal": {
+      "label": "Before meals",
+      "detail": "{{minutes}} minutes before every meal"
+    },
+    "missed_meal": {
+      "label": "Missed meal",
+      "detail": "Ask {{minutes}} minutes later if nothing is logged"
+    },
+    "weigh_in": {
+      "label": "Weekly weigh-in",
+      "detail": "Monday {{time}}"
+    },
+    "evening": {
+      "label": "Evening summary",
+      "detail": "Every day at {{time}}"
+    },
+    "water": {
+      "label": "Remind me to drink water",
+      "detail": "Every {{hours}} hours during the day"
+    },
+    "move": {
+      "label": "Move reminder",
+      "detail": "After {{hours}} hours without moving"
+    }
   },
   "mealTimes": "Change meal times",
   "notification": {
@@ -24,6 +43,72 @@
     },
     "weigh_in": "It's weekly weigh-in day. Weigh yourself before breakfast and we'll update your plan.",
     "evening": "Your day's summary is ready. Let's look at how today went.",
-    "water": "Time for a glass of water."
+    "water": "Time for a glass of water.",
+    "move": "You've barely moved in two hours. How about getting up for a short walk?"
+  },
+  "tones": {
+    "female": {
+      "pre_meal": {
+        "breakfast": "Breakfast is in {{minutes}} minutes. Remember to take a photo of your plate before you eat.",
+        "lunch": "Lunch is in {{minutes}} minutes. Remember to take a photo of your plate before you eat.",
+        "snack": "Your snack is in {{minutes}} minutes. Remember to take a photo of your plate before you eat.",
+        "dinner": "Dinner is in {{minutes}} minutes. Remember to take a photo of your plate before you eat."
+      },
+      "missed_meal": {
+        "breakfast": "Did you have breakfast? If so, let's add it now so your day adds up.",
+        "lunch": "Did you have lunch? If so, let's add it now so your day adds up.",
+        "snack": "Did you have your snack? If so, let's add it now so your day adds up.",
+        "dinner": "Did you have dinner? If so, let's add it now so your day adds up."
+      },
+      "weigh_in": "It's weekly weigh-in day. Weigh yourself before breakfast and we'll update your plan.",
+      "evening": "Your day's summary is ready. Let's look at how today went.",
+      "water": "Time for a glass of water.",
+      "move": "You've barely moved in two hours. How about getting up for a short walk?"
+    },
+    "male": {
+      "pre_meal": {
+        "breakfast": "Breakfast is in {{minutes}} minutes. Remember to take a photo of your plate before you eat.",
+        "lunch": "Lunch is in {{minutes}} minutes. Remember to take a photo of your plate before you eat.",
+        "snack": "Your snack is in {{minutes}} minutes. Remember to take a photo of your plate before you eat.",
+        "dinner": "Dinner is in {{minutes}} minutes. Remember to take a photo of your plate before you eat."
+      },
+      "missed_meal": {
+        "breakfast": "Did you have breakfast? If so, let's add it now so your day adds up.",
+        "lunch": "Did you have lunch? If so, let's add it now so your day adds up.",
+        "snack": "Did you have your snack? If so, let's add it now so your day adds up.",
+        "dinner": "Did you have dinner? If so, let's add it now so your day adds up."
+      },
+      "weigh_in": "It's weekly weigh-in day. Weigh yourself before breakfast and we'll update your plan.",
+      "evening": "Your day's summary is ready. Let's look at how today went.",
+      "water": "Time for a glass of water.",
+      "move": "You've barely moved in two hours. How about getting up for a short walk?"
+    }
+  },
+  "tone": {
+    "title": "Notification tone",
+    "examples": "See examples",
+    "personal": "Suited to me",
+    "neutral": "Neutral",
+    "note": "Suited to me: notifications come in a friendly tone that suits you. The information is the same."
+  },
+  "examples": {
+    "female": "Women's tone",
+    "male": "Men's tone",
+    "note": "Same information, two tones. Each user sees only the one that suits them."
+  },
+  "moveSheet": {
+    "privacy": "We don't use your location, only your step count.",
+    "offer": {
+      "title": "Shall we tell you when you've been sitting a long time?",
+      "message": "We look at your step count. If you've taken almost no steps for two hours, we remind you to get up and walk a little: at most twice a day, outside meal times.",
+      "yes": "Yes, remind me",
+      "no": "Not now"
+    },
+    "needsData": {
+      "title": "This needs your step data",
+      "message": "We see that you haven't moved from your step count. Connect your health data to switch on the move reminder.",
+      "connect": "Connect health data",
+      "cancel": "Cancel"
+    }
   }
 }

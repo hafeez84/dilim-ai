@@ -1,13 +1,15 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
+import { MoveReminderSheet } from '@/components/MoveReminderSheet';
 import { Screen, ScreenTitle } from '@/components/Screen';
 import { localToday } from '@/lib/day';
 import { getHealthProvider, type HealthProvider, setHealthConnected, syncHealthNow } from '@/lib/health';
+import { saveMoveReminder, takeMoveOffer } from '@/lib/notifications';
 import { useSession } from '@/lib/session';
 import { colors, fontFamily, radius, space, typography } from '@/theme/tokens';
 
@@ -17,7 +19,8 @@ const goBack = () => (router.canGoBack() ? router.back() : router.replace('/prof
  * Board 14 Saglik: connect the phone's health data (story 11). The permission sheet is the phone's
  * own (board 74); the dev provider grants at once. On connect we mark it connected and run the first
  * sync, then go back. A refusal keeps the screen with its line (Android; iOS never tells, D89). A
- * phone without a health store only gets that explained.
+ * phone without a health store only gets that explained. Then the move reminder (D146): opened from
+ * board 157 (`move=1`) it is switched on; otherwise it is offered once (board 156).
  */
 export default function HealthSyncScreen() {
   const { t } = useTranslation(['setup', 'common']);
@@ -27,6 +30,8 @@ export default function HealthSyncScreen() {
   const [provider, setProvider] = useState<HealthProvider | null>();
   const [connecting, setConnecting] = useState(false);
   const [denied, setDenied] = useState(false);
+  const forMove = useLocalSearchParams<{ move?: string }>().move === '1';
+  const [offer, setOffer] = useState(false);
 
   useEffect(() => {
     void getHealthProvider().then(setProvider);
@@ -46,8 +51,11 @@ export default function HealthSyncScreen() {
     // First sync (silent failure is handled inside; next open retries).
     await syncHealthNow(userId, localToday(timeZone)).catch(() => undefined);
     setConnecting(false);
+    if (forMove) await saveMoveReminder(userId, true);
+    else if (await takeMoveOffer(userId).catch(() => false)) return setOffer(true);
     goBack();
   };
+
 
   return (
     <Screen
@@ -69,6 +77,19 @@ export default function HealthSyncScreen() {
         </View>
       }
     >
+      <MoveReminderSheet
+        visible={offer}
+        variant="offer"
+        onClose={() => {
+          setOffer(false);
+          goBack();
+        }}
+        onAccept={() => {
+          setOffer(false);
+          if (userId) void saveMoveReminder(userId, true);
+          goBack();
+        }}
+      />
       <ScreenTitle title={t('setup:healthSync.title')} subtitle={t('setup:healthSync.subtitle')} />
 
       <Card style={styles.sample}>

@@ -6,6 +6,7 @@ import {
   isHealthDataAvailable,
   queryQuantitySamples,
   queryStatisticsCollectionForQuantity,
+  queryStatisticsForQuantity,
   queryWorkoutSamples,
   requestAuthorization,
 } from '@kingstinct/react-native-healthkit';
@@ -48,5 +49,12 @@ export const nativeHealthProvider: HealthProvider | null = {
       to,
       phoneDay,
     );
+  },
+  async steps(start, end) {
+    const stats = await queryStatisticsForQuantity('HKQuantityTypeIdentifierStepCount', ['cumulativeSum'], {
+      filter: { date: { startDate: start, endDate: end } },
+      unit: 'count',
+    });
+    return stats.sumQuantity?.quantity ?? 0;
   },
 };

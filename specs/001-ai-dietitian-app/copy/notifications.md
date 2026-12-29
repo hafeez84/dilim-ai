@@ -5,7 +5,7 @@ Every reminder has three Turkish lines: **neutral** (today's text, `mobile/src/i
 answer; "Belirtmek istemiyorum" and the setting "Nötr" in board 58 get the neutral line.
 
 Rules for every variant: the same facts as the neutral line (time, meal, what to do); never about
-looks, weight or body shape; no shaming; no diminutives that patronise ("kızım", "canım" are out);
+looks, weight or body shape; no shaming; no diminutives that patronise ("kızım" is out; a warm "canım" is allowed, at most once a day in practice);
 at most one emoji. `{{minutes}}` is the same placeholder as in `reminders.json`.
 
 **The tones are Turkish only for now.** English and German keep their neutral line (below each

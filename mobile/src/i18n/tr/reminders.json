@@ -2,11 +2,30 @@
   "title": "Hatırlatmalar",
   "channel": "Hatırlatmalar",
   "items": {
-    "pre_meal": { "label": "Öğün öncesi", "detail": "Her öğünden {{minutes}} dakika önce" },
-    "missed_meal": { "label": "Kaçırılan öğün", "detail": "Kayıt yoksa {{minutes}} dakika sonra sor" },
-    "weigh_in": { "label": "Haftalık tartı", "detail": "Pazartesi {{time}}" },
-    "evening": { "label": "Akşam özeti", "detail": "Her gün {{time}}" },
-    "water": { "label": "Su içmeyi hatırlat", "detail": "Gün içinde {{hours}} saatte bir" }
+    "pre_meal": {
+      "label": "Öğün öncesi",
+      "detail": "Her öğünden {{minutes}} dakika önce"
+    },
+    "missed_meal": {
+      "label": "Kaçırılan öğün",
+      "detail": "Kayıt yoksa {{minutes}} dakika sonra sor"
+    },
+    "weigh_in": {
+      "label": "Haftalık tartı",
+      "detail": "Pazartesi {{time}}"
+    },
+    "evening": {
+      "label": "Akşam özeti",
+      "detail": "Her gün {{time}}"
+    },
+    "water": {
+      "label": "Su içmeyi hatırlat",
+      "detail": "Gün içinde {{hours}} saatte bir"
+    },
+    "move": {
+      "label": "Hareket hatırlatması",
+      "detail": "{{hours}} saat hareketsiz kalınca"
+    }
   },
   "mealTimes": "Öğün saatlerini değiştir",
   "notification": {
@@ -24,6 +43,72 @@
     },
     "weigh_in": "Haftalık tartı günü. Aç karnına tartıl, planını güncelleyelim.",
     "evening": "Günün özeti hazır. Bugün nasıl geçti, birlikte bakalım.",
-    "water": "Bir bardak su içme vakti."
+    "water": "Bir bardak su içme vakti.",
+    "move": "İki saattir pek hareket etmedin. Kalkıp kısa bir yürüyüş yapmaya ne dersin?"
+  },
+  "tones": {
+    "female": {
+      "pre_meal": {
+        "breakfast": "Günaydın canım ☀️ Kahvaltıya {{minutes}} dakika var. Önce tabağına bir poz verdir, hesabı ben yaparım.",
+        "lunch": "Öğle yemeği yaklaşıyor 🍽️ {{minutes}} dakika kaldı! Tabağını bir çek, gerisi bende.",
+        "snack": "Atıştırma vakti geliyor 😋 {{minutes}} dakika kaldı. Önce bir fotoğraf, sonra afiyetle!",
+        "dinner": "Akşam yemeğine {{minutes}} dakika ✨ Tabağını çekmeden başlamak yok, anlaştık mı?"
+      },
+      "missed_meal": {
+        "breakfast": "Kahvaltını yaptın da bana söylemedin mi yoksa? 👀 Hemen ekleyelim, gün tam olsun.",
+        "lunch": "Öğle yemeği nasıldı, anlat bakalım 👀 Ekleyelim de günün hesabı şaşmasın.",
+        "snack": "Ara öğünde ne vardı, çok merak ettim 🙈 Hemen ekleyelim mi?",
+        "dinner": "Akşam yemeğini kaçırdım galiba 🙈 Ne yedin, birlikte ekleyelim mi?"
+      },
+      "weigh_in": "Pazartesi buluşmamız var 💪 Aç karnına tartıl, planını birlikte tazeleyelim.",
+      "evening": "Günün özeti hazır canım 🌙 Gel, bugün neler başardın bir bakalım.",
+      "water": "Su molası! 💧 Bir bardak su, küçük bir mola. Hadi şimdi!",
+      "move": "İki saattir yerinden kıpırdamadın 🙃 Sevdiğin bir şarkıyı aç, kalk biraz dolaş!"
+    },
+    "male": {
+      "pre_meal": {
+        "breakfast": "Kaptan, kahvaltıya {{minutes}} dakika var. Yemeden önce tabağı bir çek, hesabı bana bırak.",
+        "lunch": "Kaptan, öğle yemeğine {{minutes}} dakika var. Yemeden önce tabağı bir çek, hesabı bana bırak.",
+        "snack": "Kaptan, ara öğüne {{minutes}} dakika var. Yemeden önce tabağı bir çek, hesabı bana bırak.",
+        "dinner": "Kaptan, akşam yemeğine {{minutes}} dakika var. Yemeden önce tabağı bir çek, hesabı bana bırak."
+      },
+      "missed_meal": {
+        "breakfast": "Hocam, kahvaltı yapıldı mı? Yapıldıysa hemen ekle, günün hesabı şaşmasın.",
+        "lunch": "Hocam, öğle yemeği yendi mi? Yendiyse hemen ekle, günün hesabı şaşmasın.",
+        "snack": "Hocam, ara öğün yapıldı mı? Yapıldıysa hemen ekle, günün hesabı şaşmasın.",
+        "dinner": "Hocam, akşam yemeği yendi mi? Yendiyse hemen ekle, günün hesabı şaşmasın."
+      },
+      "weigh_in": "Haftalık tartı günü geldi kaptan. Aç karnına tartıl, planı güncelleyelim.",
+      "evening": "Günün özeti hazır hocam. Bugün nasıl geçti, bir göz atalım.",
+      "water": "Su molası kaptan, bir bardak iç.",
+      "move": "Hocam, iki saattir yerinden kalkmadın. Hadi kalk, kısa bir tur atalım."
+    }
+  },
+  "tone": {
+    "title": "Bildirim dili",
+    "examples": "Örnekleri gör",
+    "personal": "Bana göre",
+    "neutral": "Nötr",
+    "note": "Bana göre: bildirimler sana uygun, samimi bir dille gelir. Söylenen bilgi aynıdır."
+  },
+  "examples": {
+    "female": "Kadın dili",
+    "male": "Erkek dili",
+    "note": "Aynı bilgi, iki dil. Kullanıcı yalnızca kendine uygun olanı görür."
+  },
+  "moveSheet": {
+    "privacy": "Konumunu kullanmayız, yalnızca adım sayını.",
+    "offer": {
+      "title": "Uzun süre oturunca haber verelim mi?",
+      "message": "Adım sayına bakarız. İki saat neredeyse hiç adım atmadıysan kalkıp biraz yürümeni hatırlatırız: günde en fazla iki kez, öğün saatlerinin dışında.",
+      "yes": "Evet, hatırlat",
+      "no": "Şimdi değil"
+    },
+    "needsData": {
+      "title": "Bunun için adım verisi gerekiyor",
+      "message": "Hareketsiz kaldığını adım sayından anlarız. Sağlık verisini bağlarsan hareket hatırlatmasını açabilirsin.",
+      "connect": "Sağlık verisini bağla",
+      "cancel": "Vazgeç"
+    }
   }
 }

@@ -25,6 +25,8 @@ export interface HealthProvider {
   requestPermission(): Promise<HealthPermission>;
   /** Reads steps, exercise minutes and weight readings for the day range [from, to] (inclusive). */
   read(from: IsoDate, to: IsoDate): Promise<HealthRead>;
+  /** Steps between two moments, phone and watch merged (the move reminder of D146). */
+  steps(start: Date, end: Date): Promise<number>;
 }
 
 // Board 14's sample: 6,240 steps, 35 minutes of walking, no weight. Dev only (__DEV__), like the
@@ -37,6 +39,8 @@ const devProvider: HealthProvider = {
   async read(_from: IsoDate, to: IsoDate): Promise<HealthRead> {
     return { days: [{ date: to, steps: 6240, exerciseMinutes: 35 }], weights: [] };
   },
+  // Sitting still, so that the move reminder can be seen in development.
+  steps: async () => 0,
 };
 
 /** The health provider for this phone, or null when it has none: the phone's own store first, the

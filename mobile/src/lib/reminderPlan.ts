@@ -4,8 +4,9 @@
 // `deno test` runs it as it is.
 
 export type ReminderKind = 'pre_meal' | 'missed_meal' | 'weigh_in' | 'evening' | 'water';
-/** profiles.reminders (data-model.md): one switch per reminder. */
-export type Reminders = Record<ReminderKind, boolean>;
+/** profiles.reminders (data-model.md): one switch per reminder; `move` (D146, movePlan.ts) is
+ * absent on rows written before it and then reads as off. */
+export type Reminders = Record<ReminderKind, boolean> & { move?: boolean };
 export type TimedSlot = 'breakfast' | 'lunch' | 'snack' | 'dinner';
 /** The meals of the fasting day (ramadanView.ts). */
 export type RamadanSlot = 'sahur' | 'iftar' | 'evening_snack';
