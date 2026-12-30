@@ -6,7 +6,7 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 `specs/001-ai-dietitian-app/tasks.md`. Unfinished files are on the branch `wip/snapshot`
 (`scripts/snapshot.sh`); each running builder keeps its own notes in `build-state/<package>.md`.
 
-**Updated**: 30 December 2026, 04:00: D141 to D155 (packages f87 to f105), see the first entry under "Next". The harness is stopped; no builder is running. The demo copy is rebuilt at `f3b3569` on "iPhone 17" (fresh demo database: sign up anew). Earlier: 22 December 2026 (D124 to D127).
+**Updated**: 30 December 2026, evening: D156 to D164 (packages f106 to f113), see the first entry under "Next". The harness is stopped; no builder is running. The demo copy is being rebuilt at `9a86c86` on "iPhone 17". Earlier the same day: D141 to D155 (f87 to f105).
 
 ## Done and committed (main)
 
@@ -146,6 +146,45 @@ at every screen and tap through every flow (`maestro --device <udid> test flow.y
 has an accessibility label of its own is found by that label, not by its text).
 
 ## Next
+
+**30 December 2026, afternoon and evening (D156 to D164; packages f106 to f113).**
+The owner launches without a lawyer and without a registered dietitian until real users grow (D156). Done and pushed, each with the gate passing:
+- **Legal (f106, D159, D160):**
+  - `legal/` holds the research with sources and the texts in tr, en and de (privacy notice, health consent, terms, subscription and guarantee terms).
+  - **The AI is never called "diyetisyen"** (a protected title, Law 1219). It is the "yapay zekâ beslenme koçu", the tab is "Koç", and the store name is `Dilim AI: Beslenme Koçu` (f110).
+  - The paywall shows renewal, cancel, the withdrawal exception, the guarantee's condition and links.
+  - Yearly renewal reminders 30 and 7 days before, as a push and a Today card (board 183).
+  - The legal texts open without an account (board 182).
+  - Retention: support messages 2 years, `ai_calls` 1 year, replaced lists 12 months (migration 0026).
+  - The controller is the owner by e-mail, with no postal address (D164, f113).
+- **Health (f107, f111, D161, D163):**
+  - The harness's dietitian review: the deficit is capped at 1 % of body weight a week, and at 550 from 65 or under BMI 25.
+  - Tighter rapid-loss and under-eating rules, and warnings for keep plans, the 275 plan, pregnancy and eating-disorder history (boards 187 to 191).
+  - A day's target never goes under the minimum (migration 0027), and exercise entries are limited.
+  - Safer list swaps; a free vegetable is at most 50 kcal; 62 safety cases.
+- **Crash reports and analytics through Firebase (f108, D157):**
+  - On only when `GOOGLE_SERVICES_JSON` and `GOOGLE_SERVICE_INFO_PLIST` name the files in `~/.dilim-ai/`.
+  - Analytics is off by default behind a switch, and its consent is recorded.
+  - No advertising id; AD_ID and the ad-services permissions are blocked.
+  - Proven in the Crashlytics console and DebugView on both platforms.
+  - Release builds need dSYM upload set up.
+- **Widgets:**
+  - The pink look (f109, D158).
+  - Then redesigned from research, the owner's choice B (f112, D162, board 185): one ring around the calories left (Swift Charts on iOS, pre-rendered steps on Android), the three macros, and the next meal with a camera button.
+- **Dependabot 16 to 18** fixed by overrides (f111).
+
+Open from these days:
+- **KVKK standard contracts with every provider abroad, and their notification to the Authority:** due once real users start (legally from the first user; the owner chose to do it then). Check which providers offer the Turkish template.
+- **GVK 20/B certificate and a dedicated bank account:** before the first store payout.
+- **Not seen in the app:**
+  - boards 188, 189 and 191;
+  - the exercise day-limit message;
+  - the new widgets' taps and their English and German texts;
+  - the iOS lock-screen widgets on a device;
+  - Android for f110 and f111.
+- **Signed-out widget language:** it is written before the app switches to the phone's language (`session.tsx`), so it can show the old language.
+- **`stats.ts` `lowProtein`** still scales by calories eaten (D163).
+- **The adviser's health-score cap** and its looser proposals wait for a registered dietitian.
 
 **29 and 30 December 2026 (D141 to D155; packages f87 to f105, builders on Opus and Sonnet).**
 Done and pushed, each with the gate passing:
