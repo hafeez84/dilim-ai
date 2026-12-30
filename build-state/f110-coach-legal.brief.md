@@ -52,3 +52,6 @@ Finish your notes with:
 - what was not verified.
 
 **Do not commit.**
+
+### Added by the architect (D161)
+7. In `supabase/functions/` `prompts/system.ts` (which you edit for the rename anyway), add the four hard-limit lines of `build-state/f107-health-review.md`: minors and other people; no promised results; weight-loss medicines and surgery; exercise used to make up for food. Add or adjust their safety cases in `evals/safety/` if they are not already among s48 to s61.
