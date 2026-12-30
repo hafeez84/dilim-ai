@@ -1,13 +1,13 @@
-// Board 66 (story 13, FR-140): the home-screen widget on Android (an app widget drawn with Glance
-// through expo-widgets). One 4×2 widget: board 66's row, the calories left and the next meal with
-// "Tabağı çek". Android tells the widget nothing of its size, so there is no small variant as on
-// iOS (DilimWidget.tsx). Every text and number comes in the props (src/lib/widget.ts); the function
-// runs in the widget's own runtime: no hooks, no imports, no top-level names.
-// In the pink look (D158, board 181) the tiles are pink-tinted, the day's share is a pink bar under
-// the calories left (no ring: see below), a sparkle marks the tile and the meal, and the day's line
-// sits under the budget.
-import { Box, Column, Row, Spacer, Text } from '@expo/ui/jetpack-compose';
-import { background, cornerRadius, fillMaxHeight, fillMaxSize, fillMaxWidth, height, openURL, paddingAll, width } from '@expo/ui/jetpack-compose/modifiers';
+// Board 185 (D162, story 13, FR-140): the home-screen widget on Android (an app widget drawn with
+// Glance through expo-widgets), 4×2: the calories left inside a ring of the day's share, the three
+// macros as thin bars and the next meal with a round camera button. Android tells the widget nothing
+// of its size, so the smaller ones are their own widgets (DilimBoth, DilimLeft, DilimEaten).
+// Glance draws its circular indicator at a fixed small size (f109), so the ring is an image: the
+// vector drawable `widget_ring_<accent>_<step>` (targets/widget/rings/, copied by withRings.ts),
+// with `p.ring` the step. Every text and number comes in the props (src/lib/widget.ts); the function
+// runs in the widget's own runtime: no hooks, no imports, no top-level names. iOS: DilimWidget.tsx.
+import { Box, Column, Image, Row, Spacer, Text } from '@expo/ui/jetpack-compose';
+import { background, cornerRadius, fillMaxHeight, fillMaxSize, fillMaxWidth, height, openURL, paddingAll, size, width } from '@expo/ui/jetpack-compose/modifiers';
 import { createWidget } from 'expo-widgets';
 
 import { config } from '../../src/lib/config';
@@ -15,110 +15,113 @@ import { widgetProps, type WidgetProps } from '../../src/lib/widgetData';
 
 const DilimWidget = (p: WidgetProps) => {
   'widget';
-  // tokens.ts: canvas/onAccent, card, line, accent, accentInk, textMuted, text; board 181's pink set.
+  // tokens.ts: accent, accentInk, text, textMuted; board 185's pink set (D148).
   const pink = p.accent === 'pink';
-  const card = pink ? '#FDF2F8' : '#FFFFFF';
-  const line = pink ? '#FBCFE8' : '#E6E8E4';
   const accent = pink ? '#F472B6' : '#A3E635';
   const accentInk = pink ? '#BE185D' : '#4D7C0F';
-  const onAccent = '#111412';
-  const muted = '#6B716D';
+  const macroColours = ['#3B82F6', '#F59E0B', pink ? '#8B5CF6' : '#EC4899'];
+  const surface = '#FFFFFF';
+  const barTrack = '#EEF0EC';
   const ink = '#111412';
+  const muted = '#6B716D';
 
-  // Signed out or without a plan: the name, and a tap opens the app.
+  // Signed out or without a plan: the mark, the name, a line and "Giriş yap"; a tap opens the app.
   if (p.left === '') {
     return (
-      <Box contentAlignment="center" modifiers={[fillMaxSize(), background(card), cornerRadius(28), openURL(p.todayUrl)]}>
-        <Text color={accentInk} style={{ fontSize: 17, fontWeight: '700' }}>
-          {p.name}
-        </Text>
-      </Box>
+      <Row verticalAlignment="center" modifiers={[fillMaxSize(), background(surface), cornerRadius(24), paddingAll(16), openURL(p.todayUrl)]}>
+        <Image source={{ uri: 'widget_mark' }} contentScale="fit" modifiers={[size(64, 64)]} />
+        <Spacer modifiers={[width(16)]} />
+        <Column>
+          <Text color={ink} style={{ fontSize: 17, fontWeight: '700' }}>
+            {p.name}
+          </Text>
+          <Spacer modifiers={[height(4)]} />
+          <Text color={muted} style={{ fontSize: 13 }}>
+            {p.emptyLine}
+          </Text>
+          <Spacer modifiers={[height(10)]} />
+          {p.signIn !== ''
+            ? [
+                <Box key="in" contentAlignment="center" modifiers={[height(32), background(accent), cornerRadius(16), paddingAll(0)]}>
+                  <Text color={ink} style={{ fontSize: 12, fontWeight: '600' }}>
+                    {`   ${p.signIn}   `}
+                  </Text>
+                </Box>,
+              ]
+            : []}
+        </Column>
+      </Row>
     );
   }
-  // Board 66's cards: radius 28 and a 1 dp line, drawn as the line's box around the card's.
+
+  // Glance ignores fractional widths, so a bar's filled part is a whole number of dp of its 160.
+  const BAR = 160;
   return (
-    <Row modifiers={[fillMaxSize()]}>
-      <Box modifiers={[width(150), fillMaxHeight(), background(line), cornerRadius(28), paddingAll(1), openURL(p.todayUrl)]}>
-        {pink ? (
-          // Glance draws a determinate circular indicator at a small fixed size whatever its size
-          // modifier says (seen on the emulator), so the pink tile shows the day's share as a bar
-          // under the number instead of board 181's ring; the sparkle sits in the corner. A Box
-          // draws its children one over the other.
-          <Box contentAlignment="center" modifiers={[fillMaxSize(), background(card), cornerRadius(27)]}>
-            <Column horizontalAlignment="center">
-              <Text color={accentInk} style={{ fontSize: 36, fontWeight: '700' }} maxLines={1}>
-                {p.left}
-              </Text>
-              <Spacer modifiers={[height(4)]} />
-              <Text color={muted} style={{ fontSize: 12, fontWeight: '500' }}>
-                {p.leftLabel}
-              </Text>
-              <Spacer modifiers={[height(10)]} />
-              {/* As DilimBoth.android.tsx: Glance ignores fractional widths, so the bar is a fixed 96 wide. */}
-              <Box modifiers={[width(96), height(6), background(line), cornerRadius(3)]}>
-                <Box modifiers={[width(Math.max(6, Math.round(96 * p.share))), height(6), background(accent), cornerRadius(3)]} />
-              </Box>
-            </Column>
-            <Box contentAlignment="topEnd" modifiers={[fillMaxSize(), paddingAll(14)]}>
-              <Text color={accentInk} style={{ fontSize: 14, fontWeight: '700' }}>
-                ✦
-              </Text>
-            </Box>
-          </Box>
-        ) : (
-          <Column horizontalAlignment="center" verticalArrangement="center" modifiers={[fillMaxSize(), background(card), cornerRadius(27)]}>
-            <Text color={accentInk} style={{ fontSize: 40, fontWeight: '700' }}>
-              {p.left}
-            </Text>
-            <Spacer modifiers={[height(4)]} />
-            <Text color={muted} style={{ fontSize: 12, fontWeight: '500' }}>
-              {p.leftLabel}
-            </Text>
-          </Column>
-        )}
+    <Row verticalAlignment="center" modifiers={[fillMaxSize(), background(surface), cornerRadius(24), paddingAll(16), openURL(p.todayUrl)]}>
+      {/* A Box draws its children one over the other: the ring, then the number in its middle. */}
+      <Box contentAlignment="center" modifiers={[size(128, 128)]}>
+        <Image source={{ uri: `widget_ring_${p.accent}_${p.ring}` }} contentScale="fit" modifiers={[size(128, 128)]} />
+        <Column horizontalAlignment="center">
+          <Text color={accentInk} style={{ fontSize: 28, fontWeight: '700' }} maxLines={1}>
+            {p.left}
+          </Text>
+          <Text color={muted} style={{ fontSize: 11, fontWeight: '600' }} maxLines={1}>
+            {p.leftLabel}
+          </Text>
+        </Column>
       </Box>
-      <Spacer modifiers={[width(12)]} />
-      <Box modifiers={[fillMaxWidth(), fillMaxHeight(), background(line), cornerRadius(28), paddingAll(1), openURL(p.todayUrl)]}>
-        {/* Glance has no space-between: the texts at the top, the shortcut in a full-size box
-            aligned to the bottom over them. */}
-        <Box modifiers={[fillMaxSize(), background(card), cornerRadius(27), paddingAll(15)]}>
+      <Spacer modifiers={[width(16)]} />
+      <Column modifiers={[fillMaxWidth(), fillMaxHeight()]}>
+        {p.macros.map((m, i) => (
+          <Column key={m.name}>
+            {/* Glance has no space-between: the amount in a full-width box aligned to the end. */}
+            <Box modifiers={[width(BAR)]}>
+              <Text color={muted} style={{ fontSize: 11, fontWeight: '600' }}>
+                {m.name}
+              </Text>
+              <Box contentAlignment="topEnd" modifiers={[width(BAR)]}>
+                <Text color={ink} style={{ fontSize: 11, fontWeight: '600' }}>
+                  {m.amount}
+                </Text>
+              </Box>
+            </Box>
+            <Spacer modifiers={[height(3)]} />
+            <Box modifiers={[width(BAR), height(5), background(barTrack), cornerRadius(3)]}>
+              {m.share > 0
+                ? [<Box key="fill" modifiers={[width(Math.max(5, Math.round(BAR * m.share))), height(5), background(macroColours[i] ?? accent), cornerRadius(3)]} />]
+                : []}
+            </Box>
+            <Spacer modifiers={[height(7)]} />
+          </Column>
+        ))}
+        <Box contentAlignment="bottomStart" modifiers={[width(BAR), fillMaxHeight()]}>
           <Column>
-            <Row>
-              <Text color={ink} style={{ fontSize: 13, fontWeight: '600' }} maxLines={1}>
-                {p.meal}
+            <Row verticalAlignment="center">
+              {/* The next meal; after the last planned meal, what was eaten today. */}
+              <Text color={ink} style={{ fontSize: 13, fontWeight: '700' }} maxLines={1}>
+                {p.meal !== '' ? p.meal : p.eatenLine}
               </Text>
               {/* No `false` among a widget's children: an empty list instead. */}
-              {pink && p.meal !== ''
+              {pink
                 ? [
-                    <Spacer key="gap" modifiers={[width(6)]} />,
-                    <Text key="mark" color={accentInk} style={{ fontSize: 12, fontWeight: '700' }}>
+                    <Spacer key="gap" modifiers={[width(4)]} />,
+                    <Text key="mark" color={accentInk} style={{ fontSize: 11, fontWeight: '700' }}>
                       ✦
                     </Text>,
                   ]
                 : []}
             </Row>
-            <Spacer modifiers={[height(8)]} />
-            <Text color={muted} style={{ fontSize: 12 }} maxLines={1}>
+            <Text color={muted} style={{ fontSize: 11 }} maxLines={1}>
               {p.budget}
             </Text>
-            {p.line !== ''
-              ? [
-                  <Spacer key="gap" modifiers={[height(6)]} />,
-                  <Text key="line" color={accentInk} style={{ fontSize: 12, fontWeight: '500' }} maxLines={1}>
-                    {p.line}
-                  </Text>,
-                ]
-              : []}
           </Column>
-          <Box contentAlignment="bottomCenter" modifiers={[fillMaxSize()]}>
-            <Box contentAlignment="center" modifiers={[fillMaxWidth(), height(40), background(accent), cornerRadius(12), openURL(p.cameraUrl)]}>
-              <Text color={onAccent} style={{ fontSize: 13, fontWeight: '600' }}>
-                {p.snap}
-              </Text>
+          <Box contentAlignment="bottomEnd" modifiers={[width(BAR), fillMaxHeight()]}>
+            <Box contentAlignment="center" modifiers={[size(34, 34), background(accent), cornerRadius(17), openURL(p.cameraUrl)]}>
+              <Image source={{ uri: 'widget_camera' }} contentScale="fit" modifiers={[size(16, 16)]} />
             </Box>
           </Box>
         </Box>
-      </Box>
+      </Column>
     </Row>
   );
 };

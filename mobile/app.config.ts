@@ -5,6 +5,7 @@ import { type ConfigPlugin, withEntitlementsPlist } from 'expo/config-plugins';
 import tr from './locales/tr.json';
 import trProfile from './src/i18n/tr/profile.json';
 import { withHealthPrivacyLink } from './plugins/withHealthPrivacyLink';
+import { withRings } from './targets/widget/withRings';
 import { config } from './src/lib/config';
 import { APP_ICONS } from './src/theme/appIcons';
 import { colors } from './src/theme/tokens';
@@ -28,7 +29,8 @@ const withAppleSignInFlag: ConfigPlugin = (expo) =>
         return mod;
       });
 
-export default (): ExpoConfig => withHealthPrivacyLink(withAppleSignInFlag({
+// withRings: the Android widget's ring images (board 185, targets/widget/withRings.ts).
+export default (): ExpoConfig => withRings(withHealthPrivacyLink(withAppleSignInFlag({
   name: config.productName,
   slug: config.slug,
   scheme: config.scheme,
@@ -183,4 +185,4 @@ export default (): ExpoConfig => withHealthPrivacyLink(withAppleSignInFlag({
     }))],
   ],
   experiments: { typedRoutes: true },
-}));
+})));

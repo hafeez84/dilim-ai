@@ -658,7 +658,7 @@
   {
    "no": "66",
    "file": "Widget",
-   "title": "Home screen widgets",
+   "title": "Home screen widgets (direction B of board 185, D162)",
    "row": 6,
    "w": 390,
    "h": 844,
@@ -1808,7 +1808,7 @@
   {
    "no": "181",
    "file": "WidgetPembe",
-   "title": "Home and lock screen widgets, pink look (twin of 66, D158)",
+   "title": "Home and lock screen widgets, pink look (twin of 66, D158; direction B of board 185, D162)",
    "row": 11,
    "w": 390,
    "h": 844,

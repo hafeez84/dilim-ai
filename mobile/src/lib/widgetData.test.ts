@@ -12,6 +12,7 @@ const storyDay: DaySummary = {
   target: 2050,
   left: 770,
   next: { slot: 'dinner', time: '19:30', budget: 650 },
+  macros: { eaten: { protein: 78, carbs: 150, fat: 41 }, target: { protein: 140, carbs: 220, fat: 68 } },
 };
 
 const at = (minutes: number) => `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
@@ -25,6 +26,7 @@ Deno.test('board 66: the calories left and the next meal of the story day', () =
     eaten: 1280,
     share: 1280 / 2050,
     next: { slot: 'dinner', time: '19:30', budget: 650 },
+    macros: storyDay.macros,
   });
 });
 
@@ -81,7 +83,33 @@ Deno.test("board 66: the widget's texts for the story day, through the translati
     cameraUrl: 'dilimai:///scan',
     accent: 'lime',
     line: '',
+    macros: [
+      { name: 'widget.protein', amount: '#78 / #140 g', share: 78 / 140 },
+      { name: 'widget.carbs', amount: '#150 / #220 g', share: 150 / 220 },
+      { name: 'widget.fat', amount: '#41 / #68 g', share: 41 / 68 },
+    ],
+    ring: 24,
+    emptyLine: '',
+    signIn: '',
   });
+});
+
+// D162, board 185: the ring and the macros.
+Deno.test("board 185: the ring's image step follows the day's share, never shows more than eaten, and shows the first step once anything is eaten", () => {
+  const ring = (eaten: number) => widgetProps(widgetData({ ...storyDay, eaten, left: Math.max(0, 2050 - eaten) }, clock), text, number, app).ring;
+  deepEqual([0, 1, 51, 52, 1930, 2049, 2050, 2600].map(ring), [0, 1, 1, 1, 37, 39, 40, 40]);
+});
+
+Deno.test('a macro bar never passes full, and a summary kept from before the macros has none', () => {
+  const over = { ...storyDay, macros: { eaten: { protein: 160, carbs: 0, fat: 68 }, target: { protein: 140, carbs: 220, fat: 68 } } };
+  deepEqual(widgetProps(widgetData(over, clock), text, number, app).macros.map((m) => m.share), [1, 0, 1]);
+  const { macros: _, ...old } = widgetData(storyDay, clock);
+  deepEqual(widgetProps(old, text, number, app).macros, []);
+});
+
+Deno.test('signed out: the empty widget asks to sign in, in the app\'s language', () => {
+  const empty = widgetProps(null, text, number, app);
+  deepEqual([empty.emptyLine, empty.signIn, empty.macros, empty.ring], ['widget.emptyLine', 'widget.signIn', [], 0]);
 });
 
 // D158, board 181: the pink look reaches the widget, with the day's playful line.
@@ -105,12 +133,12 @@ Deno.test('the lime look and the empty widget have no line; the empty widget kee
 });
 
 Deno.test('the evening snack is named without a time', () => {
-  const data = { left: 120, eaten: 1900, share: 0.9, next: { slot: 'evening_snack', budget: 120 } };
+  const data = { left: 120, eaten: 1900, share: 0.9, next: { slot: 'evening_snack', budget: 120 }, macros: storyDay.macros };
   deepEqual(widgetProps(data, text, number, app).meal, 'widget.nextNoTime {"meal":"widget.meals.evening_snack"}');
 });
 
 Deno.test('no next meal: the calories left and the camera, no meal or budget', () => {
-  const props = widgetProps({ left: 0, eaten: 2100, share: 1, next: null }, text, number, app);
+  const props = widgetProps({ left: 0, eaten: 2100, share: 1, next: null, macros: storyDay.macros }, text, number, app);
   deepEqual([props.left, props.meal, props.budget, props.snap], ['#0', '', '', 'widget.snap']);
 });
 
@@ -132,5 +160,9 @@ Deno.test('signed out or no plan: the empty widget has no number, only the name,
     cameraUrl: 'dilimai:///',
     accent: 'lime',
     line: '',
+    macros: [],
+    ring: 0,
+    emptyLine: 'widget.emptyLine',
+    signIn: 'widget.signIn',
   });
 });

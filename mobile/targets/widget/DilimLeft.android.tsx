@@ -1,9 +1,10 @@
-// Board 66 "Kilit ekranı" (D128): Android has no lock-screen widgets, so the calories left are a
-// small home-screen widget (about 2×1 cells) in the home-screen widget's colours (DilimWidget.android.tsx).
-// Every text comes in the props (src/lib/widget.ts); the function runs in the widget's own runtime:
-// no hooks, no imports, no top-level names. iOS: DilimLeft.tsx.
-import { Box, Column, Spacer, Text } from '@expo/ui/jetpack-compose';
-import { background, cornerRadius, fillMaxSize, height, openURL } from '@expo/ui/jetpack-compose/modifiers';
+// Board 185 (D162; first board 66, D128): a small home-screen widget (about 2×1 cells), the ring of
+// the day's share with the slice in it and the calories left. The ring is the vector drawable
+// `widget_ring_<accent>_<step>` (targets/widget/rings/, see DilimWidget.android.tsx). Every text and
+// the step come in the props (src/lib/widget.ts); the function runs in the widget's own runtime:
+// no hooks, no imports, no top-level names. iOS: DilimLeft.tsx (the lock screen).
+import { Box, Column, Image, Row, Spacer, Text } from '@expo/ui/jetpack-compose';
+import { background, cornerRadius, fillMaxSize, openURL, paddingAll, size, width } from '@expo/ui/jetpack-compose/modifiers';
 import { createWidget } from 'expo-widgets';
 
 import { config } from '../../src/lib/config';
@@ -11,32 +12,30 @@ import { widgetProps, type WidgetProps } from '../../src/lib/widgetData';
 
 const DilimLeft = (p: WidgetProps) => {
   'widget';
-  // Board 181's pink set in the pink look (D158), as the home-screen widget's.
-  const pink = p.accent === 'pink';
-  const card = pink ? '#FDF2F8' : '#FFFFFF';
-  const accentInk = pink ? '#BE185D' : '#4D7C0F';
+  const ink = '#111412';
   const muted = '#6B716D';
-  if (p.left === '') {
-    return (
-      <Box contentAlignment="center" modifiers={[fillMaxSize(), background(card), cornerRadius(28), openURL(p.todayUrl)]}>
-        <Text color={accentInk} style={{ fontSize: 15, fontWeight: '700' }}>
-          {p.name}
-        </Text>
-      </Box>
-    );
-  }
+  // Signed out or without a plan: the slice and the name; a tap opens the app.
+  const empty = p.left === '';
   return (
-    <Box contentAlignment="center" modifiers={[fillMaxSize(), background(card), cornerRadius(28), openURL(p.todayUrl)]}>
-      <Column horizontalAlignment="center">
-        <Text color={accentInk} style={{ fontSize: 28, fontWeight: '700' }}>
-          {p.left}
+    <Row verticalAlignment="center" modifiers={[fillMaxSize(), background('#FFFFFF'), cornerRadius(24), paddingAll(14), openURL(p.todayUrl)]}>
+      <Box contentAlignment="center" modifiers={[size(52, 52)]}>
+        {empty
+          ? [<Image key="mark" source={{ uri: 'widget_mark' }} contentScale="fit" modifiers={[size(40, 40)]} />]
+          : [
+              <Image key="ring" source={{ uri: `widget_ring_${p.accent}_${p.ring}` }} contentScale="fit" modifiers={[size(52, 52)]} />,
+              <Image key="mark" source={{ uri: 'widget_mark' }} contentScale="fit" modifiers={[size(22, 22)]} />,
+            ]}
+      </Box>
+      <Spacer modifiers={[width(10)]} />
+      <Column>
+        <Text color={ink} style={{ fontSize: empty ? 14 : 20, fontWeight: '700' }} maxLines={1}>
+          {empty ? p.name : p.left}
         </Text>
-        <Spacer modifiers={[height(2)]} />
-        <Text color={muted} style={{ fontSize: 12, fontWeight: '500' }}>
-          {p.leftShort}
+        <Text color={muted} style={{ fontSize: 11, fontWeight: '600' }} maxLines={1}>
+          {empty ? p.signIn : p.leftLabel}
         </Text>
       </Column>
-    </Box>
+    </Row>
   );
 };
 
