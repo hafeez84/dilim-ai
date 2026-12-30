@@ -5,7 +5,7 @@ Sürüm: 2026-12-30. Aydınlatma Metni'ni ayrıca okuyabilirsin; bu metin yalnı
 
 ## Neye rıza veriyorsun?
 
-[VERİ SORUMLUSU AD SOYAD]'ın (Dilim AI) aşağıdaki sağlık verilerini, yalnızca sana özel beslenme
+Hafizullah QASEMI'ın (Dilim AI) aşağıdaki sağlık verilerini, yalnızca sana özel beslenme
 planını kurmak, tabağını ve diyetisyeninin listesini incelemek, öğün ve menü önermek, haftalık
 değerlendirme yapmak ve bu konularda yapay zekâ beslenme koçuyla yazışmanı yürütmek için
 işlemesine rıza veriyorsun:

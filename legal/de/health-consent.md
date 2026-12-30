@@ -6,7 +6,7 @@ Der Datenschutzhinweis ist ein eigener Text; dieser betrifft nur deine ausdrück
 
 ## Worin du einwilligst
 
-Du willigst ein, dass [VERİ SORUMLUSU AD SOYAD] (Dilim AI) die folgenden Gesundheitsdaten nur
+Du willigst ein, dass Hafizullah QASEMI (Dilim AI) die folgenden Gesundheitsdaten nur
 verarbeitet, um deinen persönlichen Ernährungsplan zu erstellen, deinen Teller und den Plan deiner
 Ernährungsberaterin zu prüfen, Mahlzeiten und Menüs vorzuschlagen, den Wochenrückblick zu machen
 und dein Gespräch mit dem KI-Ernährungscoach darüber zu führen:

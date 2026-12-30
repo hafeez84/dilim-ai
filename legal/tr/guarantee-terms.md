@@ -60,4 +60,4 @@ sorgulamayız.
 
 ## 7. Diğer
 
-Bu garanti tüketici mevzuatından doğan haklarını sınırlamaz. Sorular için: [E-POSTA].
+Bu garanti tüketici mevzuatından doğan haklarını sınırlamaz. Sorular için: h.qasemy@gmail.com.

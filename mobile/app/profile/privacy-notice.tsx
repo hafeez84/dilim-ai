@@ -19,8 +19,8 @@ const SECTIONS = [
   ['rights', 'rightsText'],
 ] as const;
 
-const { controllerName, controllerAddress, controllerEmail } = config.legal;
-const PARAMS = { name: controllerName, address: controllerAddress, email: controllerEmail };
+const { controllerName, controllerEmail } = config.legal;
+const PARAMS = { name: controllerName, email: controllerEmail };
 
 /** Back to board 64, which opened it. */
 const toPrivacy = () => (router.canGoBack() ? router.back() : router.replace('/profile/privacy'));

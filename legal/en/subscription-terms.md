@@ -6,7 +6,7 @@ Regulation on Distance Contracts. The terms of use also apply.
 
 ## 1. Provider
 
-[VERİ SORUMLUSU AD SOYAD], [ADRES], [E-POSTA]. Payment, renewal and cancellation run through the
+Hafizullah QASEMI, h.qasemy@gmail.com. Payment, renewal and cancellation run through the
 Apple App Store or Google Play; the store collects payment on our behalf.
 
 ## 2. What is free and what the subscription opens
@@ -56,6 +56,6 @@ terms.
 
 ## 7. Complaints
 
-First write to [E-POSTA]. As a consumer you may apply to the Consumer Arbitration Committee or the
+First write to h.qasemy@gmail.com. As a consumer you may apply to the Consumer Arbitration Committee or the
 Consumer Court. A copy of this information is sent to your e-mail address and is always available
 in the app.

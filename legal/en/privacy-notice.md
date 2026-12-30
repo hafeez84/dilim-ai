@@ -7,7 +7,7 @@ accept it. Your explicit consent for health data is asked for separately, in its
 
 ## 1. Data controller
 
-[VERİ SORUMLUSU AD SOYAD], [ADRES], [E-POSTA]. Dilim AI is published by this person, not by a
+Hafizullah QASEMI, h.qasemy@gmail.com. Dilim AI is published by this person, not by a
 company.
 
 ## 2. What data we process
@@ -96,7 +96,7 @@ damage from unlawful processing.
 
 In the app you can see, correct, download (Download my data) and delete your data. You can
 withdraw your explicit consent at any time; withdrawal does not affect processing before it.
-Write to [E-POSTA] or [ADRES]; we answer free of charge within 30 days at the latest (KVKK
+Write to h.qasemy@gmail.com; we answer free of charge within 30 days at the latest (KVKK
 art. 13). If the answer does not satisfy you, you may complain to the Personal Data Protection
 Board (KVKK art. 14).
 

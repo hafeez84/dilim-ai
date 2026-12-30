@@ -6,7 +6,7 @@ Aydınlatma Metni'nde yazılıdır.
 
 ## 1. Taraflar
 
-Hizmeti sunan: [VERİ SORUMLUSU AD SOYAD], [ADRES], [E-POSTA] ("biz"). Dilim AI'ı bir şirket değil, bu
+Hizmeti sunan: Hafizullah QASEMI, h.qasemy@gmail.com ("biz"). Dilim AI'ı bir şirket değil, bu
 kişi yayımlar. Hizmeti kullanan: hesap açan sen.
 
 ## 2. Dilim AI nedir, ne değildir?
@@ -83,6 +83,6 @@ dönemi için tüketici mevzuatındaki hakların saklıdır.
 
 ## 10. Uygulanacak hukuk ve başvuru
 
-Türk hukuku uygulanır. Şikâyetin için önce [E-POSTA] adresine yaz. Tüketici olarak, her yıl
+Türk hukuku uygulanır. Şikâyetin için önce h.qasemy@gmail.com adresine yaz. Tüketici olarak, her yıl
 Ticaret Bakanlığı'nın ilan ettiği parasal sınırlar içinde yerleşim yerindeki veya işlemin yapıldığı
 yerdeki Tüketici Hakem Heyeti'ne, sınırın üstünde Tüketici Mahkemesi'ne başvurabilirsin.

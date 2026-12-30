@@ -61,4 +61,4 @@ weiter.
 
 ## 7. Sonstiges
 
-Diese Garantie schränkt deine Verbraucherrechte nicht ein. Fragen: [E-POSTA].
+Diese Garantie schränkt deine Verbraucherrechte nicht ein. Fragen: h.qasemy@gmail.com.

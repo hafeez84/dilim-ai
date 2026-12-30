@@ -6,7 +6,7 @@ Bedingungen der Ergebnisgarantie und der Datenschutzhinweis.
 
 ## 1. Parteien
 
-Anbieter: [VERİ SORUMLUSU AD SOYAD], [ADRES], [E-POSTA] („wir“). Dilim AI wird von dieser Person
+Anbieter: Hafizullah QASEMI, h.qasemy@gmail.com („wir“). Dilim AI wird von dieser Person
 veröffentlicht, nicht von einem Unternehmen. Nutzer: du, der Kontoinhaber.
 
 ## 2. Was Dilim AI ist und was nicht
@@ -86,7 +86,7 @@ nicht genutzten Abozeitraum bleiben.
 
 ## 10. Recht und Beschwerden
 
-Es gilt türkisches Recht. Schreib bei Beschwerden zuerst an [E-POSTA]. Als Verbraucher kannst du
+Es gilt türkisches Recht. Schreib bei Beschwerden zuerst an h.qasemy@gmail.com. Als Verbraucher kannst du
 dich innerhalb der jährlich vom Handelsministerium bekanntgemachten Betragsgrenzen an die
 Verbraucherschiedsstelle (Tüketici Hakem Heyeti) wenden, darüber an das Verbrauchergericht.
 Zwingende Verbraucherschutzvorschriften deines Wohnsitzstaates bleiben unberührt.

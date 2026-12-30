@@ -158,7 +158,7 @@
   "notice": {
     "title": "Privacy notice",
     "controller": "Data controller",
-    "controllerText": "{{name}}, {{address}}, {{email}}",
+    "controllerText": "{{name}}, {{email}}",
     "what": "What data do we process?",
     "whatText": "E-mail and display name. Height, weight, goal, health conditions, Ramadan mode. Meals, plate and list photos, chats with the AI. If you allow it, steps, workouts and weight from your health app. Of your location, only the province.",
     "why": "Why, and on what legal ground?",
@@ -234,6 +234,11 @@
     "line2": "Together again today",
     "line3": "Little steps, lovely day",
     "line4": "A sip of water, a breath",
+    "protein": "Protein",
+    "carbs": "Carbs",
+    "fat": "Fat",
+    "emptyLine": "See your day here",
+    "signIn": "Sign in",
     "meals": {
       "breakfast": "Breakfast",
       "lunch": "Lunch",

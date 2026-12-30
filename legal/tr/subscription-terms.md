@@ -6,7 +6,7 @@ geçerlidir.
 
 ## 1. Hizmeti sunan
 
-[VERİ SORUMLUSU AD SOYAD], [ADRES], [E-POSTA]. Ödeme, yenileme ve iptal Apple App Store veya Google
+Hafizullah QASEMI, h.qasemy@gmail.com. Ödeme, yenileme ve iptal Apple App Store veya Google
 Play üzerinden yapılır; mağaza ödemeyi bizim adımıza tahsil eder.
 
 ## 2. Ücretsiz olanlar ve abonelikle açılanlar
@@ -56,6 +56,6 @@ biz başlatırız.
 
 ## 7. Şikâyet ve başvuru
 
-Önce [E-POSTA] adresine yaz. Tüketici olarak Tüketici Hakem Heyeti'ne veya Tüketici Mahkemesi'ne
+Önce h.qasemy@gmail.com adresine yaz. Tüketici olarak Tüketici Hakem Heyeti'ne veya Tüketici Mahkemesi'ne
 başvurabilirsin. Bu ön bilgilendirmenin bir kopyası e-posta adresine ve uygulamada her zaman
 erişilebilir şekilde sunulur.

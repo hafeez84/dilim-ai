@@ -6,7 +6,7 @@ privacy notice is a separate text; this one is only about your explicit consent 
 
 ## What you consent to
 
-You consent to [VERİ SORUMLUSU AD SOYAD] (Dilim AI) processing the health data below only to
+You consent to Hafizullah QASEMI (Dilim AI) processing the health data below only to
 build your personal nutrition plan, look at your plate and your dietitian's list, suggest meals
 and menus, make the weekly review and run your conversation with the AI nutrition coach about
 these:

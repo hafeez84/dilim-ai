@@ -336,8 +336,9 @@ avoid 41 or file there knowing MEB's mark. Filing needs e-Devlet and a fee; noth
 
 ## 8. What the owner must still do or decide
 
-1. Fill `[VERİ SORUMLUSU AD SOYAD]`, `[ADRES]`, `[E-POSTA]` in `mobile/src/lib/config.ts` and the
-   `legal/` texts; publish `legal/{tr,en,de}/*.md` at public URLs (the stores need a privacy
+1. (Done, D164: name and e-mail filled in `mobile/src/lib/config.ts` and the `legal/` texts; the postal
+   address is left out at the owner's request, applications go by e-mail; KVKK applications may also
+   come in writing, and the owner answers those.) Still open: publish `legal/{tr,en,de}/*.md` at public URLs (the stores need a privacy
    policy URL; GitHub Pages of this public repository would do) and set them in `config.legal`.
 2. Standard contracts with each provider abroad and the 5-working-day notification (2.2).
 3. The yearly renewal: accept the risk with the confirmation and refund promise, or sell the year

@@ -158,7 +158,7 @@
   "notice": {
     "title": "Datenschutzhinweis",
     "controller": "Verantwortlicher",
-    "controllerText": "{{name}}, {{address}}, {{email}}",
+    "controllerText": "{{name}}, {{email}}",
     "what": "Welche Daten verarbeiten wir?",
     "whatText": "E-Mail und Anzeigename. Größe, Gewicht, Ziel, Erkrankungen, Ramadan-Modus. Mahlzeiten, Teller- und Planfotos, Chats mit der KI. Wenn du es erlaubst, Schritte, Training und Gewicht aus deiner Gesundheits-App. Vom Standort nur die Provinz.",
     "why": "Warum und auf welcher Rechtsgrundlage?",
@@ -234,6 +234,11 @@
     "line2": "Heute wieder zusammen",
     "line3": "Schritt für Schritt",
     "line4": "Trink was, atme durch",
+    "protein": "Eiweiß",
+    "carbs": "KH",
+    "fat": "Fett",
+    "emptyLine": "Sieh deinen Tag hier",
+    "signIn": "Anmelden",
     "meals": {
       "breakfast": "Frühstück",
       "lunch": "Mittagessen",

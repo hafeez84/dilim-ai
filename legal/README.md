@@ -15,4 +15,4 @@ served as a web page (the stores need a privacy policy URL); the URLs go to `con
 | `breach.md` | Internal: what to do after a data breach (English only) |
 
 No cross-border consent text: regular transfers abroad need standard contracts, not consent
-(`research.md` 2.2). `[VERİ SORUMLUSU AD SOYAD]`, `[ADRES]`, `[E-POSTA]` are filled in by the owner.
+(`research.md` 2.2). The data controller's name and e-mail are filled in (D164). There is no postal address, at the owner's request: applications go by e-mail (`h.qasemy@gmail.com`); a KVKK application that arrives in writing is answered by the owner.

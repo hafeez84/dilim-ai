@@ -8,7 +8,7 @@ eingeholt.
 
 ## 1. Verantwortlicher
 
-[VERİ SORUMLUSU AD SOYAD], [ADRES], [E-POSTA]. Dilim AI wird von dieser Person veröffentlicht,
+Hafizullah QASEMI, h.qasemy@gmail.com. Dilim AI wird von dieser Person veröffentlicht,
 nicht von einem Unternehmen.
 
 ## 2. Welche Daten wir verarbeiten
@@ -98,7 +98,7 @@ Schadens aus rechtswidriger Verarbeitung verlangen.
 
 In der App kannst du deine Daten sehen, berichtigen, herunterladen (Meine Daten herunterladen) und
 löschen. Deine Einwilligung kannst du jederzeit widerrufen; der Widerruf berührt die Verarbeitung
-davor nicht. Schreib an [E-POSTA] oder [ADRES]; wir antworten kostenlos spätestens in 30 Tagen
+davor nicht. Schreib an h.qasemy@gmail.com; wir antworten kostenlos spätestens in 30 Tagen
 (Art. 13 KVKK). Bist du mit der Antwort nicht zufrieden, kannst du dich beim türkischen
 Datenschutzausschuss beschweren (Art. 14 KVKK).
 

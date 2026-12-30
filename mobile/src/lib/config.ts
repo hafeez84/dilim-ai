@@ -44,19 +44,18 @@ export const config = {
    * refunded when asked within `renewalRefundDays`. The server's config has the same values. */
   renewalReminderDays: [30, 7],
   renewalRefundDays: 30,
-  /** The data controller (KVKK art. 10) and the public pages of legal/ (D156). The owner fills these
-   * in; until then the placeholders show, and a null URL hides its link. */
+  /** The data controller (KVKK art. 10) and the public pages of legal/ (D156). Filled in (D164, no postal address
+   * at the owner's request); a null URL hides its link. */
   legal: {
-    controllerName: '[VERİ SORUMLUSU AD SOYAD]',
-    controllerAddress: '[ADRES]',
-    controllerEmail: '[E-POSTA]',
+    controllerName: 'Hafizullah QASEMI',
+    controllerEmail: 'h.qasemy@gmail.com',
     privacyUrl: null as string | null,
     termsUrl: null as string | null,
   },
   /** Not decided yet (CLAUDE.md, open decision 4). */
   inviteReward: null as string | null,
   /** Not decided yet. */
-  supportEmail: null as string | null,
+  supportEmail: 'h.qasemy@gmail.com' as string | null,
   /** Development-only health provider (D89): real HealthKit/Health Connect providers come later. */
   devHealthProvider: true,
 } as const;

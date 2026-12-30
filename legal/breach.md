@@ -15,7 +15,7 @@ provider reporting an incident.
    and complete it later; if 72 hours have passed, send it anyway with the reason for the delay.
 4. **Tell the affected users** as soon as they are known: an e-mail and an in-app message in
    their language saying what happened, which of their data, what we did, what they can do, and
-   whom to contact ([E-POSTA]).
+   whom to contact (h.qasemy@gmail.com; there is no postal address, at the owner's request).
 5. **Providers**: if the breach is at Supabase, the model provider, RevenueCat, Expo or Google,
    ask them for their incident report; we stay responsible to the users and the Kurul (KVKK
    art. 12(2)).

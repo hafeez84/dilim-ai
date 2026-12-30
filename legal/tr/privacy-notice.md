@@ -7,7 +7,7 @@ verilerin için açık rızan ayrıca ve ayrı bir metinle istenir (Açık Rıza
 
 ## 1. Veri sorumlusu
 
-[VERİ SORUMLUSU AD SOYAD], [ADRES], [E-POSTA]. Dilim AI'ı bir şirket değil, bu kişi yayımlar.
+Hafizullah QASEMI, h.qasemy@gmail.com. Dilim AI'ı bir şirket değil, bu kişi yayımlar.
 
 ## 2. Hangi verileri işliyoruz?
 
@@ -96,7 +96,7 @@ hakların vardır.
 
 Verilerini uygulamada görebilir, düzeltebilir, indirebilir (Verilerimi indir) ve silebilirsin.
 Açık rızanı istediğin zaman geri alabilirsin; geri alma, ondan önceki işlemeyi etkilemez.
-Başvurunu [E-POSTA] adresine veya [ADRES] adresine yazılı olarak yapabilirsin; en geç 30 gün içinde
+Başvurunu h.qasemy@gmail.com adresine yazarak yapabilirsin; en geç 30 gün içinde
 ücretsiz yanıtlarız (KVKK m. 13). Yanıtı yeterli bulmazsan Kişisel Verileri Koruma Kurulu'na
 şikâyette bulunabilirsin (KVKK m. 14).
 

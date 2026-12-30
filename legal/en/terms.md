@@ -6,7 +6,7 @@ notice apply alongside them.
 
 ## 1. Parties
 
-Provider: [VERİ SORUMLUSU AD SOYAD], [ADRES], [E-POSTA] ("we"). Dilim AI is published by this
+Provider: Hafizullah QASEMI, h.qasemy@gmail.com ("we"). Dilim AI is published by this
 person, not by a company. User: you, the account holder.
 
 ## 2. What Dilim AI is and is not
@@ -83,6 +83,6 @@ and unused subscription period remain.
 
 ## 10. Law and complaints
 
-Turkish law applies. For a complaint, first write to [E-POSTA]. As a consumer you may apply to the
+Turkish law applies. For a complaint, first write to h.qasemy@gmail.com. As a consumer you may apply to the
 Consumer Arbitration Committee (Tüketici Hakem Heyeti) within the monetary limits the Ministry of
 Trade announces each year, or above them to the Consumer Court.

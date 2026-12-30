@@ -158,7 +158,7 @@
   "notice": {
     "title": "Aydınlatma metni",
     "controller": "Veri sorumlusu",
-    "controllerText": "{{name}}, {{address}}, {{email}}",
+    "controllerText": "{{name}}, {{email}}",
     "what": "Hangi verileri işliyoruz?",
     "whatText": "E-posta ve görünen ad. Boy, kilo, hedef, sağlık durumları, Ramazan modu. Öğünler, tabak ve liste fotoğrafları, yapay zekâyla yazışmalar. İzin verirsen sağlık uygulamasından adım, egzersiz ve kilo. Konumdan yalnızca il.",
     "why": "Neden ve hangi hukuki sebeple?",
@@ -234,6 +234,11 @@
     "line2": "Bugün de beraberiz",
     "line3": "Küçük adım, tatlı gün",
     "line4": "Bir yudum su, bir nefes",
+    "protein": "Protein",
+    "carbs": "Karb.",
+    "fat": "Yağ",
+    "emptyLine": "Gününü burada gör",
+    "signIn": "Giriş yap",
     "meals": {
       "breakfast": "Kahvaltı",
       "lunch": "Öğle yemeği",

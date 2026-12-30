@@ -57,4 +57,4 @@ why in writing. We trust your word and do not question your records further.
 
 ## 7. Other
 
-This guarantee does not limit your rights under consumer law. Questions: [E-POSTA].
+This guarantee does not limit your rights under consumer law. Questions: h.qasemy@gmail.com.

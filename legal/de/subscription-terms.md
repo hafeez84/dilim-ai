@@ -7,7 +7,7 @@ Nutzungsbedingungen.
 
 ## 1. Anbieter
 
-[VERİ SORUMLUSU AD SOYAD], [ADRES], [E-POSTA]. Zahlung, Verlängerung und Kündigung laufen über den
+Hafizullah QASEMI, h.qasemy@gmail.com. Zahlung, Verlängerung und Kündigung laufen über den
 Apple App Store oder Google Play; der Store zieht die Zahlung für uns ein.
 
 ## 2. Was kostenlos ist und was das Abo freischaltet
@@ -59,6 +59,6 @@ Ergebnisgarantie.
 
 ## 7. Beschwerden
 
-Schreib zuerst an [E-POSTA]. Als Verbraucher kannst du dich an die Verbraucherschiedsstelle oder
+Schreib zuerst an h.qasemy@gmail.com. Als Verbraucher kannst du dich an die Verbraucherschiedsstelle oder
 das Verbrauchergericht wenden. Eine Kopie dieser Informationen wird an deine E-Mail-Adresse
 gesendet und ist in der App jederzeit abrufbar.
