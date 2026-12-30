@@ -41,6 +41,9 @@
     "ahead": "You have been ahead of plan for two weeks. How shall we go on?",
     "ask": "How shall we go on?",
     "rapid": "You're losing faster than your plan and the safe limit. Eat your full meals and let's slow down a little. If you feel weak or dizzy, talk to your doctor.",
+    "rapidKeep": "You're losing weight faster than expected. Try to eat your full meals, and talk to your doctor about it.",
+    "rapidEating": "You're losing weight faster than expected. Try to eat your full meals, and talk to your doctor or the professional who supports you about it.",
+    "rapidPregnancy": "During pregnancy and breastfeeding your weight shouldn't drop this much: tell your doctor or midwife this week. If nausea or vomiting keeps you from eating, mention that too.",
     "earlyWater": "The scale often drops fast in the first weeks: part of it is water. Fat goes more slowly.",
     "slowing": "Part of the early drop was water, so slowing now is normal. Your overall trend matches the plan.",
     "options": {

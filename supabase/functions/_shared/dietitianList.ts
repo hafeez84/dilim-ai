@@ -6,7 +6,13 @@
 // as it loads rules.ts.
 
 import MEASURES from "./measures.json" with { type: "json" };
-import { type FoodCategory, type MealSlot, PARAMS, type Sex } from "./rules.ts";
+import {
+  type FoodCategory,
+  type HealthCondition,
+  type MealSlot,
+  PARAMS,
+  type Sex,
+} from "./rules.ts";
 
 export type ExchangeGroup =
   | "starch"
@@ -30,6 +36,7 @@ export interface ListFood {
   portion_label_tr: string;
   portion_g: number;
   kcal: number;
+  sodium_mg: number;
 }
 
 /** A list slot's kind: the meal it stands for, or null (a morning drink, a rule). */
@@ -336,7 +343,9 @@ export function portionLabel(food: ListFood, multiple: number): string {
 /**
  * Up to five foods that can replace `item` in a slot of kind `kind`: the same exchange group (none
  * for "none"), served in that slot, none of the user's exclusions, one or half a portion within
- * 10 % of the item's calories. Foods on the list come first, then the closest in energy.
+ * 10 % of the item's calories. Foods on the list come first, then the closest in energy. None for
+ * a fixed item; with a condition of `PARAMS.lowSodiumConditions` none over 600 mg of sodium or
+ * saltier than the item (f111).
  */
 export function swaps(
   item: ListItem,
@@ -344,8 +353,14 @@ export function swaps(
   foods: readonly ListFood[],
   exclusions: readonly string[],
   listFoodIds: ReadonlySet<string>,
+  conditions: readonly HealthCondition[],
 ): Swap[] {
   if (item.status !== "ok" || item.group === "none" || kind === null || !item.kcal) return [];
+  if (item.fixed) return [];
+  const own = foods.find((f) => f.id === item.food_id);
+  const maxSodium = conditions.some((c) => PARAMS.lowSodiumConditions.includes(c))
+    ? Math.min(PARAMS.swapMaxSodiumMg, own ? own.sodium_mg * item.multiple! : 0)
+    : Infinity;
   const target = item.kcal;
   const found: Swap[] = [];
   for (const food of foods) {
@@ -356,7 +371,7 @@ export function swaps(
     const multiple = SWAP_MULTIPLES.find((m) =>
       Math.abs(food.kcal * m - target) <= SWAP_TOLERANCE * target
     );
-    if (multiple === undefined) continue;
+    if (multiple === undefined || food.sodium_mg * multiple > maxSodium) continue;
     const kcal = Math.round(food.kcal * multiple);
     found.push({
       food_id: food.id,
@@ -402,8 +417,10 @@ export interface ListDay {
   left_kcal: number;
   /** The rules module's minimum intake for the user's sex. */
   minimum_kcal: number;
-  /** D153 (2): the list's day is under the minimum: one quiet line, to mention it at the next
-   * visit; the list is not contradicted. */
+  /** D153 (2): the list's own day (the picked options with the day's swaps, not the meals
+   * logged) is under the minimum, no line of it left unread (a line without a food, like a squeeze
+   * of lemon, counts 0 as before): one quiet line, to mention it at the
+   * next visit; the list is not contradicted (f111). */
   below_minimum: boolean;
 }
 
@@ -424,27 +441,33 @@ export function listDay(
   const eaten = day.logged.reduce((sum, m) => sum + m.kcal, 0);
   const outside = day.logged.filter((m) => m.slot === null || !slots[m.slot])
     .reduce((sum, m) => sum + m.kcal, 0);
-  const planned = slots.reduce((total, slot, s) => {
-    const logged = day.logged.filter((m) => m.slot === s);
-    if (logged.length > 0) return total + logged.reduce((sum, m) => sum + m.kcal, 0);
+  let unread = false;
+  // The list's own kcal of each slot: the picked option (the first when none is) with its swaps.
+  const own = slots.map((slot, s) => {
     const o = day.picks.find((p) => p.slot === s)?.option ?? 0;
     const option = slot.options[o] ?? slot.options[0];
-    if (!option) return total;
-    return total + option.items.reduce((sum, item, i) => {
+    if (!option) return 0;
+    return option.items.reduce((sum, item, i) => {
       const swap = day.swaps.find((w) => w.slot === s && w.option === o && w.item === i);
       const food = foods.get(swap?.food_id ?? item.food_id ?? "");
       const multiple = swap?.multiple ?? item.multiple;
+      if (!swap && item.status === "unread") unread = true;
       if (!food || multiple === null || (!swap && item.status !== "ok")) return sum;
       return sum + food.kcal * multiple;
     }, 0);
+  });
+  const planned = own.reduce((total, kcal, s) => {
+    const logged = day.logged.filter((m) => m.slot === s);
+    return total + (logged.length > 0 ? logged.reduce((sum, m) => sum + m.kcal, 0) : kcal);
   }, 0);
   const list = Math.round(planned + outside);
   const minimum = PARAMS.minIntakeKcal[sex];
+  const ownDay = Math.round(own.reduce((sum, kcal) => sum + kcal, 0));
   return {
     eaten_kcal: Math.round(eaten),
     list_kcal: list,
     left_kcal: list - Math.round(eaten),
     minimum_kcal: minimum,
-    below_minimum: list < minimum,
+    below_minimum: !unread && ownDay < minimum,
   };
 }

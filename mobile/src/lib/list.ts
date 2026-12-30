@@ -194,7 +194,7 @@ export async function saveSwap(listId: string, date: IsoDate, at: Omit<DaySwap, 
 
 // ---------------------------------------------------------------------------------- the day (174)
 
-const FOOD_COLUMNS = 'id, slug, name_tr, category, exchange_group, menu_slots, contains, portion_label_tr, portion_g, kcal';
+const FOOD_COLUMNS = 'id, slug, name_tr, category, exchange_group, menu_slots, contains, portion_label_tr, portion_g, kcal, sodium_mg';
 
 export type ListDayData = {
   swaps: DaySwap[];

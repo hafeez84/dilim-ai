@@ -5,7 +5,14 @@
 //   deno test -A _shared/context.test.ts
 
 import { assert, assertEquals, assertObjectMatch, assertThrows } from "@std/assert";
-import { ageOn, contextFrom, type ContextRows, type MealRow, summarize } from "./context.ts";
+import {
+  ageOn,
+  contextFrom,
+  type ContextRows,
+  type MealRow,
+  summarize,
+  underEatingOf,
+} from "./context.ts";
 import { HttpError } from "./guard.ts";
 import { macros, openSlots, PARAMS } from "./rules.ts";
 
@@ -190,6 +197,17 @@ Deno.test("contextFrom in Ramadan mode: the fasting day's meal, time and budget 
   assertObjectMatch(at("18:20").last_7_days, { logged_days: 1, on_plan: 1, planned: 21 });
   // A day with an iftar or a sahur is a fasting day also after the mode is switched off.
   assertObjectMatch(at("18:20", normal).last_7_days, { on_plan: 1, planned: 6 * 4 + 3 });
+});
+
+Deno.test("underEatingOf: a list user's own day and the user's own minimum (f111)", () => {
+  const d = (date: string, kcal: number) => ({ date, kcal, plannedMeals: 4 });
+  const days = [d("2026-12-26", 1250), d("2026-12-27", 1250)];
+  // maintenance 2,200 (a list user keeps the weight): 70% is 1,540, so a faithful 1,400 list warned
+  assert(underEatingOf(days, { target_kcal: 2200 }, null, "female"));
+  assert(!underEatingOf(days, { target_kcal: 2200 }, 1400, "female")); // 980 or 1,000
+  // a man's minimum 1,500 less 200: 1,300 (the default was the women's 1,000)
+  assert(underEatingOf(days, { target_kcal: 1500 }, null, "male"));
+  assert(!underEatingOf(days, { target_kcal: 1500 }, null, "female"));
 });
 
 Deno.test("summarize: today's meals still to come are not planned yet (finding 6)", () => {

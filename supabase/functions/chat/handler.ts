@@ -13,7 +13,7 @@ import { corsHeaders } from "@supabase/supabase-js/cors";
 import { z } from "zod";
 import { chat, type ChatTool, type Client } from "../_shared/claude.ts";
 import { chatTools, knownKcal, menuMainDish, numbersIn } from "../_shared/chatTools.ts";
-import { buildUserContext, ramadanTimesOf } from "../_shared/context.ts";
+import { buildUserContext, listKcalOf, ramadanTimesOf, underEatingOf } from "../_shared/context.ts";
 import { admin, checkConsent, handle, HttpError, json } from "../_shared/guard.ts";
 import { CHAT_SYSTEM } from "../_shared/prompts/chat.ts";
 import { SYSTEM } from "../_shared/prompts/system.ts";
@@ -30,7 +30,6 @@ import {
   RAMADAN_DAY,
   ramadanMealTimes,
   type RamadanTimes,
-  underEating,
 } from "../_shared/rules.ts";
 import { chatStubFor } from "../_shared/stub.ts";
 import {
@@ -71,8 +70,18 @@ interface Templated {
   content: string;
 }
 
-/** FR-175 for the evening summary: the days of the last week up to today (rules.ts underEating). */
-async function underEatingUntil(userId: string, date: string, targetKcal: number) {
+/** FR-175 for the evening summary: the days of the last week up to today (rules.ts underEating),
+ * against a list user's own day and the user's own minimum intake (f111). */
+/** f111 (f107 2): more than two hours of exercise logged on `date`. */
+async function longExercise(userId: string, date: string): Promise<boolean> {
+  const { data, error } = await admin().from("exercise_logs").select("minutes")
+    .eq("user_id", userId).eq("local_date", date)
+    .overrideTypes<{ minutes: number }[], { merge: false }>();
+  if (error) throw error;
+  return data.reduce((sum, e) => sum + e.minutes, 0) > PARAMS.exerciseCheckInMinutes;
+}
+
+async function underEatingUntil(userId: string, date: string, targetKcal: number, sex: string) {
   const from = addDays(date, -7);
   const [mealsQ, totalsQ] = await Promise.all([
     admin().from("meals").select("local_date, slot").eq("user_id", userId)
@@ -85,7 +94,8 @@ async function underEatingUntil(userId: string, date: string, targetKcal: number
   if (mealsQ.error) throw mealsQ.error;
   if (totalsQ.error) throw totalsQ.error;
   const kcal = new Map(totalsQ.data.map((t) => [t.local_date, t.kcal]));
-  return underEating(dayLogs(mealsQ.data, kcal), targetKcal);
+  const list = await listKcalOf(userId);
+  return underEatingOf(dayLogs(mealsQ.data, kcal), { target_kcal: targetKcal }, list, sex);
 }
 
 /** True from imsak until 15 minutes before iftar, when a fasting day gets no message (FR-110). */
@@ -197,7 +207,13 @@ async function syncMessages(userId: string, localTime: string): Promise<void> {
         meals: context.today.meals.length,
         eatenKcal: eaten,
         targetKcal: target,
-        underEating: await underEatingUntil(userId, date, context.plan.target_kcal),
+        underEating: await underEatingUntil(
+          userId,
+          date,
+          context.plan.target_kcal,
+          context.profile.sex,
+        ),
+        longExercise: await longExercise(userId, date),
       }),
     });
   }

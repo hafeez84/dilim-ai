@@ -200,7 +200,7 @@ export function listStubFor(req: Request): Client | undefined {
 }
 
 const COLUMNS = "id, slug, name_tr, category, exchange_group, menu_slots, contains, " +
-  "portion_label_tr, portion_g, kcal";
+  "portion_label_tr, portion_g, kcal, sodium_mg";
 
 let list: Promise<ListFood[]> | undefined;
 

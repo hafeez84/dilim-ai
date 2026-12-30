@@ -8,7 +8,7 @@ import { mealAdvice, type ApiError, type ApiErrorCode, type ApiResult } from './
 import type { Lang } from './format';
 import { mealLogged } from './notifications';
 import { dequeue, devOffline, enqueue, showOffline, type QueuedMenu, type QueuedPhoto } from './offlineQueue';
-import { addDays, PARAMS, recovery, type IsoDate, type Recovery, type Sex } from './rules';
+import { addDays, PARAMS, recovery, type HealthCondition, type IsoDate, type Recovery, type Sex } from './rules';
 import {
   isAdvice,
   itemRecords,
@@ -330,8 +330,8 @@ export async function logMeal(eaten: EatenAs, lang: Lang): Promise<OverTarget | 
 /** The ways to make up for the day (rules.ts `recovery`) and tomorrow's target with the first one. */
 export async function recoveryFor(over: number, date: IsoDate): Promise<{ options: Recovery; tomorrowKcal: number }> {
   const user = await userId();
-  const [profile, weighIn, tomorrow] = await Promise.all([
-    supabase.from('profiles').select('sex').eq('id', user).single().overrideTypes<{ sex: Sex }, { merge: false }>(),
+  const [profile, weighIn, tomorrow, adjustments] = await Promise.all([
+    supabase.from('profiles').select('sex, health_conditions').eq('id', user).single().overrideTypes<{ sex: Sex; health_conditions: HealthCondition[] }, { merge: false }>(),
     supabase
       .from('weigh_ins')
       .select('weight_kg')
@@ -341,11 +341,22 @@ export async function recoveryFor(over: number, date: IsoDate): Promise<{ option
       .single()
       .overrideTypes<{ weight_kg: number }, { merge: false }>(),
     supabase.rpc('day_target', { p_date: addDays(date, 1) }).single().overrideTypes<{ target_kcal: number; plan_kcal: number }, { merge: false }>(),
+    // f111: what is already taken off the next days counts against their room
+    supabase
+      .from('day_adjustments')
+      .select('local_date, delta_kcal')
+      .gt('local_date', date)
+      .lte('local_date', addDays(date, PARAMS.carryOverMaxDays))
+      .overrideTypes<{ local_date: IsoDate; delta_kcal: number }[], { merge: false }>(),
   ]);
   if (profile.error) throw profile.error;
   if (weighIn.error) throw weighIn.error;
   if (tomorrow.error || !tomorrow.data) throw tomorrow.error ?? new Error('no target for tomorrow');
-  const options = recovery(over, tomorrow.data.plan_kcal, Math.round(weighIn.data.weight_kg * 10), PARAMS.minIntakeKcal[profile.data.sex]);
+  if (adjustments.error) throw adjustments.error;
+  const existing = Array.from({ length: PARAMS.carryOverMaxDays }, (_, i) =>
+    adjustments.data.filter((a) => a.local_date === addDays(date, i + 1)).reduce((sum, a) => sum + a.delta_kcal, 0),
+  );
+  const options = recovery(over, tomorrow.data.plan_kcal, Math.round(weighIn.data.weight_kg * 10), PARAMS.minIntakeKcal[profile.data.sex], profile.data.health_conditions, existing);
   return { options, tomorrowKcal: tomorrow.data.target_kcal + (options.tomorrowDelta[0] ?? 0) };
 }
 

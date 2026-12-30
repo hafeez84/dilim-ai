@@ -1834,6 +1834,86 @@
    "h": 844,
    "route": "app/(tabs)/index.tsx + src/components/RenewalCard.tsx",
    "story": "US7"
+  },
+  {
+   "no": "184",
+   "file": "WidgetYonA",
+   "title": "Widget direction A: the colour field (D162, proposal)",
+   "row": 10,
+   "w": 1440,
+   "h": 1680,
+   "route": "targets/widget/ and src/lib/widget*.ts (proposal for f112; not a screen)",
+   "story": "US13"
+  },
+  {
+   "no": "185",
+   "file": "WidgetYonB",
+   "title": "Widget direction B: the ring and the macros (D162, proposal)",
+   "row": 10,
+   "w": 1440,
+   "h": 1680,
+   "route": "targets/widget/ and src/lib/widget*.ts (proposal for f112; not a screen)",
+   "story": "US13"
+  },
+  {
+   "no": "186",
+   "file": "WidgetYonC",
+   "title": "Widget direction C: the slice's day (D162, proposal)",
+   "row": 10,
+   "w": 1440,
+   "h": 1680,
+   "route": "targets/widget/ and src/lib/widget*.ts (proposal for f112; not a screen)",
+   "story": "US13"
+  },
+  {
+   "no": "187",
+   "file": "TartiHizliKoru",
+   "title": "Weekly weigh-in, losing too fast on a plan that keeps the weight or on 275",
+   "row": 4,
+   "w": 390,
+   "h": 844,
+   "route": "app/weigh-in.tsx (rapid loss, no slower plan, f111)",
+   "story": "US5"
+  },
+  {
+   "no": "188",
+   "file": "TartiHizliGebelik",
+   "title": "Weekly weigh-in, weight loss in pregnancy or breastfeeding",
+   "row": 4,
+   "w": 390,
+   "h": 844,
+   "route": "app/weigh-in.tsx (rapid loss, pregnancy, f111)",
+   "story": "US5"
+  },
+  {
+   "no": "189",
+   "file": "TartiHizliYeme",
+   "title": "Weekly weigh-in, losing too fast with an eating-disorder history",
+   "row": 4,
+   "w": 390,
+   "h": 844,
+   "route": "app/weigh-in.tsx (rapid loss, eating-disorder history, f111)",
+   "story": "US5"
+  },
+  {
+   "no": "190",
+   "file": "PlanTekYas",
+   "title": "Pace plan, one plan from age 65",
+   "row": 1,
+   "w": 390,
+   "h": 844,
+   "route": "app/(onboarding)/pace.tsx (one plan, age 65 or more, D156)",
+   "story": "US1"
+  },
+  {
+   "no": "191",
+   "file": "PlanTekKilo",
+   "title": "Pace plan, one plan at a healthy weight (BMI under 25)",
+   "row": 1,
+   "w": 390,
+   "h": 844,
+   "route": "app/(onboarding)/pace.tsx (one plan, BMI under 25, D156)",
+   "story": "US1"
   }
  ]
 }

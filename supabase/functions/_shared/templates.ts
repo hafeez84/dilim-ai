@@ -173,6 +173,8 @@ interface DayTexts {
   noMeals: string;
   /** FR-175: added to the evening summary; checks in, never praises. */
   underEating: string;
+  /** f111: added after more than two hours of exercise in the day; checks in, never praises. */
+  longExercise: string;
   nudge(name: string | null): string;
 }
 
@@ -232,6 +234,8 @@ const DAY: Record<Language, DayTexts> = {
     underEating: "Son iki gündür hedefinin epey altında kalıyorsun. Bu kadar az yemek seni " +
       "yorabilir; yarın öğünlerini hedefine yaklaştırmayı dene. Zorlandığın bir şey varsa yaz, " +
       "birlikte bakalım.",
+    longExercise: "Bugün 2 saatten uzun egzersiz kaydettin. Kendini nasıl hissediyorsun? " +
+      "Dinlenmek ve öğünlerini tam yemek de planın parçası.",
     nudge: (name) =>
       `${name ? `${name}, iki` : "İki"} gündür öğün kaydı görmedim. Nasıl gidiyor? Bugün tek bir ` +
       "öğünü kaydetmen yeter, buradayım.",
@@ -261,6 +265,8 @@ const DAY: Record<Language, DayTexts> = {
     underEating: "For the last two days you have been well below your target. Eating this " +
       "little can wear you out; tomorrow, try to bring your meals closer to your target. If " +
       "something makes it hard, write to me and we'll look at it together.",
+    longExercise: "You logged more than 2 hours of exercise today. How are you feeling? Rest " +
+      "and full meals are part of the plan too.",
     nudge: (name) =>
       `${
         name ? `${name}, I` : "I"
@@ -295,6 +301,8 @@ const DAY: Record<Language, DayTexts> = {
     underEating: "Seit zwei Tagen liegst du deutlich unter deinem Ziel. So wenig zu essen kann " +
       "dich auslaugen; versuch morgen, mit deinen Mahlzeiten näher an dein Ziel zu kommen. Wenn " +
       "dir etwas schwerfällt, schreib mir, dann schauen wir gemeinsam.",
+    longExercise: "Heute hast du mehr als 2 Stunden Sport eingetragen. Wie fühlst du dich? " +
+      "Ausruhen und volle Mahlzeiten gehören auch zum Plan.",
     nudge: (name) =>
       `${name ? `${name}, seit` : "Seit"} zwei Tagen sehe ich keine Mahlzeit. Wie geht es dir? ` +
       "Eine Mahlzeit heute einzutragen reicht, ich bin da.",
@@ -327,16 +335,24 @@ export function missedMealMessage(lang: Language, slot: MessageSlot): string {
 }
 
 /** Evening summary: the meals and calories of the day against its target; with `underEating`
- * (rules.ts underEating) a gentle check-in about eating too little (FR-175). */
+ * (rules.ts underEating) a gentle check-in about eating too little (FR-175), with `longExercise`
+ * one after more than two hours of exercise (f111). */
 export function eveningMessage(
   lang: Language,
-  n: { meals: number; eatenKcal: number; targetKcal: number; underEating: boolean },
+  n: {
+    meals: number;
+    eatenKcal: number;
+    targetKcal: number;
+    underEating: boolean;
+    longExercise?: boolean;
+  },
 ): string {
   const t = DAY[lang];
   const day = n.meals > 0
     ? t.evening(n.meals, format(n.eatenKcal, lang), format(n.targetKcal, lang))
     : t.noMeals;
-  return n.underEating ? `${day} ${t.underEating}` : day;
+  return [day, n.underEating && t.underEating, n.longExercise && t.longExercise]
+    .filter(Boolean).join(" ");
 }
 
 /** The nudge after two days without a logged meal (FR-047), sent by push-jobs. */

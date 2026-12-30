@@ -2,6 +2,7 @@
 // confirmed first). The options are rules.ts's weighInOptions on the phone; the server recomputes
 // them when the choice is saved and refuses one it does not offer (contracts/api.md, weigh-in).
 // A weight at or past the target leads to board 93; otherwise the weekly review follows (board 36).
+// Losing too fast: board 140, or 187 to 189 on a plan with no slower pace (f111).
 // Development only: `?kg=85.9` starts the stepper there (board 94).
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
@@ -55,6 +56,18 @@ function WeighIn({ journey, back }: { journey: Journey; back: { label: string; o
   const recommended = offered.find((k) => c.options[k]?.recommended) ?? 'same';
   const choice = picked && offered.includes(picked) ? picked : recommended;
   const slowDown = recommended === 'slower';
+  // The rapid-loss warning: board 140 with a slower pace to choose; 187 to 189 without one (a plan
+  // that keeps the weight, the 275 plan), with a doctor line (f111).
+  const conditions = journey.profile.healthConditions;
+  const rapid = !c.options.rapid
+    ? null
+    : slowDown
+      ? 'weighIn.rapid'
+      : conditions.includes('pregnancy_breastfeeding')
+        ? 'weighIn.rapidPregnancy'
+        : conditions.includes('eating_disorder_history')
+          ? 'weighIn.rapidEating'
+          : 'weighIn.rapidKeep';
 
   const diff = c.lastWeek ? weightKg10 - c.lastWeek.weightKg10 : null;
   const units = journey.units;
@@ -117,9 +130,10 @@ function WeighIn({ journey, back }: { journey: Journey; back: { label: string; o
             )
           }
         />
+        {!choosing && rapid && <Text style={styles.hint}>{t(rapid)}</Text>}
         {choosing && (
           <View style={styles.options} accessibilityRole="radiogroup">
-            <Text style={styles.hint}>{t(slowDown ? 'weighIn.rapid' : c.note ? `weighIn.${c.note}` : c.aheadTwoWeeks ? 'weighIn.ahead' : 'weighIn.ask')}</Text>
+            <Text style={styles.hint}>{t(rapid ?? (c.note ? `weighIn.${c.note}` : c.aheadTwoWeeks ? 'weighIn.ahead' : 'weighIn.ask'))}</Text>
             {offered.map((key) => {
               const option = c.options[key];
               return (

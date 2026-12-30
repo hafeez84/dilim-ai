@@ -7,6 +7,7 @@
 // the city's imsak and iftar of the day (ramadan_times). agent.md lists no imsak or iftar field,
 // so the times reach the model only as next_meal.time, and never the stand-ins.
 
+import { listDay, type ListFood, type ListSlot } from "./dietitianList.ts";
 import { admin, HttpError } from "./guard.ts";
 import {
   addDays,
@@ -33,6 +34,7 @@ import {
   type RamadanTimes,
   roundTo,
   season,
+  type Sex,
   underEating,
   type WeatherCondition,
 } from "./rules.ts";
@@ -257,6 +259,9 @@ export interface ContextRows {
   waterMl?: number;
   /** The city's weather_cache row (null when the rows carry none). */
   weather?: WeatherRow | null;
+  /** A list user's day (listKcalOf): the target under-eating is read against instead of the
+   * plan's maintenance (f111); null (or absent) without a confirmed list. */
+  listKcal?: number | null;
   /** The city's ramadan_times row of the date in Ramadan mode; null (or absent) without a city or
    * outside the table, when the stand-ins choose the slot and nothing tells a time (D78). */
   ramadanTimes?: RamadanTimes | null;
@@ -313,6 +318,7 @@ export async function buildUserContext(
         .overrideTypes<UserContext["notes"], { merge: false }>(),
       waterOf(userId, date),
     ]);
+  const listKcal = await listKcalOf(userId);
   for (
     const q of [profileQ, plansQ, weighInsQ, mealsQ, totalsQ, targetQ, foodsQ, explainedQ, notesQ]
   ) {
@@ -331,12 +337,47 @@ export async function buildUserContext(
       explained: explainedQ.data!,
       notes: notesQ.data!,
       waterMl: water,
+      listKcal,
       weather: city ? await weatherOf(city) : null,
       ramadanTimes: profile.ramadan_mode && city ? await ramadanTimesOf(city, date) : null,
     },
     localTime,
     slot,
   );
+}
+
+/** A list user's day (D153, D155): the confirmed dietitian's list's own calories with the first
+ * option of each slot (dietitianList.ts listDay with no picks, swaps or meals); null without a
+ * confirmed list. */
+export async function listKcalOf(userId: string): Promise<number | null> {
+  const { data, error } = await admin().from("dietitian_lists").select("slots")
+    .eq("user_id", userId).eq("status", "confirmed").maybeSingle<{ slots: ListSlot[] }>();
+  throwIf(error);
+  if (!data) return null;
+  const ids = data.slots.flatMap((s) =>
+    s.options.flatMap((o) => o.items.flatMap((i) => i.food_id ?? []))
+  );
+  const foods = await admin().from("foods")
+    .select(
+      "id, slug, name_tr, category, exchange_group, menu_slots, contains, " +
+        "portion_label_tr, portion_g, kcal, sodium_mg",
+    )
+    .in("id", [...new Set(ids)]).overrideTypes<ListFood[], { merge: false }>();
+  throwIf(foods.error);
+  const byId = new Map(foods.data!.map((f) => [f.id, { ...f, portion_g: Number(f.portion_g) }]));
+  // the sex sets only minimum_kcal, not read here
+  return listDay(data.slots, { picks: [], swaps: [], logged: [] }, byId, "unspecified").list_kcal;
+}
+
+/** FR-175, D156, f111: two fully logged days under the line of rules.ts underEating, read against
+ * a list user's own day (not the maintenance plan) and the user's own minimum intake. */
+export function underEatingOf(
+  days: Parameters<typeof underEating>[0],
+  plan: { target_kcal: number },
+  listKcal: number | null | undefined,
+  sex: string,
+): boolean {
+  return underEating(days, listKcal ?? plan.target_kcal, PARAMS.minIntakeKcal[sex as Sex]);
 }
 
 /** The city's weather_cache row (written by weather-refresh), or null without a row. */
@@ -506,7 +547,12 @@ export function contextFrom(
     },
     last_7_days: {
       ...week,
-      under_eating: underEating(dayLogs(before, kcalByDate), plan.target_kcal),
+      under_eating: underEatingOf(
+        dayLogs(before, kcalByDate),
+        plan,
+        rows.listKcal,
+        profile.sex,
+      ),
     },
     weigh_ins: rows.weighIns.map((w) => ({ date: w.local_date, kg: Number(w.weight_kg) }))
       .reverse(),

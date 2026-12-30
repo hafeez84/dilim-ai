@@ -16,7 +16,7 @@ import { addExercise, today, weightOn } from '@/lib/logging';
 import type { ExerciseKind } from '@/lib/logView';
 import { useLang } from '@/lib/onboardingStore';
 import { useFocusLoad } from '@/lib/progress';
-import { exerciseKcal, type Intensity, type IsoDate } from '@/lib/rules';
+import { exerciseKcal, PARAMS, type Intensity, type IsoDate } from '@/lib/rules';
 import { colors, fontFamily, radius, size, space, typography } from '@/theme/tokens';
 
 // Board 52's sizes and type that the tokens do not have.
@@ -49,22 +49,22 @@ export default function ExerciseScreen() {
   const [minutes, setMinutes] = useState<number>(30);
   const [intensity, setIntensity] = useState<Intensity>('moderate');
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<'unknown' | 'dayLimit'>();
 
   const kcal = target ? exerciseKcal(kind, intensity, minutes, target.weightKg10) : null;
 
   const save = async () => {
     if (!target) return;
     setSaving(true);
-    setError(false);
+    setError(undefined);
     try {
-      await addExercise(target.day, kind, intensity, minutes, target.weightKg10);
-      router.back();
+      if (await addExercise(target.day, kind, intensity, minutes, target.weightKg10)) return router.back();
+      setError('dayLimit');
     } catch (e) {
       console.warn('exercise not saved', e);
-      setError(true);
-      setSaving(false);
+      setError('unknown');
     }
+    setSaving(false);
   };
 
   return (
@@ -74,7 +74,7 @@ export default function ExerciseScreen() {
       headerGap={GAP}
       footer={
         <View style={styles.footer}>
-          {error && <Text style={styles.error}>{t('error.unknown')}</Text>}
+          {error && <Text style={styles.error}>{t(error === 'dayLimit' ? 'exercise.dayLimit' : 'error.unknown', { hours: PARAMS.exerciseMaxDayMinutes / 60 })}</Text>}
           <Button label={t('exercise.save')} onPress={() => void save()} loading={saving} disabled={!target} />
         </View>
       }

@@ -46,7 +46,8 @@
     "burned": "Etwa verbrannt",
     "kcal": "kcal",
     "notAdded": "Wird nicht zu deinem Tagesziel addiert. Wir berücksichtigen es, wenn wir deinen Wochenplan anpassen.",
-    "save": "Speichern"
+    "save": "Speichern",
+    "dayLimit": "Pro Tag kannst du höchstens {{hours}} Stunden Sport eintragen."
   },
   "water": {
     "title": "Wasser eintragen",

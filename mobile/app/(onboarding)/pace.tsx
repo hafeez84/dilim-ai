@@ -13,21 +13,24 @@ import { formatLongDate, formatNumber } from '@/lib/format';
 import { useReduceMotion } from '@/lib/motion';
 import { formatTrimmed, inCase, noDeficitReason, planOptions, today } from '@/lib/onboardingFlow';
 import { useQuestion } from '@/lib/onboardingStore';
-import { PARAMS, type Pace, type PlanOption } from '@/lib/rules';
+import { lowCapReason, PARAMS, type Pace, type PlanOption } from '@/lib/rules';
 import { cardShadow, colors, fontFamily, pills, radius, space, typography } from '@/theme/tokens';
 
 type Question = ReturnType<typeof useQuestion>;
 
 /** Board 10 Plan from `paceOptions`: a three-stop slider (D141). Its states keep their cards: 84
- * PlanKisitli (a health condition), 87 PlanKiloAl (gain); 85 PlanYok and 86 PlanYokYeme (no deficit
- * allowed) have no choice. */
+ * PlanKisitli (a health condition), 87 PlanKiloAl (gain), 190 and 191 (one plan from 65 or under a
+ * BMI of 25, D156); 85 PlanYok and 86 PlanYokYeme (no deficit allowed) have no choice. */
 export default function PaceScreen() {
   const question = useQuestion('pace');
-  const reason = noDeficitReason(question.answers);
-  const options = planOptions(question.answers, today());
+  const a = question.answers;
+  const reason = noDeficitReason(a);
+  const options = planOptions(a, today());
   if (reason) return <NoDeficit question={question} option={options[0]} pregnancy={reason === 'pregnancy_breastfeeding'} />;
-  const restricted = (question.answers.healthConditions ?? []).length > 0;
-  if (question.answers.goal === 'gain' || restricted) return <Paces question={question} options={options} />;
+  const restricted = (a.healthConditions ?? []).length > 0;
+  if (a.goal === 'gain' || restricted) return <Paces question={question} options={options} />;
+  const low = a.birthDate && a.heightCm && a.weightKg10 ? lowCapReason({ birthDate: a.birthDate, heightCm: a.heightCm }, a.weightKg10, today()) : null;
+  if (low) return <Paces question={question} options={options} low={low} />;
   return <Slider question={question} options={options} />;
 }
 
@@ -170,7 +173,7 @@ function Track({ index, onChoose }: { index: number; onChoose: (index: number) =
   );
 }
 
-function Paces({ question, options }: { question: Question; options: PlanOption[] }) {
+function Paces({ question, options, low = null }: { question: Question; options: PlanOption[]; low?: 'age' | 'bmi' | null }) {
   const { t } = useTranslation('onboarding');
   const { answers, back, advance, lang } = question;
   const [picked, setPicked] = useState<Pace>();
@@ -189,6 +192,7 @@ function Paces({ question, options }: { question: Question; options: PlanOption[
   let footnote = t('pace.safety', { deficit: number(PARAMS.maxDeficitKcal), intake: number(PARAMS.minIntakeKcal[answers.sex ?? 'unspecified']) });
   if (gain) footnote = t('pace.gainSafety', { surplus: number(PARAMS.gainPaceKcal.balanced) });
   else if (restricted.length > 0) footnote = t('pace.restrictedSafety', { deficit: number(PARAMS.restrictedMaxDeficitKcal) });
+  else if (low) footnote = t('pace.lowCapSafety', { deficit: number(PARAMS.lowCapKcal) });
 
   const badge = (o: PlanOption): { label: string; tone: BadgeTone } => {
     if (o.recommended) return { label: t('pace.recommended'), tone: 'solid' };
@@ -211,6 +215,7 @@ function Paces({ question, options }: { question: Question; options: PlanOption[
             text={t(restricted.length === 1 ? `pace.restricted.${restricted[0]}` : 'pace.restricted.several')}
           />
         )}
+        {low && <Notice icon="info" tone={amber} text={t(`pace.lowCap.${low}`)} />}
         <View style={styles.options}>
           {options.map((o) => (
             <OptionCard

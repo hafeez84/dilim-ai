@@ -74,6 +74,8 @@ export interface PlanOption {
 
 export interface WeighInOptions {
   same: PlanOption;
+  /** The rapid-loss warning applies (boards 140, 187, 188, 189). */
+  rapid: boolean;
   faster?: PlanOption;
   slower?: PlanOption;
 }
@@ -303,6 +305,9 @@ export const PARAMS = deepFreeze(
     earlyWaterMaxKgWeek: 3,
     earlyWaterMinKgWeek: 2,
     earlyWaterMaxPercent: 3,
+    // f111: with pregnancy or breastfeeding a loss of this much since a weigh-in 5 or more days
+    // earlier is warned
+    noDeficitLossKg10: 5,
     slowingUntilDay: 28, // D140: the slowing note from earlyWaterDays + 1 to this day
     slowingFactor: 0.6, // D140: slowing means at most this share of the early weekly loss
     scaleNoteMinDays: 5, // D140: the shortest interval a weekly rate is read from
@@ -333,6 +338,14 @@ export const PARAMS = deepFreeze(
       other: { light: 3.0, moderate: 4.5, intense: 6.5 },
     },
     maxWalkMinutes: 60,
+    // f111 (f107 2): one exercise entry, an intense one and a day's entries at most; more than
+    // checkIn minutes in a day and the evening summary checks in
+    exerciseMaxMinutes: { light: 240, moderate: 240, intense: 180 },
+    exerciseMaxDayMinutes: 360,
+    exerciseCheckInMinutes: 120,
+    // f111 (f107 5b): with these conditions a list swap has at most this much sodium a portion
+    lowSodiumConditions: ["hypertension", "heart_kidney"] as readonly HealthCondition[],
+    swapMaxSodiumMg: 600,
     health: {
       fibreGoalG: 30,
       sugarLimitG: 50,
@@ -422,11 +435,9 @@ export function maxDeficit(
 ): number {
   const conditions = profile.healthConditions;
   if (conditions.some((c) => PARAMS.noDeficitConditions.includes(c))) return 0;
-  const low = ageOn(profile.birthDate, onDate) >= PARAMS.lowCapFromAge ||
-    weightKg10 * 1000 < PARAMS.lowCapUnderBmi * profile.heightCm * profile.heightCm;
   const cap = conditions.length > 0
     ? PARAMS.restrictedMaxDeficitKcal
-    : low
+    : lowCapReason(profile, weightKg10, onDate)
     ? PARAMS.lowCapKcal
     : PARAMS.maxDeficitKcal;
   const byWeight = Math.max(
@@ -435,6 +446,18 @@ export function maxDeficit(
   );
   const largest = Math.min(cap, byWeight, need - PARAMS.minIntakeKcal[profile.sex]);
   return largest < PARAMS.minDeficitKcal ? 0 : largest;
+}
+
+/** Why the largest deficit is 550 (D156; the one-plan state of boards 190 and 191): from 65 years
+ * (`age`) or under a body mass index of 25 (`bmi`); null otherwise. */
+export function lowCapReason(
+  profile: Pick<Profile, "birthDate" | "heightCm">,
+  weightKg10: number,
+  onDate: IsoDate,
+): "age" | "bmi" | null {
+  if (ageOn(profile.birthDate, onDate) >= PARAMS.lowCapFromAge) return "age";
+  const under = weightKg10 * 1000 < PARAMS.lowCapUnderBmi * profile.heightCm * profile.heightCm;
+  return under ? "bmi" : null;
 }
 
 /** The lowest daily calories a user may set by hand (FR-091, board 57): the energy need minus the
@@ -554,7 +577,8 @@ function weeklyLossKg10(from: WeighIn, to: WeighIn): number {
 /** D137: in each of the last two weeks more than 1% of body weight and more than 1.5 times the
  * plan's own weekly rate lost, the weeks beginning 14 days or more after `dietStart` (the first
  * plan with a deficit); D156: more than 1.5 kg a week always counts, and in the first 14 days one
- * interval of at least 5 days above the early-water line is enough. */
+ * interval of at least 5 days above the early-water line is enough. f111: a plan that keeps the
+ * weight (`deficitKcal` 0) expects no early water: the weeks count from the first day. */
 function rapidLoss(
   history: readonly WeighIn[],
   weightKg10: number,
@@ -562,10 +586,10 @@ function rapidLoss(
   deficitKcal: number,
   dietStart: IsoDate,
 ): boolean {
-  const quietUntil = addDays(dietStart, PARAMS.rapidLossQuietDays);
+  const quietUntil = deficitKcal > 0 ? addDays(dietStart, PARAMS.rapidLossQuietDays) : "";
   const planRateKg10 = PARAMS.rapidLossPlanFactor * deficitKcal * 7 * 10 / PARAMS.kcalPerKg;
   const day = daysBetween(dietStart, onDate);
-  if (day > 0 && day <= PARAMS.rapidLossQuietDays) {
+  if (deficitKcal > 0 && day > 0 && day <= PARAMS.rapidLossQuietDays) {
     const prev = latest(history.filter((w) => w.date <= addDays(onDate, -PARAMS.scaleNoteMinDays)));
     const now = { date: onDate, weightKg10 };
     return prev !== undefined && weeklyLossKg10(prev, now) > earlyWaterMaxKg10(prev.weightKg10);
@@ -635,14 +659,20 @@ export function weighInOptions(
   const need = energyNeed(profile, weightKg10, onDate);
   const restricted = profile.healthConditions.length > 0;
   const target = plan.targetWeightKg10;
-  const keep = { same: option(0, need, 0, onDate, true, restricted) };
-  if (plan.deficitKcal === 0 || target === null) return keep;
+  // f111: with pregnancy or breastfeeding any clear loss is warned; otherwise rapidLoss
+  const prev = latest(history.filter((w) => w.date <= addDays(onDate, -PARAMS.scaleNoteMinDays)));
+  const rapidAt = (deficitKcal: number) =>
+    profile.healthConditions.includes("pregnancy_breastfeeding")
+      ? prev !== undefined && prev.weightKg10 - weightKg10 >= PARAMS.noDeficitLossKg10
+      : rapidLoss(history, weightKg10, onDate, deficitKcal, dietStart);
+  const keep = () => ({ same: option(0, need, 0, onDate, true, restricted), rapid: rapidAt(0) });
+  if (plan.deficitKcal === 0 || target === null) return keep();
   const gaining = plan.deficitKcal < 0;
-  if (gaining ? weightKg10 >= target : weightKg10 <= target) return keep;
+  if (gaining ? weightKg10 >= target : weightKg10 <= target) return keep();
   const largest = gaining
     ? PARAMS.gainPaceKcal.balanced
     : maxDeficit(profile, need, weightKg10, onDate);
-  if (largest === 0) return keep;
+  if (largest === 0) return keep();
   const ladder: readonly number[] = gaining
     ? [PARAMS.gainPaceKcal.slow, PARAMS.gainPaceKcal.balanced]
     : PARAMS.paceLadderKcal;
@@ -651,13 +681,13 @@ export function weighInOptions(
   const current = Math.min(Math.abs(plan.deficitKcal), largest);
   const faster = ladder.find((d) => d > current);
   const slower = [...ladder].reverse().find((d) => d < current);
-  const slowDown = slower !== undefined && !gaining &&
-    rapidLoss(history, weightKg10, onDate, plan.deficitKcal, dietStart);
+  const rapid = !gaining && rapidAt(plan.deficitKcal);
+  const slowDown = slower !== undefined && rapid;
   const at = (deficit: number, recommended: boolean) =>
     option(sign * deficit, need, toGo, onDate, recommended, restricted);
-  const result: WeighInOptions = { same: at(current, !slowDown) };
+  const result: WeighInOptions = { same: at(current, !slowDown), rapid };
   // D156: no faster pace on the screen that says too fast
-  if (faster !== undefined && faster <= largest && !slowDown) result.faster = at(faster, false);
+  if (faster !== undefined && faster <= largest && !rapid) result.faster = at(faster, false);
   if (slower !== undefined) result.slower = at(slower, slowDown);
   return result;
 }
@@ -892,29 +922,36 @@ export function validateAdvice(
 
 /** Ways to make up for a day over target: a light walk tonight (up to 60 minutes), smaller
  * targets on the next days (at most 10% and 500 kcal a day, never under the minimum intake, at
- * most 3 days), or nothing. */
+ * most 3 days), or nothing. `existingKcal` holds the adjustments already on each next day
+ * (negative): they count against the day's room, and a day without room ends the reductions
+ * (f111). With a condition that allows no deficit only nothing is offered (f111). */
 export function recovery(
   overKcal: number,
   targetKcal: number,
   weightKg10: number,
   minimumIntake: number,
+  conditions: readonly HealthCondition[] = [],
+  existingKcal: readonly number[] = [],
 ): Recovery {
   const result: Recovery = { tomorrowDelta: [], none: true };
-  if (overKcal <= 0) return result;
+  if (overKcal <= 0 || conditions.some((c) => PARAMS.noDeficitConditions.includes(c))) {
+    return result;
+  }
   const perMinute = PARAMS.exerciseFactor.walk.light * (weightKg10 / 10) / 60;
   const walk = Math.ceil(overKcal / perMinute / 5) * 5;
   if (walk <= PARAMS.maxWalkMinutes) result.walkMinutes = walk;
-  const perDay = Math.min(
+  const dayCap = Math.min(
     Math.floor(targetKcal * PARAMS.carryOverMaxPercent / 100),
     PARAMS.carryOverMaxKcal,
-    targetKcal - minimumIntake,
   );
-  for (
-    let left = overKcal;
-    left > 0 && perDay > 0 && result.tomorrowDelta.length < PARAMS.carryOverMaxDays;
-    left -= perDay
-  ) {
-    result.tomorrowDelta.push(-Math.min(left, perDay));
+  let left = overKcal;
+  for (let day = 0; left > 0 && day < PARAMS.carryOverMaxDays; day++) {
+    const there = existingKcal[day] ?? 0;
+    const room = Math.min(dayCap + there, targetKcal + there - minimumIntake);
+    if (room <= 0) break;
+    const delta = Math.min(left, room);
+    result.tomorrowDelta.push(-delta);
+    left -= delta;
   }
   return result;
 }
@@ -1117,15 +1154,22 @@ export function themeFor(
 }
 
 /** First version, to be finalised with the dietitian: five checks of 0, 1 or 2 points. Protein
- * and fibre are on track at 85% of their goal scaled by the share of the day's calories eaten
- * (one point from 60%); sugar and sodium under their limits; two or more vegetable or fruit items.
- * The day detail's tip names a check that did not earn its two points. */
+ * and fibre are on track at 85% of their goal scaled by the share of the day's planned meals
+ * logged (one point from 60%): the meal shares of the distinct `loggedSlots`, the Ramadan shares
+ * on a day with an iftar or a sahur, at most 1 (f111: by calories eaten, a 400 kcal day scored 10).
+ * Sugar and sodium under their limits; two or more vegetable or fruit items. The day detail's tip
+ * names a check that did not earn its two points. */
 export function healthChecks(
   day: DayTotals,
   plan: { targetKcal: number; proteinG: number },
+  loggedSlots: readonly MealSlot[],
 ): HealthChecks {
   const h = PARAMS.health;
-  const share = plan.targetKcal > 0 ? Math.min(1, day.kcal / plan.targetKcal) : 1;
+  const slots = new Set(loggedSlots);
+  const shares = slots.has("iftar") || slots.has("sahur")
+    ? PARAMS.ramadanShares
+    : PARAMS.mealShares;
+  const share = Math.min(1, [...slots].reduce((sum, s) => sum + (shares[s] ?? 0), 0) / 100);
   const points = (eaten: number, goal: number) => {
     const scaled = goal * share;
     if (eaten * 100 >= h.onTrackPercent * scaled) return 2;
@@ -1144,8 +1188,9 @@ export function healthChecks(
 export function healthScore(
   day: DayTotals,
   plan: { targetKcal: number; proteinG: number },
+  loggedSlots: readonly MealSlot[],
 ): number {
-  return Object.values(healthChecks(day, plan)).reduce((sum, p) => sum + p, 0);
+  return Object.values(healthChecks(day, plan, loggedSlots)).reduce((sum, p) => sum + p, 0);
 }
 
 /** The day's water goal in ml (FR-074): 2,000, and 500 more when the day's high is 30 °C or more;

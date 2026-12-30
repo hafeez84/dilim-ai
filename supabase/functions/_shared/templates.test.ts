@@ -288,6 +288,30 @@ Deno.test("evening summary after two days under 70%: checks in gently, never pra
   );
 });
 
+Deno.test("evening summary after more than two hours of exercise: checks in, never praises (f111)", () => {
+  for (const lang of LANGUAGES) {
+    const day = { meals: 4, eatenKcal: 1900, targetKcal: 2050, underEating: false };
+    const plain = eveningMessage(lang, day);
+    const checked = eveningMessage(lang, { ...day, longExercise: true });
+    assert(checked.startsWith(plain) && checked.length > plain.length + 40, lang);
+    assert(!PRAISE.test(checked), `${lang}: ${checked}`);
+    const both = eveningMessage(lang, { ...day, underEating: true, longExercise: true });
+    assert(both.startsWith(eveningMessage(lang, { ...day, underEating: true })), lang);
+  }
+  assert(
+    eveningMessage("tr", {
+      meals: 4,
+      eatenKcal: 1900,
+      targetKcal: 2050,
+      underEating: false,
+      longExercise: true,
+    })
+      .endsWith(
+        "Kendini nasıl hissediyorsun? Dinlenmek ve öğünlerini tam yemek de planın parçası.",
+      ),
+  );
+});
+
 Deno.test("the nudge after two silent days (FR-047)", () => {
   assertEquals(
     nudgeMessage("tr", "Deniz"),

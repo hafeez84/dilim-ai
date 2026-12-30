@@ -46,7 +46,8 @@
     "burned": "Roughly burned",
     "kcal": "kcal",
     "notAdded": "Not added to your daily target. We take it into account when we adjust your weekly plan.",
-    "save": "Save"
+    "save": "Save",
+    "dayLimit": "You can add at most {{hours}} hours of exercise to one day."
   },
   "water": {
     "title": "Add water",

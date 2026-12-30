@@ -115,6 +115,7 @@
     "perDay": "{{kcal}} kcal am Tag · etwa {{kg}} kg pro Woche",
     "safety": "Die kürzeste Dauer folgt sicheren Grenzen: ein tägliches Defizit von höchstens {{deficit}} kcal und eine tägliche Zufuhr von mindestens {{intake}} kcal.",
     "restrictedSafety": "Mit einer angegebenen Erkrankung beträgt das tägliche Defizit höchstens {{deficit}} kcal. Was dein Arzt sagt, hat immer Vorrang.",
+    "lowCapSafety": "Ab 65 Jahren oder mit einem Gewicht im gesunden Bereich beträgt das tägliche Defizit höchstens {{deficit}} kcal.",
     "gainSafety": "Schneller zugenommenes Gewicht ist meist Fett. Deshalb beträgt der tägliche Überschuss höchstens {{surplus}} kcal.",
     "restricted": {
       "diabetes": "Weil du Diabetes angegeben hast, haben wir den schnellen Plan abgeschaltet. Sprich vor dem Start mit deinem Arzt.",
@@ -122,6 +123,10 @@
       "heart_kidney": "Weil du eine Herz- oder Nierenerkrankung angegeben hast, haben wir den schnellen Plan abgeschaltet. Sprich vor dem Start mit deinem Arzt und richte dein Eiweiß nach seinem Rat.",
       "thyroid": "Weil du eine Schilddrüsenerkrankung angegeben hast, haben wir den schnellen Plan abgeschaltet. Sprich vor dem Start mit deinem Arzt.",
       "several": "Wegen der Erkrankungen, die du angegeben hast, haben wir den schnellen Plan abgeschaltet. Sprich vor dem Start mit deinem Arzt."
+    },
+    "lowCap": {
+      "age": "Ab 65 Jahren gibt es nur den langsamen Plan: Langsam ist sicherer, um deine Muskeln zu erhalten. Genug Eiweiß und Krafttraining helfen auch. Sprich vor dem Start mit deiner Ärztin oder deinem Arzt.",
+      "bmi": "Weil dein Gewicht im gesunden Bereich liegt, gibt es nur den langsamen Plan. Genug Eiweiß und Krafttraining helfen dir jetzt am meisten."
     },
     "continue": {
       "fast": "Weiter mit dem schnellen Plan",

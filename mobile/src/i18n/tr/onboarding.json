@@ -115,6 +115,7 @@
     "perDay": "Günde {{kcal}} kcal · haftada yaklaşık {{kg}} kg",
     "safety": "En kısa süre güvenli sınıra göre hesaplanır: günlük açık en fazla {{deficit}} kcal, günlük alım en az {{intake}} kcal.",
     "restrictedSafety": "Belirttiğin bir sağlık durumu varken günlük açık en fazla {{deficit}} kcal olur. Hekiminin söylediği her zaman önce gelir.",
+    "lowCapSafety": "65 yaş ve üzerinde ya da kilon sağlıklı aralıktayken günlük açık en fazla {{deficit}} kcal'dir.",
     "gainSafety": "Daha hızlı alınan kilo çoğunlukla yağ olur. Bu yüzden günlük fazla en çok {{surplus}} kcal.",
     "restricted": {
       "diabetes": "Diyabet belirttiğin için hızlı planı kapattık. Başlamadan önce hekimine danış.",
@@ -122,6 +123,10 @@
       "heart_kidney": "Kalp ya da böbrek hastalığı belirttiğin için hızlı planı kapattık. Başlamadan önce hekimine danış; protein miktarını da hekiminin söylediğine göre ayarla.",
       "thyroid": "Tiroid belirttiğin için hızlı planı kapattık. Başlamadan önce hekimine danış.",
       "several": "Belirttiğin sağlık durumları nedeniyle hızlı planı kapattık. Başlamadan önce hekimine danış."
+    },
+    "lowCap": {
+      "age": "65 yaş ve üzerinde yalnızca yavaş plan var: kasını korumak için yavaş gitmek daha güvenli. Yeterli protein ve kuvvet egzersizi de yardımcı olur. Başlamadan önce hekimine danış.",
+      "bmi": "Kilon sağlıklı aralıkta olduğu için yalnızca yavaş plan var. Bu dönemde yeterli protein ve kuvvet egzersizi en çok işine yarar."
     },
     "continue": {
       "fast": "Hızlı planla devam et",

@@ -17,6 +17,7 @@ import {
   minutesOf,
   openRamadanSlots,
   openSlots,
+  PARAMS,
   waterGoal,
   type Intensity,
   type IsoDate,
@@ -26,6 +27,9 @@ import {
 import { isAdvice, itemRecords, localTime, mealRecord, ownFoodRecord } from './scan';
 import { devNow } from './scanFlow';
 import { supabase } from './supabase';
+
+/** Postgres check_violation: the database's limit on exercise_logs (0027). */
+const CHECK_VIOLATION = '23514';
 
 type Profile = { timezone: string; meal_times: MealTimes; ramadan_mode: boolean; city: string | null };
 const PROFILE_COLUMNS = 'timezone, meal_times, ramadan_mode, city';
@@ -164,14 +168,21 @@ export async function weightOn(date: IsoDate): Promise<number> {
   return Math.round(weighIn.data.weight_kg * 10);
 }
 
-/** Board 52: the exercise with what rules.ts says it burned (not added to the target, FR-075). */
-export async function addExercise(date: IsoDate, kind: ExerciseKind, intensity: Intensity, minutes: number, weightKg10: number): Promise<void> {
+/** Board 52: the exercise with what rules.ts says it burned (not added to the target, FR-075).
+ * False, and nothing saved, when the day would have more than PARAMS.exerciseMaxDayMinutes
+ * (f111; the database refuses it too, 0027). */
+export async function addExercise(date: IsoDate, kind: ExerciseKind, intensity: Intensity, minutes: number, weightKg10: number): Promise<boolean> {
   const { data } = await supabase.auth.getSession();
   if (!data.session) throw new Error('no session');
+  const day = await supabase.from('exercise_logs').select('minutes').eq('local_date', date).overrideTypes<{ minutes: number }[], { merge: false }>();
+  if (day.error) throw day.error;
+  if (day.data.reduce((sum, e) => sum + e.minutes, minutes) > PARAMS.exerciseMaxDayMinutes) return false;
   const { error } = await supabase
     .from('exercise_logs')
     .insert({ user_id: data.session.user.id, local_date: date, kind, intensity, minutes, kcal: exerciseKcal(kind, intensity, minutes, weightKg10) });
+  if (error?.code === CHECK_VIOLATION) return false;
   if (error) throw error;
+  return true;
 }
 
 /** The day's water (the sum of its rows) and its goal. */
@@ -250,15 +261,16 @@ export async function loadDay(date: IsoDate): Promise<DayDetail> {
 
   const clock = now(profile.data.timezone);
   const isToday = date === clock.date;
-  const logged = isToday ? await loggedSlots(date) : new Set<MealSlot>();
+  // The slots logged scale the health score's goals (f111); on today they also close the evening.
+  const logged = await loggedSlots(date);
   // In Ramadan mode iftar is the evening's meal.
   const p = profile.data;
   const evening = isToday && (p.ramadan_mode ? openRamadanSlots(minutesOf(clock.time), await fastOn(p, date), logged).includes('iftar') : openSlots(minutesOf(clock.time), p.meal_times, logged).includes('dinner'));
-  const checks = sums && healthChecks(sums, plan);
+  const checks = sums && healthChecks(sums, plan, [...logged]);
   const { drunk, goal } = glasses(water.ml, water.goal);
   return {
     scoreShown: !hidden,
-    health: sums && checks && !hidden ? { score: healthScore(sums, plan), checks } : null,
+    health: sums && checks && !hidden ? { score: healthScore(sums, plan, [...logged]), checks } : null,
     nutrients,
     water: { ...water, glasses: drunk, goalGlasses: goal },
     steps: activity.data?.steps ?? null,

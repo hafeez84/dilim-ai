@@ -46,7 +46,8 @@
     "burned": "Yaklaşık yakılan",
     "kcal": "kcal",
     "notAdded": "Günlük hedefine eklenmez. Haftalık planını ayarlarken dikkate alırız.",
-    "save": "Kaydet"
+    "save": "Kaydet",
+    "dayLimit": "Bir güne en fazla {{hours}} saat egzersiz eklenebilir."
   },
   "water": {
     "title": "Su ekle",

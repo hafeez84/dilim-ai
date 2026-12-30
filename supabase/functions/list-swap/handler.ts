@@ -20,7 +20,7 @@ export const handler = handle({ auth: "user", body: Body }, async ({ body, userI
   const [list, profile, foods] = await Promise.all([
     db.from("dietitian_lists").select("slots").eq("id", body.list_id).eq("user_id", userId)
       .neq("status", "replaced").maybeSingle(),
-    db.from("profiles").select("exclusions").eq("id", userId).maybeSingle(),
+    db.from("profiles").select("exclusions, health_conditions").eq("id", userId).maybeSingle(),
     listFoods(),
   ]);
   if (list.error) throw list.error;
@@ -41,6 +41,13 @@ export const handler = handle({ auth: "user", body: Body }, async ({ body, userI
     : { ...stored, status: stored.status === "ok" ? "no_food" : stored.status };
   return json({
     item: { food_id: item.food_id, group: item.group, kcal: item.kcal },
-    swaps: swaps(item, slot.kind, foods, profile.data?.exclusions ?? [], listFoodIds(slots)),
+    swaps: swaps(
+      item,
+      slot.kind,
+      foods,
+      profile.data?.exclusions ?? [],
+      listFoodIds(slots),
+      profile.data?.health_conditions ?? [],
+    ),
   });
 });

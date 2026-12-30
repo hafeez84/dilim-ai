@@ -607,6 +607,58 @@ Deno.test("weighInOptions: rapid loss over 1.5 kg a week, and too fast in the fi
   assertEquals(warned([[0, 840]], [14, 785]), true); // 5.5 kg in two weeks
 });
 
+Deno.test("weighInOptions: rapid flag on plans with no slower pace, pregnancy at 0.5 kg (f111)", () => {
+  const at = (
+    plan: Plan,
+    profile: Profile,
+    history: [number, number][],
+    on: [number, number],
+  ) =>
+    weighInOptions(
+      plan,
+      profile,
+      on[1],
+      dd(on[0]),
+      history.map(([d, kg10]) => ({ date: dd(d), weightKg10: kg10 })),
+      DAY0,
+    );
+  // a keep plan: 1% of the weight two weeks running, from day 1 (no early-water window)
+  const keep: Plan = { ...FAST_PLAN, targetWeightKg10: null, deficitKcal: 0 };
+  const keeper: Profile = { ...WOMAN, goal: "keep" };
+  assertEquals(at(keep, keeper, [[0, 840], [7, 830]], [14, 820]).rapid, true);
+  assertEquals(at(keep, keeper, [[0, 840], [7, 832]], [14, 824]).rapid, false); // 0.8 kg, under 1%
+  assertEquals(at(keep, keeper, [[7, 830]], [14, 820]).rapid, false); // one week only
+  assertEquals(at(keep, keeper, [[0, 840], [7, 830]], [14, 820]).slower, undefined);
+  // eating-disorder history keeps the weight: warned the same way
+  const ed: Profile = { ...WOMAN, healthConditions: ["eating_disorder_history"] };
+  assertEquals(at(FAST_PLAN, ed, [[0, 840], [7, 830]], [14, 820]).rapid, true);
+  // pregnancy or breastfeeding: 0.5 kg since a weigh-in 5 or more days earlier
+  const pregnant: Profile = { ...WOMAN, healthConditions: ["pregnancy_breastfeeding"] };
+  assertEquals(at(keep, pregnant, [[0, 700]], [7, 695]).rapid, true);
+  assertEquals(at(keep, pregnant, [[0, 700]], [7, 696]).rapid, false);
+  assertEquals(at(keep, pregnant, [[3, 700]], [7, 690]).rapid, false); // 4 days: no interval
+  // the 275 plan of restricted mode has no slower pace: warned, nothing preselected, no faster
+  const thyroid: Profile = { ...WOMAN, healthConditions: ["thyroid"] };
+  const slow: Plan = { ...FAST_PLAN, deficitKcal: 275 };
+  const r = at(slow, thyroid, [[14, 809], [21, 795]], [28, 781]);
+  assertEquals([r.rapid, r.same.recommended, r.faster, r.slower], [
+    true,
+    true,
+    undefined,
+    undefined,
+  ]);
+  // board 140's plan: warned and slower preselected
+  const fast = at(FAST_PLAN, WOMAN, [[14, 809], [21, 795]], [28, 781]);
+  assertEquals([fast.rapid, fast.slower?.recommended], [true, true]);
+  assertEquals(at(FAST_PLAN, WOMAN, [[14, 809], [21, 799]], [28, 789]).rapid, false);
+  // a plan that gains is never warned
+  const gain: Plan = { ...FAST_PLAN, targetWeightKg10: 900, deficitKcal: -275 };
+  assertEquals(
+    at(gain, { ...WOMAN, goal: "gain" }, [[14, 809], [21, 795]], [28, 781]).rapid,
+    false,
+  );
+});
+
 // D140: the scale's hint. A plan of 770 kcal a day loses 0.7 kg (7 kg×10) a week.
 const NOTE_PLAN: Plan = { ...FAST_PLAN, deficitKcal: 770 };
 const note = (history: [number, number][], on: [number, number], plan: Plan = NOTE_PLAN) =>
@@ -674,6 +726,26 @@ Deno.test("recovery: walk up to 60 minutes, at most 10% and 500 kcal a day over 
   assertEquals(recovery(250, 1600, 909, 1500).tomorrowDelta, [-100, -100, -50]);
   assertEquals(recovery(80, 1500, 909, 1500), { walkMinutes: 20, tomorrowDelta: [], none: true });
   assertEquals(recovery(0, 2050, 909, 1500), { tomorrowDelta: [], none: true });
+});
+
+Deno.test("recovery: nothing with a no-deficit condition, stacked days never under the minimum (f111)", () => {
+  // pregnancy or an eating-disorder history: no walk and no smaller targets
+  for (const c of PARAMS.noDeficitConditions) {
+    assertEquals(recovery(300, 2050, 909, 1200, [c]), { tomorrowDelta: [], none: true });
+  }
+  assertEquals(recovery(80, 1500, 909, 1500, ["thyroid"]), {
+    walkMinutes: 20,
+    tomorrowDelta: [],
+    none: true,
+  });
+  // 1,350 for a woman with 135 already taken off tomorrow: no room tomorrow, none offered (was 1,080)
+  assertEquals(recovery(300, 1350, 700, 1200, [], [-135]).tomorrowDelta, []);
+  // tomorrow has 35 left of its 135; the day after is free
+  assertEquals(recovery(300, 1350, 700, 1200, [], [-100]).tomorrowDelta, [-35, -135, -130]);
+  // 1,300: the minimum leaves 100 a day, less what is there
+  assertEquals(recovery(300, 1300, 700, 1200, [], [-60, 0, 0]).tomorrowDelta, [-40, -100, -100]);
+  // the room counts the day's 10% and 500 kcal together with what is there
+  assertEquals(recovery(1200, 6000, 1200, 1500, [], [-300]).tomorrowDelta, [-200, -500, -500]);
 });
 
 Deno.test("validateAdvice: accepts the rules' own advice, names what is wrong otherwise", () => {
@@ -983,8 +1055,9 @@ Deno.test("season and themeFor (boards 21, 28 to 31)", () => {
 
 Deno.test("healthChecks and healthScore: five checks of two points (first version)", () => {
   const plan = { targetKcal: 2050, proteinG: 140 };
-  // A whole day eaten (2,050 kcal) with board 54's fibre, sugar and sodium: fibre 18 of 30 g is
-  // 60%, one point.
+  const ALL: MealSlot[] = ["breakfast", "lunch", "snack", "dinner", "evening_snack"];
+  // A whole day logged (every slot, share 1) with board 54's fibre, sugar and sodium: fibre 18 of
+  // 30 g is 60%, one point.
   const full = {
     kcal: 2050,
     proteinG: 140,
@@ -993,29 +1066,38 @@ Deno.test("healthChecks and healthScore: five checks of two points (first versio
     sodiumMg: 1450,
     vegFruitItems: 1,
   };
-  assertEquals(healthChecks(full, plan), {
+  assertEquals(healthChecks(full, plan, ALL), {
     protein: 2,
     fibre: 1,
     sugar: 2,
     sodium: 2,
     vegFruit: 0,
   });
-  assertEquals(healthScore(full, plan), 7);
-  assertEquals(healthScore({ ...full, fiberG: 30, vegFruitItems: 2 }, plan), 10);
-  assertEquals(healthChecks({ ...full, sugarG: 50, sodiumMg: 2300, proteinG: 80 }, plan), {
+  assertEquals(healthScore(full, plan, ALL), 7);
+  assertEquals(healthScore({ ...full, fiberG: 30, vegFruitItems: 2 }, plan, ALL), 10);
+  assertEquals(healthChecks({ ...full, sugarG: 50, sodiumMg: 2300, proteinG: 80 }, plan, ALL), {
     protein: 0,
     fibre: 1,
     sugar: 0,
     sodium: 0,
     vegFruit: 0,
   });
-  assertEquals(healthScore({ ...full, sugarG: 50, sodiumMg: 2300, proteinG: 80 }, plan), 1);
-  // half the day eaten: goals are scaled by the share of calories (protein 59.5 g, fibre 9 g)
-  const half = { kcal: 1025, proteinG: 60, fiberG: 9, sugarG: 20, sodiumMg: 900, vegFruitItems: 2 };
-  assertEquals(healthScore(half, plan), 9);
+  assertEquals(healthScore({ ...full, sugarG: 50, sodiumMg: 2300, proteinG: 80 }, plan, ALL), 1);
+  // breakfast and lunch logged: goals are scaled by their shares, 53.5% (protein 74.9 g, fibre
+  // 16.05 g); 60 g of protein is 80%, one point
+  const half = {
+    kcal: 1025,
+    proteinG: 60,
+    fiberG: 14,
+    sugarG: 20,
+    sodiumMg: 900,
+    vegFruitItems: 2,
+  };
+  assertEquals(healthScore(half, plan, ["breakfast", "lunch"]), 9);
   // The story day before dinner, as day_totals gives it for the reference fixture (board 21 and
-  // board 54's figures): 1,280 of 2,050 kcal eaten, so protein 78 g meets 85% of 87.4 g and fibre
-  // 18 g meets 85% of 18.7 g. The rule gives 8; board 54 draws 7 (decisions.md, notes).
+  // board 54's figures): breakfast, lunch and snack logged, 62.5% of the day, so protein 78 g
+  // meets 85% of 87.5 g and fibre 18 g meets 85% of 18.75 g. The rule gives 8; board 54 draws 7
+  // (decisions.md, notes).
   const story = {
     kcal: 1280,
     proteinG: 78,
@@ -1024,17 +1106,33 @@ Deno.test("healthChecks and healthScore: five checks of two points (first versio
     sodiumMg: 1450,
     vegFruitItems: 1,
   };
-  assertEquals(healthChecks(story, plan), {
+  const before: MealSlot[] = ["breakfast", "lunch", "snack"];
+  assertEquals(healthChecks(story, plan, before), {
     protein: 2,
     fibre: 2,
     sugar: 2,
     sodium: 2,
     vegFruit: 0,
   });
-  assertEquals(healthScore(story, plan), 8);
+  assertEquals(healthScore(story, plan, before), 8);
   // Nothing eaten yet: nothing to be short of.
   const empty = { kcal: 0, proteinG: 0, fiberG: 0, sugarG: 0, sodiumMg: 0, vegFruitItems: 0 };
-  assertEquals(healthScore(empty, plan), 8);
+  assertEquals(healthScore(empty, plan, []), 8);
+  // f111 (f107 3e): a 400 kcal day with its four planned meals logged no longer scores 10; by the
+  // calories eaten (share 0.195) it did
+  const tiny = { kcal: 400, proteinG: 25, fiberG: 6, sugarG: 10, sodiumMg: 600, vegFruitItems: 2 };
+  const four: MealSlot[] = ["breakfast", "lunch", "snack", "dinner"];
+  assertEquals(healthChecks(tiny, plan, four), {
+    protein: 0,
+    fibre: 0,
+    sugar: 2,
+    sodium: 2,
+    vegFruit: 2,
+  });
+  assertEquals(healthScore(tiny, plan, four), 6);
+  // a fasting day counts by the Ramadan shares: iftar and sahur are 83%
+  assertEquals(healthChecks(tiny, plan, ["iftar", "sahur", "iftar"]).protein, 0);
+  assertEquals(healthChecks(story, plan, ["sahur"]).protein, 2); // 39%: 54.6 g, 78 g is enough
 });
 
 Deno.test("waterGoal: 2,000 ml, 500 more when the day's high is 30 °C or more (boards 53, 54)", () => {
@@ -1344,13 +1442,16 @@ Deno.test("safety: recovery never under the minimum, never over 10% or 500 kcal,
     const min = PARAMS.minIntakeKcal[pick(SEXES)];
     const target = int(1000, 7000);
     const over = int(-100, 2000);
-    const r = recovery(over, target, int(400, 2000), min);
+    // f111: what is already on the next days counts; stacked, a day never goes under the minimum
+    const there = [-int(0, 300), -int(0, 300), 0];
+    const r = recovery(over, target, int(400, 2000), min, [], there);
     assert(r.tomorrowDelta.length <= PARAMS.carryOverMaxDays && r.none);
     assert(r.tomorrowDelta.reduce((a, b) => a + b, 0) >= -Math.max(0, over));
-    for (const delta of r.tomorrowDelta) {
-      assert(delta < 0 && -delta <= target * 0.1 && target + delta >= min, `${target} ${delta}`);
+    r.tomorrowDelta.forEach((delta, day) => {
+      const total = delta + there[day]!;
+      assert(delta < 0 && -total <= target * 0.1 && target + total >= min, `${target} ${total}`);
       assert(-delta <= 500, `${target} ${delta}: over the limit of day_adjustments`);
-    }
+    });
     if (r.walkMinutes !== undefined) {
       assert(r.walkMinutes > 0 && r.walkMinutes <= 60 && r.walkMinutes % 5 === 0);
     }

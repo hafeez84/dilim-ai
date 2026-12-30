@@ -24,6 +24,7 @@ import {
 } from "./dietitianList.ts";
 import { SELIN_READING } from "./listRoute.ts";
 import type { FoodCategory, MealSlot } from "./rules.ts";
+import { PARAMS } from "./rules.ts";
 
 const CSV = new URL("../../../data/foods/foods_tr.csv", import.meta.url);
 const GROUPS: ExchangeGroup[] = [
@@ -55,6 +56,7 @@ function loadFoods(): ListFood[] {
       portion_label_tr: v.portion_label_tr!,
       portion_g: Number(v.portion_g),
       kcal: Number(v.kcal),
+      sodium_mg: Number(v.sodium_mg),
     };
   });
 }
@@ -202,7 +204,7 @@ Deno.test("correction: 'kivi yerine 2 mandalina olur' replaces the kivi (board 1
 
 Deno.test("swaps: Selin's ızgara tavuk (board 175)", () => {
   const tavuk = slot("Akşam").options[1]!.items[1]!;
-  const found = swaps(tavuk, "dinner", FOODS, [], listFoodIds(SLOTS));
+  const found = swaps(tavuk, "dinner", FOODS, [], listFoodIds(SLOTS), []);
   // Board 175 also shows kadınbudu köfte and tavuk haşlama: 65 % and 56 % of their energy is fat,
   // so under D153 they are fatty_protein and never replace chicken breast.
   assertEquals(found.map((s) => [s.name, s.portion_label, s.kcal, s.delta_kcal, s.in_list]), [
@@ -211,14 +213,14 @@ Deno.test("swaps: Selin's ızgara tavuk (board 175)", () => {
   ]);
   // A user who eats no fish: the hindi only.
   assertEquals(
-    swaps(tavuk, "dinner", FOODS, ["seafood"], new Set()).map((s) => s.name),
+    swaps(tavuk, "dinner", FOODS, ["seafood"], new Set(), []).map((s) => s.name),
     ["Izgara hindi göğsü"],
   );
 });
 
 Deno.test("swaps: same group, same slot, within 10 %, at most five, closest first", () => {
   const ekmek = slot("Kahvaltı").options[0]!.items[0]!; // 2 dilim, 142 kcal, starch
-  const found = swaps(ekmek, "breakfast", FOODS, [], new Set());
+  const found = swaps(ekmek, "breakfast", FOODS, [], new Set(), []);
   assert(found.length > 0 && found.length <= 5);
   for (const s of found) {
     const food = BY_ID.get(s.food_id)!;
@@ -234,11 +236,44 @@ Deno.test("swaps: same group, same slot, within 10 %, at most five, closest firs
 Deno.test("swaps: none for a soup (board 176), an unread line or a slot without a meal", () => {
   const corba = slot("Akşam").options[1]!.items[0]!;
   assertEquals(corba.group, "none");
-  assertEquals(swaps(corba, "dinner", FOODS, [], new Set()), []);
+  assertEquals(swaps(corba, "dinner", FOODS, [], new Set(), []), []);
   const note = slot("Kahvaltı").options[2]!.items[2]!;
-  assertEquals(swaps(note, "breakfast", FOODS, [], new Set()), []);
+  assertEquals(swaps(note, "breakfast", FOODS, [], new Set(), []), []);
   const water = slot("Sabah uyanınca").options[0]!.items[0]!;
-  assertEquals(swaps(water, null, FOODS, [], new Set()), []);
+  assertEquals(swaps(water, null, FOODS, [], new Set(), []), []);
+});
+
+Deno.test("swaps: none for a fixed item; with hypertension or heart_kidney no salty swap (f111)", () => {
+  const kefir = slot("Gece").options[0]!.items[0]!;
+  assert(kefir.fixed);
+  assertEquals(swaps(kefir, "evening_snack", FOODS, [], new Set(), []), []);
+  assert(swaps({ ...kefir, fixed: false }, "evening_snack", FOODS, [], new Set(), []).length > 0);
+  // Over every line of Selin's list: a low-sodium user's swaps are the others' without those over
+  // 600 mg a portion or saltier than the line itself, and at least one line loses one.
+  let dropped = 0;
+  SLOTS.forEach((s) =>
+    s.options.forEach((o) =>
+      o.items.forEach((item) => {
+        const food = BY_ID.get(item.food_id ?? "");
+        if (!food) return;
+        const all = swaps({ ...item, fixed: false }, s.kind, FOODS, [], new Set(), []);
+        for (const c of PARAMS.lowSodiumConditions) {
+          const low = swaps({ ...item, fixed: false }, s.kind, FOODS, [], new Set(), [
+            c,
+            "thyroid",
+          ]);
+          const sodium = (w: { food_id: string; multiple: number }) =>
+            BY_ID.get(w.food_id)!.sodium_mg * w.multiple;
+          const limit = Math.min(PARAMS.swapMaxSodiumMg, food.sodium_mg * item.multiple!);
+          assert(low.every((w) => sodium(w) <= limit), item.name);
+          const kept = new Set(low.map((w) => w.food_id));
+          assert(all.filter((w) => sodium(w) <= limit).every((w) => kept.has(w.food_id)));
+          dropped += all.length - low.length;
+        }
+      })
+    )
+  );
+  assert(dropped > 0);
 });
 
 Deno.test("portion labels of half a portion (board 175)", () => {
@@ -274,6 +309,46 @@ Deno.test("day: Selin on Monday 28 December at 19:05 (board 174)", () => {
     swaps: [{ slot: s("Akşam"), option: 1, item: 1, food_id: "id-izgara_hindi", multiple: 1 }],
   };
   assertEquals(listDay(SLOTS, swapped, BY_ID, "female").list_kcal, 1498);
+});
+
+Deno.test("day: the quiet note reads the list's own day, not the meals logged (f111, f107 5d)", () => {
+  const small = SLOTS.slice(0, 4); // 910 kcal, under 1,200
+  // A big lunch logged does not hide the note: the list itself is under the minimum
+  const ate = listDay(
+    small,
+    { logged: [{ slot: 3, kcal: 900 }], picks: [], swaps: [] },
+    BY_ID,
+    "female",
+  );
+  assertEquals([ate.list_kcal, ate.below_minimum], [1342, true]);
+  // a small lunch logged on Selin's full list does not raise it
+  const full = listDay(
+    SLOTS,
+    { logged: [{ slot: 3, kcal: 50 }], picks: [], swaps: [] },
+    BY_ID,
+    "female",
+  );
+  assertEquals(full.below_minimum, false);
+  // a list with a line not read is not blamed for it
+  const unread = small.map((s, i) =>
+    i === 3
+      ? {
+        ...s,
+        options: s.options.map((o, j) =>
+          j === 0
+            ? {
+              ...o,
+              items: o.items.map((it, k) => k === 0 ? { ...it, status: "unread" as const } : it),
+            }
+            : o
+        ),
+      }
+      : s
+  );
+  assertEquals(
+    listDay(unread, { logged: [], picks: [], swaps: [] }, BY_ID, "female").below_minimum,
+    false,
+  );
 });
 
 Deno.test("day: a list under the minimum intake gets the quiet note (D153)", () => {

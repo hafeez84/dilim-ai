@@ -115,6 +115,7 @@
     "perDay": "{{kcal}} kcal a day · about {{kg}} kg a week",
     "safety": "The shortest time follows the safe limits: a daily deficit of at most {{deficit}} kcal and a daily intake of at least {{intake}} kcal.",
     "restrictedSafety": "With a health condition, the daily deficit is at most {{deficit}} kcal. What your doctor says always comes first.",
+    "lowCapSafety": "From age 65, or while your weight is in the healthy range, the daily deficit is at most {{deficit}} kcal.",
     "gainSafety": "Weight gained faster is mostly fat. That is why the daily surplus is at most {{surplus}} kcal.",
     "restricted": {
       "diabetes": "Because you mentioned diabetes, we turned off the fast plan. Talk to your doctor before you start.",
@@ -122,6 +123,10 @@
       "heart_kidney": "Because you mentioned heart or kidney disease, we turned off the fast plan. Talk to your doctor before you start, and set your protein to what your doctor advises.",
       "thyroid": "Because you mentioned a thyroid condition, we turned off the fast plan. Talk to your doctor before you start.",
       "several": "Because of the health conditions you mentioned, we turned off the fast plan. Talk to your doctor before you start."
+    },
+    "lowCap": {
+      "age": "From age 65 there is only the slow plan: going slowly is safer for keeping your muscle. Enough protein and strength exercise help too. Talk to your doctor before you start.",
+      "bmi": "Because your weight is in the healthy range, there is only the slow plan. Enough protein and strength exercise help you most now."
     },
     "continue": {
       "fast": "Continue with the fast plan",

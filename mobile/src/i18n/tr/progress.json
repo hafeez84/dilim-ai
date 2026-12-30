@@ -41,6 +41,9 @@
     "ahead": "İki haftadır planın önündesin. Nasıl devam edelim?",
     "ask": "Nasıl devam edelim?",
     "rapid": "Planından da sağlıklı sınırdan da hızlı veriyorsun. Öğünlerini tam ye, biraz yavaşlayalım. Halsizlik ya da baş dönmesi olursa hekimine danış.",
+    "rapidKeep": "Beklenenden hızlı kilo veriyorsun. Öğünlerini tam yemeye çalış ve bunu hekimine danış.",
+    "rapidEating": "Beklenenden hızlı kilo veriyorsun. Öğünlerini tam yemeye çalış ve bunu hekimine ya da seni takip eden uzmana danış.",
+    "rapidPregnancy": "Gebelikte ve emzirirken kilonun bu kadar düşmesi beklenmez: bunu bu hafta doktoruna ya da ebene söyle. Bulantı ya da kusma yüzünden yiyemiyorsan bunu da anlat.",
     "earlyWater": "İlk haftalarda tartının hızlı düşmesi normal: bunun bir kısmı su. Yağ kaybı daha yavaş ilerler.",
     "slowing": "İlk düşüşün bir kısmı suydu; şimdi yavaşlaması normal. Genel gidişin plana uygun.",
     "options": {

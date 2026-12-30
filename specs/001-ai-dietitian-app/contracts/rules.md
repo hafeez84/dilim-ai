@@ -61,6 +61,9 @@ that a registered dietitian must confirm before launch.
 | Result guarantee: the user's part | meals logged on at least 24 of the 30 days (two or more planned meals on a day) and a weigh-in in each of the four weeks | owner decided |
 | Result guarantee: threshold | half of the change the plan predicts for 30 days, rounded to 0.1 kg; for keeping weight, staying within 1.5 kg of the start | yes |
 | Exercise intensity (light, moderate, intense) | walk 2.8, 3.8, 5.0; run 7.0, 9.8, 11.5; weights 3.0, 5.0, 6.0; other 3.0, 4.5, 6.5 | yes |
+| Exercise entries (f111) | one entry at most 240 minutes, 180 when intense; a day at most 360 (also in the database, migration 0027); more than 120 minutes in a day and the evening summary checks in | yes |
+| Rapid-loss warning with pregnancy or breastfeeding (f111) | a loss of 0.5 kg or more since the latest weigh-in at least 5 days earlier | yes |
+| List swaps with hypertension or heart and kidney disease (f111) | no swap over 600 mg of sodium a portion or with more sodium than the item | yes |
 
 ## Functions
 
@@ -101,11 +104,16 @@ For the goal "gain" the same function returns two options with a surplus of 275 
 1 kg away (`|weightKg10 − targetKg10| < 10`), for lose and for gain, the result is that same
 single keep-the-weight option (spec.md, edge cases).
 
-### `weighInOptions(plan, profile, weightKg10, onDate) → { same, faster?, slower? }`
+### `weighInOptions(plan, profile, weightKg10, onDate) → { same, faster?, slower?, rapid }`
 
 `same` keeps the plan's deficit. `faster` and `slower` move one step along the pace ladder.
-A step above `maxDeficit` is not returned. `slower` is preselected when the rapid-loss warning
-applies.
+A step above `maxDeficit` is not returned. `rapid` says the rapid-loss warning applies; `slower` is
+then preselected when there is one (board 140). Without one (a plan that keeps the weight, the 275
+plan of restricted mode) the warning is shown with a doctor line (boards 187 to 189, f111). A plan
+that keeps the weight is read with a rate of 0 and without the first 14 days' window (no early water
+is expected), from its first weigh-ins; with pregnancy or breastfeeding the warning applies to any
+loss of 0.5 kg or more since the latest weigh-in at least 5 days earlier. A plan that gains is never
+warned.
 
 **The rapid-loss warning (D137).** Take the last two weekly intervals, as before: from the latest
 weigh-in at least 7 days before the current one, and from the one at least 7 days before that;
@@ -141,6 +149,8 @@ judged by the harness under D156.
 | Deniz, deficit 550 (1.5 times is 0.75, under 1% of 92 kg): the threshold stays 1% of the weight | as before, from day 14 |
 | the same woman, day 0: 84.0, day 7: 81.2 (2.8 kg; the early-water line is 2.52) | yes (D156) |
 | a man of 160 kg on 550, 1.6 kg twice from day 14 (under 1%, over 1.5 kg) | yes (D156) |
+| a plan that keeps the weight: day 0: 84.0, day 7: 83.0, day 14: 82.0 (1 kg twice, over 1%) | yes, no slower plan (f111) |
+| pregnancy: day 0: 70.0, day 7: 69.5 | yes (f111) |
 
 Days and dates are computed as in `paceOptions` from `onDate` and the remaining weight.
 
@@ -157,7 +167,8 @@ When `weightKg10 ≤ targetKg10` the result is a single keep-the-weight plan.
 `maxDeficit` is the largest deficit a plan may have (D156):
 `min(cap, max(550, floor50(11 × kg)), need − minimumIntake)`, where `11 × kg` is 1% of body weight a
 week (`kg × 0.01 × 7700 / 7`) and `cap` is 1,000, or 550 from age 65 (on `onDate`) and when the body
-mass index is under 25 (`kg × 10,000 / cm² < 25`, unrounded); 550 in restricted mode; 0 with a
+mass index is under 25 (`kg × 10,000 / cm² < 25`, unrounded; `lowCapReason` names which, for the
+one-plan state of boards 190 and 191); 550 in restricted mode; 0 with a
 condition that allows no deficit, and 0 when less than 100 is left. It is recomputed at every
 weigh-in, so the deficit shrinks with the weight. `overrideFloor` is the lowest calorie
 value a user may set by hand (board 57, D68): `energyNeed − maxDeficit`. Where a deficit is
@@ -249,13 +260,19 @@ never advise eating less than the rule would), no protein or vegetable item is b
 item of an earlier reduction category is kept at 1 while an item of a later category is reduced
 to 0. Otherwise the caller uses `fitPlate` and a templated explanation.
 
-### `recovery(overKcal, targetKcal, weightKg10, minimumIntake) → { walkMinutes?, tomorrowDelta[], none }`
+### `recovery(overKcal, targetKcal, weightKg10, minimumIntake, conditions, existingKcal) → { walkMinutes?, tomorrowDelta[], none }`
 
 `walkMinutes = ceil5(overKcal / (2.8 × kg / 60))`, offered up to 60 minutes. `tomorrowDelta` is
 the reduction for each of the next days: at most 10% of the target and at most 500 kcal a day
 (the limit of `day_adjustments.delta_kcal`), never below the minimum intake, over at most 3 days.
+`existingKcal` holds the adjustments already on each of those days: they count against the day's
+10%, 500 kcal and minimum, and the first day without room ends the reductions (f111). With a
+condition that allows no deficit nothing is offered but "do nothing" (f111). The database's
+`day_target` never lets the adjustments take a day under `min(plan, minimumIntake)` either
+(migration 0027).
 
-Reference: 80 kcal over at 90.9 kg → 20 minutes, or tomorrow 1,970 kcal.
+Reference: 80 kcal over at 90.9 kg → 20 minutes, or tomorrow 1,970 kcal. A woman on 1,350 kcal
+with 135 already taken off tomorrow: nothing more (before f111, 1,080 kcal).
 
 ### `paceForDeficit(deficitKcal, restricted) → pace`
 
@@ -283,13 +300,15 @@ Counts the planned meals of a week (four a day; three in Ramadan mode). A meal i
 was logged and the calories eaten are not more than 5% above the advised calories, or above the
 budget when there was no advice. Reference: 23 of 28 → 82%.
 
-### `underEating(days, targetKcal) → boolean`
+### `underEating(days, targetKcal, minimumIntake) → boolean`
 
 True when the two most recent fully logged days are both under the line
 `max(70% of the day's target, minimumIntake − 200)` (D156: on a 1,200 kcal plan 1,000, not 840; a
 man's 1,300). `minimumIntake` defaults to the women's 1,200, so a fully logged day under 1,000 kcal
 always counts. A day is fully logged when three or more planned meals have a meal. Used by the evening summary; the
-dietitian then checks in and never praises the low intake.
+dietitian then checks in and never praises the low intake. The callers pass the user's own minimum
+intake, and for a user who follows a dietitian's list the list's own day as the target instead of the
+maintenance plan (f111).
 
 ### `guarantee(plan, startedOn, startKg, loggedDays, weighIns, today) → status`
 
@@ -355,20 +374,21 @@ yesterday.
 March to May spring, June to August summer, September to November autumn, December to February
 winter. A manual preference wins over the date.
 
-### `healthScore(dayTotals, plan) → 0..10`
+### `healthScore(dayTotals, plan, loggedSlots) → 0..10`
 
 Five checks worth two points each: protein on track, fibre on track against 30 g a day, sugar
 under 50 g, sodium under 2,300 mg, and at least two vegetable or fruit items. "On track" means at
-least 85% of the goal scaled by the share of the day's calories already eaten; 60% earns one
-point. This formula is a first version: it has no golden test and must be finalised with the
+least 85% of the goal scaled by the share of the day's planned meals logged (the meal shares of the
+distinct logged slots, the Ramadan shares on a day with an iftar or a sahur, at most 1); 60% earns
+one point (f111: scaled by the calories eaten, a 400 kcal day scored 10; now 6). This formula is a first version: it has no golden test and must be finalised with the
 dietitian.
 
-`healthChecks(dayTotals, plan) → { protein, fibre, sugar, sodium, vegFruit }` gives the points of
+`healthChecks(dayTotals, plan, loggedSlots) → { protein, fibre, sugar, sodium, vegFruit }` gives the points of
 each check (0, 1 or 2); the score is their sum, and the day detail's tip is chosen from them
 (D61). A day with nothing eaten has no score: every goal scales to 0 and the sum would be 8.
 
-Reference: the story day before dinner (1,280 of 2,050 kcal, protein 78 g, fibre 18 g, one
-vegetable or fruit item) scores 8: protein 2, fibre 2, sugar 2, sodium 2, vegetable and fruit 0.
+Reference: the story day before dinner (breakfast, lunch and snack logged, 62.5% of the day;
+protein 78 g, fibre 18 g, one vegetable or fruit item) scores 8: protein 2, fibre 2, sugar 2, sodium 2, vegetable and fruit 0.
 Board 54 draws 7, which no reading of the rule gives (it counts fibre against the whole day's
 30 g and protein against the scaled goal); the board is to be corrected.
 
@@ -393,7 +413,7 @@ empty and dinner time has not come, otherwise the evening snack.
 ## Burned calories and the day's target (D89)
 
 The day's target is `day_target(date)` in the database: the plan in force, plus the day's
-adjustments, plus, only when `profiles.add_burned` is true, the sum of `exercise_logs.kcal` of
+adjustments (never under `min(plan, minimumIntake)`, migration 0027), plus, only when `profiles.add_burned` is true, the sum of `exercise_logs.kcal` of
 that date. An exercise's calories come from `exerciseKcal` when it is logged. Steps and the
 health store's exercise minutes (`activity_days`) add nothing. No board shows a day with the
 preference on, so `rules_check.py` has no number for it; the database tests in

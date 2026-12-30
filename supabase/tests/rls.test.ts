@@ -1150,9 +1150,14 @@ Deno.test("row-level security and checks of the core tables", async (t) => {
       ],
       ["exercise_logs.minutes 1 or more", CHECK, () => insertB("exercise_logs", { minutes: 0 })],
       [
-        "exercise_logs.minutes 600 or less",
+        "exercise_logs.minutes 240 or less (f111)",
         CHECK,
-        () => insertB("exercise_logs", { minutes: 601 }),
+        () => insertB("exercise_logs", { minutes: 241 }),
+      ],
+      [
+        "exercise_logs.minutes 180 or less when intense (f111)",
+        CHECK,
+        () => insertB("exercise_logs", { minutes: 181, intensity: "intense" }),
       ],
       [
         "exercise_logs.intensity light, moderate or intense",
