@@ -80,7 +80,7 @@
       "6+": "6 Tage oder mehr pro Woche"
     },
     "note": "Wenn du Größe, Gewicht oder Sport änderst, wird dein tägliches Kalorienziel neu berechnet.",
-    "overrideNote": "Selbst gesetzte Ziele gehen dann auch auf den Vorschlag deines Ernährungsberaters zurück.",
+    "overrideNote": "Selbst gesetzte Ziele gehen dann auch auf den Vorschlag deines Coachs zurück.",
     "newTarget": "Dein tägliches Kalorienziel ist jetzt {{kcal}} kcal",
     "saved": "Gespeichert"
   },
@@ -105,12 +105,12 @@
       "fat": "Mehr Fett"
     },
     "safety": "Sicherheitsgrenze: Die Kalorien pro Tag können nicht unter {{kcal}} kcal gesenkt werden.",
-    "reset": "Zurück zum Vorschlag deines Ernährungsberaters"
+    "reset": "Zurück zum Vorschlag deines Coachs"
   },
   "preferences": {
     "title": "Einstellungen",
     "units": "Einheiten",
-    "toneTitle": "Wie soll dein Ernährungsberater mit dir sprechen?",
+    "toneTitle": "Wie soll dein Coach mit dir sprechen?",
     "gentle": "Sanft",
     "direct": "Direkt",
     "addBurned": "Verbrannte Kalorien zum Ziel addieren",
@@ -121,6 +121,7 @@
     "healthScoreDetail": "In den Tagesdetails"
   },
   "privacy": {
+    "texts": "Texte",
     "title": "Datenschutz und meine Daten",
     "consents": "Meine Einwilligungen",
     "healthConsent": "Ausdrückliche Einwilligung für Gesundheitsdaten",
@@ -166,7 +167,7 @@
     "whoText": "Dienstleister in unserem Auftrag: Hosting, KI-Modell, Abos, Benachrichtigungen und Absturzberichte. Ihre Server stehen in der EU und den USA; die Übermittlung ins Ausland folgt Art. 9 KVKK.",
     "rights": "Deine Rechte",
     "rightsText": "Du kannst deine Daten einsehen, berichtigen, herunterladen, löschen und deine Einwilligung widerrufen. Für weitere Rechte (Art. 11 KVKK) schreib an {{email}}; wir antworten innerhalb von 30 Tagen.",
-    "full": "Vollständiger Text: {{url}}",
+    "full": "Vollständigen Text lesen",
     "manage": "Einwilligungen verwalten"
   },
   "support": {
@@ -175,7 +176,7 @@
     "label": "Dein Anliegen",
     "placeholder": "Z. B. Ich habe bezahlt, kann aber keinen Teller fotografieren",
     "subscription": "Abo, Zahlung und Erstattung",
-    "dietitian": "Eine Ernährungsfrage? Frag deinen Ernährungsberater",
+    "dietitian": "Eine Ernährungsfrage? Frag deinen Coach",
     "send": "Senden",
     "sent": "Deine Nachricht wurde gesendet",
     "cantSignIn": "Ich kann mich nicht anmelden"

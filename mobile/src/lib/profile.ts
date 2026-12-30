@@ -221,7 +221,7 @@ export async function loadAccount(): Promise<Account> {
 }
 
 /** Grants or withdraws a consent: a new row, the newest is the state (data-model.md). */
-export async function setConsent(userId: string, kind: ConsentKind, granted: boolean): Promise<boolean> {
+export async function setConsent(userId: string, kind: keyof typeof config.consentTextVersions, granted: boolean): Promise<boolean> {
   const { error } = await supabase.from('consents').insert({ user_id: userId, kind, granted, text_version: config.consentTextVersions[kind] });
   return !error;
 }

@@ -421,6 +421,30 @@ export function trialEndingMessage(
   }[lang];
 }
 
+/** The reminder before a yearly renewal (D160 (1), legal/tr/subscription-terms.md 4), sent by
+ * push-jobs 30 and 7 days before: the date, the amount, confirm or cancel, and the refund of a
+ * renewal not confirmed. */
+export function renewalMessage(
+  lang: Language,
+  n: { renewsOn: string; amount: number; currency: string; refundDays: number },
+): string {
+  const date = longDate(n.renewsOn, lang);
+  const amount = money(n.amount, n.currency, lang);
+  const days = n.refundDays;
+  return {
+    tr: `Yıllık aboneliğin ${date} tarihinde ${amount} ile yenilenir. Devam etmek istiyorsan ` +
+      "uygulamada onayla, istemiyorsan öncesinde mağazadan iptal et. Onaylamadığın bir " +
+      `yenilemenin ücretini, ödemeden sonraki ${days} gün içinde istersen tamamen iade ederiz.`,
+    en: `Your yearly subscription renews on ${date} for ${amount}. To continue, confirm it in ` +
+      `the app; if not, cancel it in the store before then. If you ask within ${days} days of ` +
+      "the payment, we refund a renewal you did not confirm in full.",
+    de: `Dein Jahresabo verlängert sich am ${date} für ${amount}. Wenn du weitermachen ` +
+      "möchtest, bestätige es in der App; wenn nicht, kündige vorher im Store. Eine " +
+      "Verlängerung, die du nicht bestätigt hast, erstatten wir vollständig, wenn du innerhalb " +
+      `von ${days} Tagen nach der Zahlung fragst.`,
+  }[lang];
+}
+
 /** The preference note a menu dislike writes (FR-178, board 33): the user reads it among the
  * notes and can delete it. `dish` is the dish's name in the user's language. */
 export function dislikeNote(lang: Language, dish: string): string {

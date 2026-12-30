@@ -1,8 +1,8 @@
 # Dilim AI
 
-**An AI dietitian app for Türkiye, built spec-first with [GitHub Spec Kit](https://github.com/github/spec-kit) and Claude Code.**
+**An AI nutrition coach app for Türkiye, built spec-first with [GitHub Spec Kit](https://github.com/github/spec-kit) and Claude Code.**
 
-A personal calorie plan with three paces, portion advice from a photo of the plate ("eat all, half, leave" per item), a weekly Turkish menu, weekly weigh-ins that adapt the plan, and one dietitian persona that knows each user. *Dilim* is Turkish for a slice, which is what the logo shows.
+A personal calorie plan with three paces, portion advice from a photo of the plate ("eat all, half, leave" per item), a weekly Turkish menu, weekly weigh-ins that adapt the plan, and one AI nutrition coach (*beslenme koçu*) that knows each user. *Dilim* is Turkish for a slice, which is what the logo shows.
 
 <p align="center">
   <img src="design/png/00-Marka.png" width="22%" alt="Brand screen">
@@ -18,7 +18,7 @@ A personal calorie plan with three paces, portion advice from a photo of the pla
 - **AI quality is measured, not assumed.** An [evaluation harness](evals/) runs four sets: chat with tool calls, plate advice, safety (judged by a second model) and weekly menus. It records accuracy, failures, tokens, cost and latency per model. The [results](evals/RESULTS.md) compare a free model with Claude Haiku, Sonnet and Opus on the same cases, to inform which model serves which feature.
 - **Production-shaped stack.** Expo / React Native app with Expo Router, i18next, camera, voice input, notifications, Sign in with Apple and Google, and in-app subscriptions. Supabase backend: Postgres with row-level security, 19 migrations, and 12 Deno Edge Functions (chat, meal advice, menus, barcode, weigh-in, store webhooks, push jobs, weather).
 - **Tested where it matters.** Unit tests in the app, Maestro end-to-end flows in [`e2e/`](e2e/), and scripted checks for the design links, the calculation rules and the food list.
-- **Agents with a job each.** The build runs as an architect that decides and builders that write code, with three domain advisers beside them (dietetics, plate photos, menus); inside the app one dietitian acts through tools. See [Agents](#agents).
+- **Agents with a job each.** The build runs as an architect that decides and builders that write code, with three domain advisers beside them (dietetics, plate photos, menus); inside the app one AI nutrition coach acts through tools. See [Agents](#agents).
 - **Research-backed product.** 1,186 reviews of the top five competing apps on both stores analyzed to set priorities, and a food list of 305 Turkish dishes as recipes with nutrition computed from USDA data, in Turkish, English and German.
 - **Designed before built.** More than 130 screens as plain HTML, clickable end to end, each mapped to its route and user story.
 
@@ -36,7 +36,7 @@ A personal calorie plan with three paces, portion advice from a photo of the pla
 
 The advisers show their arithmetic and propose rules and tests; they do not write feature code. They were tried on concrete cases inside a Claude Code session, with no paid model call; their answers, and what each test found wrong in the app and in the agent's own instructions, are in [`build-state/agent-tests/`](build-state/agent-tests/). The photo test had no real food photos to work on, so recognition and portion size are still untested.
 
-**In the app** there is one dietitian, not several personas ([contract](specs/001-ai-dietitian-app/contracts/agent.md)). It works through ten tools: it reads the user's day, summary, menu and the plan options the rules allow, searches the food list, remembers preferences, proposes a meal to log from the conversation (logged only when the user taps), adds water and offers buttons to the right screen. Three rules bound it: a number comes from the rules or the food list, never from the model; a change to the user's records needs the user's tap; each user has a daily cap on model calls. The next steps (a menu built in a checking loop, a plate photo with a food-list look-up, an evening look at the day) are decided but not built ([decision D136](specs/001-ai-dietitian-app/decisions.md)).
+**In the app** there is one AI nutrition coach, not several personas ([contract](specs/001-ai-dietitian-app/contracts/agent.md)). It works through ten tools: it reads the user's day, summary, menu and the plan options the rules allow, searches the food list, remembers preferences, proposes a meal to log from the conversation (logged only when the user taps), adds water and offers buttons to the right screen. Three rules bound it: a number comes from the rules or the food list, never from the model; a change to the user's records needs the user's tap; each user has a daily cap on model calls. The next steps (a menu built in a checking loop, a plate photo with a food-list look-up, an evening look at the day) are decided but not built ([decision D136](specs/001-ai-dietitian-app/decisions.md)).
 
 ## Status
 

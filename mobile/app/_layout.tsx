@@ -218,6 +218,8 @@ function Routes() {
         </Stack.Protected>
         {/* Story 13: invite link lands here (works signed out or signed in). */}
         <Stack.Screen name="invite" />
+        {/* The legal texts open without an account (D160 (3), board 182). */}
+        <Stack.Screen name="legal/[doc]" />
       </Stack>
       {planSaved && <GraceNotice />}
       {(queued || storedSession.offline) && (

@@ -87,7 +87,7 @@
   },
   "review": {
     "title": "How did last week go?",
-    "week": "{{range}} · your dietitian's review",
+    "week": "{{range}} · your coach's review",
     "weight": "Weight",
     "avg": "Average kcal",
     "adherence": "Advice followed",

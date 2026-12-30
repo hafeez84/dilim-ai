@@ -79,3 +79,13 @@ German: "Du hast dich seit zwei Stunden kaum bewegt. Wie wäre es mit einem kurz
 
 Settings row (board 58): "Hareket hatırlatması" / "2 saat hareketsiz kalınca"; English "Move reminder" / "After 2 hours without moving"; German "Bewegungserinnerung" / "Nach 2 Stunden ohne Bewegung".
 Tone setting (board 58): "Bildirim dili": "Bana göre" / "Nötr"; English "Notification tone": "Suited to me" / "Neutral"; German "Ton der Mitteilungen": "Passend zu mir" / "Neutral".
+
+## Yearly renewal (`renewal`, D160 (1): 30 and 7 days before a yearly subscription renews)
+
+Not a reminder with a switch: it is about money, so it has one neutral line in every tone, written by
+push-jobs into the chat and pushed (`templates.ts` `renewalMessage`); Today shows the same as a card
+(board 183). The date, the amount and the refund days are filled in.
+
+Turkish: "Yıllık aboneliğin 27 Ocak 2027 tarihinde 849,99 TL ile yenilenir. Devam etmek istiyorsan uygulamada onayla, istemiyorsan öncesinde mağazadan iptal et. Onaylamadığın bir yenilemenin ücretini, ödemeden sonraki 30 gün içinde istersen tamamen iade ederiz."
+English: "Your yearly subscription renews on 27 January 2027 for 849.99 TL. To continue, confirm it in the app; if not, cancel it in the store before then. If you ask within 30 days of the payment, we refund a renewal you did not confirm in full."
+German: "Dein Jahresabo verlängert sich am 27. Januar 2027 für 849,99 TL. Wenn du weitermachen möchtest, bestätige es in der App; wenn nicht, kündige vorher im Store. Eine Verlängerung, die du nicht bestätigt hast, erstatten wir vollständig, wenn du innerhalb von 30 Tagen nach der Zahlung fragst."

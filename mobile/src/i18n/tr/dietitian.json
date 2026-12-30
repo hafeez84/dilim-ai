@@ -9,7 +9,8 @@
     "one": "{{count}} bardak su eklendi",
     "other": "{{count}} bardak su eklendi"
   },
-  "input": "Diyetisyene yaz",
+  "title": "Beslenme koçu",
+  "input": "Koçuna yaz",
   "send": "Gönder",
   "writing": "Yazıyor",
   "actions": {

@@ -174,7 +174,7 @@
     "how": "Hedefine nasıl ulaşırsın?",
     "howKeep": "Kilonu nasıl korursun?",
     "photo": "Her öğünden önce tabağını çek",
-    "portion": "Diyetisyenin porsiyon önerisine uy",
+    "portion": "Koçunun porsiyon önerisine uy",
     "menu": "Haftalık menünü takip et",
     "weigh": "Her pazartesi tartıl, planını güncelle",
     "weighKeep": "Her pazartesi tartıl, kilon değişirse planını güncelleyelim",
@@ -249,7 +249,7 @@
   },
   "thanks": {
     "title": "Seni tanımaya başladık",
-    "text": "Şimdi diyetisyenini sana göre ayarlayalım.",
+    "text": "Şimdi beslenme koçunu sana göre ayarlayalım.",
     "cardTitle": "Sana göre kurulur",
     "cardText": "Cevaplarınla planını, menünü ve önerilerini sana göre hazırlarız."
   },

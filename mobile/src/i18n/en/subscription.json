@@ -10,7 +10,7 @@
     "badge": "You got your first advice",
     "notNow": "Not now",
     "title": "Keep your",
-    "titleAccent": "dietitian with you",
+    "titleAccent": "nutrition coach with you",
     "features": {
       "portions": "Portion advice for your plate at every meal",
       "menu": "A Turkish menu made for you every week",
@@ -29,9 +29,15 @@
     "chargeNote": "{{price}} is charged. Cancel before then and you pay nothing.",
     "todayCharge": "{{price}} is charged today.",
     "guarantee": "{{days}}-day results guarantee: no effect, money back",
+    "guaranteeCondition": "Condition: log meals on at least {{logged}} of {{days}} days and weigh in every week",
     "start": "Try {{days}} days free",
     "subscribe": "Subscribe",
-    "fine": "One subscription, everything included, no ads. Cancel any time.",
+    "renewsYearly": "{{price}} a year; renews automatically every year until you cancel, and we remind you {{first}} and {{second}} days before.",
+    "renewsMonthly": "{{price}} a month; renews automatically every month until you cancel.",
+    "cancelIos": "Cancel: Settings > your name > Subscriptions.",
+    "cancelAndroid": "Cancel: Google Play > Payments & subscriptions > Subscriptions.",
+    "withdrawal": "Once the paid period starts, there is no right of withdrawal.",
+    "links": "<sub>Subscription terms</sub> · <terms>Terms of use</terms> · <notice>Privacy notice</notice>",
     "restore": "Restore purchase",
     "unavailable": "The plans couldn't be loaded right now. Try again in a moment."
   },
@@ -125,5 +131,11 @@
     "ok": "OK, carry on",
     "restore": "Restore purchase",
     "support": "Write to support"
+  },
+  "renewal": {
+    "title": "Your yearly subscription renews on {{date}}",
+    "body": "{{price}} is charged. To continue, confirm it; if not, cancel it in the store before then. If you ask within {{days}} days of the payment, we refund a renewal you did not confirm in full.",
+    "confirm": "Confirm renewal",
+    "manage": "Manage subscription"
   }
 }

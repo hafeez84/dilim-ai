@@ -18,7 +18,7 @@ const icons: Record<Tab, IconName> = { today: 'home', menu: 'calendar', progress
 
 type TabBarProps = {
   active: Tab;
-  /** "Bugün", "Menü", "İlerleme", "Diyetisyen" */
+  /** "Bugün", "Menü", "İlerleme", "Koç" */
   labels: Record<Tab, string>;
   /** The centre button's label for screen readers ("Ekle"). */
   addLabel: string;

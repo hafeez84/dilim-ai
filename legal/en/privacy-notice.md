@@ -78,8 +78,9 @@ signed and notified to the Authority."]
 - Account, plan and all records: until you delete your account. Deletion is immediate in the app
   (Profile > KVKK and my data > Delete my account and data).
 - Plate photos: only while "Keep plate photos" is on; otherwise not kept after analysis.
-- The photo of your dietitian's list is not kept; the read list stays until you delete your
-  account.
+- The photo of your dietitian's list is not kept. The read list stays until a new list replaces it;
+  a replaced list is deleted 12 months after it was replaced. Deleting your account deletes them all
+  at once.
 - Support messages: at most 2 years. AI call records: at most 1 year.
 - Refund and accounting records: as long as tax law requires. An IBAN sent for a refund is deleted
   once the payment is made.

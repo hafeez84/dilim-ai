@@ -9,7 +9,8 @@
     "one": "{{count}} Glas Wasser hinzugefügt",
     "other": "{{count}} Gläser Wasser hinzugefügt"
   },
-  "input": "Schreib deinem Ernährungsberater",
+  "title": "Ernährungscoach",
+  "input": "Schreib deinem Coach",
   "send": "Senden",
   "writing": "Schreibt",
   "actions": {

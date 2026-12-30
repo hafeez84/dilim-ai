@@ -19,6 +19,7 @@ import { MacroBars } from '@/components/MacroBars';
 import { MealRow } from '@/components/MealRow';
 import { Enter, Leave, Pressable, Pulse, placeholder } from '@/components/Motion';
 import { Notice } from '@/components/Notice';
+import { RenewalCard } from '@/components/RenewalCard';
 import { useTodayState, type Today } from '@/lib/day';
 import { pendingListPhoto, useActiveList } from '@/lib/list';
 import { formatNumber, formatWeekdayDate } from '@/lib/format';
@@ -274,6 +275,7 @@ function TodayView({ today, lock }: { today: Today; lock: Lock }) {
       </Enter>
 
       <UnfinishedListCard />
+      <RenewalCard />
 
       {/* It leaves once the day's last meal is logged; the meals below slide up into its place. */}
       <Leave gap={styles.content.gap}>{nextCard && <Enter index={1}>{nextCard}</Enter>}</Leave>

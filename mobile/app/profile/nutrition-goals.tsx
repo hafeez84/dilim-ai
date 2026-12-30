@@ -84,7 +84,7 @@ function Goals({ profile, back, preset }: { profile: ProfileData; back: { label:
     back.onPress();
   };
 
-  /** "Diyetisyenin önerisine dön": the calculated plan again, shown as the server answers it. */
+  /** "Koçunun önerisine dön": the calculated plan again, shown as the server answers it. */
   const reset = async () => {
     setRefused(false);
     if (preset || !overridden) return setTargets(stored);

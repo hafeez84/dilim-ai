@@ -25,7 +25,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '@/components/Icon';
 import { Enter, Grow } from '@/components/Motion';
 import { closeProposal, loadMessages, logProposal, sendMessage, setStubCase, syncChat, type ChatAction, type ChatMessage, type Proposal } from '@/lib/chat';
-import { config } from '@/lib/config';
 import { useTodayState } from '@/lib/day';
 import { formatNumber } from '@/lib/format';
 import { useLang } from '@/lib/onboardingStore';
@@ -131,9 +130,9 @@ export default function DietitianTab() {
     <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
       <View style={[styles.header, { paddingTop: insets.top + space.x3 }]}>
         <View style={styles.titles}>
-          {/* The persona's title is a configuration value (D5). */}
+          {/* The AI is a beslenme koçu, never a diyetisyen (D159). */}
           <Text style={styles.title} accessibilityRole="header">
-            {config.personaTitle}
+            {t('title')}
           </Text>
           <Text style={styles.subtitle}>{t('subtitle')}</Text>
         </View>

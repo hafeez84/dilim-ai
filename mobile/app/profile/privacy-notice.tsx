@@ -1,14 +1,15 @@
 // Board 65 Aydinlatma: the privacy notice with every item of KVKK art. 10 (D156, legal/research.md 2.1).
-// The data controller comes from config.legal; the full text (legal/tr/privacy-notice.md) is linked
-// once its public URL is set there.
+// The data controller comes from config.legal; "Tam metni oku" opens the full text
+// (legal/<lang>/privacy-notice.md) on board 182, D160 (3).
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Linking, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
+import { Pressable } from '@/components/Motion';
 import { Screen } from '@/components/Screen';
 import { config } from '@/lib/config';
-import { colors, fontFamily, space, typography } from '@/theme/tokens';
+import { colors, fontFamily, size, space, typography } from '@/theme/tokens';
 
 const SECTIONS = [
   ['controller', 'controllerText'],
@@ -18,7 +19,7 @@ const SECTIONS = [
   ['rights', 'rightsText'],
 ] as const;
 
-const { controllerName, controllerAddress, controllerEmail, privacyUrl } = config.legal;
+const { controllerName, controllerAddress, controllerEmail } = config.legal;
 const PARAMS = { name: controllerName, address: controllerAddress, email: controllerEmail };
 
 /** Back to board 64, which opened it. */
@@ -42,11 +43,13 @@ export default function PrivacyNoticeScreen() {
             <Text style={styles.text}>{t(`notice.${text}`, PARAMS)}</Text>
           </View>
         ))}
-        {privacyUrl !== null && (
-          <Text style={styles.link} accessibilityRole="link" onPress={() => void Linking.openURL(privacyUrl)}>
-            {t('notice.full', { url: privacyUrl })}
-          </Text>
-        )}
+        <Pressable
+          onPress={() => router.push({ pathname: '/legal/[doc]', params: { doc: 'privacy-notice' } })}
+          accessibilityRole="link"
+          style={styles.full}
+        >
+          <Text style={styles.link}>{t('notice.full')}</Text>
+        </Pressable>
       </View>
     </Screen>
   );
@@ -57,5 +60,6 @@ const styles = StyleSheet.create({
   section: { gap: space.sm },
   heading: { ...typography.body, fontFamily: fontFamily[600], lineHeight: 21, color: colors.text },
   text: { ...typography.bodySmall, lineHeight: 21, color: colors.dialogText },
-  link: { ...typography.note, lineHeight: 19.5, color: colors.textMuted, textDecorationLine: 'underline' },
+  full: { alignSelf: 'flex-start', minHeight: size.touch, justifyContent: 'center' },
+  link: { ...typography.itemTitle, color: colors.accentInk },
 });

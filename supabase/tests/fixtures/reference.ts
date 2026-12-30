@@ -971,7 +971,7 @@ export const GROUP_POSTS: readonly { author: GroupMember; minutesAgo: number; bo
   {
     author: "Elif",
     minutesAgo: 120,
-    body: "Bu sabah menemeni az yağla yaptım, 280 kcal çıktı. Diyetisyen tamamını ye dedi.",
+    body: "Bu sabah menemeni az yağla yaptım, 280 kcal çıktı. Koçum tamamını ye dedi.",
   },
   {
     author: "Murat",

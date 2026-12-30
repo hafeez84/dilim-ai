@@ -78,7 +78,8 @@ olarak kalır.]
   KVKK ve verilerim > Hesabımı ve verilerimi sil).
 - Tabak fotoğrafları: yalnızca "Tabak fotoğraflarını sakla" açıksa; kapalıysa incelemeden sonra
   saklanmaz.
-- Diyetisyeninin listesinin fotoğrafı saklanmaz; okunmuş liste hesabını silene kadar kalır.
+- Diyetisyeninin listesinin fotoğrafı saklanmaz. Okunmuş liste, yerine yeni bir liste geçene kadar
+  kalır; yerine yenisi geçen liste 12 ay sonra silinir. Hesabını silersen hepsi hemen silinir.
 - Destek mesajları: en fazla 2 yıl. Yapay zekâ çağrı kayıtları: en fazla 1 yıl.
 - İade ve muhasebe kayıtları: vergi mevzuatının istediği süre. İade için e-postayla verdiğin IBAN
   ödeme yapılınca silinir.

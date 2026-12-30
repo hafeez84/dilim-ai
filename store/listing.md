@@ -19,8 +19,8 @@ the owner can supply. Fields that need them hold the project's [BRACKET] placeho
 
 - No medical claim: the app does not diagnose, treat, cure or prevent anything, and says so in
   every description (Google requires that sentence for non-medical health apps).
-- "Diyetisyen" is used only if the lawyer allows it; otherwise every "diyetisyen" becomes
-  "beslenme koçu" (open). `app-store.md` and `google-play.md` give the fallback names.
+- The AI is never called "diyetisyen" (D159, law 1219): it is the "yapay zekâ beslenme koçu"; the
+  word "diyetisyen" names only a real person, the user's own dietitian.
 - No promise of a weight: the guarantee is described exactly as the lawyer approves it (open);
   the wording follows boards 109 to 115. "Lose X kg" and "in N days" are never written.
 - Prices are named only with the subscription disclosure block, as Turkey's prices.

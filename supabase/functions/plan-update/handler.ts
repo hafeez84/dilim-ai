@@ -5,7 +5,7 @@
 //   fields    any of height_cm, workouts, sex, birth_date, goal, target_weight_kg,
 //             health_conditions, exclusions, ramadan_mode, and `pace` (the pace screen)
 //   override  { "override": { target_kcal, protein_g, carbs_g, fat_g } } (board 57), or
-//             { "override": null } ("Diyetisyenin önerisine dön")
+//             { "override": null } ("Koçunun önerisine dön")
 //
 // Every number is recomputed with rules.ts from the stored profile, the latest weigh-in and the
 // user's date (the server's clock); nothing the phone computed is stored. The new plan:

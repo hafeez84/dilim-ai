@@ -4,7 +4,8 @@
 // call to the model (`consent_required`) and this screen is where the app sends the user; a tap
 // on the empty box gives it again. Export, delete and sign-out leave the phone through `account`
 // and the session. "Kullanım istatistikleri" is the analytics switch of D157, kept on the phone
-// (telemetry.ts). Development only: `?preset=board`, `&show=withdraw|export|delete`, and `?crash=1`,
+// (telemetry.ts), off until turned on, and each change is a consents row with its text version
+// (D160 (4)). "Metinler" opens the legal texts (board 182). Development only: `?preset=board`, `&show=withdraw|export|delete`, and `?crash=1`,
 // a native test crash for Crashlytics.
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -37,6 +38,8 @@ import { useLang } from '@/lib/onboardingStore';
 import { colors, space, typography } from '@/theme/tokens';
 
 type Dialog = 'withdraw' | 'export' | 'delete';
+/** Board 64's "Metinler"; the privacy notice is the row above, with its own screen (board 65). */
+const TEXTS = ['health-consent', 'terms', 'subscription-terms', 'guarantee-terms'] as const;
 const isDialog = (x: string | undefined): x is Dialog => x === 'withdraw' || x === 'export' || x === 'delete';
 
 export default function PrivacyScreen() {
@@ -63,7 +66,9 @@ export default function PrivacyScreen() {
   }, [params.crash]);
   const switchUsage = (on: boolean) => {
     setUsage(on);
-    if (!preset) void setAnalytics(on);
+    if (preset) return;
+    void setAnalytics(on);
+    if (userId) void setConsent(userId, 'analytics', on);
   };
   const back = { label: t('common:actions.back'), onPress: () => (router.canGoBack() ? router.back() : router.replace('/profile')) };
 
@@ -149,6 +154,12 @@ export default function PrivacyScreen() {
           <ListRow label={t('privacy.notice')} onPress={() => router.push('/profile/privacy-notice')} />
           <ListRow label={t('privacy.export')} onPress={busy === null ? () => void exportData() : undefined} />
           <ListRow label={t('privacy.delete')} destructive onPress={busy === null ? () => setDialog('delete') : undefined} />
+        </ListGroup>
+
+        <ListGroup heading={t('privacy.texts')}>
+          {TEXTS.map((doc) => (
+            <ListRow key={doc} label={t(`legal:titles.${doc}`)} onPress={() => router.push({ pathname: '/legal/[doc]', params: { doc } })} />
+          ))}
         </ListGroup>
         {failed && (
           <Text style={styles.error} accessibilityLiveRegion="polite">

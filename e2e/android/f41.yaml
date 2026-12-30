@@ -5,8 +5,8 @@
 appId: com.dilimai.app
 ---
 - openLink: dilimai:///dietitian
-- tapOn: "Diyetisyene yaz"
-- assertVisible: "Diyetisyene yaz"
+- tapOn: "Koçuna yaz"
+- assertVisible: "Koçuna yaz"
 - takeScreenshot: f41-dietitian
 - hideKeyboard
 - openLink: dilimai:///groups

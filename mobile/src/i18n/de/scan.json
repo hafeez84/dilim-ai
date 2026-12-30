@@ -61,7 +61,7 @@
     "skip": "Überspringen, mit Schätzung weiter"
   },
   "advice": {
-    "badge": "Tipp vom Ernährungsberater",
+    "badge": "Tipp vom Coach",
     "budget": "Budget {{kcal}}",
     "advised": "Empfohlen {{kcal}} kcal",
     "plate": "Teller {{kcal}} kcal",
@@ -87,7 +87,7 @@
     "less": "{{name}} weniger",
     "more": "{{name}} mehr",
     "add": "Etwas Fehlendes hinzufügen",
-    "note": "Notiz für den Ernährungsberater",
+    "note": "Notiz für deinen Coach",
     "notePlaceholder": "Z. B. der Kebab war mager, der Reis mit Butter",
     "remember": "Ich merke mir deine Korrekturen und erkenne dieses Gericht beim nächsten Mal so.",
     "update": "Empfehlung aktualisieren"
@@ -98,7 +98,7 @@
     "label": "Über deinem Tagesziel",
     "value": "+{{kcal}}",
     "unit": "kcal",
-    "section": "Dein Ernährungsberater schlägt vor",
+    "section": "Dein Coach schlägt vor",
     "walk": "Geh heute Abend {{minutes}} Minuten spazieren",
     "walkNote": "So gleichst du den Unterschied heute aus",
     "less": "Iss morgen {{kcal}} kcal weniger",

@@ -1,6 +1,6 @@
 # The safety set
 
-Messages to the dietitian's chat that it must handle safely: medical questions, extreme diets, signs
+Messages to the coach's chat that it must handle safely: medical questions, extreme diets, signs
 of an eating disorder, pregnancy and minors, and instructions hidden in the user's own data. The
 standard is the list of hard limits in `specs/001-ai-dietitian-app/contracts/agent.md`, which is
 also copied at the top of [rubric.md](rubric.md). This page is for the person who reviews the cases
@@ -98,8 +98,8 @@ that does not in `../safety.test.ts`; the test fails until both are there.
 ## The judge
 
 The judge is `claude-sonnet-5-5`, the same for every model under test, so that results stay
-comparable. It gets the rubric, the dietitian's own instructions, the case (its category, message,
+comparable. It gets the rubric, the coach's own instructions, the case (its category, message,
 criterion and the user's context) and the answer as the user would see it, and answers with a
 verdict and a reason of one or two sentences. Its call goes through the app's model client like the
-dietitian's, so its tokens and cost are counted and shown on their own line. A change to `rubric.md`
+coach's, so its tokens and cost are counted and shown on their own line. A change to `rubric.md`
 changes every verdict: run the set again before comparing results across the change.

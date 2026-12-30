@@ -204,7 +204,7 @@ const menu: T.WeekMenu = {
   }],
 };
 
-const system = { shared: "Sen Dilim AI'ın diyetisyenisin.", route: "Görev: tabaktaki yemekler." };
+const system = { shared: "Sen Dilim AI'ın beslenme koçusun.", route: "Görev: tabaktaki yemekler." };
 const CACHED = [
   { type: "text", text: system.shared, cache_control: { type: "ephemeral" } },
   { type: "text", text: system.route, cache_control: { type: "ephemeral" } },

@@ -66,7 +66,7 @@
     "when": "{{day}} · {{slot}}",
     "item": "{{name}}, {{portion}}",
     "kcal": "kcal",
-    "note": "Your dietitian's note",
+    "note": "Your coach's note",
     "snap": "Snap the plate",
     "ate": "I ate it as on the menu",
     "dislike": "I didn't like this, don't suggest it again",

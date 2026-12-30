@@ -318,7 +318,7 @@ function DataBoard() {
       </ScrollView>
       <TabBar
         active="today"
-        labels={{ today: 'Bugün', menu: 'Menü', progress: 'İlerleme', dietitian: 'Diyetisyen' }}
+        labels={{ today: 'Bugün', menu: 'Menü', progress: 'İlerleme', dietitian: 'Koç' }}
         addLabel="Ekle"
         accessibilityLabel="Ana menü"
         onTabPress={noop}

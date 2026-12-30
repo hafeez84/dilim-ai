@@ -66,7 +66,7 @@
     "when": "{{day}} · {{slot}}",
     "item": "{{name}}, {{portion}}",
     "kcal": "kcal",
-    "note": "Notiz deines Ernährungsberaters",
+    "note": "Notiz deines Coachs",
     "snap": "Teller fotografieren",
     "ate": "Wie im Menü gegessen",
     "dislike": "Hat mir nicht geschmeckt, nicht mehr vorschlagen",

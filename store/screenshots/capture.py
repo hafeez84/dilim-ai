@@ -62,7 +62,7 @@ def psql(sql):
 
 
 # Board 137's apple sentence (the stub's chat case `plain` acts on it, in each language): the proposal card
-# under the day's pill, with the dietitian's own pre-meal message after it. The water sentence of the board
+# under the day's pill, with the coach's own pre-meal message after it. The water sentence of the board
 # would push the pill out of the screen.
 SENTENCES = {
     "tr": ["Az önce bir elma yedim."],
@@ -71,9 +71,9 @@ SENTENCES = {
 }
 # The fixture group's own texts (a group's name and its members' posts are what people wrote), per language.
 GROUP = {
-    "tr": ("Haftada yarım kilo", "yavaş plan yapanlar", ["Bu sabah menemeni az yağla yaptım, 280 kcal çıktı. Diyetisyen tamamını ye dedi.", "Üçüncü haftam bitti, 1,6 kg verdim. Dışarıda yerken pilavı yarım istemek işe yarıyor."]),
-    "en": ("Half a kilo a week", "people on the slow plan", ["I made menemen with less oil this morning, 280 kcal. The dietitian said to eat all of it.", "Third week done, 1.6 kg down. Asking for half the rice when I eat out is working."]),
-    "de": ("Ein halbes Kilo pro Woche", "alle im langsamen Plan", ["Heute Morgen Menemen mit weniger Öl gemacht, 280 kcal. Die Diätberaterin sagte, ich soll alles essen.", "Dritte Woche geschafft, 1,6 kg weniger. Beim Essengehen den Reis halb bestellen funktioniert."]),
+    "tr": ("Haftada yarım kilo", "yavaş plan yapanlar", ["Bu sabah menemeni az yağla yaptım, 280 kcal çıktı. Koçum tamamını ye dedi.", "Üçüncü haftam bitti, 1,6 kg verdim. Dışarıda yerken pilavı yarım istemek işe yarıyor."]),
+    "en": ("Half a kilo a week", "people on the slow plan", ["I made menemen with less oil this morning, 280 kcal. My coach said to eat all of it.", "Third week done, 1.6 kg down. Asking for half the rice when I eat out is working."]),
+    "de": ("Ein halbes Kilo pro Woche", "alle im langsamen Plan", ["Heute Morgen Menemen mit weniger Öl gemacht, 280 kcal. Mein Coach sagte, ich soll alles essen.", "Dritte Woche geschafft, 1,6 kg weniger. Beim Essengehen den Reis halb bestellen funktioniert."]),
 }
 # The story day's menu titles (the menu model writes them in the user's language; the fixture's are Turkish).
 MENU = {

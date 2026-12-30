@@ -72,7 +72,7 @@ Written 22 December 2026 (package f68, task T165). Captured by package f69 on 22
 - **Light look.** The app is light now (D144), so every picture is captured from the light app. Board 00 is the
   reference for the band. Re-capture all eight; the old dark pictures are out of date.
 - **Two marketing lines (D151).** Line 1, the person without a dietitian, is pictures 1, 2 and 4 to 6 (plate, plan, menu,
-  chat, progress): they sell "the affordable dietitian in your pocket". Line 2, the person who already has a dietitian,
+  chat, progress): they sell "the nutrition coach in your pocket" (D159). Line 2, the person who already has a dietitian,
   is the new **picture 3**. The set keeps eight pictures: the widget picture is dropped from the eight (its text stays
   below as a spare) because it shows the least that competitors do not.
 - **Pink look (D148).** Only picture 3 uses it: its user is Selin (a woman, the list's synthetic client, boards 172 to
@@ -132,14 +132,14 @@ Written 22 December 2026 (package f68, task T165). Captured by package f69 on 22
   change counter showing three changes left. Not the "being prepared" (board 92) or "failed"
   (board 136) state.
 
-### 5. chat: the dietitian that knows you (boards 25 and 137, Diyetisyen and DiyetisyenKayit)
+### 5. chat: the coach that knows you (boards 25 and 137, Diyetisyen and DiyetisyenKayit)
 
 - **Route**: `/(tabs)/dietitian`.
 - **Chosen in f83: board 137's proposal card** instead of the plain answer of board 25. The user writes "Az önce bir
   elma yedim." ("I just ate an apple.", "Ich habe gerade einen Apfel gegessen."), the stub case `plain` calls
   `search_foods` and `propose_meal`, and the chat shows the day's line ("3 öğün kaydedildi · 1.280 kcal"), the sentence,
-  the card "Ara öğününe ekleyeyim mi? / Elma 94 kcal / Düzelt / Kaydet" and, after it, the dietitian's own pre-meal
-  message with the budget and "Tabağı çek". That shows what the plain answer cannot: the dietitian acts on your data,
+  the card "Ara öğününe ekleyeyim mi? / Elma 94 kcal / Düzelt / Kaydet" and, after it, the coach's own pre-meal
+  message with the budget and "Tabağı çek". That shows what the plain answer cannot: the coach acts on your data,
   and speaks first. The board's water sentence is left out on purpose: with it the day's line scrolls under the header.
 - **Data state**: the chat is emptied (and the open proposal deleted) before the sentence is sent, so each run starts
   clean. The card is not saved: the picture is taken before "Kaydet".
@@ -196,7 +196,7 @@ Written 22 December 2026 (package f68, task T165). Captured by package f69 on 22
 | 2 | plan | **Sana özel plan** / Kilona ve hedefine göre; hızlı, dengeli ya da yavaş. | **A plan made for you** / From your weight and goal: fast, balanced or slow. | **Ein Plan nur für dich** / Aus Gewicht und Ziel: schnell, ausgewogen oder langsam. |
 | 3 | list | **Listen sıkıcı olmasın** / Aynı gruptan, ±%10 enerjide alternatifler; planı diyetisyenin belirler. | **Your dietitian's list, varied** / Swaps of the same group and energy; your dietitian's plan stays. | **Dein Plan, mit Abwechslung** / Gleichwertige Alternativen; der Plan deiner Beratung bleibt. |
 | 4 | menu | **Haftalık Türk mutfağı menüsü** / Kalori hedefine göre, haftada 3 kez değiştirilebilir. | **Your week of Turkish meals** / Fits your calorie target; change it 3 times a week. | **Dein Wochenmenü, türkisch** / Passt zu deinem Kalorienziel, 3 Änderungen pro Woche. |
-| 5 | chat | **Seni tanıyan diyetisyen** / Senin verinle cevap verir, her şeyi hatırlar. | **A dietitian who knows you** / Answers from your own data and remembers it all. | **Ein Berater, der dich kennt** / Antwortet mit deinen Daten und merkt sich alles. |
+| 5 | chat | **Seni tanıyan beslenme koçu** / Senin verinle cevap verir, her şeyi hatırlar. | **A coach who knows you** / Answers from your own data and remembers it all. | **Ein Coach, der dich kennt** / Antwortet mit deinen Daten und merkt sich alles. |
 | 6 | progress | **Her hafta planın güncellenir** / Tartıl; aynı hızda devam et, hızlan ya da yavaşla. | **Your plan adapts every week** / Weigh in; keep the pace, speed up or slow down. | **Dein Plan passt sich an** / Wiegen; Tempo halten, schneller oder langsamer. |
 | 7 | guarantee | **30 gün sonuç garantisi** / Planı uygula; yeterli sonuç yoksa ilk ödeme iade. | **30-day result guarantee** / Follow the plan; too little result, first payment back. | **30 Tage Ergebnisgarantie** / Plan befolgt, zu wenig Ergebnis: erste Zahlung zurück. |
 | 8 | groups | **Arkadaşlarınla birlikte** / Özel grup kur, davet bağlantısıyla çağır. | **Do it together** / Start a private group, invite friends with a link. | **Gemeinsam statt allein** / Private Gruppe gründen, Freunde per Link einladen. |
@@ -268,7 +268,7 @@ no Turkish text, and the `_stub-turkish-text` suffix is gone from the file names
   white clock and date hard to read; a dark wallpaper and the story day's date would be better.
 - **Picture 2's sub-line** ("hızlı, dengeli ya da yavaş" and its English and German) promises three paces; the plan screen
   now shows one named plan. Change the sub-line or the picture (owner's copy).
-- The chat header says "Diyetisyen" in every language (the persona's title is a configuration value, D5) and the menu card's
+- The chat header says "Beslenme koçu" / "Nutrition coach" / "Ernährungscoach" by language (D159) and the menu card's
   title is "Remaining days" / "Restliche Tage" (app copy) while the change button is "Change": read both once as a reader would.
 - The plate is the drawn development photo and the plate, chat and menu texts are the stub's canned ones: a real
   photograph and a real model's answers would sell better (open decisions 1 and 10).

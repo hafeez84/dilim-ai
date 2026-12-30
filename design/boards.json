@@ -201,7 +201,7 @@
    "title": "Free trial, shown after the first advice",
    "row": 1,
    "w": 390,
-   "h": 844,
+   "h": 900,
    "route": "app/paywall.tsx",
    "story": "US7"
   },
@@ -248,7 +248,7 @@
   {
    "no": "25",
    "file": "Diyetisyen",
-   "title": "Dietitian chat",
+   "title": "Coach chat",
    "row": 2,
    "w": 390,
    "h": 844,
@@ -258,7 +258,7 @@
   {
    "no": "26",
    "file": "Tanidiklarim",
-   "title": "What the dietitian knows",
+   "title": "What the coach knows",
    "row": 2,
    "w": 390,
    "h": 844,
@@ -1368,7 +1368,7 @@
   {
    "no": "137",
    "file": "DiyetisyenKayit",
-   "title": "Dietitian chat, logging from the conversation",
+   "title": "Coach chat, logging from the conversation",
    "row": 2,
    "w": 390,
    "h": 844,
@@ -1651,7 +1651,7 @@
    "title": "Free trial, shown after the first advice, pink look (twin of 20)",
    "row": 11,
    "w": 390,
-   "h": 844,
+   "h": 900,
    "route": "app/paywall.tsx (pink accent, D148)",
    "story": "US7"
   },
@@ -1814,6 +1814,26 @@
    "h": 844,
    "route": "app/profile/widgets.tsx and targets/widget/ (pink accent, D158)",
    "story": "US13"
+  },
+  {
+   "no": "182",
+   "file": "Yasal",
+   "title": "Legal text, opens without an account (subscription terms shown)",
+   "row": 9,
+   "w": 390,
+   "h": 844,
+   "route": "app/legal/[doc].tsx",
+   "story": "US8"
+  },
+  {
+   "no": "183",
+   "file": "BugunYenileme",
+   "title": "Today, yearly renewal reminder (30 and 7 days before)",
+   "row": 9,
+   "w": 390,
+   "h": 844,
+   "route": "app/(tabs)/index.tsx + src/components/RenewalCard.tsx",
+   "story": "US7"
   }
  ]
 }

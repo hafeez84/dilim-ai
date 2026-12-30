@@ -7,16 +7,18 @@ import { PARAMS } from "./rules.ts";
 
 export const config = {
   productName: "Dilim AI",
-  /** Provisional (decisions.md D5): "Beslenme koçu" is the other value. */
-  personaTitle: "Diyetisyen" as "Diyetisyen" | "Beslenme koçu",
+  /** The AI's title (D159): a beslenme koçu, never a diyetisyen (a protected title, Law 1219). */
+  personaTitle: "Beslenme koçu",
   /** Provisional (decisions.md D4). */
   trialDays: 7,
   guaranteeDays: PARAMS.guarantee.days,
-  /** Version of each consent text, stored with every consents row. */
+  /** Version of each consent text, stored with every consents row; the same as the app's
+   * (mobile/src/lib/config.ts, D160 (4)). */
   consentTextVersions: {
-    terms: "2026-12-17",
-    health_data: "2026-12-17",
+    terms: "2026-12-30",
+    health_data: "2026-12-30",
     marketing: "2026-12-17",
+    analytics: "2026-12-30",
   },
   /** Requests per user in a rolling 24 hours (agent.md, Limits per user per day), counted in
    * ai_reservations: a chat message with tools or a menu that is asked twice is one request, not
@@ -44,6 +46,11 @@ export const config = {
     dilim_ai_monthly: { plan: "monthly", amount: 149.99, months: 1 },
   },
   currency: "TRY",
+  /** D160 (1), legal/tr/subscription-terms.md 4: a yearly subscriber is reminded this many days
+   * before the renewal, and a renewal not confirmed is refunded in full when asked within
+   * `renewalRefundDays` of the payment (the app's config has the same values). */
+  renewalReminderDays: [30, 7],
+  renewalRefundDays: 30,
   /** Where support messages and guarantee claims are e-mailed (FR-180, FR-185): the owner's
    * contact address, null until the owner gives one; nothing is mailed meanwhile. */
   supportEmail: null as string | null,

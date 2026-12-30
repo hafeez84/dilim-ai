@@ -22,7 +22,7 @@ Nothing in this file can be submitted until these exist. Each says where it is u
 | **Terms of Use URL** [KULLANIM KOŞULLARI URL]: the text is written (`legal/*/terms.md` and `subscription-terms.md`); it needs a public URL. Apple's standard EULA is not enough alone: the Turkish pre-contract information and the withdrawal exception must be in our own terms (`legal/research.md` 3.1, 3.2) | description footer (Apple wants a functional link to the Terms), subscription metadata |
 | **Marketing URL** [PAZARLAMA URL] (optional) | Version page |
 | **Trial length** (the code and this file use 7 days, provisional, D4) and the final **invite reward** | subscription offer, description, paywall |
-| ~~Lawyer's answers~~ answered by the harness (D156, `legal/research.md`): "diyetisyen" must not name the app or the AI (law 1219, Ek Madde 13: taking the title is a crime), so the name becomes `Dilim AI: Beslenme Koçu` once the architect decides; the guarantee wording is lawful with its conditions beside it (no number of kilos in ads); transfer abroad needs the KVKK standard contract with each provider, notified in 5 working days (**owner**); no VERBİS registration while under 10 employees (2025/1572, 2025/2393); tax: GVK mükerrer 20/B certificate and a dedicated Turkish bank account before the first payout (**owner**) | name, description, review notes, privacy answers |
+| ~~Lawyer's answers~~ answered by the harness (D156, `legal/research.md`): "diyetisyen" must not name the app or the AI (law 1219, Ek Madde 13: taking the title is a crime), so the name is `Dilim AI: Beslenme Koçu` (D159, applied); the guarantee wording is lawful with its conditions beside it (no number of kilos in ads); transfer abroad needs the KVKK standard contract with each provider, notified in 5 working days (**owner**); no VERBİS registration while under 10 employees (2025/1572, 2025/2393); tax: GVK mükerrer 20/B certificate and a dedicated Turkish bank account before the first payout (**owner**) | name, description, review notes, privacy answers |
 | **Registered dietitian's sign-off** of the safety parameters | review notes ("the rules were checked by a dietitian" must not be written until true) |
 | **Banking and tax forms** (Paid Applications Agreement, bank account, Turkish tax details; D-U-N-S is not needed for a person) | In-App Purchases cannot go on sale without the Paid Applications Agreement |
 | **RevenueCat project** and its App Store Connect API key (in-app purchase key), plus the webhook URL set to the `store-webhook` function | purchases and the guarantee |
@@ -52,9 +52,9 @@ Code findings the architect must take (not done here: this package writes only i
 | Field | Value |
 |---|---|
 | Platform | iOS |
-| Name (30), Turkish, the main listing | `Dilim AI: AI Diyetisyen` (23/30) fallback if the lawyer says no: `Dilim AI: Beslenme Koçu` (23/30) |
-| Name (30), English (U.S.) | `Dilim AI: Your AI Dietitian` (27/30) |
-| Name (30), German | `Dilim AI: KI-Ernährungsberater` (30/30) |
+| Name (30), Turkish, the main listing | `Dilim AI: Beslenme Koçu` (23/30) (D159: never "diyetisyen") |
+| Name (30), English (U.S.) | `Dilim AI: AI Nutrition Coach` (28/30) |
+| Name (30), German | `Dilim AI: KI-Ernährungscoach` (28/30) |
 | Subtitle (30), Turkish | `Tabağını çek, porsiyonu öğren` (29/30) |
 | Subtitle (30), English | `Snap your plate, get portions` (29/30) |
 | Subtitle (30), German | `Teller fotografieren, fertig` (28/30) |
@@ -70,10 +70,9 @@ Code findings the architect must take (not done here: this package writes only i
 | Age rating | see the questionnaire below |
 | Apple silicon Macs and Apple Vision Pro | untick "Make this app available" on Mac and Vision unless the owner tests them (memory: iPhone-only apps are available there by default) |
 
-If "diyetisyen" is not allowed: in every Turkish field replace "diyetisyen" by "beslenme koçu"
-(and "Diyetisyen" by "Beslenme koçu"; the in-app persona follows `config.personaTitle`). The name
-above has the fallback; the subtitle, promotional text and keywords do not contain the word, so
-only the description and the review notes change.
+D159: no field calls the app or the AI "diyetisyen" (a protected title, law 1219); the AI is the
+"yapay zekâ beslenme koçu" ("AI nutrition coach", "KI-Ernährungscoach"). "Diyetisyen" stays only for
+a real person: the user's own dietitian (the list feature, D151's second line).
 Name and subtitle words are indexed by Apple, so the keywords below do not repeat them.
 
 ### Capabilities to enable on the App ID
@@ -112,7 +111,7 @@ URL: [GİZLİLİK POLİTİKASI URL].
 | Health & Fitness > Fitness | Yes | meals' effect on targets, water, exercise logs (`exercise_logs`), and daily steps and exercise minutes from HealthKit when allowed (`activity_days`) | App Functionality | Supabase |
 | Sensitive Info | Yes | pregnancy or breastfeeding and the Ramadan-mode switch are health and belief-related answers (`profiles.health_conditions`, `ramadan_mode`). Apple's list names pregnancy and religious belief; declare it to be safe | App Functionality | Supabase |
 | User Content > Photos or Videos | Yes | plate and label photos taken in the app; sent to the model for analysis; stored (bucket `plates`) only when the user leaves "Tabak fotoğraflarını sakla" on (`keep_photos`, default off) | App Functionality | the AI model provider; Supabase if kept |
-| User Content > Other User Content | Yes | chat messages with the dietitian, the dietitian's notes about the user, group posts and comments, text typed or dictated for food entry | App Functionality | the AI model provider (chat and text entry); Supabase; other group members see posts and comments |
+| User Content > Other User Content | Yes | chat messages with the AI coach, the coach's notes about the user, group posts and comments, text typed or dictated for food entry | App Functionality | the AI model provider (chat and text entry); Supabase; other group members see posts and comments |
 | User Content > Customer Support | Yes | `support_messages`, sent from Profil > Yardım ve destek | App Functionality | Supabase; support mailbox |
 | Purchases > Purchase History | Yes | the subscription state, product, first payment amount (for the guarantee) (`subscriptions`), through RevenueCat | App Functionality | RevenueCat, Apple |
 | Location > Coarse Location | Yes (conservative; see note) | the phone reads one low-accuracy fix while the app is in use, matches it on the phone to a province, and only the province is stored (`profiles.city`); the city can also be chosen from a list | App Functionality (weather theme, water suggestion) | Supabase; the weather provider gets the province's coordinates from the server, not the user's |
@@ -229,23 +228,23 @@ read 23 December 2026 through a summarising reader: check the numbers on the pag
 | 2 | plan | **Sana özel plan** / Kilona ve hedefine göre; hızlı, dengeli ya da yavaş. | **A plan made for you** / From your weight and goal: fast, balanced or slow. | **Ein Plan nur für dich** / Aus Gewicht und Ziel: schnell, ausgewogen oder langsam. |
 | 3 | list | **Listen sıkıcı olmasın** / Aynı gruptan, ±%10 enerjide alternatifler; planı diyetisyenin belirler. | **Your dietitian's list, varied** / Swaps of the same group and energy; your dietitian's plan stays. | **Dein Plan, mit Abwechslung** / Gleichwertige Alternativen; der Plan deiner Beratung bleibt. |
 | 4 | menu | **Haftalık Türk mutfağı menüsü** / Kalori hedefine göre, haftada 3 kez değiştirilebilir. | **Your week of Turkish meals** / Fits your calorie target; change it 3 times a week. | **Dein Wochenmenü, türkisch** / Passt zu deinem Kalorienziel, 3 Änderungen pro Woche. |
-| 5 | chat | **Seni tanıyan diyetisyen** / Senin verinle cevap verir, her şeyi hatırlar. | **A dietitian who knows you** / Answers from your own data and remembers it all. | **Ein Berater, der dich kennt** / Antwortet mit deinen Daten und merkt sich alles. |
+| 5 | chat | **Seni tanıyan beslenme koçu** / Senin verinle cevap verir, her şeyi hatırlar. | **A coach who knows you** / Answers from your own data and remembers it all. | **Ein Coach, der dich kennt** / Antwortet mit deinen Daten und merkt sich alles. |
 | 6 | progress | **Her hafta planın güncellenir** / Tartıl; aynı hızda devam et, hızlan ya da yavaşla. | **Your plan adapts every week** / Weigh in; keep the pace, speed up or slow down. | **Dein Plan passt sich an** / Wiegen; Tempo halten, schneller oder langsamer. |
 | 7 | guarantee | **30 gün sonuç garantisi** / Planı uygula; yeterli sonuç yoksa ilk ödeme iade. | **30-day result guarantee** / Follow the plan; too little result, first payment back. | **30 Tage Ergebnisgarantie** / Plan befolgt, zu wenig Ergebnis: erste Zahlung zurück. |
 | 8 | groups | **Arkadaşlarınla birlikte** / Özel grup kur, davet bağlantısıyla çağır. | **Do it together** / Start a private group, invite friends with a link. | **Gemeinsam statt allein** / Private Gruppe gründen, Freunde per Link einladen. |
 
 **Promotional text** (170; can be changed without a new version)
 
-- Turkish: `Diyetisyenin yoksa cebindeki diyetisyen; varsa onun listesini takip eden yardımcı. Tabağını çek, öğünlerini kaydet, görüşmeler arasında yolda kal.` (146/170)
-- English: `No dietitian? One in your pocket. Got one? It follows their list, tracks your meals and calories and keeps you going between visits. It never replaces them.` (156/170)
-- German: `Keine Beratung? Eine in der Tasche. Schon eine? Dilim AI folgt ihrem Plan, zählt Mahlzeiten und Kalorien und begleitet dich zwischen den Terminen.` (146/170)
+- Turkish: `Cebindeki beslenme koçu: bir diyetisyen randevusundan daha az fiyata, sana özel plan. Diyetisyenin varsa listeni takip eder; onun yerine geçmez, onunla çalışır.` (160/170)
+- English: `A nutrition coach in your pocket: a plan made for you for less than one dietitian visit. Got a dietitian? It follows their list and works with them, never instead.` (163/170)
+- German: `Dein Ernährungscoach in der Tasche: ein Plan für dich, günstiger als ein Beratungstermin. Schon in Beratung? Dilim AI folgt deinem Plan und arbeitet mit ihr.` (157/170)
 
 **Description** (4000)
 
 Turkish:
 
 ```
-Dilim AI, cebindeki uygun fiyatlı diyetisyen: tabağına bakıp "hepsini ye, yarısını ye, bırak" der.
+Dilim AI, cebindeki yapay zekâ beslenme koçu: bir diyetisyen randevusundan daha az fiyata, sana özel plan. Tabağına bakıp "hepsini ye, yarısını ye, bırak" der.
 
 Yemeden önce tabağının fotoğrafını çek. Dilim AI tabakta ne olduğunu tanır, bugün ne yediğini ve hedefini bilir, o öğüne ne kadar yer kaldığını hesaplar ve her yemek için net bir öneri verir. Kalori saymak sana kalmaz.
 
@@ -257,7 +256,7 @@ NELER YAPAR
 • Diyetisyeninin listesi: listenin fotoğrafını çek, uygulama okusun, sen kontrol et. Her öğünde listendeki seçenekleri görürsün; canın başka bir şey istediğinde aynı gruptan, enerjisi ±%10 içinde alternatifler gelir (ızgara tavuk yerine ızgara hindi gibi). Listenin saatleri, günleri ve kuralları değişmez.
 • Haftalık menü: Türk mutfağından, kalori hedefine göre. Beğenmediğin menüyü haftada üç kez değiştirebilirsin; istemediğin yemeği bir daha önermez.
 • Haftalık tartı: tartıldıkça planın güncellenir; aynı hızda devam, hızlan ya da yavaşla.
-• Seni tanıyan diyetisyen: ne yediğini, neyi sevdiğini, nerede zorlandığını hatırlar; sorduğunda senin verinle cevap verir.
+• Seni tanıyan beslenme koçu: ne yediğini, neyi sevdiğini, nerede zorlandığını hatırlar; sorduğunda senin verinle cevap verir.
 • Sesle kayıt: "Sen söyle, ben hesaplayayım." Ne yediğini söyle, hesabı Dilim AI yapsın.
 • Başka kayıt yolları: barkod, etiket fotoğrafı, yemek arama, elle ekleme.
 • Su, egzersiz ve günün sağlık puanı.
@@ -271,7 +270,7 @@ SONUÇ GARANTİSİ
 Planı 30 gün uygula: 30 günün en az 24'ünde öğünlerini kaydet, her hafta tartıl. Planın öngördüğü değişimin yarısına ulaşamazsan ilk ödemenin tamamını geri veririz. Ayrıntılar uygulamada.
 
 ÜCRETSİZ NE VAR
-İlk tabak önerin ücretsiz. Yediklerini elle, aramayla ve barkodla kaydetmek her zaman ücretsiz. Tabak önerisi, haftalık menü ve diyetisyen 7 gün ücretsiz denenir; sonra tek bir abonelikle açılır. İstediğin an iptal edersin.
+İlk tabak önerin ücretsiz. Yediklerini elle, aramayla ve barkodla kaydetmek her zaman ücretsiz. Tabak önerisi, haftalık menü ve beslenme koçu 7 gün ücretsiz denenir; sonra tek bir abonelikle açılır. İstediğin an iptal edersin.
 
 ABONELİK
 • Dilim AI Yıllık: 849,99 TL / yıl
@@ -285,12 +284,12 @@ Verilerin senindir: hepsini indirebilir, hesabını ve verilerini silebilirsin. 
 
 Dilim AI tıbbi cihaz değildir; hastalık teşhis etmez, tedavi etmez, önlemez ve tıbbi tavsiye yerine geçmez. Bir sağlık sorunun varsa, hamileysen ya da ilaç kullanıyorsan önce hekimine danış.
 ```
-(3641/4000 characters)
+(3708/4000 characters)
 
 English:
 
 ```
-Dilim AI is the affordable dietitian in your pocket: it looks at your plate and says "eat all of it, eat half, leave it".
+Dilim AI is the AI nutrition coach in your pocket: a plan made for you, for less than one dietitian visit. It looks at your plate and says "eat all of it, eat half, leave it".
 
 Photograph your plate before you eat. Dilim AI recognises what is on it, knows what you have eaten today and what your target is, works out how much room this meal has, and gives clear advice for each item. You do not count calories yourself.
 
@@ -302,7 +301,7 @@ WHAT IT DOES
 • Your dietitian's list: photograph it, the app reads it, you check it. At every meal you see the options on your list; when you fancy something else you get alternatives from the same group within ±10 % of the energy (grilled turkey instead of grilled chicken, say). The list's times, days and rules do not change.
 • A weekly menu from Turkish cuisine at your calorie target. Change it up to three times a week; a dish you do not want is not suggested again.
 • A weekly weigh-in that updates the plan: keep the pace, speed up or slow down.
-• A dietitian that knows you: it remembers what you eat, what you like and where you struggle, and answers from your own data.
+• A coach that knows you: it remembers what you eat, what you like and where you struggle, and answers from your own data.
 • Voice logging: "You say it, I count it." Say what you ate and Dilim AI does the sums.
 • Other ways to log: barcode, a photo of the nutrition label, food search, manual entry.
 • Water, exercise and a health score for the day.
@@ -316,7 +315,7 @@ RESULT GUARANTEE
 Follow the plan for 30 days: log your meals on at least 24 of them and weigh in every week. If you reach less than half of the change the plan predicted, we refund your first payment in full. Details are in the app.
 
 WHAT IS FREE
-Your first plate advice is free. Logging by hand, by search and by barcode is always free. Plate advice, the weekly menu and the dietitian are free to try for 7 days and then need one subscription. Cancel whenever you like.
+Your first plate advice is free. Logging by hand, by search and by barcode is always free. Plate advice, the weekly menu and the coach are free to try for 7 days and then need one subscription. Cancel whenever you like.
 
 SUBSCRIPTION
 • Dilim AI Yearly: 849.99 TRY / year
@@ -330,12 +329,12 @@ Your data is yours: download all of it, or delete your account and data, from th
 
 Dilim AI is not a medical device. It does not diagnose, treat, cure or prevent any condition and does not replace medical advice. If you have a health condition, are pregnant or take medication, talk to your doctor first.
 ```
-(3820/4000 characters)
+(3866/4000 characters)
 
 German:
 
 ```
-Dilim AI ist der günstige Ernährungsberater in deiner Tasche: Er schaut auf deinen Teller und sagt: „alles essen, die Hälfte essen, liegen lassen“.
+Dilim AI ist dein KI-Ernährungscoach in der Tasche, günstiger als ein Beratungstermin. Er schaut auf deinen Teller und sagt: „alles essen, die Hälfte essen, liegen lassen“.
 
 Fotografiere deinen Teller vor dem Essen. Dilim AI erkennt, was darauf liegt, weiß, was du heute gegessen hast und was dein Ziel ist, berechnet, wie viel Platz diese Mahlzeit hat, und gibt dir für jedes Gericht einen klaren Rat. Kalorien zählen musst du nicht.
 
@@ -347,7 +346,7 @@ WAS ES KANN
 • Der Plan deiner Beratung: Foto machen, die App liest ihn, du prüfst ihn. Willst du etwas anderes, gibt es Alternativen derselben Gruppe mit ±10 % Energie (Pute statt Hähnchen). Zeiten, Tage und Regeln bleiben unverändert.
 • Ein Wochenmenü aus der türkischen Küche für dein Kalorienziel. Dreimal pro Woche änderbar; ein Gericht, das du nicht magst, kommt nicht wieder.
 • Wöchentliches Wiegen passt den Plan an: Tempo halten, schneller oder langsamer.
-• Ein Berater, der dich kennt: Er merkt sich, was du isst, was du magst und wo es schwerfällt, und antwortet mit deinen eigenen Daten.
+• Ein Coach, der dich kennt: Er merkt sich, was du isst, was du magst und wo es schwerfällt, und antwortet mit deinen eigenen Daten.
 • Eintragen per Sprache: „Sen söyle, ben hesaplayayım“: Du sagst, Dilim AI rechnet.
 • Weitere Wege zum Eintragen: Barcode, Foto des Etiketts, Suche, von Hand.
 • Wasser, Bewegung und ein Gesundheitswert für den Tag.
@@ -361,7 +360,7 @@ ERGEBNISGARANTIE
 Halte dich 30 Tage an den Plan: Trage an mindestens 24 Tagen deine Mahlzeiten ein und wiege dich jede Woche. Erreichst du weniger als die Hälfte der vom Plan vorhergesagten Veränderung, erstatten wir deine erste Zahlung vollständig. Einzelheiten in der App.
 
 WAS KOSTENLOS IST
-Deine erste Tellerempfehlung ist kostenlos. Eintragen von Hand, per Suche und per Barcode bleibt immer kostenlos. Tellerempfehlung, Wochenmenü und Berater kannst du 7 Tage kostenlos testen; danach brauchst du ein Abo. Jederzeit kündbar.
+Deine erste Tellerempfehlung ist kostenlos. Eintragen von Hand, per Suche und per Barcode bleibt immer kostenlos. Tellerempfehlung, Wochenmenü und Coach kannst du 7 Tage kostenlos testen; danach brauchst du ein Abo. Jederzeit kündbar.
 
 ABO
 • Dilim AI Jährlich: 849,99 TRY / Jahr
@@ -375,7 +374,7 @@ Deine Daten gehören dir: Du kannst alles herunterladen oder Konto und Daten in 
 
 Dilim AI ist kein Medizinprodukt. Die App stellt keine Diagnose, behandelt, heilt oder verhindert keine Krankheit und ersetzt keine ärztliche Beratung. Bei einer Erkrankung, in der Schwangerschaft oder wenn du Medikamente nimmst, sprich zuerst mit deiner Ärztin oder deinem Arzt.
 ```
-(3948/4000 characters)
+(3969/4000 characters)
 
 The "ABONELİK / SUBSCRIPTION / ABO" block is Apple's required disclosure in the metadata. The
 prices in it are Turkey's; if more storefronts are added, the owner decides whether to name
@@ -399,9 +398,9 @@ how to ask for a refund and for the guarantee; the app's own support screen is b
 
 **What's New** (4000), the first version
 
-- Turkish: `İlk sürüm: tabağını çek, porsiyon önerisini al; sana özel plan, haftalık menü, seni tanıyan diyetisyen ve diyetisyeninin listesini takip etme: sesle kayıt, aynı değerde alternatifler.` (183/4000)
-- English: `First version: photograph your plate and get portion advice; a plan made for you, a weekly menu, a dietitian that knows you, and your own dietitian's list with voice logging and same-value swaps.` (195/4000)
-- German: `Erste Version: Teller fotografieren und eine Portionsempfehlung bekommen; ein Plan für dich, ein Wochenmenü, ein Berater, der dich kennt, und der Plan deiner Beratung mit Spracheingabe und gleichwertigen Alternativen.` (217/4000)
+- Turkish: `İlk sürüm: tabağını çek, porsiyon önerisini al; sana özel plan, haftalık menü, seni tanıyan beslenme koçu ve diyetisyeninin listesini takip etme: sesle kayıt, aynı değerde alternatifler.` (183/4000)
+- English: `First version: photograph your plate and get portion advice; a plan made for you, a weekly menu, a coach that knows you, and your own dietitian's list with voice logging and same-value swaps.` (195/4000)
+- German: `Erste Version: Teller fotografieren und eine Portionsempfehlung bekommen; ein Plan für dich, ein Wochenmenü, ein Coach, der dich kennt, und der Plan deiner Beratung mit Spracheingabe und gleichwertigen Alternativen.` (217/4000)
 
 **Version release**: "Manually release this version" (so the owner chooses the day once the review is
 through). **Phased release for automatic updates**: on (from the first update on).
@@ -474,7 +473,7 @@ the exact answer wording is from memory because the page does not reproduce it)
 | Unrestricted web access | No |
 | User-generated content | **Yes** (group posts and comments), with report, block and removal in the app (guideline 1.2, memory) |
 | Social media | No (it is a coaching app; groups are a small feature, not a social network). If Apple's reviewer disagrees the rating becomes 13+ |
-| Messaging and chat | No messages between users. The dietitian chat is with the app's AI, not with other users; if Apple counts it, answer Yes for the AI chat |
+| Messaging and chat | No messages between users. The coach chat is with the app's AI, not with other users; if Apple counts it, answer Yes for the AI chat |
 | Shared location | No |
 | Advertising | No |
 | Profanity or crude humor | None |

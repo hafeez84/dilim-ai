@@ -9,7 +9,8 @@
     "one": "{{count}} glass of water added",
     "other": "{{count}} glasses of water added"
   },
-  "input": "Write to your dietitian",
+  "title": "Nutrition coach",
+  "input": "Write to your coach",
   "send": "Send",
   "writing": "Typing",
   "actions": {

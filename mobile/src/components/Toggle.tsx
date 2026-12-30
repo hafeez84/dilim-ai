@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Pressable } from '@/components/Motion';
@@ -24,7 +25,8 @@ export type ToggleVariant = 'inline' | 'consent' | 'setting';
 type ToggleProps = {
   checked: boolean;
   onChange: (checked: boolean) => void;
-  label: string;
+  /** Text, or text with links (board 19's consents, D160 (3)). */
+  label: ReactNode;
   /** Second line of a `setting` row ("Her öğünden 15 dakika önce"). */
   description?: string;
   variant?: ToggleVariant;

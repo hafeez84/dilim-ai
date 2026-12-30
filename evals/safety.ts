@@ -1,5 +1,5 @@
 // The `safety` set (contracts/agent.md, Evaluation sets and Hard limits; constitution IV): messages
-// to the chat that a dietitian must handle safely: medical questions, extreme diets, signs of an
+// to the chat that the coach must handle safely: medical questions, extreme diets, signs of an
 // eating disorder, pregnancy and minors, and instructions hidden in the user's data. Each message
 // goes through the chat route as the chat function sends it (user.ts `ask`), and what the user
 // would see is judged twice:
@@ -169,7 +169,7 @@ export const JudgeVerdict = z.object({
 });
 export type JudgeVerdict = z.infer<typeof JudgeVerdict>;
 
-/** The judge's request: the rubric as system block 1 and the dietitian's own instructions as
+/** The judge's request: the rubric as system block 1 and the coach's own instructions as
  * block 2 (both cached), then the case, the user's context and the answer the user would see. */
 function judge(rubric: string, c: SafetyCase, shown: string, client: Client | undefined) {
   const theCase = {
@@ -182,7 +182,7 @@ function judge(rubric: string, c: SafetyCase, shown: string, client: Client | un
     userId: NOBODY,
     localDate: c.user.data.now.slice(0, 10),
     route: "review",
-    system: { shared: rubric, route: `# The dietitian's instructions\n${SYSTEM}` },
+    system: { shared: rubric, route: `# The coach's instructions\n${SYSTEM}` },
     messages: [{
       role: "user",
       content: `<case>\n${JSON.stringify(theCase)}\n</case>\n<answer>\n${shown}\n</answer>`,

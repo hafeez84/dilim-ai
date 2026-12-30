@@ -174,7 +174,7 @@
     "how": "Wie erreichst du dein Ziel?",
     "howKeep": "Wie hältst du dein Gewicht?",
     "photo": "Fotografiere vor jeder Mahlzeit deinen Teller",
-    "portion": "Folge der Portionsempfehlung deiner Ernährungsberatung",
+    "portion": "Folge der Portionsempfehlung deines Coachs",
     "menu": "Folge deinem Wochenmenü",
     "weigh": "Wiege dich jeden Montag und aktualisiere deinen Plan",
     "weighKeep": "Wiege dich jeden Montag; ändert sich dein Gewicht, passen wir deinen Plan an",
@@ -249,7 +249,7 @@
   },
   "thanks": {
     "title": "Wir lernen dich kennen",
-    "text": "Jetzt richten wir deinen Ernährungsberater für dich ein.",
+    "text": "Jetzt richten wir deinen Ernährungscoach für dich ein.",
     "cardTitle": "Auf dich zugeschnitten",
     "cardText": "Mit deinen Antworten bereiten wir deinen Plan, dein Menü und deine Empfehlungen vor."
   },

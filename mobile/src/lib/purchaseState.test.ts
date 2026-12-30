@@ -2,7 +2,7 @@
 import { deepEqual, equal } from 'node:assert/strict';
 
 import { dayLogs, guarantee, guaranteeStart, type MealSlot } from '../../../supabase/functions/_shared/rules.ts';
-import { addPeriod, chargeTextKey, guaranteeRows, guaranteeRowShown, parsePeriod, trialDates, trialFor } from './purchaseState.ts';
+import { addPeriod, chargeTextKey, guaranteeRows, guaranteeRowShown, parsePeriod, renewalCardDue, trialDates, trialFor } from './purchaseState.ts';
 
 Deno.test('trialDates: board 20 for a trial of 7 days started on the story day', () => {
   // D4: 7 days. Started 28 December 2026: reminder 2 January, first charge 4 January 2027.
@@ -93,4 +93,18 @@ Deno.test('chargeTextKey: a card without the amount has its own text (a trial ro
   equal(chargeTextKey('trial', ''), 'screen.trialTextNoPrice');
   equal(chargeTextKey('active', ''), 'screen.activeTextNoPrice');
   equal(chargeTextKey('active', '1 TL'), 'screen.activeText');
+});
+
+Deno.test('renewalCardDue: an active yearly renewal from 30 days before until the day, until confirmed (D160 (1))', () => {
+  const yearly = { status: 'active' as const, product: 'dilim_ai_yearly', cancelled: false };
+  equal(renewalCardDue(yearly, '2027-01-27', '2026-12-28', null, 30), true); // 30 days
+  equal(renewalCardDue(yearly, '2027-01-28', '2026-12-28', null, 30), false); // 31 days
+  equal(renewalCardDue(yearly, '2026-12-28', '2026-12-28', null, 30), true); // the day itself
+  equal(renewalCardDue(yearly, '2026-12-27', '2026-12-28', null, 30), false); // renewed
+  equal(renewalCardDue(yearly, '2027-01-27', '2026-12-28', '2026-12-28', 30), false); // confirmed
+  equal(renewalCardDue(yearly, '2027-01-27', '2026-12-28', '2026-01-20', 30), true); // last year's
+  equal(renewalCardDue({ ...yearly, product: 'dilim_ai_monthly' }, '2027-01-10', '2026-12-28', null, 30), false);
+  equal(renewalCardDue({ ...yearly, cancelled: true }, '2027-01-10', '2026-12-28', null, 30), false);
+  equal(renewalCardDue({ ...yearly, status: 'trial' }, '2027-01-10', '2026-12-28', null, 30), false);
+  equal(renewalCardDue(yearly, null, '2026-12-28', null, 30), false);
 });

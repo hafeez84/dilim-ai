@@ -174,7 +174,7 @@
     "how": "How do you reach your goal?",
     "howKeep": "How do you keep your weight?",
     "photo": "Photograph your plate before every meal",
-    "portion": "Follow your dietitian's portion advice",
+    "portion": "Follow your coach's portion advice",
     "menu": "Follow your weekly menu",
     "weigh": "Weigh yourself every Monday and update your plan",
     "weighKeep": "Weigh yourself every Monday; if your weight changes, we'll update your plan",
@@ -249,7 +249,7 @@
   },
   "thanks": {
     "title": "We've started to get to know you",
-    "text": "Now let's set up your dietitian for you.",
+    "text": "Now let's set up your nutrition coach for you.",
     "cardTitle": "Built around you",
     "cardText": "We use your answers to prepare your plan, your menu and your advice."
   },

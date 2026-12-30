@@ -80,7 +80,7 @@
       "6+": "6 or more days a week"
     },
     "note": "If you change your height, weight or workouts, your daily calorie target is recalculated.",
-    "overrideNote": "Targets you set yourself go back to your dietitian's suggestion too.",
+    "overrideNote": "Targets you set yourself go back to your coach's suggestion too.",
     "newTarget": "Your daily calorie target is now {{kcal}} kcal",
     "saved": "Saved"
   },
@@ -105,12 +105,12 @@
       "fat": "More fat"
     },
     "safety": "Safety limit: daily calories can't go below {{kcal}} kcal.",
-    "reset": "Back to your dietitian's suggestion"
+    "reset": "Back to your coach's suggestion"
   },
   "preferences": {
     "title": "Preferences",
     "units": "Units",
-    "toneTitle": "How should your dietitian talk to you?",
+    "toneTitle": "How should your coach talk to you?",
     "gentle": "Gentle",
     "direct": "Direct",
     "addBurned": "Add burned calories to my target",
@@ -121,6 +121,7 @@
     "healthScoreDetail": "In the day's details"
   },
   "privacy": {
+    "texts": "Texts",
     "title": "Privacy and my data",
     "consents": "My consents",
     "healthConsent": "Explicit consent for health data",
@@ -166,7 +167,7 @@
     "whoText": "Service providers working for us: hosting, the AI model, subscriptions, notifications and crash reports. Their servers are in the EU and the USA; transfers abroad follow KVKK art. 9.",
     "rights": "Your rights",
     "rightsText": "You can see, correct, download and delete your data and withdraw your consent. For your other rights (KVKK art. 11) write to {{email}}; we answer within 30 days.",
-    "full": "Full text: {{url}}",
+    "full": "Read the full text",
     "manage": "Manage my consents"
   },
   "support": {
@@ -175,7 +176,7 @@
     "label": "Your problem",
     "placeholder": "E.g. I paid but I can't photograph my plate",
     "subscription": "Subscription, payment and refunds",
-    "dietitian": "A nutrition question? Ask your dietitian",
+    "dietitian": "A nutrition question? Ask your coach",
     "send": "Send",
     "sent": "Your message was sent",
     "cantSignIn": "I can't sign in"

@@ -1,6 +1,6 @@
 # Dilim AI
 
-An AI dietitian app for Turkey, owned by one person (the "owner" in the specs). Everything about
+An AI nutrition coach app for Turkey, owned by one person (the "owner" in the specs). Everything about
 the project is in this folder and in its private GitHub repository: nothing depends on a
 claude.ai artifact, a Claude account, a memory store or a session folder. This file is the
 hand-over for any new session; `HANDOVER.md` adds the working context of the session that built
@@ -9,11 +9,12 @@ machine is set up, how things are verified, what was learned about the builders)
 
 ## What it is
 
-A Cal AI-style calorie app that behaves like a diyetisyen: a personal plan with three paces
+A Cal AI-style calorie app with an AI beslenme koçu (nutrition coach; never called a diyetisyen,
+a protected title, D159): a personal plan with three paces
 (fastest safe, balanced, slow), a photo of the plate before each meal answered with "eat all,
 half, leave" per item, a weekly Turkish menu that can be changed three times a week, a weekly
-weigh-in that adapts the plan, four season and weather themes, and one AI dietitian persona that
-knows each user. The per-user dietitian is the main marketing point. "Dilim" is Turkish for a
+weigh-in that adapts the plan, four season and weather themes, and one AI nutrition coach persona that
+knows each user. The per-user coach is the main marketing point. "Dilim" is Turkish for a
 slice, which is what the logo shows.
 
 ## State (19 December 2026, evening)
@@ -24,14 +25,14 @@ decision possible"). Read `HARNESS.md` for how the build runs and
 `specs/001-ai-dietitian-app/decisions.md` for every decision taken on the way. Ticked tasks in
 `specs/001-ai-dietitian-app/tasks.md` are built and verified; the first unticked task is where
 the work continues. Done so far: setup, foundation, user story 1 (sign-up to a saved plan), user
-story 2 (plate photo to logged meal), user story 3 (reminders, the dietitian's chat, notes), user
+story 2 (plate photo to logged meal), user story 3 (reminders, the coach's chat, notes), user
 story 4 (the weekly menu), user story 5 (weigh-in, weekly review, progress), user story 6
 (barcode, label, search, saved foods, manual entry, voice, water, exercise, the day detail), user
 story 7 (trial, subscription and the result guarantee; purchases run in a development mode
 because no store account exists yet, D66), user story 8 (profile, settings, export, account
 deletion, support), user story 9 (the four season themes, the weather line, the theme screen;
 since 22 December 2026 the weather comes from MET Norway, free and without a key, D130; a stub in tests) and user story
-10 (Ramadan mode: the fasting day in the app, the menu, the advice and the dietitian; the official
+10 (Ramadan mode: the fasting day in the app, the menu, the advice and the coach; the official
 prayer times of Ramadan 2027 were loaded on 22 December 2026 through the owner's browser, D129:
 81 province centres, 8 February to 8 March, in `supabase/seed/ramadan_times.csv`; not yet in the
 hosted project and not yet seen in the running app),
@@ -136,7 +137,7 @@ reference only.
 - **Result guarantee**: follow the plan for 30 days (meals logged on 24 days, a weigh-in every
   week); if less than half of the predicted change is reached, the first payment is refunded.
   FR-183 to FR-185, rule `guarantee`, boards 109 to 115.
-- **Languages at launch**: Turkish, English and German (app, dietitian, food list).
+- **Languages at launch**: Turkish, English and German (app, coach, food list).
 - **Publisher**: the owner as a person, not a company.
 - **Food list**: built by us from recipes and USDA data (`data/foods/`).
 - Earlier the same day: free tracking by hand without a subscription (only the AI features are
@@ -156,7 +157,7 @@ reference only.
    project yet.
 4. **Trial length, invite reward, support answer time** (placeholders in [BRACKETS] on the
    boards).
-5. **A lawyer**: whether the AI may be called "diyetisyen" (fallback "beslenme koçu"), the KVKK
+5. **A lawyer**: (the AI's title is decided under D156: "beslenme koçu", never "diyetisyen", D159) the KVKK
    texts, transfer of health data abroad (Supabase has no region in Turkey), the wording of the
    result guarantee, and what publishing as a person means for tax, VERBİS and liability.
 6. **A registered dietitian's sign-off** of the safety parameters and of `data/foods/dishes/`.

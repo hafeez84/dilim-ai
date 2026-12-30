@@ -5,10 +5,11 @@
 import { getCalendars } from 'expo-localization';
 import { Redirect, router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/Button';
+import { LegalLink } from '@/components/LegalLink';
 import { MoveReminderSheet } from '@/components/MoveReminderSheet';
 import { Screen, ScreenTitle } from '@/components/Screen';
 import { Toggle } from '@/components/Toggle';
@@ -150,8 +151,19 @@ function SignUpScreen() {
       <ScreenTitle title={t('signUp.title')} subtitle={t('signUp.subtitle')} />
       <View style={styles.actions}>
         <View>
-          <Toggle variant="consent" checked={terms} onChange={setTerms} label={t('signUp.terms')} />
-          <Toggle variant="consent" checked={healthData} onChange={setHealthData} label={t('signUp.healthData')} />
+          {/* The texts' names open them (board 182), without an account (D160 (3)). */}
+          <Toggle
+            variant="consent"
+            checked={terms}
+            onChange={setTerms}
+            label={<Trans t={t} i18nKey="signUp.terms" components={{ terms: <LegalLink doc="terms" />, notice: <LegalLink doc="privacy-notice" /> }} />}
+          />
+          <Toggle
+            variant="consent"
+            checked={healthData}
+            onChange={setHealthData}
+            label={<Trans t={t} i18nKey="signUp.healthData" components={{ consent: <LegalLink doc="health-consent" /> }} />}
+          />
           <Toggle variant="consent" checked={marketing} onChange={setMarketing} label={t('signUp.marketing')} />
         </View>
         <View style={styles.buttons}>

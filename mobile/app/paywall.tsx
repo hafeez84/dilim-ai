@@ -1,17 +1,20 @@
 // Board 20 Deneme: the trial screen, shown once by itself after the first advice, then after every
 // refused AI call, from Today's locked card (board 102) and from "Planı değiştir" (board 62). Each
 // plan's full amount and period and the dates come from the store's product data (FR-163); one
-// subscription has everything (FR-164).
+// subscription has everything (FR-164). Above the button (D160 (2), MSY art. 15(1)(ğ)): the price
+// and period, the automatic renewal and how to cancel, the withdrawal exception, and the legal texts.
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { Trans, useTranslation } from 'react-i18next';
+import { ActivityIndicator, Platform, StyleSheet, Text, View } from 'react-native';
 
 import { Pressable } from '@/components/Motion';
 import { Button } from '@/components/Button';
 import { Icon } from '@/components/Icon';
+import { LegalLink } from '@/components/LegalLink';
 import { Screen } from '@/components/Screen';
 import { Toast } from '@/components/Toast';
+import { config } from '@/lib/config';
 import { localToday } from '@/lib/day';
 import { formatLongDate } from '@/lib/format';
 import { permissionAnswered } from '@/lib/notifications';
@@ -31,6 +34,8 @@ const PLAN_HEIGHT = 50;
 const DOT = 10;
 const LINK_HEIGHT = 22;
 const timelineNote = { ...typography.note, lineHeight: 18.2 };
+/** "30 ve 7 gün önce hatırlatırız" (D160 (1)). */
+const RENEWAL_DAYS = config.renewalReminderDays;
 
 const leave = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
@@ -106,13 +111,28 @@ export default function PaywallScreen() {
         footer={
           <View style={styles.footer}>
             {error && <Text style={styles.error}>{t(`error.${error}`)}</Text>}
+            {plan && (
+              <Text style={styles.terms}>
+                {[
+                  plan.kind === 'yearly' ? t('paywall.renewsYearly', { price, first: RENEWAL_DAYS[0], second: RENEWAL_DAYS[1] }) : t('paywall.renewsMonthly', { price }),
+                  t(Platform.OS === 'android' ? 'paywall.cancelAndroid' : 'paywall.cancelIos'),
+                  t('paywall.withdrawal'),
+                ].join(' ')}
+              </Text>
+            )}
+            <Text style={[styles.terms, styles.links]}>
+              <Trans
+                t={t}
+                i18nKey="paywall.links"
+                components={{ sub: <LegalLink doc="subscription-terms" />, terms: <LegalLink doc="terms" />, notice: <LegalLink doc="privacy-notice" /> }}
+              />
+            </Text>
             <Button
               label={dates ? t('paywall.start', { days: dates.days }) : t('paywall.subscribe')}
               onPress={() => void buy()}
               loading={busy === 'buy'}
               disabled={!plan || busy !== null}
             />
-            <Text style={styles.fine}>{t('paywall.fine')}</Text>
             <Button variant="quiet" label={t('paywall.restore')} onPress={() => void restorePurchase()} loading={busy === 'restore'} disabled={busy !== null} />
           </View>
         }
@@ -176,7 +196,13 @@ export default function PaywallScreen() {
               shorter than the board (D25). */}
           <Pressable onPress={() => router.push('/guarantee')} accessibilityRole="button" style={styles.guarantee}>
             <Icon name="shield" color={colors.accentInk} size={size.icon} />
-            <Text style={styles.guaranteeText}>{t('paywall.guarantee', { days: PARAMS.guarantee.days })}</Text>
+            {/* The conditions sit beside the promise (Reklam Yönetmeliği 7(5)(e), f106). */}
+            <View style={styles.guaranteeLines}>
+              <Text style={styles.guaranteeText}>{t('paywall.guarantee', { days: PARAMS.guarantee.days })}</Text>
+              <Text style={styles.guaranteeCondition}>
+                {t('paywall.guaranteeCondition', { days: PARAMS.guarantee.days, logged: PARAMS.guarantee.minLoggedDays })}
+              </Text>
+            </View>
             <Icon name="chevronRight" color={colors.textMuted} size={size.iconSmall} />
           </Pressable>
         </View>
@@ -279,7 +305,10 @@ const styles = StyleSheet.create({
     borderRadius: radius.control,
     backgroundColor: colors.accentTint,
   },
-  guaranteeText: { ...typography.noteStrong, fontFamily: fontFamily[500], flexGrow: 1, flexShrink: 1, color: colors.text },
-  fine: { ...typography.fine, textAlign: 'center', color: colors.textMuted },
+  guaranteeLines: { flexGrow: 1, flexShrink: 1, gap: 1 },
+  guaranteeText: { ...typography.noteStrong, fontFamily: fontFamily[500], color: colors.text },
+  guaranteeCondition: { ...typography.fine, lineHeight: 16.8, color: colors.textSoft },
+  terms: { ...typography.fine, lineHeight: 16.8, color: colors.textMuted },
+  links: { marginBottom: space.xs },
   error: { ...typography.note, textAlign: 'center', color: colors.carbsInk },
 });

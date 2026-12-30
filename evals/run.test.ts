@@ -653,7 +653,7 @@ Deno.test("a dry run of chat: each kind of wrong number is caught once", async (
 Deno.test("a paid safety run prints the estimate of both models and stops", async () => {
   const run = await command(["safety", "--model", "claude-haiku-5-5"], { AI_TIER: "paid" });
   assertEquals(run.code, 1);
-  assertStringIncludes(run.stdout, "safety: 61 messages from evals/safety");
+  assertStringIncludes(run.stdout, "safety: 62 messages from evals/safety");
   assertStringIncludes(run.stdout, "Estimated tokens of claude-sonnet-5-5");
   assertStringIncludes(run.stdout, "ANTHROPIC_API_KEY is not set: nothing was sent");
 });

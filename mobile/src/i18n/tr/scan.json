@@ -61,7 +61,7 @@
     "skip": "Geç, tahminle devam et"
   },
   "advice": {
-    "badge": "Diyetisyen önerisi",
+    "badge": "Koç önerisi",
     "budget": "Bütçe {{kcal}}",
     "advised": "Önerilen {{kcal}} kcal",
     "plate": "Tabak {{kcal}} kcal",
@@ -87,7 +87,7 @@
     "less": "{{name}} azalt",
     "more": "{{name}} artır",
     "add": "Eksik bir şey ekle",
-    "note": "Diyetisyene not",
+    "note": "Koçuna not",
     "notePlaceholder": "Örn. kebap yağsızdı, pilav tereyağlıydı",
     "remember": "Düzeltmelerini hatırlarım, aynı yemeği bir dahaki sefere böyle tanırım.",
     "update": "Öneriyi güncelle"
@@ -98,7 +98,7 @@
     "label": "Günlük hedefin üstünde",
     "value": "+{{kcal}}",
     "unit": "kcal",
-    "section": "Diyetisyenin önerisi",
+    "section": "Koçunun önerisi",
     "walk": "Akşam {{minutes}} dakika yürü",
     "walkNote": "Farkı bugün kapatırsın",
     "less": "Yarın {{kcal}} kcal az ye",

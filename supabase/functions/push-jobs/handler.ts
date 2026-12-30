@@ -1,14 +1,20 @@
 // POST push-jobs (contracts/api.md, Scheduled jobs): called every day at 07:00 UTC by the cron job
 // `push` with the secret; the body is ignored. Each job decides who gets a message today, records
-// it in the chat and pushes it: the inactivity nudge of FR-047 and the trial-ending reminder of
-// FR-083. A third job removes export files past their days (contracts/api.md, account).
+// it in the chat and pushes it: the inactivity nudge of FR-047, the trial-ending reminder of
+// FR-083 and the yearly renewal reminder of D160 (1). Another job removes export files past their
+// days (contracts/api.md, account).
 
 import { z } from "zod";
 import { config, type ProductId } from "../_shared/config.ts";
 import { admin, checkConsent, handle, HttpError, json, localDateOf } from "../_shared/guard.ts";
 import { type PushSender, pushSender } from "../_shared/push.ts";
 import { daysBetween } from "../_shared/rules.ts";
-import { type Language, nudgeMessage, trialEndingMessage } from "../_shared/templates.ts";
+import {
+  type Language,
+  nudgeMessage,
+  renewalMessage,
+  trialEndingMessage,
+} from "../_shared/templates.ts";
 
 /** FR-047: a nudge after two days without a logged meal, at most one every two days, and one a
  * week after three unanswered nudges (sent since the last meal). */
@@ -180,6 +186,78 @@ async function trialReminders(send: PushSender, now: Date, only?: readonly strin
   return { reminded: due.length, ...await deliver(send, due) };
 }
 
+/**
+ * Whether a renewal reminder is due on `today` for a renewal on `renewsOn` (D160 (1)): one when
+ * 30 days or fewer are left, another when 7 or fewer are left, each once (`sent`: the local dates
+ * of the renewal reminders already written; those of an earlier year are too old to count). A
+ * missed run sends it the next day; on the renewal day itself it is still sent, after it never.
+ */
+export function renewalDue(today: string, renewsOn: string, sent: readonly string[]): boolean {
+  const left = daysBetween(today, renewsOn);
+  const stage = [...config.renewalReminderDays].sort((a, b) => a - b).find((d) => left <= d);
+  if (left < 0 || stage === undefined) return false;
+  return !sent.some((d) => daysBetween(d, renewsOn) <= stage);
+}
+
+/**
+ * D160 (1), legal/tr/subscription-terms.md 4: each paid yearly subscription whose renewal is on
+ * is reminded 30 and 7 days before it renews (expires_at, the user's local date), with the date,
+ * the amount and the refund of a renewal not confirmed. Written to the chat and pushed as the
+ * trial reminder is, and like it not held back after a consent withdrawal (it is about money).
+ * E-mail follows once a sender exists.
+ */
+async function renewalReminders(send: PushSender, now: Date, only?: readonly string[]) {
+  const db = admin();
+  const first = Math.max(...config.renewalReminderDays);
+  let query = db.from("subscriptions").select("user_id, product, expires_at")
+    .eq("status", "active").eq("cancelled", false).eq("product", "dilim_ai_yearly")
+    .gt("expires_at", now.toISOString())
+    .lte("expires_at", new Date(now.getTime() + (first + 1) * 86_400_000).toISOString());
+  if (only) query = query.in("user_id", only);
+  const subs = await query.overrideTypes<
+    { user_id: string; product: ProductId; expires_at: string }[],
+    { merge: false }
+  >();
+  throwIf(subs.error);
+  const ids = subs.data!.map((s) => s.user_id);
+  if (ids.length === 0) return { reminded: 0, pushed: 0, cleared: 0 };
+  const [profiles, sent] = await Promise.all([
+    db.from("profiles").select("id, language, expo_push_token").in("id", ids)
+      .overrideTypes<{ id: string; language: Language; expo_push_token: string | null }[]>(),
+    db.from("chat_messages").select("user_id, local_date").in("user_id", ids)
+      .eq("template", "renewal")
+      .overrideTypes<{ user_id: string; local_date: string }[], { merge: false }>(),
+  ]);
+  throwIf(profiles.error ?? sent.error);
+
+  const due: { id: string; token: string | null; today: string; text: string }[] = [];
+  for (const sub of subs.data!) {
+    const profile = profiles.data!.find((p) => p.id === sub.user_id);
+    if (!profile) continue;
+    const today = await localDateOf(sub.user_id, now);
+    const renewsOn = await localDateOf(sub.user_id, new Date(sub.expires_at));
+    const dates = sent.data!.filter((m) => m.user_id === sub.user_id).map((m) => m.local_date);
+    if (!renewalDue(today, renewsOn, dates)) continue;
+    const text = renewalMessage(profile.language, {
+      renewsOn,
+      amount: config.products[sub.product].amount,
+      currency: config.currency,
+      refundDays: config.renewalRefundDays,
+    });
+    due.push({ id: sub.user_id, token: profile.expo_push_token, today, text });
+  }
+  if (due.length === 0) return { reminded: 0, pushed: 0, cleared: 0 };
+  const { error } = await db.from("chat_messages").insert(due.map((d) => ({
+    user_id: d.id,
+    role: "assistant",
+    content: d.text,
+    template: "renewal",
+    local_date: d.today,
+  })));
+  throwIf(error);
+  return { reminded: due.length, ...await deliver(send, due) };
+}
+
 /** Removes export files older than config.exportDays (their links have expired); with `only`,
  * those in the folders of these users. */
 async function removeOldExports(now: Date, only?: readonly string[]) {
@@ -206,8 +284,9 @@ export function createHandler(
     const at = now();
     const nudges = await nudge(send, at, only);
     const trial_reminders = await trialReminders(send, at, only);
+    const renewal_reminders = await renewalReminders(send, at, only);
     const exports_removed = await removeOldExports(at, only);
-    return json({ nudges, trial_reminders, exports_removed });
+    return json({ nudges, trial_reminders, renewal_reminders, exports_removed });
   });
 }
 

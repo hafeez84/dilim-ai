@@ -10,6 +10,7 @@ import { Icon } from '@/components/Icon';
 import { IconButton } from '@/components/list/IconButton';
 import { SwapSheet, type SwapTarget } from '@/components/list/SwapSheet';
 import { UnfinishedListCard } from '@/components/list/UnfinishedListCard';
+import { RenewalCard } from '@/components/RenewalCard';
 import { MealRow } from '@/components/MealRow';
 import { Enter, Pressable } from '@/components/Motion';
 import type { Today } from '@/lib/day';
@@ -172,6 +173,7 @@ export function ListToday({ today, list, onLogged }: { today: Today; list: Store
       </Enter>
 
       <UnfinishedListCard />
+      <RenewalCard />
 
       {slot && option && s !== null && (
         <Enter index={1} style={styles.slotCard}>

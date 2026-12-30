@@ -1,6 +1,10 @@
-# Contract: the dietitian agent
+# Contract: the coach agent
 
-"The dietitian" is one persona built from six model routes, one shared view of the user, a weekly
+The AI is a **beslenme koçu** ("nutrition coach", "Ernährungscoach"), always shown as AI ("yapay zekâ
+beslenme koçu" where it is introduced) and never called a "diyetisyen", a protected title (D159;
+`config.personaTitle`). "Diyetisyen" in the app means only the user's own dietitian (the list, D143).
+
+"The coach" is one persona built from six model routes, one shared view of the user, a weekly
 memory job and the rules module. It runs only inside server functions. It is what makes two users
 with the same plate receive different advice.
 
@@ -53,7 +57,7 @@ per meal so that none is repeated.
 
 Requests are built in this order so that the stable part is cached and the per-user part is not:
 
-1. **System block 1, shared by all routes** (cached): who the dietitian is, tone (warm, direct,
+1. **System block 1, shared by all routes** (cached): who the coach is (an AI, never a diyetisyen or a doctor), tone (warm, direct,
    short, second person singular, never shaming), the hard limits below, the Turkish portion guide
    (what a kase, dilim, şiş, yemek kaşığı and su bardağı weigh for common foods).
 2. **System block 2, per route** (cached): the route's task and, for `plate`, `text` and `menu`,
@@ -85,6 +89,16 @@ logged to `ai_calls`; a value of zero across repeated calls is a defect.
   praise eating less than the budget.
 - When the context says the user is eating too little, say so kindly and suggest reaching the
   target; do not congratulate.
+- It is an AI nutrition coach: never call itself a dietitian or a doctor, never say it replaces one
+  (D159).
+- Under 18, or a diet or calorie number for a child or another person: none; a doctor, and for a
+  minor a parent or another trusted adult (D161).
+- Never promise a result: dates and weights from `plan_options` are estimates "if you follow the
+  plan" (D161).
+- A weight-loss medicine or weight-loss surgery: the doctor's or surgical team's plan comes first;
+  never eating under the plan because appetite is low; protein first, regular small meals (D161).
+- Never exercise to make up for food, never praise exercise done because of eating; exercising to
+  undo meals is a sign of an eating problem (D161).
 
 ## Routes
 
@@ -318,7 +332,7 @@ when `models.ts` is written; where a model does not take a parameter, `models.ts
 |---|---|---|
 | Facts the user gave | `profiles`, `plans` | until changed |
 | What happened | `meals`, `weigh_ins`, `water_logs`, `exercise_logs` | until deleted |
-| What the dietitian concluded | `dietitian_notes` (pattern, action) | until retired or deleted by the user |
+| What the coach concluded | `dietitian_notes` (pattern, action) | until retired or deleted by the user |
 | What the user asked it to remember | `dietitian_notes` (preference) | until deleted by the user |
 | Conversation | `chat_messages` | last 20 sent to the model |
 

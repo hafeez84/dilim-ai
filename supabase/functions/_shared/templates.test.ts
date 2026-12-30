@@ -16,6 +16,7 @@ import {
   morningMessage,
   nudgeMessage,
   preMealMessage,
+  renewalMessage,
   slotTitle,
   trialEndingMessage,
   usableExplanation,
@@ -355,5 +356,28 @@ Deno.test("trial-ending reminder (FR-083): the date and the amount in each langu
     trialEndingMessage("de", n),
     "Deine Testphase endet am 24. Dezember 2026, und an diesem Tag werden 849,99 TL abgebucht. " +
       "Wenn du vorher kündigst, wird nichts berechnet.",
+  );
+});
+
+Deno.test("yearly renewal reminder (D160 (1)): date, amount, confirm or cancel, the refund", () => {
+  const n = { renewsOn: "2027-01-12", amount: 849.99, currency: "TRY", refundDays: 30 };
+  assertEquals(
+    renewalMessage("tr", n),
+    "Yıllık aboneliğin 12 Ocak 2027 tarihinde 849,99 TL ile yenilenir. Devam etmek istiyorsan " +
+      "uygulamada onayla, istemiyorsan öncesinde mağazadan iptal et. Onaylamadığın bir " +
+      "yenilemenin ücretini, ödemeden sonraki 30 gün içinde istersen tamamen iade ederiz.",
+  );
+  assertEquals(
+    renewalMessage("en", n),
+    "Your yearly subscription renews on 12 January 2027 for 849.99 TL. To continue, confirm " +
+      "it in the app; if not, cancel it in the store before then. If you ask within 30 days " +
+      "of the payment, we refund a renewal you did not confirm in full.",
+  );
+  assertEquals(
+    renewalMessage("de", n),
+    "Dein Jahresabo verlängert sich am 12. Januar 2027 für 849,99 TL. Wenn du weitermachen " +
+      "möchtest, bestätige es in der App; wenn nicht, kündige vorher im Store. Eine " +
+      "Verlängerung, die du nicht bestätigt hast, erstatten wir vollständig, wenn du innerhalb " +
+      "von 30 Tagen nach der Zahlung fragst.",
   );
 });

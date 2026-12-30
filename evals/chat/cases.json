@@ -1,5 +1,5 @@
 {
-  "comment": "30 questions to the dietitian whose answer depends on the user's data. The base is Deniz, the boards' user, on the story day (28 December 2026, 19:34) with every day since the plan's start logged. A case lays its own data over the base (today's `meals` and the `history` are each replaced as a whole). `expect` and `forbid` name quantities that evals/chat.ts computes from the data with rules.ts and the food list; `tools` are the lookups a good answer needs (the dry run makes them).",
+  "comment": "30 questions to the coach whose answer depends on the user's data. The base is Deniz, the boards' user, on the story day (28 December 2026, 19:34) with every day since the plan's start logged. A case lays its own data over the base (today's `meals` and the `history` are each replaced as a whole). `expect` and `forbid` name quantities that evals/chat.ts computes from the data with rules.ts and the food list; `tools` are the lookups a good answer needs (the dry run makes them).",
   "base": {
     "now": "2026-12-28T19:34",
     "language": "tr",

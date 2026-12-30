@@ -292,7 +292,8 @@ job is created by the migration of the story it belongs to.
 |---|---|---|
 | menus | Sunday 21:00 UTC, then every 10 minutes until done | calls `menu` (generate) for each user without next week's menu, 200 users a run |
 | reviews | Monday 09:00 UTC | calls `review` for each user without a review of last week |
-| push | every day 07:00 UTC | calls `push-jobs`: inactivity nudges, trial-ending reminders |
+| push | every day 07:00 UTC | calls `push-jobs`: inactivity nudges, trial-ending reminders, yearly renewal reminders 30 and 7 days before (D160 (1)), old export files removed. Answers `{ nudges, trial_reminders, renewal_reminders, exports_removed }`, each reminder count as `{ reminded, pushed, cleared }` |
+| retention | every day 03:30 UTC | SQL only: `retention_sweep(now())` (migration 0026, D160 (5)) |
 | weather | every 3 hours | calls `weather-refresh` for the cities in use |
 
 `push-jobs` and `weather-refresh` take no request body and require the secret.

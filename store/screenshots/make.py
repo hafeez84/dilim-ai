@@ -21,7 +21,7 @@ TEXT = {
         ("Hepsini ye, yarısını ye, *bırak*", "Tabağını çek; her yemek için net öneri."),
         ("Sana özel *plan*", "Kilona ve hedefine göre; hızlı, dengeli ya da yavaş."),
         ("Haftalık *Türk* mutfağı menüsü", "Kalori hedefine göre, haftada 3 kez değiştirilebilir."),
-        ("Seni tanıyan *diyetisyen*", "Senin verinle cevap verir, her şeyi hatırlar."),
+        ("Seni tanıyan *beslenme koçu*", "Senin verinle cevap verir, her şeyi hatırlar."),
         ("Her hafta *planın* güncellenir", "Tartıl; aynı hızda devam et, hızlan ya da yavaşla."),
         ("Ana ekranda kalan *kalorin*", "Ana ve kilit ekranı araçları, tek bakışta."),
         ("30 gün *sonuç* garantisi", "Planı uygula; yeterli sonuç yoksa ilk ödeme iade."),
@@ -31,7 +31,7 @@ TEXT = {
         ("Eat all, half, or *leave* it", "Photograph your plate, get a clear call per item."),
         ("A plan made for *you*", "From your weight and goal: fast, balanced or slow."),
         ("Your week of *Turkish* meals", "Fits your calorie target; change it 3 times a week."),
-        ("A dietitian who *knows* you", "Answers from your own data and remembers it all."),
+        ("A coach who *knows* you", "Answers from your own data and remembers it all."),
         ("Your plan *adapts* every week", "Weigh in; keep the pace, speed up or slow down."),
         ("Calories left, on your *screen*", "Home and lock-screen widgets, at a glance."),
         ("30-day *result* guarantee", "Follow the plan; too little result, first payment back."),
@@ -41,7 +41,7 @@ TEXT = {
         ("*Alles*, halb oder liegen lassen", "Teller fotografieren, für jedes Gericht ein klarer Rat."),
         ("Ein Plan nur für *dich*", "Aus Gewicht und Ziel: schnell, ausgewogen oder langsam."),
         ("Dein Wochenmenü, *türkisch*", "Passt zu deinem Kalorienziel, 3 Änderungen pro Woche."),
-        ("Ein Berater, der *dich* kennt", "Antwortet mit deinen Daten und merkt sich alles."),
+        ("Ein Coach, der *dich* kennt", "Antwortet mit deinen Daten und merkt sich alles."),
         ("Dein *Plan* passt sich an", "Wiegen; Tempo halten, schneller oder langsamer."),
         ("*Restkalorien* im Blick", "Widgets für Home- und Sperrbildschirm."),
         ("30 Tage *Ergebnisgarantie*", "Plan befolgt, zu wenig Ergebnis: erste Zahlung zurück."),
@@ -106,7 +106,7 @@ def play_assets():
 <div style="width:1024px;height:500px;display:flex;align-items:center;justify-content:center;gap:56px;background:#0F1110">
   <img src="{icon}" style="width:260px;height:260px;border-radius:58px">
   <div><div style="font-weight:700;font-size:112px;line-height:1;letter-spacing:-0.04em;color:#F4F5F4">Dilim <span style="color:#A3E635">AI</span></div>
-  <div style="margin-top:18px;font-weight:400;font-size:34px;color:#9CA3A0">Sana özel yapay zekâ diyetisyen</div></div>
+  <div style="margin-top:18px;font-weight:400;font-size:34px;color:#9CA3A0">Sana özel yapay zekâ beslenme koçu</div></div>
 </div>""", out / "feature-graphic.png", 1024, 500)
 
 

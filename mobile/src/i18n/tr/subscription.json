@@ -9,7 +9,7 @@
   "paywall": {
     "badge": "İlk önerini aldın",
     "notNow": "Şimdi değil",
-    "title": "Diyetisyenin",
+    "title": "Beslenme koçun",
     "titleAccent": "seninle kalsın",
     "features": {
       "portions": "Her öğünde tabağına göre porsiyon önerisi",
@@ -29,9 +29,15 @@
     "chargeNote": "{{price}} çekilir. Öncesinde iptal edersen ücret alınmaz.",
     "todayCharge": "{{price}} bugün çekilir.",
     "guarantee": "{{days}} gün sonuç garantisi: etkisini görmezsen paran iade",
+    "guaranteeCondition": "Koşul: {{days}} günde en az {{logged}} gün kayıt ve her hafta tartı",
     "start": "{{days}} gün ücretsiz dene",
     "subscribe": "Abone ol",
-    "fine": "Tek abonelik, her şey dahil, reklam yok. İstediğin an iptal edersin.",
+    "renewsYearly": "Yılda {{price}}; iptal edene kadar her yıl kendiliğinden yenilenir, {{first}} ve {{second}} gün önce hatırlatırız.",
+    "renewsMonthly": "Ayda {{price}}; iptal edene kadar her ay kendiliğinden yenilenir.",
+    "cancelIos": "İptal: Ayarlar > adın > Abonelikler.",
+    "cancelAndroid": "İptal: Google Play > Ödemeler ve abonelikler > Abonelikler.",
+    "withdrawal": "Ücretli dönem başlayınca cayma hakkın yoktur.",
+    "links": "<sub>Abonelik koşulları</sub> · <terms>Kullanım koşulları</terms> · <notice>Aydınlatma metni</notice>",
     "restore": "Satın alımı geri yükle",
     "unavailable": "Planlar şu an yüklenemedi. Biraz sonra tekrar dene."
   },
@@ -125,5 +131,11 @@
     "ok": "Tamam, devam et",
     "restore": "Satın alımı geri yükle",
     "support": "Destek'e yaz"
+  },
+  "renewal": {
+    "title": "Yıllık aboneliğin {{date}} tarihinde yenilenir",
+    "body": "{{price}} çekilir. Devam etmek istiyorsan onayla; istemiyorsan öncesinde mağazadan iptal et. Onaylamadığın bir yenilemenin ücretini, ödemeden sonraki {{days}} gün içinde istersen tamamen iade ederiz.",
+    "confirm": "Yenilemeyi onayla",
+    "manage": "Aboneliği yönet"
   }
 }

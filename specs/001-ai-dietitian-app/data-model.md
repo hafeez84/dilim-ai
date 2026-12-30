@@ -28,7 +28,7 @@ so that "today" and "this week" never depend on the server's clock.
 | `verdict` | eat_all, eat_part |
 | `theme` | auto, spring, summer, autumn, winter |
 | `units` | metric, imperial |
-| `consent_kind` | terms, health_data, marketing |
+| `consent_kind` | terms, health_data, marketing, analytics (the switch on board 64, D157, D160 (4)), renewal (a yearly renewal confirmed on Today's card, board 183, D160 (1)); the last two since migration 0026 |
 | `note_kind` | pattern, preference, action |
 | `subscription_status` | none, trial, active, expired |
 | `weather_condition` | clear, cloudy, rain, snow |
@@ -244,7 +244,7 @@ user deleted cannot be inserted again for 30 days; a note the server retires is 
 |---|---|---|
 | role | text | user or assistant |
 | content | text | 1 to 2,000 characters |
-| template | text | null, or which templated message this is (morning, pre_meal, missed_meal, evening, nudge) |
+| template | text | null, or which templated message this is (morning, pre_meal, missed_meal, evening, nudge, trial_ending; renewal since 0026: the reminder 30 and 7 days before a yearly renewal, D160 (1)) |
 | local_date | date | required |
 | slot | meal_slot | null; set for pre_meal and missed_meal |
 | action | text | null, open_scan, open_menu or open_weigh_in |
@@ -315,7 +315,7 @@ No policy for users. Rows older than 30 days are deleted by a scheduled job.
 | body | text | 1 to 2,000 characters |
 | answered_at | timestamptz | null |
 
-Policy: insert and select own rows.
+Policy: insert and select own rows. Deleted 2 years after `created_at` by `retention_sweep` (D160 (5)).
 
 ### ai_calls
 
@@ -327,6 +327,8 @@ Policy: insert and select own rows.
 | latency_ms | integer | |
 | ok | boolean | |
 | local_date | date | for the daily cap |
+
+Deleted 1 year after `created_at` by `retention_sweep` (D160 (5)).
 
 No policy for users (not readable from the app). Index: `(user_id, route, local_date)`.
 
@@ -377,6 +379,7 @@ and weight lost when `hide_weight_in_groups` is false.
 | `food_search(query, language, limit)` | foods whose name matches the query with Turkish letters folded (D65): the user's own first, then names that start with the query, then the shortest |
 | `frequent_meals(slot)` | up to three meals of that slot the user ate twice or more under the same title in the last 30 days, each with its items, for the add sheet (board 39, FR-173) |
 | `ai_calls_today(route)` | count used by the daily cap |
+| `retention_sweep(p_now)` (0026, service role only) | deletes support messages older than 2 years, `ai_calls` older than 1 year and `dietitian_lists` replaced more than 12 months before `p_now` (their swaps cascade; the list photo is never stored); returns the three counts. Run every day at 03:30 UTC by the cron job `retention` (D160 (5)) |
 
 ## State changes
 

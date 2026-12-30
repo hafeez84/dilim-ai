@@ -468,7 +468,7 @@ Deno.test("plan-update", async (t) => {
         });
         assertEquals([reply.status, reply.body.plan.deficit_kcal], [200, 950]);
 
-        // "Diyetisyenin önerisine dön": the slow plan (550), recomputed for today.
+        // "Koçunun önerisine dön": the slow plan (550), recomputed for today.
         reply = await post(fn, me.token, { override: null });
         assertEquals(reply.body, { plan: planOf(2050, 550, "2027-05-30", 80) });
         assertEquals((await rows(me.id)).plans.map((p) => p.overridden), [

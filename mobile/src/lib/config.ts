@@ -6,8 +6,6 @@ export const config = {
   slug: 'dilim-ai',
   scheme: 'dilimai',
   bundleId: 'com.dilimai.app',
-  /** Provisional (decisions.md D5): "Beslenme koçu" is the other value. */
-  personaTitle: 'Diyetisyen' as 'Diyetisyen' | 'Beslenme koçu',
   signUp: { questions: 17, minutes: 3 },
   /** Provisional (decisions.md D4). */
   trialDays: 7,
@@ -36,7 +34,16 @@ export const config = {
     terms: '2026-12-30',
     health_data: '2026-12-30',
     marketing: '2026-12-17',
+    /** The analytics switch of board 64 (D157, D160 (4)). */
+    analytics: '2026-12-30',
+    /** A yearly renewal confirmed on Today's card (board 183), under legal/tr/subscription-terms.md. */
+    renewal: '2026-12-30',
   },
+  /** D160 (1), legal/tr/subscription-terms.md 4: a yearly subscriber is reminded this many days
+   * before the renewal (push-jobs; Today's card from the first), and a renewal not confirmed is
+   * refunded when asked within `renewalRefundDays`. The server's config has the same values. */
+  renewalReminderDays: [30, 7],
+  renewalRefundDays: 30,
   /** The data controller (KVKK art. 10) and the public pages of legal/ (D156). The owner fills these
    * in; until then the placeholders show, and a null URL hides its link. */
   legal: {

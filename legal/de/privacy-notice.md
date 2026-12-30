@@ -80,8 +80,9 @@ Behörde gemeldet.“]
 - Konto, Plan und alle Einträge: bis du dein Konto löschst. Die Löschung erfolgt in der App sofort
   (Profil > KVKK und meine Daten > Konto und Daten löschen).
 - Tellerfotos: nur solange „Tellerfotos speichern“ an ist; sonst nach der Analyse nicht gespeichert.
-- Das Foto des Plans deiner Ernährungsberaterin wird nicht gespeichert; der gelesene Plan bleibt
-  bis zur Kontolöschung.
+- Das Foto des Plans deiner Ernährungsberaterin wird nicht gespeichert. Der gelesene Plan bleibt,
+  bis ein neuer ihn ersetzt; ein ersetzter Plan wird 12 Monate danach gelöscht. Mit der Kontolöschung
+  wird alles sofort gelöscht.
 - Supportnachrichten: höchstens 2 Jahre. KI-Aufrufdaten: höchstens 1 Jahr.
 - Erstattungs- und Buchhaltungsbelege: so lange das Steuerrecht es verlangt. Eine für eine
   Erstattung gesendete IBAN wird nach der Zahlung gelöscht.

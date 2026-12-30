@@ -80,7 +80,7 @@
       "6+": "Haftada 6 gün ve üzeri"
     },
     "note": "Boy, kilo ya da spor sıklığını değiştirirsen günlük kalori hedefin yeniden hesaplanır.",
-    "overrideNote": "Elle belirlediğin hedefler de diyetisyenin önerisine döner.",
+    "overrideNote": "Elle belirlediğin hedefler de koçunun önerisine döner.",
     "newTarget": "Günlük kalori hedefin artık {{kcal}} kcal",
     "saved": "Kaydedildi"
   },
@@ -105,12 +105,12 @@
       "fat": "Yağı artır"
     },
     "safety": "Güvenlik sınırı: günlük kalori {{kcal}} kcal'nin altına indirilemez.",
-    "reset": "Diyetisyenin önerisine dön"
+    "reset": "Koçunun önerisine dön"
   },
   "preferences": {
     "title": "Tercihler",
     "units": "Birimler",
-    "toneTitle": "Diyetisyen benimle nasıl konuşsun?",
+    "toneTitle": "Koçum benimle nasıl konuşsun?",
     "gentle": "Yumuşak",
     "direct": "Net",
     "addBurned": "Yakılan kaloriyi hedefe ekle",
@@ -121,6 +121,7 @@
     "healthScoreDetail": "Günün detayında"
   },
   "privacy": {
+    "texts": "Metinler",
     "title": "KVKK ve verilerim",
     "consents": "İzinlerim",
     "healthConsent": "Sağlık verisi açık rızası",
@@ -166,7 +167,7 @@
     "whoText": "Bizim adımıza çalışan hizmet sağlayıcılara: barındırma, yapay zekâ modeli, abonelik, bildirim ve hata raporu. Sunucuları AB ve ABD'de; yurt dışına aktarım KVKK m. 9'a göre.",
     "rights": "Hakların",
     "rightsText": "Verilerini görebilir, düzeltebilir, indirebilir, silebilir, rızanı geri alabilirsin. Diğer hakların (KVKK m. 11) için {{email}} adresine yaz; 30 gün içinde yanıtlarız.",
-    "full": "Tam metin: {{url}}",
+    "full": "Tam metni oku",
     "manage": "İzinlerimi yönet"
   },
   "support": {
@@ -175,7 +176,7 @@
     "label": "Sorunun",
     "placeholder": "Örn. ödeme yaptım ama tabak çekemiyorum",
     "subscription": "Abonelik, ödeme ve iade",
-    "dietitian": "Beslenme sorusu mu? Diyetisyene sor",
+    "dietitian": "Beslenme sorusu mu? Koçuna sor",
     "send": "Gönder",
     "sent": "Mesajın gönderildi",
     "cantSignIn": "Giriş yapamıyorum"

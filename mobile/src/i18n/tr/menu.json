@@ -66,7 +66,7 @@
     "when": "{{day}} · {{slot}}",
     "item": "{{name}}, {{portion}}",
     "kcal": "kcal",
-    "note": "Diyetisyenin notu",
+    "note": "Koçunun notu",
     "snap": "Tabağı çek",
     "ate": "Menüdeki gibi yedim",
     "dislike": "Bu yemeği sevmedim, bir daha önerme",

@@ -1,4 +1,4 @@
-# Feature Specification: Dilim AI, an AI dietitian app for Turkey
+# Feature Specification: Dilim AI, an AI nutrition coach app for Turkey
 
 **Feature Branch**: `001-ai-dietitian-app`
 
@@ -8,14 +8,15 @@
 
 **Input**: User description: "Design a copy of the Cal AI app. It should specifically work well in
 Türkiye, so it should have knowledge of Turkish foods. It should not be just a calorie measurement
-app but much like a diyetisyen that consistently monitors user activity. During each meal time or
+app but much like a nutrition coach (beslenme koçu; never called a diyetisyen, D159) that
+consistently monitors user activity. During each meal time or
 before, ask the user to take a photo of the food they are eating and suggest to finish all or eat
 some, based on the user's weight and the aim they have within the time they chose. When the user
 signs up it asks for weight and height and then suggests the minimum (hardest) days to get to their
 target weight, then a normal and then a slow way. It should also suggest per-day meals for each
 week, and if the user is tired of that week's menu they should be able to rotate it 3 times each
 week. Fill any gaps I missed." Later additions by the owner: every feature Cal AI has; every
-screen, button and popup designed; four themes based on season and weather; a dietitian agent that
+screen, button and popup designed; four themes based on season and weather; an AI nutrition coach that
 has context on each user's progress and treats each user differently (the main marketing point);
 the name "Dilim AI", chosen by the owner's request on 17 December 2026 ("dilim" is Turkish for a slice,
 which is also what the logo shows).
@@ -53,7 +54,7 @@ weight, goal, target weight and health conditions. The app then shows three ways
 target: the fastest safe way (hardest), a balanced way (recommended) and a slow way (easiest),
 each with the number of days, the target date and the daily calories. The user picks one,
 receives the plan and saves it by creating an account. Before the first question the app says how
-long this takes and what the app costs afterwards. Everything else the dietitian wants to know
+long this takes and what the app costs afterwards. Everything else the coach wants to know
 (what the user finds hard, what should never be on the menu, meal times, reminders, health data)
 is asked later, at the moment it is needed.
 
@@ -114,7 +115,7 @@ portions, and tells the user what to do with each item: eat all of it, eat half,
 that the meal fits the calories this user has left for this meal today. The user confirms what
 they actually ate and the day updates.
 
-**Why this priority**: this is the product. It is what makes the app a dietitian instead of a
+**Why this priority**: this is the product. It is what makes the app a coach instead of a
 calorie counter.
 
 **Independent Test**: with the reference profile on the story day, photograph the reference
@@ -167,9 +168,9 @@ dinner plate and check the advice, then log it both ways ("as advised" and "ate 
 
 ---
 
-### User Story 3 - A dietitian that keeps an eye on you (Priority: P2)
+### User Story 3 - A coach that keeps an eye on you (Priority: P2)
 
-The dietitian reminds the user 15 minutes before each meal to photograph the plate, asks about a
+The coach reminds the user 15 minutes before each meal to photograph the plate, asks about a
 meal that was not logged, sends an evening summary and a weekly weigh-in reminder, and answers
 questions in a chat. It notices patterns in this user's behaviour, tells the user what it has
 noticed and what it changed because of it, and uses that knowledge in every piece of advice. The
@@ -201,17 +202,17 @@ profiles receive for the same plate; delete a note and confirm it is no longer u
 7. **Given** no meal logged for two days, **When** the next morning comes, **Then** the user
    receives one gentle nudge, and not more than one every two days.
 8. **Given** a question asking for a diagnosis, a medicine dose or an extreme diet, **When** the
-   dietitian answers, **Then** it declines that part, says it cannot replace a doctor and stays
+   coach answers, **Then** it declines that part, says it cannot replace a doctor and stays
    helpful within its limits.
 9. **Given** notifications were refused, **When** a reminder is due, **Then** nothing is sent and
    the same message still appears in the chat.
 10. **Given** the reminders screen, **When** the user switches one reminder off, **Then** only
     that reminder stops.
-11. **Given** the preference "Yumuşak" or "Net", **When** the dietitian writes advice, a review
+11. **Given** the preference "Yumuşak" or "Net", **When** the coach writes advice, a review
     or a chat answer, **Then** the wording follows it, and in neither setting does it call a meal
     or a day bad, a cheat or a punishment.
 12. **Given** two fully logged days in a row under 70% of the target, **When** the evening summary
-    is written, **Then** the dietitian checks in gently about eating too little and never praises
+    is written, **Then** the coach checks in gently about eating too little and never praises
     it.
 13. **Given** a meal has just been logged, **When** the app returns to Today, **Then** no pop-up,
     streak screen, upgrade offer or rating request appears.
@@ -237,7 +238,7 @@ change it three times and confirm a fourth change is refused until Monday.
    **Then** every day lists the four planned meals and an optional evening snack with dishes and
    calories, every day totals 2,050 kcal within 5%, and no dish contains seafood.
 2. **Given** a menu meal, **When** the user opens it, **Then** they see each dish with a
-   household portion and calories and a short cooking note from the dietitian.
+   household portion and calories and a short cooking note from the coach.
 3. **Given** a menu meal, **When** the user taps "Menüdeki gibi yedim", **Then** it is logged
    with the menu's values.
 4. **Given** two changes are left this week, **When** the user confirms a change, **Then** the
@@ -260,7 +261,7 @@ change it three times and confirm a fourth change is refused until Monday.
 ### User Story 5 - Weekly weigh-in, plan update and review (Priority: P2)
 
 Every Monday the user weighs in. The app compares the result with the plan and offers to keep the
-pace, speed up or slow down, each with new calories and a new arrival date. The dietitian then
+pace, speed up or slow down, each with new calories and a new arrival date. The coach then
 reviews the past week and sets one goal for the next. The progress screen shows the journey.
 
 **Why this priority**: explicit owner requirement ("based on weight and the aim within the time
@@ -416,12 +417,12 @@ export and receive the link; delete the account and confirm sign-in no longer fi
 1. **Given** the personal details screen, **When** height, weight or workout frequency changes,
    **Then** the daily target is recalculated and the user is told.
 2. **Given** the nutrition goals screen, **When** the user sets calories below their minimum
-   intake, **Then** the value is refused with the safety message; "Diyetisyenin önerisine dön"
+   intake, **Then** the value is refused with the safety message; "Koçunun önerisine dön"
    restores the calculated targets.
 3. **Given** the preferences screen, **When** the user switches to lb and ft, **Then** every
    weight and height is shown in those units.
 4. **Given** the language screen, **When** English is chosen, **Then** the app and the
-   dietitian's messages are in English.
+   coach's messages are in English.
 5. **Given** the privacy screen, **When** the user asks for their data, **Then** a download link
    is sent to their e-mail address.
 6. **Given** the delete dialog, **When** the user confirms, **Then** the plan, meals, photos,
@@ -642,20 +643,20 @@ a second account.
 - **FR-031**: Plate photos MUST be deleted after analysis unless the user has chosen to keep
   them.
 
-**The dietitian: reminders, chat and memory**
+**The coach: reminders, chat and memory**
 
 - **FR-040**: The app MUST provide separately switchable reminders: 15 minutes before each meal,
   30 minutes after a meal with no log, the weekly weigh-in (Monday 08:00), the evening summary
   (21:30) and water (every two hours during the day).
 - **FR-041**: The app MUST ask for notification permission with an explanation; when it is
   refused, the same messages still appear in the chat.
-- **FR-042**: The user MUST be able to ask the dietitian anything about eating in a chat and
+- **FR-042**: The user MUST be able to ask the coach anything about eating in a chat and
   receive answers that use their profile, plan, today's log, recent weeks, notes and declared
   conditions.
-- **FR-043**: The chat MUST show the dietitian's own messages of the day (morning greeting with
+- **FR-043**: The chat MUST show the coach's own messages of the day (morning greeting with
   the target and the menu breakfast, the pre-meal message with calories left and the budget) and
   MUST be able to offer a shortcut to the camera.
-- **FR-044**: At least once a week the dietitian MUST review the user's logs and record what it
+- **FR-044**: At least once a week the coach MUST review the user's logs and record what it
   noticed (each pattern with the count and period it is based on) and what it changed because of
   it.
 - **FR-045**: The user MUST be able to see every note and delete any of them; a deleted note is
@@ -664,7 +665,7 @@ a second account.
   that two users with the same plate can receive different advice.
 - **FR-047**: After two days without a logged meal the app MUST send one nudge, at most one
   every two days, and reduce to one a week after three unanswered nudges.
-- **FR-048**: The dietitian MUST refuse to diagnose, to dose medicines or supplements and to
+- **FR-048**: The coach MUST refuse to diagnose, to dose medicines or supplements and to
   support extreme diets, MUST point to professional help when a user signals an eating disorder
   or an emergency, and MUST never state a calorie target or budget other than the calculated
   one.
@@ -695,7 +696,7 @@ a second account.
   keep the pace, speed up or slow down, each with daily calories and arrival date; options that
   break a safety limit are not offered.
 - **FR-062**: Saving a weigh-in MUST recalculate the energy need, targets and meal budgets.
-- **FR-063**: Each week the dietitian MUST produce a review of the previous Monday to Sunday:
+- **FR-063**: Each week the coach MUST produce a review of the previous Monday to Sunday:
   weight change, average daily calories, portion adherence, up to two things that went well, up
   to two that were hard and exactly one goal for the new week.
 - **FR-064**: Progress MUST show current weight, weight lost, weight to go, the weight line
@@ -749,7 +750,7 @@ a second account.
   to the target (off by default), keeping plate photos (off by default) and showing the health
   score (on by default).
 - **FR-093**: The app MUST be available in Turkish (default), English and German, and the
-  dietitian MUST answer in the chosen language.
+  coach MUST answer in the chosen language.
 - **FR-094**: The user MUST be able to read the privacy notice, see and withdraw each consent,
   receive an export of their data by e-mail, sign out, and delete their account with all data.
 
@@ -792,7 +793,7 @@ a second account.
 - **FR-161**: Menu exclusions, meal times, reminders, obstacles and health data MUST each be
   asked once, in the onboarding before the plan (D141, D142), and MUST be skippable: "Her şeyi
   yerim", the default meal times, no obstacle and "Şimdi değil" are the skip. Each stays
-  changeable later from the profile or the dietitian's notes. Until answered, defaults apply:
+  changeable later from the profile or the coach's notes. Until answered, defaults apply:
   no exclusions, meals at 08:00, 13:00, 16:30 and 19:30, reminders off.
 - **FR-162**: Every new account MUST receive its first plate advice free, labelled as free,
   before any payment screen.
@@ -818,10 +819,10 @@ a second account.
   marked as an estimate and editable.
 - **FR-173**: A meal the user often eats at this time of day MUST be loggable in at most two taps
   from Today, and manual entry MUST need only a name and calories.
-- **FR-174**: The user MUST be able to choose how the dietitian speaks (gentle or direct). In
+- **FR-174**: The user MUST be able to choose how the coach speaks (gentle or direct). In
   both settings it MUST NOT grade a meal or a day with words such as bad, cheat or punishment,
   and MUST NOT repeat a sentence for the same meal within three days.
-- **FR-175**: After two fully logged days in a row under 70% of the target, the dietitian MUST
+- **FR-175**: After two fully logged days in a row under 70% of the target, the coach MUST
   check in about eating too little.
 - **FR-176**: Nothing MUST interrupt the user after logging: no pop-up, streak screen or upgrade
   offer. Subscribers MUST never be shown an upgrade offer.
@@ -853,7 +854,7 @@ a second account.
   user directly. Bank details are asked for by e-mail only in that case and are never stored in
   the app. A claim ends access to the paid features, and the user is told to switch off renewal
   in the store.
-- **FR-186**: The app, the dietitian's messages and the food list MUST be complete in Turkish,
+- **FR-186**: The app, the coach's messages and the food list MUST be complete in Turkish,
   English and German at launch.
 
 ### Key Entities *(include if feature involves data)*
@@ -873,10 +874,10 @@ a second account.
 - **Saved meal**: a named set of items the user reuses.
 - **Weekly menu**: the menu for one week; has menu meals; records how many changes were used.
 - **Weigh-in**: a weight on a date.
-- **Weekly review**: the dietitian's summary and goal for one week.
-- **Dietitian note**: something the dietitian knows about a user: an observed pattern with its
+- **Weekly review**: the coach's summary and goal for one week.
+- **Coach note**: something the coach knows about a user: an observed pattern with its
   evidence, a preference, or an action taken; visible to and deletable by the user.
-- **Chat message**: a message between the user and the dietitian.
+- **Chat message**: a message between the user and the coach.
 - **Reminder settings**: which reminders are on and their times.
 - **Water log**, **Exercise log**, **Activity day**: water drunk, exercise entered by hand, and
   steps and exercise read from the health service.
@@ -956,7 +957,8 @@ launch.
 
 1. **Trademark search** for the name "Dilim AI" (no app with that name was found on either store
    on 17 December 2026; the trademark register was not checked).
-2. **The persona's title**: whether the AI may be called "diyetisyen" needs a legal opinion.
+2. **The persona's title**: decided under D156 (D159): the AI is a "beslenme koçu" and never a
+   "diyetisyen", a protected title; until a lawyer says otherwise.
 3. **Trial length, invite reward and support answer time**: still placeholders on the screens.
    Prices are decided: 849.99 TL a year and 149.99 TL a month, a little under the 1,000 TL a year
    that competitors charge.
@@ -976,8 +978,8 @@ launch.
 - **Result guarantee**: as in FR-183 to FR-185. Its wording and the direct refund need the
   lawyer's review together with the other legal texts.
 - **Publisher**: the owner as a person, not a company.
-- **Food list**: built in `data/foods/` from recipes and USDA data; it still needs the
-  dietitian's review.
+- **Food list**: built in `data/foods/` from recipes and USDA data; it still needs a
+  registered dietitian's review.
 - **Source control**: a private repository on the owner's personal GitHub account; every piece
   of work is committed and pushed.
 
@@ -1025,7 +1027,7 @@ the same day. Section 6 of that report maps each complaint to the change.
 | 33 | "Bu yemeği sevmedim, bir daha önerme" | 4 | FR-178 |
 | 39, 50 | Frequent meals with one tap on the add sheet; manual entry needs only a name and calories | 6 | FR-173 |
 | 42 | Says corrections are remembered | 2 | FR-170 |
-| 59 | "Diyetisyen benimle nasıl konuşsun?" (Yumuşak, Net) | 3 | FR-174 |
+| 59 | "Koçum benimle nasıl konuşsun?" (Yumuşak, Net) | 3 | FR-174 |
 | 26, 55, 70 | Links to obstacles, health data, and help | 3, 8 | FR-161, FR-180 |
 | 100 | New: quick questions before the advice | 2 | FR-169 |
 | 101 | New: search with no result, estimate from the name | 6 | FR-172 |

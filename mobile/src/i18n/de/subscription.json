@@ -10,7 +10,7 @@
     "badge": "Du hast deinen ersten Rat bekommen",
     "notNow": "Nicht jetzt",
     "title": "Behalte deinen",
-    "titleAccent": "Ernährungsberater",
+    "titleAccent": "Ernährungscoach",
     "features": {
       "portions": "Portionsrat zu jedem Teller",
       "menu": "Jede Woche dein türkisches Menü",
@@ -29,9 +29,15 @@
     "chargeNote": "{{price}} werden abgebucht. Kündigst du vorher, zahlst du nichts.",
     "todayCharge": "{{price}} werden heute abgebucht.",
     "guarantee": "{{days}} Tage Ergebnisgarantie: keine Wirkung, Geld zurück",
+    "guaranteeCondition": "Bedingung: an mindestens {{logged}} von {{days}} Tagen eintragen und jede Woche wiegen",
     "start": "{{days}} Tage kostenlos testen",
     "subscribe": "Abonnieren",
-    "fine": "Ein Abo, alles inklusive, keine Werbung. Jederzeit kündbar.",
+    "renewsYearly": "{{price}} im Jahr; verlängert sich jedes Jahr automatisch, bis du kündigst; wir erinnern dich {{first}} und {{second}} Tage vorher.",
+    "renewsMonthly": "{{price}} im Monat; verlängert sich jeden Monat automatisch, bis du kündigst.",
+    "cancelIos": "Kündigen: Einstellungen > dein Name > Abonnements.",
+    "cancelAndroid": "Kündigen: Google Play > Zahlungen und Abos > Abos.",
+    "withdrawal": "Ab Beginn des bezahlten Zeitraums besteht kein Widerrufsrecht.",
+    "links": "<sub>Abobedingungen</sub> · <terms>Nutzungsbedingungen</terms> · <notice>Datenschutzhinweis</notice>",
     "restore": "Kauf wiederherstellen",
     "unavailable": "Die Pläne konnten gerade nicht geladen werden. Versuch es gleich noch einmal."
   },
@@ -125,5 +131,11 @@
     "ok": "Okay, weiter",
     "restore": "Kauf wiederherstellen",
     "support": "Dem Support schreiben"
+  },
+  "renewal": {
+    "title": "Dein Jahresabo verlängert sich am {{date}}",
+    "body": "{{price}} werden abgebucht. Wenn du weitermachen möchtest, bestätige es; wenn nicht, kündige vorher im Store. Eine Verlängerung, die du nicht bestätigt hast, erstatten wir vollständig, wenn du innerhalb von {{days}} Tagen nach der Zahlung fragst.",
+    "confirm": "Verlängerung bestätigen",
+    "manage": "Abo verwalten"
   }
 }

@@ -61,7 +61,7 @@
     "skip": "Skip, continue with my estimate"
   },
   "advice": {
-    "badge": "Dietitian's advice",
+    "badge": "Coach's advice",
     "budget": "Budget {{kcal}}",
     "advised": "Advised {{kcal}} kcal",
     "plate": "Plate {{kcal}} kcal",
@@ -87,7 +87,7 @@
     "less": "Less {{name}}",
     "more": "More {{name}}",
     "add": "Add something missing",
-    "note": "Note for the dietitian",
+    "note": "Note for your coach",
     "notePlaceholder": "E.g. the kebab was lean, the rice had butter",
     "remember": "I'll remember your corrections and recognise this dish this way next time.",
     "update": "Update the advice"
@@ -98,7 +98,7 @@
     "label": "Above your daily target",
     "value": "+{{kcal}}",
     "unit": "kcal",
-    "section": "Your dietitian suggests",
+    "section": "Your coach suggests",
     "walk": "Walk for {{minutes}} minutes this evening",
     "walkNote": "You make up the difference today",
     "less": "Eat {{kcal}} kcal less tomorrow",

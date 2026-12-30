@@ -87,7 +87,7 @@
   },
   "review": {
     "title": "Geçen haftan nasıl geçti?",
-    "week": "{{range}} · diyetisyeninin değerlendirmesi",
+    "week": "{{range}} · koçunun değerlendirmesi",
     "weight": "Kilo",
     "avg": "Ortalama kcal",
     "adherence": "Öneriye uyum",

@@ -87,7 +87,7 @@
   },
   "review": {
     "title": "Wie war deine letzte Woche?",
-    "week": "{{range}} · Bewertung deines Ernährungsberaters",
+    "week": "{{range}} · Bewertung deines Coachs",
     "weight": "Gewicht",
     "avg": "Ø kcal",
     "adherence": "Rat befolgt",

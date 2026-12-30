@@ -96,3 +96,22 @@ export function guaranteeRows(
 /** The card's text under the plan: the amount is left out when it is not known (a trial row has no first_amount until the first paid event, and the plans may not have loaded). */
 export const chargeTextKey = (state: 'trial' | 'active', price: string) =>
   `screen.${state}Text${price ? '' : 'NoPrice'}` as const;
+
+/**
+ * D160 (1), board 183: whether Today shows the card before a yearly renewal. From `days` days
+ * before the renewal (`renewsOn`, the local date of expires_at) until that day, for an active
+ * yearly subscription whose renewal is on, unless the user confirmed it (`confirmedOn`, the local
+ * date of the newest granted `renewal` consent) in that window; last year's confirmation does not count.
+ */
+export function renewalCardDue(
+  row: Pick<SubscriptionRow, 'status' | 'product' | 'cancelled'>,
+  renewsOn: Iso | null,
+  today: Iso,
+  confirmedOn: Iso | null,
+  days: number,
+): boolean {
+  if (row.status !== 'active' || row.product !== 'dilim_ai_yearly' || row.cancelled || !renewsOn) return false;
+  const left = daysBetween(today, renewsOn);
+  if (left < 0 || left > days) return false;
+  return !(confirmedOn && daysBetween(confirmedOn, renewsOn) <= days);
+}
