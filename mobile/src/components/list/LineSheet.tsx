@@ -21,8 +21,8 @@ type LineSheetProps = {
   item: ListItem | null;
   /** "Kahvaltı · Seçenek 3". */
   where: string;
-  /** "Seçenek 3'te", under the result. */
-  inOption: string;
+  /** Under the result: "Seçenek 3'te", or "Kivinin yerine, Seçenek 3'te" when it names a line. */
+  inOption: (result: ListItem) => string;
   onClose: () => void;
   onSave: (item: ListItem) => void;
   onDelete: () => void;
@@ -90,7 +90,7 @@ function LineBody({ item, where, inOption, onSave, onDelete }: Omit<LineSheetPro
           </View>
           <View style={styles.resultText}>
             <Text style={styles.resultName}>{amount ? `${capitalized(result.name)} · ${amount}` : capitalized(result.name)}</Text>
-            <Text style={styles.resultWhere}>{inOption}</Text>
+            <Text style={styles.resultWhere}>{inOption(result)}</Text>
           </View>
           <Text style={styles.resultKcal}>{t('check.kcal', { value: formatNumber(result.kcal ?? 0, lang) })}</Text>
         </View>

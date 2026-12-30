@@ -185,7 +185,13 @@
     "today": "Heute",
     "goalMark": "Ziel",
     "daily": "Dein Tagesziel",
-    "dailyNote": "Du kannst es jederzeit ändern"
+    "dailyNote": "Du kannst es jederzeit ändern",
+    "listTitle": "Dein Tag folgt <hl>der Liste deines Ernährungsberaters</hl>",
+    "listSummary": "Sobald deine Liste gelesen ist, berechnen wir die Kalorien jeder Mahlzeit aus unserer eigenen Lebensmittelliste.",
+    "listHow": "Wie folgst du deiner Liste?",
+    "listCheck": "Prüfe und bestätige deine Liste",
+    "listSwap": "Keine Lust auf ein Lebensmittel? Wähle etwas Gleichwertiges",
+    "listEat": "Markiere die Option, die du gegessen hast"
   },
   "answers": {
     "yes": "Ja",
@@ -283,6 +289,14 @@
       "pace": "Dein Tempo und Zieldatum",
       "macros": "Eiweiß, Kohlenhydrate und Fett",
       "meals": "Deine Mahlzeitenbudgets",
+      "notes": "Die Notizen deines Ernährungsberaters"
+    },
+    "listText": "Nach der Liste deines Ernährungsberaters",
+    "listLines": {
+      "answers": "Deine Antworten",
+      "health": "Deine Gesundheit",
+      "photo": "Das Foto deiner Liste",
+      "meals": "Deine Mahlzeiten und Uhrzeiten",
       "notes": "Die Notizen deines Ernährungsberaters"
     }
   },

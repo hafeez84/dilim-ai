@@ -185,7 +185,13 @@
     "today": "Bugün",
     "goalMark": "Hedef",
     "daily": "Günlük önerin",
-    "dailyNote": "İstediğin zaman değiştirebilirsin"
+    "dailyNote": "İstediğin zaman değiştirebilirsin",
+    "listTitle": "Günün <hl>diyetisyeninin listesine</hl> göre",
+    "listSummary": "Listeni okuyunca her öğünün kalorisini kendi besin listemizden hesaplarız.",
+    "listHow": "Listenle nasıl ilerlersin?",
+    "listCheck": "Listeni kontrol et ve onayla",
+    "listSwap": "Sıkılınca aynı değerde başka bir şey seç",
+    "listEat": "Yediğin seçeneği işaretle"
   },
   "answers": {
     "yes": "Evet",
@@ -283,6 +289,14 @@
       "pace": "Hızın ve hedef tarihin",
       "macros": "Protein, karbonhidrat ve yağ",
       "meals": "Öğün bütçelerin",
+      "notes": "Diyetisyeninin notları"
+    },
+    "listText": "Diyetisyeninin listesine göre hazırlanıyor",
+    "listLines": {
+      "answers": "Cevapların",
+      "health": "Sağlık durumun",
+      "photo": "Listenin fotoğrafı",
+      "meals": "Öğünlerin ve saatlerin",
       "notes": "Diyetisyeninin notları"
     }
   },

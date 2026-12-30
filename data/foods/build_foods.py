@@ -130,6 +130,8 @@ def build():
         if f["kcal"] > 40 and abs(macro - f["kcal"]) > 0.15 * f["kcal"] + 10 and "alkol" not in f["recipe"]: problems.append(f"{f['slug']}: {f['kcal']} kcal but macros give {round(macro)}")
         per100 = 100 * f["kcal"] / f["portion_g"]
         if per100 > 900 or (per100 < 5 and f["category"] not in ("drink",)): problems.append(f"{f['slug']}: {round(per100)} kcal per 100 g")
+        # A vegetable dish over 150 kcal a portion is vegetable plus fat (zeytinyağlılar, fried, mücver; D155), not a free vegetable.
+        if f["exchange_group"] == "free_vegetable" and f["kcal"] > 150: problems.append(f"{f['slug']}: free_vegetable with {f['kcal']} kcal (over 150)")
         if f["sodium_mg"] > 2300: problems.append(f"{f['slug']}: sodium {f['sodium_mg']} mg in one portion")
     cols = ["slug", "name_tr", "name_en", "name_de", "category", "exchange_group", "menu_slots", "portion_label_tr", "portion_label_en", "portion_label_de", "portion_g", "contains", "in_season", "kcal", "protein_g", "carbs_g", "fat_g", "fiber_g", "sugar_g", "sodium_mg", "recipe"]
     with open(HERE / "foods_tr.csv", "w", newline="", encoding="utf-8") as fh:

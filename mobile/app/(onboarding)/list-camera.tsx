@@ -8,5 +8,5 @@ import { hrefOf, useOnboarding } from '@/lib/onboardingStore';
 export default function OnboardingListCamera() {
   const { answers } = useOnboarding();
   const back = () => (router.canGoBack() ? router.back() : router.replace(hrefOf('list-photo')));
-  return <ListCamera onClose={back} onGallery={back} onKept={() => router.replace(hrefOf(nextStep('list-photo', answers, today())))} />;
+  return <ListCamera onClose={back} onKept={() => router.replace(hrefOf(nextStep('list-photo', answers, today())))} />;
 }

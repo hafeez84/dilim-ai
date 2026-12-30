@@ -3,11 +3,12 @@
 // confirmed list and the day's swaps straight from their tables through row-level security, and
 // logging an option as a meal. Every calorie is the server's or dietitianList.ts's (food x multiple).
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
+import { launchImageLibraryAsync } from 'expo-image-picker';
 import * as SecureStore from 'expo-secure-store';
 import { useEffect, useSyncExternalStore } from 'react';
 
 import { callFunction } from './api';
-import { listDay, type DaySwap, type ListDay, type ListFood, type ListItem, type ListSlot, type Swap } from './dietitianList';
+import { dayRange, listDay, type DaySwap, type ListDay, type ListFood, type ListItem, type ListSlot, type Swap } from './dietitianList';
 import { itemRow, portionOf, type Lang } from './foodList';
 import { amountText, foodsWhere, logStored } from './foods';
 import type { LoggedMeal } from './listView';
@@ -16,6 +17,7 @@ import { useSession } from './session';
 import { supabase } from './supabase';
 
 export type { ListItem, ListSlot, Swap } from './dietitianList';
+export { correctLine, replacedIndex } from './dietitianList';
 
 // ------------------------------------------------------------------------- the photo (169, 170)
 
@@ -36,6 +38,15 @@ export async function keepListPhoto(uri: string, width: number, height: number):
   await SecureStore.setItemAsync(PHOTO_KEY, saved.uri);
 }
 
+/** "Galeriden seç" (boards 169, 170; D155 (3)): a photo from the phone's library, kept as a taken one.
+ * False when the user closes the picker. */
+export async function pickListPhoto(): Promise<boolean> {
+  const picked = await launchImageLibraryAsync({ mediaTypes: 'images', quality: 1 });
+  const photo = picked.canceled ? undefined : picked.assets[0];
+  if (!photo) return false;
+  await keepListPhoto(photo.uri, photo.width, photo.height);
+  return true;
+}
 export const pendingListPhoto = () => SecureStore.getItemAsync(PHOTO_KEY).catch(() => null);
 export const dropListPhoto = () => SecureStore.deleteItemAsync(PHOTO_KEY).catch(() => undefined);
 
@@ -68,7 +79,10 @@ export async function readKeptPhoto(uri: string, stubCase?: string) {
     { kind: 'photo', image: { media_type: 'image/jpeg', data } },
     __DEV__ && stubCase ? { 'x-stub-case': stubCase } : undefined,
   );
-  if (result.ok) reading = result.data;
+  if (result.ok) {
+    reading = result.data;
+    void refreshList(); // Today offers to finish the check if the user leaves it (D155 (5))
+  }
   return result;
 }
 
@@ -79,8 +93,9 @@ export const readLine = (text: string) => callFunction<{ item: ListItem }>('list
 
 export type StoredList = { id: string; week: string | null; notes: string[]; slots: ListSlot[]; confirmed_at: string };
 
-type State = { userId: string | null; list: StoredList | null; loaded: boolean };
-let state: State = { userId: null, list: null, loaded: false };
+/** `unfinished`: the newest list is read but not confirmed (D155 (5)); Today offers to finish its check. */
+type State = { userId: string | null; list: StoredList | null; unfinished: ReadList | null; loaded: boolean };
+let state: State = { userId: null, list: null, unfinished: null, loaded: false };
 const listeners = new Set<() => void>();
 const set = (next: State) => {
   state = next;
@@ -91,20 +106,43 @@ const subscribe = (listener: () => void) => {
   return () => listeners.delete(listener);
 };
 
-/** Reads the user's confirmed list (at most one, 0024); without a connection the last one stays. */
+/** Reads the user's confirmed list (at most one, 0024) and the newest list if it is only read;
+ * without a connection the last ones stay. */
 export async function refreshList(): Promise<void> {
   const { data: auth } = await supabase.auth.getSession();
   const userId = auth.session?.user.id ?? null;
-  if (!userId) return set({ userId: null, list: null, loaded: false });
-  const { data, error } = await supabase
-    .from('dietitian_lists')
-    .select('id, week, notes, slots, confirmed_at')
-    .eq('status', 'confirmed')
-    .maybeSingle()
-    .overrideTypes<StoredList | null, { merge: false }>();
+  if (!userId) return set({ userId: null, list: null, unfinished: null, loaded: false });
+  const [confirmed, newest] = await Promise.all([
+    supabase
+      .from('dietitian_lists')
+      .select('id, week, notes, slots, confirmed_at')
+      .eq('status', 'confirmed')
+      .maybeSingle()
+      .overrideTypes<StoredList | null, { merge: false }>(),
+    supabase
+      .from('dietitian_lists')
+      .select('id, week, notes, slots, status')
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle()
+      .overrideTypes<(Omit<StoredList, 'confirmed_at'> & { status: string }) | null, { merge: false }>(),
+  ]);
+  const same = state.userId === userId;
   // Without a connection the last list stays (a first read shows the Dilim AI plan's Today).
-  if (error) return set({ userId, list: state.userId === userId ? state.list : null, loaded: true });
-  set({ userId, list: data, loaded: true });
+  if (confirmed.error || newest.error) return set({ userId, list: same ? state.list : null, unfinished: same ? state.unfinished : null, loaded: true });
+  const row = newest.data;
+  const unfinished =
+    row?.status === 'read'
+      ? { id: row.id, week: row.week, notes: row.notes, slots: row.slots, day_kcal: dayRange(row.slots), to_check: row.slots.flatMap((s) => s.options.flatMap((o) => o.items)).filter((i) => i.status !== 'ok').length }
+      : null;
+  set({ userId, list: confirmed.data, unfinished, loaded: true });
+}
+
+/** The list read but not confirmed (D155 (5)): null when the newest list is confirmed or set aside. */
+export function useUnfinishedList(): ReadList | null {
+  const userId = useSession().session?.user.id;
+  const current = useSyncExternalStore(subscribe, () => state);
+  return current.loaded && current.userId === userId ? current.unfinished : null;
 }
 
 /** The signed-in user's confirmed list: undefined until read, null for a user of the Dilim AI plan. */

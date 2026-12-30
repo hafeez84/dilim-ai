@@ -13,6 +13,7 @@ import { Button } from '@/components/Button';
 import { CalorieSummary } from '@/components/CalorieSummary';
 import { Card } from '@/components/Card';
 import { ListToday } from '@/components/list/ListToday';
+import { UnfinishedListCard } from '@/components/list/UnfinishedListCard';
 import { Icon, type IconName } from '@/components/Icon';
 import { MacroBars } from '@/components/MacroBars';
 import { MealRow } from '@/components/MealRow';
@@ -271,6 +272,8 @@ function TodayView({ today, lock }: { today: Today; lock: Lock }) {
         />
       </Card>
       </Enter>
+
+      <UnfinishedListCard />
 
       {/* It leaves once the day's last meal is logged; the meals below slide up into its place. */}
       <Leave gap={styles.content.gap}>{nextCard && <Enter index={1}>{nextCard}</Enter>}</Leave>

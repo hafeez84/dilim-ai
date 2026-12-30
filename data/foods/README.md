@@ -47,12 +47,12 @@ when a group does not fit the food's category.
 | `milk` | milk, yoghurt, ayran, kefir, cacık, milk coffee | by hand among category dairy |
 | `fruit` | fresh and dried fruit | category fruit |
 | `fat` | oil, butter, olives, nuts, seeds, avocado, cream cheese | category fat; krem peynir by hand |
-| `free_vegetable` | salads, zeytinyağlı and other vegetable dishes without meat | category vegetable without meat or fish |
-| `none` | soups, mixed dishes, legume dishes, sweets, drinks, meat-and-vegetable dishes | everything else; tavuklu salata and karides güveç by hand |
+| `free_vegetable` | salads, grilled, steamed and other light vegetable dishes without meat | category vegetable without meat or fish, at most 150 kcal a portion (the build checks it) |
+| `none` | soups, mixed dishes, legume dishes, sweets, drinks, meat-and-vegetable dishes, zeytinyağlılar | everything else; tavuklu salata and karides güveç by hand; a vegetable dish over 150 kcal (zeytinyağlılar, imam bayıldı, fried vegetables, mücver, yumurtalı ıspanak, sebze güveç, gavurdağı salata) is vegetable plus fat (D155) |
 
 Borderline cases a dietitian should look at: tavuk şiş (41 % fat) and kuzu tandır (43 %) fall in
-`fatty_protein`; patates salatası, mercimek köftesi and patatesli gözleme in `starch`; mücver,
-yumurtalı ıspanak and the fried vegetables in `free_vegetable`.
+`fatty_protein`; patates salatası, mercimek köftesi and patatesli gözleme in `starch`; the 150 kcal line between a free
+vegetable and vegetable plus fat (D155: salads with 7 to 8 g of oil stay free).
 
 ## Household measures
 

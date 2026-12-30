@@ -1,0 +1,47 @@
+# f105: a list user's sign-up on "iPhone 17e" (D155): questions, generating and plan screens of a list user,
+# the account by e-mail code. Run by list.sh.
+appId: com.dilimai.app
+---
+- extendedWaitUntil:
+    visible: "Start"
+    timeout: 20000
+- tapOn: "Start"
+- runFlow: list-questions.yaml
+- extendedWaitUntil:
+    visible: "Do you have an invite code."
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn: "Skip"
+- extendedWaitUntil:
+    visible: "Now let's build your plan"
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn: "Build my plan"
+- extendedWaitUntil:
+    visible: ".*Your answers.*"
+    timeout: 10000
+    optional: true
+- takeScreenshot: "153-list"
+- extendedWaitUntil:
+    visible: "Let's start"
+    timeout: 30000
+- waitForAnimationToEnd
+- takeScreenshot: "18-list"
+- tapOn: "Let's start"
+- extendedWaitUntil:
+    visible: "Save your progress"
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn: "I accept the Terms of Use and the Privacy Policy."
+- tapOn: "I explicitly consent to the processing of my health data under KVKK."
+- tapOn: "Continue with e-mail"
+- extendedWaitUntil:
+    visible: "Your e-mail address"
+    timeout: 10000
+- tapOn: "E-mail"
+- inputText: ${EMAIL}
+- hideKeyboard
+- tapOn: "Send code"
+- extendedWaitUntil:
+    visible: "Enter the code"
+    timeout: 15000

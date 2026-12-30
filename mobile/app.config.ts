@@ -83,6 +83,9 @@ export default (): ExpoConfig => withHealthPrivacyLink(withAppleSignInFlag({
     // Stills only. The camera and microphone texts come from ios.infoPlist and locales/; the
     // microphone is for voice logging (D58), so `microphonePermission: false` would delete its text.
     ['expo-camera', { recordAudioAndroid: false }],
+    // "Galeriden seç" for the dietitian's list (D155 (3)): the system photo picker needs no library
+    // permission (PHPicker on iOS, the photo picker on Android), so no photo-library text is added.
+    ['expo-image-picker', { photosPermission: false }],
     // Local reminders (FR-040). Remote pushes stay possible (the APNs entitlement needs no
     // signing team on the simulator, D28); none is sent until the accounts exist (D38).
     // The status-bar icon is a 96px white mark (Android draws only its alpha), tinted lime (f66).

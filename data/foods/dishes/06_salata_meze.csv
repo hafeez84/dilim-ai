@@ -2,7 +2,7 @@
 coban_salata;Çoban salata;Shepherd's salad;Hirtensalat;vegetable;free_vegetable;LD;1 porsiyon (200 g);200;-;-;domates=90,salatalik=70,biber=20,sogan=15,maydanoz=5,zeytinyagi=8,limon_suyu=5,tuz=0.8
 mevsim_salata;Mevsim salata;Seasonal salad;Gemischter Salat;vegetable;free_vegetable;LD;1 porsiyon (180 g);180;-;-;marul=70,havuc=25,domates=50,salatalik=30,kirmizi_lahana=15,zeytinyagi=8,limon_suyu=5,tuz=0.6
 yesil_salata;Yeşil salata;Green salad;Grüner Salat;vegetable;free_vegetable;LD;1 porsiyon (120 g);120;-;-;marul=80,roka=20,yesil_sogan=10,zeytinyagi=7,limon_suyu=5,tuz=0.5
-gavurdagi_salata;Gavurdağı salata;Tomato and walnut salad;Gavurdağı-Salat (Tomaten und Walnüsse);vegetable;free_vegetable;LD;1 porsiyon (200 g);200;nuts;-;domates=110,biber=20,sogan=20,ceviz=15,maydanoz=5,zeytinyagi=8,limon_suyu=5,tuz=0.8
+gavurdagi_salata;Gavurdağı salata;Tomato and walnut salad;Gavurdağı-Salat (Tomaten und Walnüsse);vegetable;none;LD;1 porsiyon (200 g);200;nuts;-;domates=110,biber=20,sogan=20,ceviz=15,maydanoz=5,zeytinyagi=8,limon_suyu=5,tuz=0.8
 ton_balikli_salata;Ton balıklı salata;Tuna salad;Thunfischsalat;protein;none;LD;1 porsiyon (250 g);250;seafood;-;ton=80,marul=70,domates=50,misir=20,salatalik=30,zeytinyagi=8,limon_suyu=5,tuz=0.6
 tavuklu_salata;Tavuklu salata;Chicken salad;Hähnchensalat;protein;none;LD;1 porsiyon (280 g);280;meat_poultry;-;tavuk_gogus=100,marul=70,domates=50,salatalik=30,misir=15,zeytinyagi=10,limon_suyu=5,tuz=0.8
 piyaz;Piyaz;Piyaz (white bean salad);Piyaz (Bohnensalat);protein;none;LD;1 porsiyon (180 g);180;-;-;kuru_fasulye=45,sogan=20,domates=30,maydanoz=5,yumurta=25,zeytinyagi=8,limon_suyu=5,tuz=1

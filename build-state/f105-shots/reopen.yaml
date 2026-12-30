@@ -1,0 +1,25 @@
+# f105: after the app is reopened, Today offers the unfinished check (D155 (5)); the kivi note corrected (173).
+appId: com.dilimai.app
+---
+- extendedWaitUntil:
+    visible: "Finish checking your list"
+    timeout: 40000
+- waitForAnimationToEnd
+- takeScreenshot: "today-unfinished"
+- tapOn: "Check it"
+- extendedWaitUntil:
+    visible: "Check your list"
+    timeout: 10000
+- scrollUntilVisible:
+    element: ".*kivi yerine.*"
+    direction: DOWN
+- tapOn: ".*kivi yerine.*"
+- extendedWaitUntil:
+    visible: "Correct the line"
+    timeout: 10000
+- tapOn: "What does it say?"
+- inputText: "kivi yerine 2 mandalina olur"
+- extendedWaitUntil:
+    visible: "Instead of.*"
+    timeout: 10000
+- takeScreenshot: "173"

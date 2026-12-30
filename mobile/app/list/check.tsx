@@ -9,7 +9,9 @@ import { Icon } from '@/components/Icon';
 import { LineSheet } from '@/components/list/LineSheet';
 import { Pressable } from '@/components/Motion';
 import { formatNumber } from '@/lib/format';
-import { confirmList, currentReading, type ListItem, type ListSlot } from '@/lib/list';
+import { capitalized } from '@/lib/foodList';
+import { genitive } from '@/lib/groupsView';
+import { confirmList, correctLine, currentReading, replacedIndex, type ListItem, type ListSlot } from '@/lib/list';
 import { clock } from '@/lib/listView';
 import { inCase } from '@/lib/onboardingFlow';
 import { useLang } from '@/lib/onboardingStore';
@@ -68,13 +70,26 @@ export default function ListCheckScreen() {
               ...slot,
               options: slot.options.map((option, o) => {
                 if (o !== editing.option) return option;
-                const items = next ? option.items.map((item, i) => (i === editing.item ? next : item)) : option.items.filter((_, i) => i !== editing.item);
+                const items = next ? correctLine(option.items, editing.item, next) : option.items.filter((_, i) => i !== editing.item);
                 return { ...option, items, kcal: optionKcal(items) };
               }),
             },
       ),
     );
     setEditing(null);
+  };
+
+  /** "Seçenek 3'te", or "Kivinin yerine, Seçenek 3'te" when the correction names another line (board 173). */
+  const inOption = (result: ListItem) => {
+    if (!editing) return '';
+    const option = inCase(optionName(editing.option + 1), 'locative', lang);
+    const items = slots[editing.slot]?.options[editing.option]?.items ?? [];
+    const at = replacedIndex(items, editing.item, result.text);
+    const named = at === editing.item ? undefined : items[at];
+    if (!named) return option;
+    // ponytail: genitive of a person's name without its apostrophe; no k->ğ softening ("ekmekin").
+    const name = capitalized(named.name);
+    return t('line.instead', { name: lang === 'tr' ? genitive(name).replace("'", '') : name, option });
   };
 
   const confirm = async () => {
@@ -201,7 +216,7 @@ export default function ListCheckScreen() {
       <LineSheet
         item={editItem ?? null}
         where={where}
-        inOption={editing ? inCase(optionName(editing.option + 1), 'locative', lang) : ''}
+        inOption={inOption}
         onClose={() => setEditing(null)}
         onSave={(item) => change(item)}
         onDelete={() => change(null)}

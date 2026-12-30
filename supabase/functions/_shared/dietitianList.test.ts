@@ -6,6 +6,7 @@
 
 import { assert, assertEquals } from "@std/assert";
 import {
+  correctLine,
   dayRange,
   type ExchangeGroup,
   listDay,
@@ -15,6 +16,7 @@ import {
   multipleOf,
   parseLine,
   portionLabel,
+  replacedIndex,
   resolveItem,
   resolveList,
   SWAP_TOLERANCE,
@@ -170,6 +172,32 @@ Deno.test("correction: the user's line is parsed and counted (board 173)", () =>
   const spoon = parseLine("2 yk lor peyniri");
   assertEquals([spoon.amount, spoon.unit, spoon.name], [2, "yk", "lor peyniri"]);
   assertEquals(resolveItem(parseLine("yarım porsiyon bulgur pilavı"), FOODS).kcal, 93);
+});
+
+Deno.test("correction: 'kivi yerine 2 mandalina olur' replaces the kivi (board 173, D155)", () => {
+  const items = slot("Kahvaltı").options[2]!.items;
+  const mandalina = resolveItem(parseLine("kivi yerine 2 mandalina olur"), FOODS);
+  // Written on the hand-written note (line 2): the kivi (line 1) is replaced, the note goes.
+  assertEquals(replacedIndex(items, 2, mandalina.text), 1);
+  const fixed = correctLine(items, 2, mandalina);
+  assertEquals(fixed.map((i) => i.name), ["sütlü yulaf", "mandalina"]);
+  // A line that names nothing on the option replaces the line being corrected.
+  const plain = resolveItem(parseLine("2 mandalina"), FOODS);
+  assertEquals(replacedIndex(items, 2, plain.text), 2);
+  assertEquals(correctLine(items, 2, plain).map((i) => i.name), [
+    "sütlü yulaf",
+    "kivi",
+    "mandalina",
+  ]);
+  // "muz yerine": no muz on the option, so the corrected line itself is replaced.
+  const muz = resolveItem(parseLine("muz yerine 2 mandalina"), FOODS);
+  assertEquals(correctLine(items, 2, muz).map((i) => i.name), ["sütlü yulaf", "kivi", "mandalina"]);
+  // Corrected on the kivi line itself: replaced in place.
+  assertEquals(correctLine(items, 1, mandalina).map((i) => i.name), [
+    "sütlü yulaf",
+    "mandalina",
+    "",
+  ]);
 });
 
 Deno.test("swaps: Selin's ızgara tavuk (board 175)", () => {

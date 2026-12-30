@@ -18,6 +18,10 @@ const RESUME = 'dilim.accent.resume';
 
 let current: Accent = bootedAccent;
 
+/** This start is the reload of a switch: the root layout covers the welcome screen and the reopened
+ * screens' pushes until they are in place. */
+export const resumePending = read(RESUME) !== null;
+
 export const currentAccent = () => current;
 
 /**

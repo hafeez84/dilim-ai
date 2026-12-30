@@ -8,8 +8,9 @@ import { router, Stack, useGlobalSearchParams, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AppState, StatusBar, StyleSheet, View } from 'react-native';
+import { Animated, AppState, StatusBar, StyleSheet, useAnimatedValue, View } from 'react-native';
 
+import { BrandMark } from '@/components/BrandMark';
 import { Button } from '@/components/Button';
 import { OfflineScreen } from '@/components/OfflineScreen';
 import { Sheet } from '@/components/Sheet';
@@ -23,7 +24,7 @@ import { firstGraceNotice, identify, refreshSubscription, restore, useSubscripti
 import { backToToday, overrideScanNow, resumeQueued } from '@/lib/scanFlow';
 import { SessionProvider, useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
-import { useAccent } from '@/theme/accent';
+import { resumePending, useAccent } from '@/theme/accent';
 import { colors, fontFamily, space } from '@/theme/tokens';
 
 void SplashScreen.preventAutoHideAsync();
@@ -97,6 +98,7 @@ function Routes() {
   const userId = planSaved ? (session?.user.id ?? null) : null;
   // The pink look (D148): reopens the screens of a reload that changed it, and follows the profile.
   useAccent(ready, userId);
+  const cover = useResumeCover(ready, reduceMotion);
   useEffect(() => {
     if (!ready) return;
     void identify(userId);
@@ -108,7 +110,7 @@ function Routes() {
 
   // The splash stays until the fonts, the stored session and, when signed in, whether the plan is
   // saved are all known.
-  if (!ready) return null;
+  if (!ready) return cover.node;
 
   // Three states. Signed out: the welcome screen, the questions and sign-in/sign-up. Signed in with
   // a saved plan: the tabs. Signed in without one (the plan was never saved, or saving failed):
@@ -119,7 +121,7 @@ function Routes() {
     <View style={styles.root}>
       {/* Light canvas (D144): dark status-bar icons. */}
       <StatusBar barStyle="dark-content" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.canvas }, animation: reduceMotion ? 'fade' : 'default' }}>
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.canvas }, animation: cover.covered ? 'none' : reduceMotion ? 'fade' : 'default' }}>
         {/* An invite link (story 12) opens before sign-in too: the screen keeps the token. */}
         <Stack.Screen name="groups/join" />
         <Stack.Protected guard={!signedIn} redirectTo={planSaved ? '(tabs)' : '(auth)'}>
@@ -197,6 +199,10 @@ function Routes() {
           {/* Story 13: invite a friend (board 63) and the home-screen widgets (board 66). */}
           <Stack.Screen name="profile/invite" />
           <Stack.Screen name="profile/widgets" />
+          {/* The dietitian's list (D152, D155 (4)): camera, reading and checking (boards 170 to 173). */}
+          <Stack.Screen name="list/camera" />
+          <Stack.Screen name="list/reading" />
+          <Stack.Screen name="list/check" />
         </Stack.Protected>
         {/* Story 13: invite link lands here (works signed out or signed in). */}
         <Stack.Screen name="invite" />
@@ -207,6 +213,7 @@ function Routes() {
           <OfflineScreen onRetry={retry} />
         </View>
       )}
+      {cover.node}
     </View>
   );
 }
@@ -252,7 +259,37 @@ function useStoredSessionOffline(signedOut: boolean) {
   return { offline: signedOut && offline, retry };
 }
 
+/** The reload of an accent switch (board 02's "Devam et", the theme screen): the canvas with the mark,
+ * as the splash, over the welcome screen and the reopened screens, pushed without animation; it fades
+ * out once they are in place. */
+function useResumeCover(ready: boolean, reduceMotion: boolean) {
+  const [covered, setCovered] = useState(resumePending);
+  const opacity = useAnimatedValue(1);
+  useEffect(() => {
+    if (!ready || !covered) return;
+    // ponytail: a fixed wait for the pushes (useAccent, same commit) to mount; a screen-ready signal if it shows.
+    const timer = setTimeout(
+      () => Animated.timing(opacity, { toValue: 0, duration: reduceMotion ? 0 : COVER_FADE, useNativeDriver: true }).start(() => setCovered(false)),
+      COVER_WAIT,
+    );
+    return () => clearTimeout(timer);
+  }, [ready, covered, reduceMotion, opacity]);
+  const node = covered ? (
+    <Animated.View style={[StyleSheet.absoluteFill, styles.cover, { opacity }]} pointerEvents="none">
+      <BrandMark size={COVER_MARK} />
+    </Animated.View>
+  ) : null;
+  return { covered, node };
+}
+const COVER_WAIT = 150;
+const COVER_FADE = 200;
+const COVER_MARK = 96;
+
 /** A sheet slides up over the screen it was opened from, which stays visible behind it (boards 39, 51, 53). */
 const sheet = { presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } } as const;
 
-const styles = StyleSheet.create({ root: { flex: 1, backgroundColor: colors.canvas }, graceButtons: { gap: space.xs } });
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.canvas },
+  graceButtons: { gap: space.xs },
+  cover: { backgroundColor: colors.canvas, alignItems: 'center', justifyContent: 'center' },
+});

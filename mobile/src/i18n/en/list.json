@@ -17,7 +17,6 @@
     "tipWriting": "Handwritten notes are fine too",
     "take": "Take photo",
     "gallery": "Choose from library",
-    "galleryLater": "Choosing from the library is not in this version yet; you can take a photo of your list.",
     "use": "We use the photo only to read your list.",
     "later": "I'll upload it later"
   },
@@ -79,6 +78,7 @@
     "failed": "The list could not be saved. Check your connection and try again."
   },
   "line": {
+    "instead": "Instead of {{name}}, {{option}}",
     "title": "Correct the line",
     "photo": "In the photo",
     "question": "What does it say?",
@@ -162,5 +162,10 @@
     "confirm": "Switch to Dilim AI plan",
     "cancel": "Cancel"
   },
-  "tab": "My list"
+  "tab": "My list",
+  "unfinished": {
+    "title": "Finish checking your list",
+    "body": "Your list has been read but not confirmed yet. Once you confirm it, your day follows it.",
+    "open": "Check it"
+  }
 }

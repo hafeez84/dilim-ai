@@ -17,7 +17,6 @@
     "tipWriting": "El yazısı notlar da olur",
     "take": "Fotoğraf çek",
     "gallery": "Galeriden seç",
-    "galleryLater": "Galeriden seçmek bu sürümde yok; listenin fotoğrafını çekebilirsin.",
     "use": "Fotoğrafı yalnızca listeni okumak için kullanırız.",
     "later": "Sonra yüklerim"
   },
@@ -79,6 +78,7 @@
     "failed": "Liste kaydedilemedi. Bağlantını kontrol edip yeniden dene."
   },
   "line": {
+    "instead": "{{name}} yerine, {{option}}",
     "title": "Satırı düzelt",
     "photo": "Fotoğrafta",
     "question": "Ne yazıyor?",
@@ -162,5 +162,10 @@
     "confirm": "Dilim AI planına geç",
     "cancel": "Vazgeç"
   },
-  "tab": "Listem"
+  "tab": "Listem",
+  "unfinished": {
+    "title": "Listeni kontrol etmeyi bitir",
+    "body": "Listen okundu ama henüz onaylanmadı. Onayladığında günün listene göre olur.",
+    "open": "Kontrol et"
+  }
 }

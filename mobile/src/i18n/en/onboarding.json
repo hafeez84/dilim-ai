@@ -185,7 +185,13 @@
     "today": "Today",
     "goalMark": "Goal",
     "daily": "Your daily target",
-    "dailyNote": "You can change it at any time"
+    "dailyNote": "You can change it at any time",
+    "listTitle": "Your day follows <hl>your dietitian's list</hl>",
+    "listSummary": "Once your list is read, we work out each meal's calories from our own food list.",
+    "listHow": "How do you follow your list?",
+    "listCheck": "Check and confirm your list",
+    "listSwap": "Bored of a food? Pick something of the same value",
+    "listEat": "Mark the option you ate"
   },
   "answers": {
     "yes": "Yes",
@@ -283,6 +289,14 @@
       "pace": "Your pace and target date",
       "macros": "Protein, carbohydrate and fat",
       "meals": "Your meal budgets",
+      "notes": "Your dietitian's notes"
+    },
+    "listText": "Prepared from your dietitian's list",
+    "listLines": {
+      "answers": "Your answers",
+      "health": "Your health",
+      "photo": "The photo of your list",
+      "meals": "Your meals and times",
       "notes": "Your dietitian's notes"
     }
   },

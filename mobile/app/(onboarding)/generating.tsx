@@ -6,7 +6,7 @@ import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import { Icon } from '@/components/Icon';
 import { Pop, useProgress } from '@/components/Onboarding';
 import { Screen } from '@/components/Screen';
-import { hrefOf } from '@/lib/onboardingStore';
+import { hrefOf, useOnboarding } from '@/lib/onboardingStore';
 import { cardShadow, colors, fontFamily, radius, size, space, typography } from '@/theme/tokens';
 
 /** Board 153: the percentage counts to 100 in 5 s, linear; the five lines tick at these times (ms). */
@@ -18,6 +18,8 @@ const LINES = [
   { key: 'meals', at: 3600 },
   { key: 'notes', at: 4600 },
 ] as const;
+/** A list user's day is their dietitian's list (D155 (1)): no target is worked out, so the lines say what the list is read with. */
+const LIST_KEYS = ['answers', 'health', 'photo', 'meals', 'notes'] as const;
 /** The board's top and bottom blocks sit 120 in from the screen's padding. */
 const INSET = 120;
 const BAR = 8;
@@ -29,6 +31,7 @@ const BAR = 8;
  */
 export default function GeneratingScreen() {
   const { t } = useTranslation('onboarding');
+  const list = useOnboarding().answers.dietitianList === true;
   const done = useProgress(DURATION, 0, Easing.linear, false);
   const [percent, setPercent] = useState(0);
   useEffect(() => {
@@ -49,12 +52,12 @@ export default function GeneratingScreen() {
           <View style={styles.track}>
             <Animated.View style={[styles.fill, { width: done.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }]} />
           </View>
-          <Text style={styles.text}>{t('generating.text')}</Text>
+          <Text style={styles.text}>{t(list ? 'generating.listText' : 'generating.text')}</Text>
         </View>
         <View style={styles.card}>
           <Text style={styles.cardTitle}>{t('generating.card')}</Text>
-          {LINES.map(({ key, at }) => (
-            <Line key={key} label={t(`generating.lines.${key}`)} at={at} ticked={percent * (DURATION / 100) >= at} />
+          {LINES.map(({ key, at }, i) => (
+            <Line key={key} label={t(list ? `generating.listLines.${LIST_KEYS[i]}` : `generating.lines.${key}`)} at={at} ticked={percent * (DURATION / 100) >= at} />
           ))}
         </View>
       </View>

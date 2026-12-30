@@ -1,5 +1,4 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -8,6 +7,7 @@ import { IconButton } from '@/components/list/IconButton';
 import { Rise } from '@/components/Onboarding';
 import { Screen, ScreenTitle } from '@/components/Screen';
 import { nextStep, today } from '@/lib/onboardingFlow';
+import { pickListPhoto } from '@/lib/list';
 import { hrefOf, useQuestion } from '@/lib/onboardingStore';
 import { cardShadow, colors, fontFamily, radius, space, typography } from '@/theme/tokens';
 
@@ -24,12 +24,16 @@ const TIP_ICON = 36;
 export default function ListPhotoScreen() {
   const { t } = useTranslation('list');
   const { answers, back, progress, set } = useQuestion('list-photo');
-  const [noGallery, setNoGallery] = useState(false);
   const later = () => {
     const patch = { dietitianList: false, goal: undefined };
     set(patch);
     router.push(hrefOf(nextStep('list-ask', { ...answers, ...patch }, today())));
   };
+  // As the camera's photo (list-camera.tsx): kept on the phone, then the questions go on.
+  const gallery = () =>
+    void pickListPhoto()
+      .then((kept) => kept && router.push(hrefOf(nextStep('list-photo', answers, today()))))
+      .catch((error: unknown) => console.warn('list photo not picked', error));
   return (
     <Screen
       back={back}
@@ -37,9 +41,7 @@ export default function ListPhotoScreen() {
       footer={
         <View style={styles.footer}>
           <IconButton icon="camera" label={t('photo.take')} onPress={() => router.push('/(onboarding)/list-camera')} />
-          {/* ponytail: no image picker in the app yet (expo-image-picker); the board's button says so instead of opening the gallery. */}
-          <IconButton icon="image" variant="secondary" label={t('photo.gallery')} onPress={() => setNoGallery(true)} />
-          {noGallery && <Text style={styles.fine}>{t('photo.galleryLater')}</Text>}
+          <IconButton icon="image" variant="secondary" label={t('photo.gallery')} onPress={gallery} />
           <Text style={styles.fine}>
             {t('photo.use')}{' '}
             <Text style={styles.later} onPress={later} accessibilityRole="link">

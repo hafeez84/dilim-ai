@@ -579,10 +579,11 @@ a second account.
 
 **Sign-up and plan**
 
-- **FR-001**: At sign-up the app MUST ask only what the plan needs: sex (male, female, prefer
+- **FR-001**: At sign-up the app MUST ask what the plan needs: sex (male, female, prefer
   not to say), workouts per week (0-2, 3-5, 6 or more), birth date, height, current weight, goal
-  (lose, keep, gain), target weight and health conditions, one question per screen, nine screens
-  at most.
+  (lose, keep, gain), target weight and health conditions, one question per screen. Since D141 and
+  D142 the onboarding asks every question up front: 17 questions, about 3 minutes, with a progress
+  bar (a user who follows a dietitian's list skips the goal, target and pace, D153).
 - **FR-002**: The app MUST calculate the user's daily energy need from sex, age, height, weight
   and workout frequency with a documented formula.
 - **FR-003**: For weight loss the app MUST offer up to three paces: the fastest safe pace, a

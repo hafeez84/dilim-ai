@@ -1,0 +1,28 @@
+# f105: the code, then the list is read (171) and checked (172); a line corrected (173).
+appId: com.dilimai.app
+---
+- tapOn: "6-digit verification code"
+- inputText: ${CODE}
+- tapOn: "Verify"
+- extendedWaitUntil:
+    visible: "Check your list"
+    timeout: 40000
+- waitForAnimationToEnd
+- takeScreenshot: "172"
+- scrollUntilVisible:
+    element: ".*kivi yerine.*"
+    direction: DOWN
+- tapOn: ".*kivi yerine.*"
+- extendedWaitUntil:
+    visible: "Correct the line"
+    timeout: 10000
+- tapOn: "What does it say?"
+- inputText: "kivi yerine 2 mandalina olur"
+- hideKeyboard
+- extendedWaitUntil:
+    visible: "Instead of.*"
+    timeout: 10000
+- takeScreenshot: "173"
+- tapOn: "Save"
+- waitForAnimationToEnd
+- takeScreenshot: "172-corrected"

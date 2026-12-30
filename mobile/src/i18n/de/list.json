@@ -17,7 +17,6 @@
     "tipWriting": "Handschriftliche Notizen gehen auch",
     "take": "Foto aufnehmen",
     "gallery": "Aus der Galerie",
-    "galleryLater": "Die Auswahl aus der Galerie gibt es in dieser Version noch nicht; du kannst deine Liste fotografieren.",
     "use": "Wir nutzen das Foto nur, um deine Liste zu lesen.",
     "later": "Später hochladen"
   },
@@ -79,6 +78,7 @@
     "failed": "Die Liste konnte nicht gespeichert werden. Prüfe deine Verbindung und versuch es erneut."
   },
   "line": {
+    "instead": "Statt {{name}}, {{option}}",
     "title": "Zeile korrigieren",
     "photo": "Auf dem Foto",
     "question": "Was steht da?",
@@ -162,5 +162,10 @@
     "confirm": "Zum Dilim-AI-Plan wechseln",
     "cancel": "Abbrechen"
   },
-  "tab": "Meine Liste"
+  "tab": "Meine Liste",
+  "unfinished": {
+    "title": "Prüfe deine Liste zu Ende",
+    "body": "Deine Liste wurde gelesen, aber noch nicht bestätigt. Sobald du sie bestätigst, richtet sich dein Tag nach ihr.",
+    "open": "Prüfen"
+  }
 }

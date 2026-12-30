@@ -31,6 +31,13 @@ const steps: readonly { icon: IconName; text: string }[] = [
   { icon: 'calendar', text: 'plan.menu' },
   { icon: 'chart', text: 'plan.weigh' },
 ];
+/** A list user's steps (D155 (1)): the list is their day, the app reads it, offers swaps, logs what was eaten. */
+const listSteps: readonly { icon: IconName; text: string }[] = [
+  { icon: 'list', text: 'plan.listCheck' },
+  { icon: 'swap', text: 'plan.listSwap' },
+  { icon: 'checkCircle', text: 'plan.listEat' },
+  { icon: 'chart', text: 'plan.weighKeep' },
+];
 
 /** Board 18 PlanHazir, and board 89 PlanHazirKoru for a plan that keeps the weight. Computed on
  * the phone from the answers (Principle I); the account screen saves it. */
@@ -212,7 +219,9 @@ function PlanReady({ option }: { option: NonNullable<ReturnType<typeof chosenOpt
   const fat = Math.round(useTween(to(plan.fat)));
   const number = (n: number) => formatNumber(n, lang);
   const highlight = { hl: <Text style={styles.accent} /> };
-  const list = keep ? steps.map((s) => ({ icon: 'checkCircle' as const, text: s.text === 'plan.weigh' ? 'plan.weighKeep' : s.text })) : steps;
+  // A list user keeps the weight in the profile, but the day is the dietitian's list: no maintenance target (D155 (1)).
+  const listUser = answers.dietitianList === true;
+  const list = listUser ? listSteps : keep ? steps.map((s) => ({ icon: 'checkCircle' as const, text: s.text === 'plan.weigh' ? 'plan.weighKeep' : s.text })) : steps;
 
   return (
     <Screen
@@ -231,7 +240,9 @@ function PlanReady({ option }: { option: NonNullable<ReturnType<typeof chosenOpt
             <Cheering />
           </View>
           <Text style={styles.title} accessibilityRole="header">
-            {keep ? (
+            {listUser ? (
+              <Trans t={t} i18nKey="plan.listTitle" components={highlight} />
+            ) : keep ? (
               <Trans t={t} i18nKey="plan.keep" components={highlight} />
             ) : (
               <Trans
@@ -246,7 +257,9 @@ function PlanReady({ option }: { option: NonNullable<ReturnType<typeof chosenOpt
             )}
           </Text>
           <Text style={[styles.summary, keep && styles.summaryKeep]}>
-            {keep
+            {listUser
+              ? t('plan.listSummary')
+              : keep
               ? t('plan.keepSummary')
               : t('plan.summary', {
                   plan: t(`plan.names.${option.pace}`),
@@ -255,16 +268,18 @@ function PlanReady({ option }: { option: NonNullable<ReturnType<typeof chosenOpt
                 })}
           </Text>
         </View>
-        <DailyTarget label={t('plan.target')} value={number(kcal)} unit={t('units.kcal')} gap={space.xl}>
-          <View style={styles.macros}>
-            <Macro value={`${number(protein)} ${t('units.g')}`} label={t('plan.protein')} color={colors.proteinInk} />
-            <Macro value={`${number(carbs)} ${t('units.g')}`} label={t('plan.carbs')} color={colors.carbsInk} />
-            <Macro value={`${number(fat)} ${t('units.g')}`} label={t('plan.fat')} color={colors.fatInk} />
-          </View>
-        </DailyTarget>
+        {!listUser && (
+          <DailyTarget label={t('plan.target')} value={number(kcal)} unit={t('units.kcal')} gap={space.xl}>
+            <View style={styles.macros}>
+              <Macro value={`${number(protein)} ${t('units.g')}`} label={t('plan.protein')} color={colors.proteinInk} />
+              <Macro value={`${number(carbs)} ${t('units.g')}`} label={t('plan.carbs')} color={colors.carbsInk} />
+              <Macro value={`${number(fat)} ${t('units.g')}`} label={t('plan.fat')} color={colors.fatInk} />
+            </View>
+          </DailyTarget>
+        )}
         <View style={styles.list}>
           <Text style={styles.listTitle} accessibilityRole="header">
-            {t(keep ? 'plan.howKeep' : 'plan.how')}
+            {t(listUser ? 'plan.listHow' : keep ? 'plan.howKeep' : 'plan.how')}
           </Text>
           {list.map((item, i) => (
             <Enter key={item.text} delay={motion.planReady.start + motion.planReady.rows + enterDelay(i)} style={styles.item}>

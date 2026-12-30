@@ -1,0 +1,25 @@
+# f105: board 02 "Continue" reload under the cover (Metro 8081, signed out, lime). Run by reload.sh.
+appId: com.dilimai.app
+---
+- extendedWaitUntil:
+    visible: "Start"
+    timeout: 20000
+- tapOn: "Start"
+- extendedWaitUntil:
+    visible: "What is your sex?"
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn: "Female"
+- waitForAnimationToEnd
+- takeScreenshot: female
+- tapOn: "Male"
+- waitForAnimationToEnd
+- takeScreenshot: male
+- tapOn: "Female"
+- waitForAnimationToEnd
+- tapOn: "Continue"
+- extendedWaitUntil:
+    visible: "How many days a week do you work out?"
+    timeout: 20000
+- waitForAnimationToEnd
+- takeScreenshot: next

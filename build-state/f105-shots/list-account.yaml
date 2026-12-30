@@ -1,0 +1,21 @@
+# f105: from board 18 on (a walk that stopped there).
+appId: com.dilimai.app
+---
+- tapOn: "Let's start"
+- extendedWaitUntil:
+    visible: "Save your progress"
+    timeout: 10000
+- waitForAnimationToEnd
+- tapOn: "I accept the Terms of Use and the Privacy Policy."
+- tapOn: "I explicitly consent to the processing of my health data under KVKK."
+- tapOn: "Continue with e-mail"
+- extendedWaitUntil:
+    visible: "Your e-mail address"
+    timeout: 10000
+- tapOn: "E-mail"
+- inputText: ${EMAIL}
+- hideKeyboard
+- tapOn: "Send code"
+- extendedWaitUntil:
+    visible: "Enter the code"
+    timeout: 15000

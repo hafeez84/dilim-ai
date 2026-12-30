@@ -9,7 +9,7 @@ import { Button } from '@/components/Button';
 import { Icon, type IconName } from '@/components/Icon';
 import { Pressable } from '@/components/Motion';
 import { Notice } from '@/components/Notice';
-import { keepListPhoto } from '@/lib/list';
+import { keepListPhoto, pickListPhoto } from '@/lib/list';
 import { colors, fontFamily, radius, size, space, typography } from '@/theme/tokens';
 
 // Board 170: a 350 × 560 frame with the accent corners around the page, a 76-point shutter.
@@ -24,7 +24,7 @@ const CORNERS = 'M46 82V64a10 10 0 0 1 10-10h22M272 54h22a10 10 0 0 1 10 10v18M3
 const sample = __DEV__ ? require('../../../assets/dev/reference.jpg') : null;
 
 /** Board 170 ListeKamera: the list's photo, kept on the phone (list.ts), then `onKept`. */
-export function ListCamera({ onClose, onKept, onGallery }: { onClose: () => void; onKept: () => void; onGallery: () => void }) {
+export function ListCamera({ onClose, onKept }: { onClose: () => void; onKept: () => void }) {
   const { t } = useTranslation('list');
   const insets = useSafeAreaInsets();
   const [permission, requestPermission, getPermission] = useCameraPermissions();
@@ -49,6 +49,17 @@ export function ListCamera({ onClose, onKept, onGallery }: { onClose: () => void
       onKept();
     } catch (error) {
       console.warn('list photo not kept', error);
+    } finally {
+      setBusy(false);
+    }
+  };
+  const gallery = async () => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      if (await pickListPhoto()) onKept();
+    } catch (error) {
+      console.warn('list photo not picked', error);
     } finally {
       setBusy(false);
     }
@@ -113,7 +124,7 @@ export function ListCamera({ onClose, onKept, onGallery }: { onClose: () => void
       </View>
 
       <View style={styles.bottom}>
-        {round('image', t('photo.gallery'), onGallery, styles.side)}
+        {round('image', t('photo.gallery'), () => void gallery(), styles.side)}
         <Pressable onPress={() => void take()} disabled={busy} accessibilityRole="button" accessibilityLabel={t('camera.shutter')} accessibilityState={{ busy }} style={styles.shutter}>
           <View style={styles.shutterCore} />
         </Pressable>

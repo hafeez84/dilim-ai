@@ -283,6 +283,28 @@ export function parseLine(text: string): ReadItem {
   return { text: text.trim(), amount, unit, name: rest, fixed: false, note: null, confidence: 1 };
 }
 
+/** The line of `items` a correction names with "X yerine" ("kivi yerine 2 mandalina olur": the
+ * kivi), other than the corrected line `at`; `at` itself when the text names no line of them. */
+export function replacedIndex(items: readonly ReadItem[], at: number, text: string): number {
+  const named = /^(.*?)\s+yerine\s/iu.exec(text.trim())?.[1];
+  if (!named) return at;
+  const want = words(named).filter((w) => !NOT_NAME.has(w));
+  if (want.length === 0) return at;
+  const found = items.findIndex((item, i) => {
+    const own = new Set(words(item.name));
+    return i !== at && want.every((w) => own.has(w));
+  });
+  return found === -1 ? at : found;
+}
+
+/** The option's lines after line `at` is corrected to `next` (board 173): the line the correction
+ * names is replaced and the corrected line (a note like "kivi yerine ... olur") dropped; otherwise
+ * the corrected line is replaced. */
+export function correctLine<T extends ReadItem>(items: readonly T[], at: number, next: T): T[] {
+  const target = replacedIndex(items, at, next.text);
+  return items.flatMap((item, i) => i === target ? [next] : i === at ? [] : [item]);
+}
+
 // Swaps ----------------------------------------------------------------------------------------
 
 export interface Swap {
