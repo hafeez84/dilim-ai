@@ -45,3 +45,10 @@ Finish your notes with:
 - what was not verified.
 
 **Do not commit.**
+
+### Added by the architect
+8. **Dependabot alerts 16 to 18** (`mobile/package-lock.json`):
+   - `@grpc/grpc-js` to 1.13.7 or later (high and low);
+   - `minimatch` to 11.0.25 or later (medium).
+
+   Find out which package pulls each in (`npm ls`). Fix them with `overrides` in `mobile/package.json`, as f90 did, only where the major version stays compatible. Show that `npm ls` resolves the fixed versions and that the gate passes. You may edit `mobile/package.json` and its lockfile for this.
