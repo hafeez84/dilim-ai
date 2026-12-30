@@ -57,7 +57,8 @@ Rationale: health data is a special category under KVKK, and trust is the produc
 - The AI never gives medication or supplement doses, never recommends fasting, purging or
   skipping main meals, and never uses shaming language. When a user signals an eating disorder
   or a medical emergency it responds with support and points to professional help.
-- The persona's title ("diyetisyen" or a replacement) is a configuration value.
+- The persona is a "yapay zekâ beslenme koçu" and is never called "diyetisyen", a protected title
+  (D159); its title is a configuration value.
 
 Rationale: user safety, store review rules and Turkish law on protected professional titles.
 
@@ -138,8 +139,10 @@ things users punish most (`research/top5-complaints.md`).
   pass, (3) every new AI call validates its output against a schema, (4) every new table has a
   row-level-security policy and its isolation test, (5) the story's quickstart scenario passes.
 - Secrets are never committed.
-- Launch gates: legal review (KVKK texts, the word "diyetisyen", store subscription texts) and a
-  registered dietitian's review of the safety parameters and the seed food data.
+- Launch gates: legal review (KVKK texts, the persona's title, store subscription texts) and a
+  review of the safety parameters and the seed food data. Until there are real users these
+  reviews are done by the harness, always taking the safer reading (D156); a lawyer and a
+  registered dietitian review them once the app grows.
 
 ## Governance
 

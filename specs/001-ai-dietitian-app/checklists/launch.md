@@ -7,9 +7,12 @@ named beside it. Written on 18 December 2026 from the open points recorded durin
 Who: **Owner** means the publisher in person (accounts, money, signatures). **Build** means work
 the harness can do once the owner has provided what the gate names.
 
-## 1. Legal (a lawyer in Turkey)
+## 1. Legal (a lawyer in Turkey; until real-user growth the harness, D156)
 
-- [ ] The AI may be called "diyetisyen" in the app and the store, or the fallback "beslenme koçu"
+Since D156 the harness does this section: `legal/research.md` (f106) and D159, D160. A gate ticked
+"harness" is revisited by a lawyer once there are real users.
+
+- [x] (harness, D159, f110) The AI may be called "diyetisyen" in the app and the store, or the fallback "beslenme koçu"
       is used everywhere (`mobile/src/lib/config.ts`, the translation files, the store texts).
       Evidence: the lawyer's written answer. Owner.
 - [ ] The KVKK texts are final: the privacy notice (board 65 still holds a placeholder), the
@@ -31,7 +34,11 @@ the harness can do once the owner has provided what the gate names.
       (D64, done), the food list's USDA sources named where the store asks, the weather
       provider's attribution once it is chosen.
 
-## 2. Health and safety (a registered dietitian)
+## 2. Health and safety (a registered dietitian; until real-user growth the harness, D156)
+
+Since D156 the harness does this section: `build-state/f107-health-review.md` and D161, with
+f111 for its remaining safer items. A gate ticked "harness" is revisited by a registered dietitian
+once there are real users.
 
 - [ ] The safety parameters of `contracts/rules.md` are signed off: minimum intakes, the largest
       deficits, restricted mode, the conditions that allow no deficit, the rapid-loss rule, the
