@@ -79,7 +79,29 @@ Deno.test("board 66: the widget's texts for the story day, through the translati
     name: 'Dilim AI',
     todayUrl: 'dilimai:///',
     cameraUrl: 'dilimai:///scan',
+    accent: 'lime',
+    line: '',
   });
+});
+
+// D158, board 181: the pink look reaches the widget, with the day's playful line.
+const pinkDay = { accent: 'pink' as const, date: '2026-12-28' };
+
+Deno.test("board 181: the pink accent reaches the props, with the story day's line", () => {
+  const props = widgetProps(widgetData(storyDay, clock), text, number, app, pinkDay);
+  deepEqual([props.accent, props.line], ['pink', 'widget.line0']);
+});
+
+Deno.test('the playful line is chosen by the day: the same all day, the next one tomorrow, round the five', () => {
+  const line = (date: string) => widgetProps(widgetData(storyDay, clock), text, number, app, { accent: 'pink', date }).line;
+  deepEqual(line('2026-12-28'), line('2026-12-28'));
+  deepEqual(['2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02'].map(line), ['widget.line1', 'widget.line2', 'widget.line3', 'widget.line4', 'widget.line0']);
+});
+
+Deno.test('the lime look and the empty widget have no line; the empty widget keeps the accent', () => {
+  deepEqual(widgetProps(widgetData(storyDay, clock), text, number, app, { accent: 'lime', date: '2026-12-28' }).line, '');
+  const empty = widgetProps(null, text, number, app, pinkDay);
+  deepEqual([empty.accent, empty.line], ['pink', '']);
 });
 
 Deno.test('the evening snack is named without a time', () => {
@@ -108,5 +130,7 @@ Deno.test('signed out or no plan: the empty widget has no number, only the name,
     name: 'Dilim AI',
     todayUrl: 'dilimai:///',
     cameraUrl: 'dilimai:///',
+    accent: 'lime',
+    line: '',
   });
 });

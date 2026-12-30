@@ -30,11 +30,21 @@ export const config = {
   /** The e-mail code: a new one after 60 seconds (FR-010); its lifetime is `otp_expiry` in
    * supabase/config.toml, change both together. */
   emailCode: { length: 6, resendSeconds: 60, expirySeconds: 3600 },
-  /** Version of each consent text, stored with every consents row (data-model.md). */
+  /** Version of each consent text, stored with every consents row (data-model.md). terms and
+   * health_data follow legal/tr/terms.md and legal/tr/health-consent.md (D156, f106). */
   consentTextVersions: {
-    terms: '2026-12-17',
-    health_data: '2026-12-17',
+    terms: '2026-12-30',
+    health_data: '2026-12-30',
     marketing: '2026-12-17',
+  },
+  /** The data controller (KVKK art. 10) and the public pages of legal/ (D156). The owner fills these
+   * in; until then the placeholders show, and a null URL hides its link. */
+  legal: {
+    controllerName: '[VERİ SORUMLUSU AD SOYAD]',
+    controllerAddress: '[ADRES]',
+    controllerEmail: '[E-POSTA]',
+    privacyUrl: null as string | null,
+    termsUrl: null as string | null,
   },
   /** Not decided yet (CLAUDE.md, open decision 4). */
   inviteReward: null as string | null,

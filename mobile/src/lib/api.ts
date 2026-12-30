@@ -8,6 +8,7 @@ import { noteRefusal, refusalRoutes } from './refusal';
 import type { Goal, HealthCondition, IsoDate, MealSlot, Pace, Sex, Workouts } from './rules';
 import type { MealAdviceRequest, MealAdviceResponse } from './scan';
 import { supabase } from './supabase';
+import { recordError } from './telemetry';
 
 /** The error codes of api.md. */
 const serverCodes = [
@@ -64,7 +65,12 @@ export async function callFunction<T>(name: string, body: object | null, headers
   // The gateway answers a missing or expired session itself, with its own body shape.
   if (response.status === 401) return fail('unauthorized', error.message, 401);
 
-  return { ok: false, error: errorOf(response.status, await response.json().catch(() => null), error.message) };
+  const failure = errorOf(response.status, await response.json().catch(() => null), error.message);
+  // A server fault, not a refusal (D157): reported by function, code and status only, no message.
+  if (failure.code === 'internal' || failure.code === 'unknown' || failure.code === 'ai_unavailable') {
+    recordError(new Error(`${name.split('?')[0]} ${failure.code} ${response.status}`), 'function');
+  }
+  return { ok: false, error: failure };
 }
 
 /** The error of a response that is not ok, from its JSON body (`{ "error": { code, message, … } }`);

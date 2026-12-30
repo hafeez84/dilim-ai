@@ -3,7 +3,7 @@
 // colours (DilimWidget.android.tsx). Every text and the share come in the props (src/lib/widget.ts);
 // the function runs in the widget's own runtime: no hooks, no imports, no top-level names.
 // iOS: DilimBoth.tsx.
-import { Box, Column, Spacer, Text } from '@expo/ui/jetpack-compose';
+import { Box, Column, Row, Spacer, Text } from '@expo/ui/jetpack-compose';
 import { background, cornerRadius, fillMaxSize, height, width, openURL, paddingAll } from '@expo/ui/jetpack-compose/modifiers';
 import { createWidget } from 'expo-widgets';
 
@@ -12,10 +12,12 @@ import { widgetProps, type WidgetProps } from '../../src/lib/widgetData';
 
 const DilimBoth = (p: WidgetProps) => {
   'widget';
-  const card = '#FFFFFF';
-  const line = '#E6E8E4';
-  const accent = '#A3E635';
-  const accentInk = '#4D7C0F';
+  // Board 181's pink set in the pink look (D158), as the home-screen widget's.
+  const pink = p.accent === 'pink';
+  const card = pink ? '#FDF2F8' : '#FFFFFF';
+  const line = pink ? '#FBCFE8' : '#E6E8E4';
+  const accent = pink ? '#F472B6' : '#A3E635';
+  const accentInk = pink ? '#BE185D' : '#4D7C0F';
   const muted = '#6B716D';
   const ink = '#111412';
   if (p.left === '') {
@@ -30,9 +32,20 @@ const DilimBoth = (p: WidgetProps) => {
   return (
     <Box contentAlignment="center" modifiers={[fillMaxSize(), background(card), cornerRadius(28), paddingAll(14), openURL(p.todayUrl)]}>
       <Column>
-        <Text color={ink} style={{ fontSize: 13, fontWeight: '600' }} maxLines={1}>
-          {p.eatenLine}
-        </Text>
+        <Row>
+          <Text color={ink} style={{ fontSize: 13, fontWeight: '600' }} maxLines={1}>
+            {p.eatenLine}
+          </Text>
+          {/* The pink look's sparkle (board 181). No `false` among a widget's children: an empty list instead. */}
+          {pink
+            ? [
+                <Spacer key="gap" modifiers={[width(5)]} />,
+                <Text key="mark" color={accentInk} style={{ fontSize: 11, fontWeight: '700' }}>
+                  ✦
+                </Text>,
+              ]
+            : []}
+        </Row>
         <Spacer modifiers={[height(6)]} />
         {/* Glance here ignores fillMaxWidth(fraction) and weight (the fill never showed), so the bar is a fixed 150 wide:
             the widget is at least 180 wide, 14 padding each side. */}

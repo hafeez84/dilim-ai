@@ -305,7 +305,8 @@ Deno.test("plan-update", async (t) => {
             start_weight_kg: 90.9,
           });
         }
-        assertEquals(reply.body.plan.target_kcal, 1600); // fast: 1,000 kcal under 2,600
+        // fast: 950 kcal under 2,600 (D156: 11 × 90.9 = 999.9 → 950)
+        assertEquals(reply.body.plan.target_kcal, 1650);
 
         // Keeping the weight: no target, no deficit, macros at today's weight.
         reply = await post(fn, me.token, { goal: "keep" });
@@ -457,11 +458,15 @@ Deno.test("plan-update", async (t) => {
         }
         assertEquals(await rows(me.id), before);
 
-        // The largest deficit itself is allowed: 1,600 kcal.
+        // The largest deficit itself is allowed: 1,650 kcal (D156); 1,600 is under it.
         reply = await post(fn, me.token, {
           override: { ...override, target_kcal: 1600 },
         });
-        assertEquals([reply.status, reply.body.plan.deficit_kcal], [200, 1000]);
+        assertEquals([reply.status, reply.code], [400, "invalid"]);
+        reply = await post(fn, me.token, {
+          override: { ...override, target_kcal: 1650 },
+        });
+        assertEquals([reply.status, reply.body.plan.deficit_kcal], [200, 950]);
 
         // "Diyetisyenin önerisine dön": the slow plan (550), recomputed for today.
         reply = await post(fn, me.token, { override: null });
@@ -514,10 +519,10 @@ Deno.test("plan-update", async (t) => {
         const { calls, fn } = withCalls();
         assertEquals(
           (await post(fn, me.token, { pace: "fast" })).body.plan.target_kcal,
-          1600,
+          1650, // D156: 950 at 90.9 kg
         );
 
-        // Diabetes caps the deficit at 550: the fast 1,000 becomes 550.
+        // Diabetes caps the deficit at 550: the fast 950 becomes 550.
         let reply = await post(fn, me.token, {
           health_conditions: ["diabetes"],
         });

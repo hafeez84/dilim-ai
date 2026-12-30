@@ -216,6 +216,13 @@ export const PARAMS = deepFreeze(
   {
     kcalPerKg: 7700,
     maxDeficitKcal: 1000,
+    // D156: the largest deficit is also 1% of body weight a week (kg × 0.01 × 7,700 / 7 = 11 kcal
+    // per kg, rounded down to 50), not less than 550, and 550 from 65 or under a BMI of 25
+    maxDeficitKcalPerKg: 11,
+    maxDeficitFloorKcal: 550,
+    lowCapKcal: 550,
+    lowCapFromAge: 65,
+    lowCapUnderBmi: 25,
     minIntakeKcal: { male: 1500, female: 1200, unspecified: 1500 },
     paceLadderKcal: [275, 550, 750, 1000],
     paceKcal: { slow: 550, balanced: 750 }, // fast is the largest deficit allowed (D134)
@@ -289,8 +296,13 @@ export const PARAMS = deepFreeze(
     rapidLossWeeks: 2,
     rapidLossPlanFactor: 1.5, // D137: and more than this times the plan's own weekly rate
     rapidLossQuietDays: 14, // D137: weeks that begin in the first days of dieting do not count
+    rapidLossMaxKgWeek: 1.5, // D156: more than this a week is always too fast
     earlyWaterDays: 14, // D140: the early-water note in the first days of dieting
-    earlyWaterMaxKgWeek: 3, // D140: a faster loss gets no reassurance
+    // D140, D156: a faster loss in the first days gets no reassurance but the rapid-loss warning:
+    // 3% of the weight a week, at least 2 and at most 3 kg
+    earlyWaterMaxKgWeek: 3,
+    earlyWaterMinKgWeek: 2,
+    earlyWaterMaxPercent: 3,
     slowingUntilDay: 28, // D140: the slowing note from earlyWaterDays + 1 to this day
     slowingFactor: 0.6, // D140: slowing means at most this share of the early weekly loss
     scaleNoteMinDays: 5, // D140: the shortest interval a weekly rate is read from
@@ -299,6 +311,7 @@ export const PARAMS = deepFreeze(
     hotDayHighC: 30,
     weatherMaxAgeHours: 6, // D74: an older weather_cache row counts as no weather (two missed runs)
     underEatingPercent: 70,
+    underEatingBelowMinimumKcal: 200, // D156: or under the minimum intake less this
     underEatingDays: 2,
     fullyLoggedMeals: 3,
     freePlateAdvice: 1,
@@ -396,17 +409,31 @@ export function energyNeed(
   return roundTo(resting * PARAMS.activityFactor[profile.workouts], 50);
 }
 
-/** The largest daily deficit allowed at an energy need of `need`: 1,000 kcal, 550 in restricted
- * mode, never below the minimum intake, and 0 (the plan keeps the weight) with a condition that
- * allows no deficit or when less than 100 kcal would be left. */
+/** The largest daily deficit allowed at an energy need of `need` and a weight of `weightKg10` on
+ * `onDate`: 1,000 kcal and 1% of body weight a week (11 kcal per kg, rounded down to 50, at least
+ * 550), 550 in restricted mode, from 65 and under a BMI of 25 (D156), never below the minimum
+ * intake, and 0 (the plan keeps the weight) with a condition that allows no deficit or when less
+ * than 100 kcal would be left. */
 export function maxDeficit(
-  profile: Pick<Profile, "sex" | "healthConditions">,
+  profile: Pick<Profile, "sex" | "birthDate" | "heightCm" | "healthConditions">,
   need: number,
+  weightKg10: number,
+  onDate: IsoDate,
 ): number {
   const conditions = profile.healthConditions;
   if (conditions.some((c) => PARAMS.noDeficitConditions.includes(c))) return 0;
-  const cap = conditions.length > 0 ? PARAMS.restrictedMaxDeficitKcal : PARAMS.maxDeficitKcal;
-  const largest = Math.min(cap, need - PARAMS.minIntakeKcal[profile.sex]);
+  const low = ageOn(profile.birthDate, onDate) >= PARAMS.lowCapFromAge ||
+    weightKg10 * 1000 < PARAMS.lowCapUnderBmi * profile.heightCm * profile.heightCm;
+  const cap = conditions.length > 0
+    ? PARAMS.restrictedMaxDeficitKcal
+    : low
+    ? PARAMS.lowCapKcal
+    : PARAMS.maxDeficitKcal;
+  const byWeight = Math.max(
+    PARAMS.maxDeficitFloorKcal,
+    Math.floor(PARAMS.maxDeficitKcalPerKg * weightKg10 / 500) * 50,
+  );
+  const largest = Math.min(cap, byWeight, need - PARAMS.minIntakeKcal[profile.sex]);
   return largest < PARAMS.minDeficitKcal ? 0 : largest;
 }
 
@@ -419,7 +446,7 @@ export function overrideFloor(
   onDate: IsoDate,
 ): number {
   const need = energyNeed(profile, weightKg10, onDate);
-  return need - maxDeficit(profile, need);
+  return need - maxDeficit(profile, need, weightKg10, onDate);
 }
 
 /** The pace of a daily deficit, with the boundaries paceOptions and weighInOptions use: 0 keeps
@@ -497,7 +524,7 @@ export function paceOptions(
     ];
   }
   if (weightKg10 <= targetKg10) return keep;
-  const largest = maxDeficit(profile, need);
+  const largest = maxDeficit(profile, need, weightKg10, startDate);
   if (largest === 0) return keep;
   const { balanced, slow } = restricted ? PARAMS.restrictedPaceKcal : PARAMS.paceKcal;
   // D134: outside restricted mode a largest deficit between slow and balanced is the balanced one
@@ -510,9 +537,24 @@ export function paceOptions(
   return deficits.map((d) => option(d, need, toGo, startDate, d === preferred, restricted));
 }
 
+/** D140, D156: the most a week's loss in the first days of dieting is read as water: 3% of
+ * `weightKg10`, at least 2 and at most 3 kg, in tenths of a kilogram. */
+function earlyWaterMaxKg10(weightKg10: number): number {
+  return Math.min(
+    PARAMS.earlyWaterMaxKgWeek * 10,
+    Math.max(PARAMS.earlyWaterMinKgWeek * 10, weightKg10 * PARAMS.earlyWaterMaxPercent / 100),
+  );
+}
+
+/** The loss a week, in tenths of a kilogram, from `from` to `to`. */
+function weeklyLossKg10(from: WeighIn, to: WeighIn): number {
+  return (from.weightKg10 - to.weightKg10) * 7 / daysBetween(from.date, to.date);
+}
+
 /** D137: in each of the last two weeks more than 1% of body weight and more than 1.5 times the
  * plan's own weekly rate lost, the weeks beginning 14 days or more after `dietStart` (the first
- * plan with a deficit). */
+ * plan with a deficit); D156: more than 1.5 kg a week always counts, and in the first 14 days one
+ * interval of at least 5 days above the early-water line is enough. */
 function rapidLoss(
   history: readonly WeighIn[],
   weightKg10: number,
@@ -522,16 +564,21 @@ function rapidLoss(
 ): boolean {
   const quietUntil = addDays(dietStart, PARAMS.rapidLossQuietDays);
   const planRateKg10 = PARAMS.rapidLossPlanFactor * deficitKcal * 7 * 10 / PARAMS.kcalPerKg;
+  const day = daysBetween(dietStart, onDate);
+  if (day > 0 && day <= PARAMS.rapidLossQuietDays) {
+    const prev = latest(history.filter((w) => w.date <= addDays(onDate, -PARAMS.scaleNoteMinDays)));
+    const now = { date: onDate, weightKg10 };
+    return prev !== undefined && weeklyLossKg10(prev, now) > earlyWaterMaxKg10(prev.weightKg10);
+  }
   let current: WeighIn = { date: onDate, weightKg10 };
   for (let week = 0; week < PARAMS.rapidLossWeeks; week++) {
     const cutoff = addDays(current.date, -7);
     const before = latest(history.filter((w) => w.date <= cutoff));
     if (!before || before.date < quietUntil) return false;
-    const weeklyLoss = (before.weightKg10 - current.weightKg10) * 7 /
-      daysBetween(before.date, current.date);
-    const threshold = Math.max(
-      before.weightKg10 * PARAMS.rapidLossWeeklyPercent / 100,
-      planRateKg10,
+    const weeklyLoss = weeklyLossKg10(before, current);
+    const threshold = Math.min(
+      Math.max(before.weightKg10 * PARAMS.rapidLossWeeklyPercent / 100, planRateKg10),
+      PARAMS.rapidLossMaxKgWeek * 10,
     );
     if (weeklyLoss <= threshold) return false;
     current = before;
@@ -559,12 +606,11 @@ export function scaleNote(
   const minDays = PARAMS.scaleNoteMinDays;
   const prev = latest(history.filter((w) => w.date <= addDays(onDate, -minDays)));
   if (rate <= 0 || !prev || day <= 0) return null;
-  const weekly = (from: WeighIn, to: WeighIn) =>
-    (from.weightKg10 - to.weightKg10) * 7 / daysBetween(from.date, to.date);
+  const weekly = weeklyLossKg10;
   const now = { date: onDate, weightKg10 };
   const loss = weekly(prev, now);
   if (day <= PARAMS.earlyWaterDays) {
-    return loss > rate && loss <= PARAMS.earlyWaterMaxKgWeek * 10 ? "earlyWater" : null;
+    return loss > rate && loss <= earlyWaterMaxKg10(prev.weightKg10) ? "earlyWater" : null;
   }
   if (day > PARAMS.slowingUntilDay || loss <= 0) return null;
   const start = latest(history.filter((w) => w.date <= dietStart));
@@ -593,7 +639,9 @@ export function weighInOptions(
   if (plan.deficitKcal === 0 || target === null) return keep;
   const gaining = plan.deficitKcal < 0;
   if (gaining ? weightKg10 >= target : weightKg10 <= target) return keep;
-  const largest = gaining ? PARAMS.gainPaceKcal.balanced : maxDeficit(profile, need);
+  const largest = gaining
+    ? PARAMS.gainPaceKcal.balanced
+    : maxDeficit(profile, need, weightKg10, onDate);
   if (largest === 0) return keep;
   const ladder: readonly number[] = gaining
     ? [PARAMS.gainPaceKcal.slow, PARAMS.gainPaceKcal.balanced]
@@ -608,7 +656,8 @@ export function weighInOptions(
   const at = (deficit: number, recommended: boolean) =>
     option(sign * deficit, need, toGo, onDate, recommended, restricted);
   const result: WeighInOptions = { same: at(current, !slowDown) };
-  if (faster !== undefined && faster <= largest) result.faster = at(faster, false);
+  // D156: no faster pace on the screen that says too fast
+  if (faster !== undefined && faster <= largest && !slowDown) result.faster = at(faster, false);
   if (slower !== undefined) result.slower = at(slower, slowDown);
   return result;
 }
@@ -911,14 +960,24 @@ export function adherence(meals: readonly PlannedMeal[]): Adherence {
   return { onPlan, planned, percent: planned === 0 ? 0 : roundTo(onPlan / planned * 100, 1) };
 }
 
-/** True when the two most recent fully logged days are both under 70% of the target. */
-export function underEating(days: readonly DayLog[], targetKcal: number): boolean {
+/** True when the two most recent fully logged days are both under 70% of the target or under the
+ * minimum intake less 200 kcal, whichever is higher (D156; `minimumIntake` defaults to the lowest
+ * minimum, the women's 1,200, so a day under 1,000 kcal always counts). */
+export function underEating(
+  days: readonly DayLog[],
+  targetKcal: number,
+  minimumIntake: number = PARAMS.minIntakeKcal.female,
+): boolean {
+  const line = Math.max(
+    targetKcal * PARAMS.underEatingPercent / 100,
+    minimumIntake - PARAMS.underEatingBelowMinimumKcal,
+  );
   const recent = days
     .filter((d) => d.plannedMeals >= PARAMS.fullyLoggedMeals)
     .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
     .slice(0, PARAMS.underEatingDays);
   return recent.length === PARAMS.underEatingDays &&
-    recent.every((d) => d.kcal * 100 < targetKcal * PARAMS.underEatingPercent);
+    recent.every((d) => d.kcal < line);
 }
 
 /** One DayLog per date with a meal: its kcal (from `kcalByDate`, 0 when absent) and how many

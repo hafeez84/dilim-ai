@@ -16,10 +16,10 @@ privacy reasoning are there), `screenshots.md`, `listing.md` (index and what mus
 | Identity verification of the account holder (legal name, address, phone; a payments profile) | account creation |
 | **Publisher's legal name** [YAYINCI ADI] and **address** | the Play page shows the developer's name, and for traders in the EU the address and phone |
 | **Support e-mail** [DESTEK E-POSTASI] (required), website [PAZARLAMA URL] (optional), phone (optional) | Store listing > Contact details |
-| **Privacy policy URL** [GİZLİLİK POLİTİKASI URL]: a public page, not a PDF, that is also what Health Connect shows | Store listing, App content, Data safety |
+| **Privacy policy URL** [GİZLİLİK POLİTİKASI URL]: a public page, not a PDF, that is also what Health Connect shows; the text is written (`legal/{tr,en,de}/privacy-notice.md`, D156) and needs the controller's name and address and a URL | Store listing, App content, Data safety |
 | **Account deletion web URL** [HESABI SİLME URL]: a page that lets a person who uninstalled the app ask for deletion (Google requires it, see below) | Data safety > data deletion |
 | **Trial length** (7 days in the code, provisional, D4), invite reward, final prices outside Turkey | subscription offer, description |
-| **Lawyer's answers**: "diyetisyen" in the title; the guarantee wording; KVKK and the transfer of health data abroad; publishing as a person | title, short description, description, Data safety |
+| ~~Lawyer's answers~~ answered by the harness (D156, `legal/research.md`): no "diyetisyen" in the title or for the AI (law 1219 Ek Madde 13; recommended `Dilim AI: Beslenme Koçu`, the architect decides); the guarantee is lawful with its conditions beside it; transfer abroad needs the KVKK standard contract with each provider (**owner**); as a person: GVK mükerrer 20/B certificate and bank account (**owner**), no VERBİS under 10 employees | title, short description, description, Data safety |
 | **Registered dietitian's sign-off** | nothing may say it before it is true |
 | Merchant profile, bank and tax information in the payments profile (a Turkish person: tax details) | selling subscriptions |
 | RevenueCat project with the Play service-account credentials and Pub/Sub or webhook set to `store-webhook` | purchases, the guarantee |
@@ -239,6 +239,12 @@ Captions (the same eight as on the App Store; baked into the pictures):
 
 **Ads**: "Does your app contain ads?": **No.**
 
+**Advertising ID** (App content > Advertising ID): **No**, the app does not use the advertising
+id (D157). Firebase Analytics' library adds the permission `com.google.android.gms.permission.AD_ID`
+to the merged manifest by default (memory, check the `.aab`'s manifest): with the answer "No" it
+must be removed (`android.blockedPermissions` in `app.config.ts`, package f108 or the architect),
+or Play rejects the release.
+
 **App access**: "All or some functionality is restricted" (an account is needed). Instructions for
 the reviewer, paste:
 
@@ -293,7 +299,7 @@ Text for the page: the app's name "Dilim AI" and the developer name as in the Pl
 to delete (a form that asks for the account e-mail, a confirmation reply, deletion within
 [SÜRE] days), what is deleted (profile, plan, meals, weigh-ins, chat, notes, photos, exports,
 group posts) and what is kept and why (store payment records held by Apple, Google and
-RevenueCat; accounting entries of a guarantee refund, kept as the law requires [lawyer]). The
+RevenueCat; accounting entries of a guarantee refund, kept as tax law requires, `legal/tr/privacy-notice.md` section 5). The
 subscription is not cancelled by deletion: the page says to cancel in Google Play first. The page
 must not send the person back to the app.
 
@@ -303,8 +309,9 @@ Definitions used (page read, <https://support.google.com/googleplay/android-deve
 *collected* = sent off the device, including by SDKs; *shared* = handed to a third party, which
 does **not** include a service provider that processes it on our behalf, a legal disclosure, a
 user-started transfer, or fully anonymous data. All recipients below are service providers under
-contract, so the form answers **"shared: No"** for every type. This is the lawyer's call; the
-conservative alternative is to mark Health info, Photos and User content "shared" with an "AI
+contract, so the form answers **"shared: No"** for every type. Under KVKK they are processors
+acting for the publisher (`legal/research.md` 2.2), which matches Google's service-provider
+exception; the conservative alternative is to mark Health info, Photos and User content "shared" with an "AI
 model provider" for App functionality. Answers per `supabase/migrations/` and the functions, as
 in `app-store.md` (the data table and the third parties).
 
@@ -331,11 +338,14 @@ RevenueCat, Expo; the functions run on HTTPS only).
 | Health and fitness > Health info (the dietitian's list, D143, D152) | Yes (the read list: slots, times, options, matched foods and calories, the dietitian's written rules; the swaps chosen per day. The photo is sent once for reading and is not kept) | No | Optional (only users who bring a list) | App functionality, Personalization |
 | App activity > Other user-generated content / App interactions (onboarding answers, D142) | Yes (where the user heard of the app, another calorie app used, a dietitian or trainer used, the goal; kept for the owner's statistics) | No | Optional (each question can be skipped) | Analytics |
 | Audio (voice or sound recordings) | **No** (on-device recognition; only the text is sent) | | | |
-| Web browsing, Contacts, Calendar, Files, App info and performance (crash logs, diagnostics) | **No** | | | |
+| App info and performance > Crash logs, Diagnostics (D157) | Yes (Crashlytics: stack trace, device, OS, app version, a random installation id; no health data) | No (Google is a service provider) | Optional (on by default, the user can switch it off) | App functionality |
+| App activity > App interactions (D157) | Yes, only when the user switches "Kullanım istatistikleri" on (off by default: KVKK needs explicit consent for analytics, `legal/research.md` 2.6): screen names and allow-listed actions, no values | No | Optional | Analytics |
+| Device or other IDs (D157) | Yes (Firebase's random app-instance and installation ids; the advertising id is not collected) | No | Optional | App functionality, Analytics |
+| Web browsing, Contacts, Calendar, Files | **No** | | | |
 
 No data is used for advertising or marketing, none is sold.
 
-Step counts for the move reminder (D146) add no row: the last two hours of steps are read on the phone to schedule a local notification and are not sent or stored (`notifications.ts`, `movePlan.ts`); the daily totals are the Fitness row above. Needs the lawyer: the same five points as in `app-store.md` under App Privacy (list photo as special-category data, the Analytics purpose of the onboarding answers, no retention limit for old lists, transfer abroad, the conservative Health answer). "Optional" for the onboarding answers: the four fields are optional in `onboardingFlow.ts` (FR-161) and never hold a resume back; I did not check that every screen shows a visible skip button.
+Step counts for the move reminder (D146) add no row: the last two hours of steps are read on the phone to schedule a local notification and are not sent or stored (`notifications.ts`, `movePlan.ts`); the daily totals are the Fitness row above. The five points once left for the lawyer are answered in `app-store.md` under App Privacy (D156): the list is health data covered by the health consent; the onboarding answers are in the privacy notice; a retention limit for replaced lists is recommended to the architect; transfer abroad needs standard contracts (owner); the Health answer stays conservative. Crash reports and analytics (D157) are the three rows above. "Optional" for the onboarding answers: the four fields are optional in `onboardingFlow.ts` (FR-161) and never hold a resume back; I did not check that every screen shows a visible skip button.
 
 ## Health apps declaration (App content > Health apps)
 

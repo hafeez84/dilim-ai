@@ -11,6 +11,12 @@ import { colors } from './src/theme/tokens';
 
 const canvas = colors.canvas;
 
+// Crash reports and analytics (D157): Firebase's two files stay out of the repository (D117) and
+// are named by these variables. Only with both set do the plugins, the native SDKs (see
+// react-native.config.js, same condition) and the dynamic frameworks they need come in; without
+// them every build is as before and telemetry.ts does nothing.
+const firebase = Boolean(process.env.GOOGLE_SERVICES_JSON && process.env.GOOGLE_SERVICE_INFO_PLIST);
+
 // Prebuild applies expo-apple-authentication's plugin whenever the package is installed, listed
 // or not, and that plugin always adds the Sign in with Apple entitlement. While the provider is
 // off the entitlement is taken out again, so no signing certificate gets picked (D28).
@@ -37,6 +43,7 @@ export default (): ExpoConfig => withHealthPrivacyLink(withAppleSignInFlag({
   ios: {
     bundleIdentifier: config.bundleId,
     supportsTablet: false,
+    ...(firebase ? { googleServicesFile: process.env.GOOGLE_SERVICE_INFO_PLIST } : {}),
     // The entitlement follows the provider flag (D26, D28): while Apple is off the build needs no
     // signing certificate for it. Switching the flag on needs a rebuild.
     usesAppleSignIn: config.authProviders.apple,
@@ -59,7 +66,17 @@ export default (): ExpoConfig => withHealthPrivacyLink(withAppleSignInFlag({
   android: {
     package: config.bundleId,
     // Unused: expo-location adds the precise fix (the weather needs one approximate reading); the storage pair comes from a library and photos go through the camera. SYSTEM_ALERT_WINDOW is an Expo template default (overlay for the dev menu only).
-    blockedPermissions: ['android.permission.ACCESS_FINE_LOCATION', 'android.permission.READ_EXTERNAL_STORAGE', 'android.permission.WRITE_EXTERNAL_STORAGE', 'android.permission.SYSTEM_ALERT_WINDOW'],
+    // AD_ID and the two ADSERVICES ones (Privacy Sandbox ad id and attribution): Firebase Analytics
+    // adds them; no advertising id (D157 (2)) and Play's answers say so.
+    blockedPermissions: [
+      'android.permission.ACCESS_FINE_LOCATION',
+      'android.permission.READ_EXTERNAL_STORAGE',
+      'android.permission.WRITE_EXTERNAL_STORAGE',
+      'android.permission.SYSTEM_ALERT_WINDOW',
+      'com.google.android.gms.permission.AD_ID',
+      'android.permission.ACCESS_ADSERVICES_AD_ID',
+      'android.permission.ACCESS_ADSERVICES_ATTRIBUTION',
+    ],
     // Health Connect reads (story 11): the three types board 74 names.
     permissions: ['android.permission.health.READ_STEPS', 'android.permission.health.READ_EXERCISE', 'android.permission.health.READ_WEIGHT'],
     // Firebase's file stays out of the repository (D117): set only when the variable names it.
@@ -148,7 +165,14 @@ export default (): ExpoConfig => withHealthPrivacyLink(withAppleSignInFlag({
       background: false,
     }],
     'react-native-health-connect',
-    ['expo-build-properties', { android: { minSdkVersion: 26 } }],
+    // Firebase Apple SDK 13+ comes only through Swift Package Manager and needs dynamic frameworks
+    // (rnfirebase.io: "static" fails pod install); only in a Firebase build.
+    ['expo-build-properties', { android: { minSdkVersion: 26 }, ...(firebase ? { ios: { useFrameworks: 'dynamic' } } : {}) }],
+    // D157 (2): no IDFA (FirebaseAnalyticsCore without AdSupport), so no tracking prompt; the
+    // other switches (advertising id, personalisation, collection off by default) are in firebase.json.
+    ...(firebase
+      ? ['@react-native-firebase/app', '@react-native-firebase/crashlytics', ['@react-native-firebase/analytics', { ios: { withoutAdIdSupport: true } }] as [string, object]]
+      : []),
     // The occasion icons the theme screen offers (D150, board 31; art in assets/icons/, f97): iOS
     // 1024 px without alpha, Android the same art as a foreground on the lime tile. The default
     // icon above is `default.png`; src/theme/appIcons.ts lists the names.

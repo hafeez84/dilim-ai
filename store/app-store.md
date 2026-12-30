@@ -18,11 +18,11 @@ Nothing in this file can be submitted until these exist. Each says where it is u
 | **Publisher's legal name** [YAYINCI ADI] | copyright, Terms, privacy policy, trader status |
 | **Address and telephone** of the publisher | EU trader status (see below): shown publicly on the product page in EU storefronts if the app is sold there |
 | **Support e-mail and support URL** [DESTEK E-POSTASI], [DESTEK URL] | Support URL, App Review contact, in-app support (`config.supportEmail` is still null) |
-| **Privacy policy URL and text** [GİZLİLİK POLİTİKASI URL] (KVKK Aydınlatma metni plus the store-facing policy) | App Information, App Privacy, description footer, Health permission link |
-| **Terms of Use URL** [KULLANIM KOŞULLARI URL] (or the decision to use Apple's standard EULA) | description footer (Apple wants a functional link to the Terms), subscription metadata |
+| **Privacy policy URL** [GİZLİLİK POLİTİKASI URL]: the text is written (`legal/{tr,en,de}/privacy-notice.md`, D156); it needs a public URL and the controller's name and address | App Information, App Privacy, description footer, Health permission link |
+| **Terms of Use URL** [KULLANIM KOŞULLARI URL]: the text is written (`legal/*/terms.md` and `subscription-terms.md`); it needs a public URL. Apple's standard EULA is not enough alone: the Turkish pre-contract information and the withdrawal exception must be in our own terms (`legal/research.md` 3.1, 3.2) | description footer (Apple wants a functional link to the Terms), subscription metadata |
 | **Marketing URL** [PAZARLAMA URL] (optional) | Version page |
 | **Trial length** (the code and this file use 7 days, provisional, D4) and the final **invite reward** | subscription offer, description, paywall |
-| **Lawyer's answers**: "diyetisyen" in the name and persona (else "beslenme koçu"), wording of the result guarantee, KVKK and health-data transfer abroad, what publishing as a person means for tax, VERBİS and liability | name, subtitle, description, review notes, privacy answers |
+| ~~Lawyer's answers~~ answered by the harness (D156, `legal/research.md`): "diyetisyen" must not name the app or the AI (law 1219, Ek Madde 13: taking the title is a crime), so the name becomes `Dilim AI: Beslenme Koçu` once the architect decides; the guarantee wording is lawful with its conditions beside it (no number of kilos in ads); transfer abroad needs the KVKK standard contract with each provider, notified in 5 working days (**owner**); no VERBİS registration while under 10 employees (2025/1572, 2025/2393); tax: GVK mükerrer 20/B certificate and a dedicated Turkish bank account before the first payout (**owner**) | name, description, review notes, privacy answers |
 | **Registered dietitian's sign-off** of the safety parameters | review notes ("the rules were checked by a dietitian" must not be written until true) |
 | **Banking and tax forms** (Paid Applications Agreement, bank account, Turkish tax details; D-U-N-S is not needed for a person) | In-App Purchases cannot go on sale without the Paid Applications Agreement |
 | **RevenueCat project** and its App Store Connect API key (in-app purchase key), plus the webhook URL set to the `store-webhook` function | purchases and the guarantee |
@@ -94,10 +94,12 @@ Sign in with Apple, App Groups (`group.com.dilimai.app`, for the widgets), In-Ap
 
 Source for every row: `supabase/migrations/` (tables), `supabase/functions/account` (the export
 and delete functions), `mobile/app.config.ts`, `mobile/src/lib/config.ts` and the functions that
-call outside services. **Tracking: none.** There is no analytics, crash-reporting or advertising
-SDK in `mobile/package.json` (the only third-party SDKs that talk to a server are RevenueCat's
-`react-native-purchases`, Google Sign-In, Expo push and the two health modules). Data used for
-tracking: no data type. Privacy policy URL: [GİZLİLİK POLİTİKASI URL].
+call outside services. **Tracking: none.** No advertising SDK and no advertising id (D157: IDFA
+not collected, so no tracking prompt; Firebase ad storage and personalisation denied). Third-party
+SDKs that talk to a server: RevenueCat's `react-native-purchases`, Google Sign-In, Expo push, the
+two health modules and, since D157 (package f108), **Firebase Crashlytics and Google Analytics for
+Firebase** (`mobile/src/lib/telemetry.ts`). Data used for tracking: no data type. Privacy policy
+URL: [GİZLİLİK POLİTİKASI URL].
 
 "Data not collected" is **not** selected. For each type below: "Used to track you" = **No**,
 "Linked to the user" = **Yes**.
@@ -121,7 +123,10 @@ tracking: no data type. Privacy policy URL: [GİZLİLİK POLİTİKASI URL].
 | Health & Fitness > Health and User Content > Other User Content (the dietitian's list, D143, D152) | Yes | the read list as text: meal slots and times, options with frequencies, items, the foods matched to them and their calories (counted in code), the dietitian's rules written on the list (water, sleep, tea); `dietitian_lists` (migration 0024), and the swaps chosen for a day, `list_swaps`. **The photo is not kept**: it is sent once for reading and dropped (`supabase/functions/list-read/handler.ts`; the photo is held on the phone only until the account is made, D154). Every list ever read stays as a row (status read, confirmed or replaced) until the user deletes the account; no retention limit is coded. Both tables are in the export and the deletion (D154) | App Functionality | the AI model provider (the photo, and the list text when a line is re-read); Supabase |
 | Other Data Types (onboarding answers, D142) | Yes | where the user heard of the app, whether another calorie app was used, whether a dietitian or trainer is used, and what the user wants to achieve: `profiles.onboarding_answers` (migration 0022). Kept for the owner's own statistics; no prompt reads them; written by the server only. Not used to track | Analytics | Supabase |
 | Audio Data | **No** | voice logging uses the phone's own recogniser (`requiresOnDeviceRecognition: true`, `mobile/app/food/voice.tsx`); only the recognised text leaves the phone | | |
-| Diagnostics (crash data, performance), Advertising Data, Browsing History, Search History, Financial Info (payment card), Contacts, Other Data Types | **No** | none of these is collected; payment is made inside Apple's sheet | | |
+| Diagnostics > Crash Data (D157) | Yes | Crashlytics crash reports: stack trace, device model, OS, app version and Firebase's random installation id; no health data (D157 (1)). On by default; the user can switch it off (legal basis: legitimate interest, `legal/research.md` 2.6) | App Functionality | Google (Firebase) |
+| Usage Data > Product Interaction (D157) | Yes, **only when the user switches "Kullanım istatistikleri" on** (off by default: KVKK needs explicit consent for analytics, `legal/research.md` 2.6) | screen names and an allow-list of actions (`telemetryEvents.ts`), never values; Firebase's random app-instance id, never the account id or e-mail. Answer "Linked to the user": **No** (no user id is set) | Analytics | Google (Firebase) |
+| Identifiers > Device ID (D157) | Yes | Firebase's random app-instance and installation ids, used for crash grouping and, when on, analytics; not the advertising id. "Linked to the user": **No** | App Functionality, Analytics | Google (Firebase) |
+| Diagnostics > Performance Data, Advertising Data, Browsing History, Search History, Financial Info (payment card), Contacts, Other Data Types | **No** | none of these is collected; payment is made inside Apple's sheet | | |
 
 Notes on judgement calls: the Location row is declared because a province derived from a
 location is still approximate location; the launch checklist's line "approximate location used
@@ -129,7 +134,9 @@ once on the phone and not collected" must be changed to match (that file is not 
 Health data rows follow Guideline 5.1.3 (read below): health data is not used for advertising or
 sold, and HealthKit data is only used for the plan.
 
-Needs the lawyer (added 29 December 2026, D141 to D154): (1) whether the list photo and its text, a third person's professional instructions about the user's health, are special-category data under KVKK and need their own explicit consent (D153 already puts the photo-use sentence of board 169 on the KVKK list); (2) the "Analytics" purpose of the onboarding answers: whether they need a notice or a consent of their own, or can be folded into the privacy notice; (3) no retention period for old lists, replaced lists stay until deletion: the lawyer or the owner sets one; (4) transfer abroad of the list photo to the model provider, as for plate photos; (5) Apple's "Health" label for a diet instruction list is a conservative choice. The step-count row needs no new answer.
+The five questions once left for the lawyer, answered by the harness (D156, 30 December 2026; sources in `legal/research.md`): (1) the list photo and its text are health data about the user (KVKK art. 6(1)) and are named in the health consent (`legal/tr/health-consent.md`), so no consent of their own is needed; (2) the onboarding answers are ordinary data, named in the privacy notice with their purpose (statistics) and legitimate interest; no consent of their own, and each question stays skippable; (3) retention: the notice states "until the account is deleted"; a 12-month limit for replaced lists is recommended to the architect (code); (4) transfer abroad of every photo, like all data, needs the KVKK standard contract with the model provider and the 5-working-day notification (owner; consent is not a valid basis for regular transfers, art. 9(6)); (5) the "Health" label stays (conservative). The step-count row needs no new answer.
+
+Analytics and crash reports (D157): the Usage Data row is declared although collection is off by default, because Apple asks what the app *can* collect; the privacy notice names both (`legal/*/privacy-notice.md` sections 2 to 4).
 
 ### Third parties that receive data (for the privacy policy and the "who" column)
 
@@ -142,7 +149,10 @@ Needs the lawyer (added 29 December 2026, D141 to D154): (1) whether the list ph
 | Expo push service, Apple Push (and Firebase Cloud Messaging on Android) | the push token and the reminder text | reminders | `supabase/functions/_shared/push.ts` (`exp.host`) |
 | Open Food Facts | a barcode number only, from the server | product lookup | `supabase/functions/barcode/handler.ts` |
 | MET Norway (api.met.no) | coordinates of a province, from the server | weather line | `supabase/functions/weather-refresh/handler.ts` |
+| Google Firebase (Crashlytics, Analytics; D157) | crash reports; screen and action events when the user turns analytics on; random ids; no health data | keeping the app working; usage statistics with consent | `mobile/src/lib/telemetry.ts` |
 | E-mail sender (not chosen) | the user's address and the export link | the data export mail, support | open |
+
+Transfer abroad: every party above except Open Food Facts and MET Norway (which get no personal data) needs the KVKK standard contract (module 2, controller to processor), signed in Turkish and notified to the Authority within 5 working days (KVKK art. 9(4)(c), 9(5); `legal/research.md` 2.2). None is signed yet (owner).
 
 ## Page 4: In-App Purchases and Subscriptions
 
@@ -479,7 +489,7 @@ the exact answer wording is from memory because the page does not reproduce it)
 
 Expected result: **9+** (health and wellness topics). The app is for adults; Apple lets a
 developer set a higher rating by "age rating override": to keep the rule "18 and over" visible,
-the owner may choose 18+ [OWNER and lawyer: open]. Other region ratings (Brazil, Korea) follow
+the owner may choose 18+ [OWNER: open; the law does not require it, the terms already exclude under-18s, `legal/tr/terms.md` 3]. Other region ratings (Brazil, Korea) follow
 from the same answers.
 
 ## Page 8: other forms

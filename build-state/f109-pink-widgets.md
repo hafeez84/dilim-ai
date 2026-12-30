@@ -1,0 +1,17 @@
+# f109 pink widgets
+- started: reading docs
+- docs read. f108 builds in its own clone (scratchpad/wt), uses iPhone 17e + Dilim_AI_Pixel -> wait for its "done"
+- decided: pink palette in widgets: tile bg #FDF2F8, line #FBCFE8, iOS medium container #FCE7F3, accent #F472B6, ink #BE185D (5.53 on tile), muted #6B716D (4.57 on tile)
+- decided: ring = eaten-share ring round the "left" number in the pink left tile (iOS Gauge circularCapacity scaled; Android CircularProgressIndicator); lime layout unchanged
+- decided: mark = sparkle (iOS SF 'sparkle', Android text glyph) beside meal title, beside eatenLine (lock wide), corner of small tiles
+- decided: 5 lines widget.line0..4, index = days since 1970 of clock date % 5; widgetProps(data,text,number,app,look={accent,date})
+- board: 181 WidgetPembe (check boards.json for collision at the end)
+- now: board
+- board done: design/screens/WidgetPembe.html, boards.json 181, png/181-WidgetPembe.png, build.py 0 problems, contrast check [] . now: test first
+- code: widgetData accent+line (14 tests pass), widget.ts passes accent; keeps last content in AsyncStorage dilim.widget.last and redraws at load when accent differs. now: i18n, targets
+- code done: targets (iOS DilimWidget ring Gauge circularCapacity scaleEffect 1.9 + sparkle + line; DilimBoth sparkle; Android 4 files pink colours, ring CircularProgressIndicator 112, ✦ glyph), widgets.tsx pink preview (PINK = currentAccent() at module load), i18n widget.line0..4 tr/en/de
+- checks: tsc ok, expo lint ok (node 24: source ~/.nvm/nvm.sh; nvm use in mobile/), deno test mobile/src: 248 pass, 1 fail = texts.test.ts stale notice.controllerText/full (f106's legal keys, not mine)
+- now: waiting for f108 done before native builds
+- waiting on f108 (background grep of its notes for done). plan after: cd mobile; npx expo prebuild (no --clean) -> run:ios --device 'iPhone 17e' --no-bundler; emulator Dilim_AI_Pixel; users via supabase/tests/fixtures/reference.ts createReference + signInCode, scripts/shot.py --signin; pink by profiles.accent='pink' or sex female
+- f108 DONE at 14:37. now: iOS prebuild+build in mobile/
+- users f109-pink@example.com (sex female, accent pink by SQL), f109-lime@example.com (accent lime); Metro pid in scratchpad/metro.pid

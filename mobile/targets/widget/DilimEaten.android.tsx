@@ -11,8 +11,10 @@ import { widgetProps, type WidgetProps } from '../../src/lib/widgetData';
 
 const DilimEaten = (p: WidgetProps) => {
   'widget';
-  const card = '#FFFFFF';
-  const accentInk = '#4D7C0F';
+  // Board 181's pink set in the pink look (D158), as the home-screen widget's.
+  const pink = p.accent === 'pink';
+  const card = pink ? '#FDF2F8' : '#FFFFFF';
+  const accentInk = pink ? '#BE185D' : '#4D7C0F';
   const muted = '#6B716D';
   if (p.left === '') {
     return (

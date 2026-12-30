@@ -3,9 +3,11 @@
 // appended rows (the newest counts); without the health-data consent the server refuses every
 // call to the model (`consent_required`) and this screen is where the app sends the user; a tap
 // on the empty box gives it again. Export, delete and sign-out leave the phone through `account`
-// and the session. Development only: `?preset=board`, and `&show=withdraw|export|delete`.
+// and the session. "Kullanım istatistikleri" is the analytics switch of D157, kept on the phone
+// (telemetry.ts). Development only: `?preset=board`, `&show=withdraw|export|delete`, and `?crash=1`,
+// a native test crash for Crashlytics.
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -28,6 +30,7 @@ import {
 } from '@/lib/profile';
 import { renewsAfterDeletion, type ConsentKind } from '@/lib/profileView';
 import { useSession } from '@/lib/session';
+import { analyticsEnabled, setAnalytics, testCrash } from '@/lib/telemetry';
 import { wallClock } from '@/lib/day';
 import { formatLongDate } from '@/lib/format';
 import { useLang } from '@/lib/onboardingStore';
@@ -38,7 +41,8 @@ const isDialog = (x: string | undefined): x is Dialog => x === 'withdraw' || x =
 
 export default function PrivacyScreen() {
   const { t } = useTranslation('profile');
-  const params = useLocalSearchParams<{ preset?: string; show?: string }>();
+  const { t: tt } = useTranslation('telemetry');
+  const params = useLocalSearchParams<{ preset?: string; show?: string; crash?: string }>();
   const preset = params.preset === 'board';
   const [account, setAccount] = useFocused(loadAccount, preset ? boardAccount : null);
   const { session, timeZone } = useSession();
@@ -50,6 +54,17 @@ export default function PrivacyScreen() {
   const [failed, setFailed] = useState(false);
   /** The export link's last day (account answers `expires_at`). */
   const [expires, setExpires] = useState<string | null>(null);
+  const [usage, setUsage] = useState(false);
+  useEffect(() => {
+    if (!preset) void analyticsEnabled().then(setUsage);
+  }, [preset]);
+  useEffect(() => {
+    if (__DEV__ && params.crash === '1') testCrash();
+  }, [params.crash]);
+  const switchUsage = (on: boolean) => {
+    setUsage(on);
+    if (!preset) void setAnalytics(on);
+  };
   const back = { label: t('common:actions.back'), onPress: () => (router.canGoBack() ? router.back() : router.replace('/profile')) };
 
   const consent = async (kind: ConsentKind, granted: boolean) => {
@@ -117,13 +132,16 @@ export default function PrivacyScreen() {
                 description={t('privacy.healthConsentDetail')}
               />
             </View>
-            <Toggle
-              variant="setting"
-              checked={account.consents.marketing}
-              onChange={(on) => void consent('marketing', on)}
-              label={t('privacy.marketing')}
-              description={t('privacy.marketingDetail')}
-            />
+            <View style={styles.divider}>
+              <Toggle
+                variant="setting"
+                checked={account.consents.marketing}
+                onChange={(on) => void consent('marketing', on)}
+                label={t('privacy.marketing')}
+                description={t('privacy.marketingDetail')}
+              />
+            </View>
+            <Toggle variant="setting" checked={usage} onChange={switchUsage} label={tt('usage')} description={tt('usageDetail')} />
           </Card>
         </View>
 

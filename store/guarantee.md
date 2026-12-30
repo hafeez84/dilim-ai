@@ -1,9 +1,11 @@
 # Result guarantee: what the publisher does with a claim
 
-> **Needs the lawyer's review before launch** (CLAUDE.md, open decision 5): the wording of the
-> guarantee, the e-mails below, paying refunds as a private person, and what happens when the
-> store refunds after a direct payment. Store steps were written from the stores' public rules
-> and must be checked in the real consoles once the developer accounts exist.
+> **Reviewed by the harness instead of a lawyer (D156, 30 December 2026).** The user-facing terms
+> are `legal/{tr,en,de}/guarantee-terms.md`; the legal reasoning is `legal/research.md` section 4
+> (lawful as a conditional refund with its conditions beside the promise; never a number of kilos
+> in advertising). Refunds paid as a person come from the GVK 20/B bank account (section 5 there).
+> Store steps were written from the stores' public rules and must be checked in the real consoles
+> once the developer accounts exist.
 
 The rule is FR-183 to FR-185: a claim that meets the conditions is honoured without further
 questions. The store is asked first; if the money has not come back within 14 days, the
@@ -84,11 +86,12 @@ where user_id = '<user id>';
    it is still owed.
 
 If Apple refunds after a direct payment, the user has been paid twice: write to them and ask for
-one amount back. Whether more may be done is a question for the lawyer.
+one amount back (the terms say so, `guarantee-terms.md` 5). If they do not pay it back, it is an
+ordinary civil claim (unjust enrichment); for one subscription's price, let it go and record it.
 
 `rejected` is only for a claim the app wrote by mistake (a defect in the app's data or code),
-never for a doubt about the user's word. Reject only after the lawyer agrees, and tell the user
-why in writing.
+never for a doubt about the user's word (`guarantee-terms.md` 6). Reject only with the defect
+written down in `decisions.md`, and tell the user why in writing.
 
 ## The e-mail that asks for bank details
 

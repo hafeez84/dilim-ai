@@ -119,7 +119,7 @@
     "restricted": {
       "diabetes": "Because you mentioned diabetes, we turned off the fast plan. Talk to your doctor before you start.",
       "hypertension": "Because you mentioned high blood pressure, we turned off the fast plan. Talk to your doctor before you start.",
-      "heart_kidney": "Because you mentioned heart or kidney disease, we turned off the fast plan. Talk to your doctor before you start.",
+      "heart_kidney": "Because you mentioned heart or kidney disease, we turned off the fast plan. Talk to your doctor before you start, and set your protein to what your doctor advises.",
       "thyroid": "Because you mentioned a thyroid condition, we turned off the fast plan. Talk to your doctor before you start.",
       "several": "Because of the health conditions you mentioned, we turned off the fast plan. Talk to your doctor before you start."
     },
@@ -147,7 +147,7 @@
       "lose2": "There are two paces to go from {{from}} kg to {{to}} kg.",
       "lose3": "There are three paces to go from {{from}} kg to {{to}} kg."
     },
-    "reach": "You reach your goal on <hl>{{date}}</hl>{{suffix}}",
+    "reach": "You could reach your goal on <hl>{{date}}</hl>{{suffix}}",
     "lead": {
       "slow": "The easiest way.",
       "balanced": "The recommended way.",
@@ -157,8 +157,8 @@
   },
   "plan": {
     "ready": "Your plan is ready",
-    "lose": "You'll lose <hl>{{kg}} kg</hl> by {{date}}",
-    "gain": "You'll gain <hl>{{kg}} kg</hl> by {{date}}",
+    "lose": "Goal: lose <hl>{{kg}} kg</hl> by {{date}}",
+    "gain": "Goal: gain <hl>{{kg}} kg</hl> by {{date}}",
     "keep": "Your daily target to <hl>keep</hl> your weight is ready",
     "names": {
       "fast": "Fast plan",
@@ -223,7 +223,7 @@
     "end": "Month 6",
     "ours": "Dilim plan",
     "diet": "Short diet",
-    "text": "We see your weigh-in every week and adjust your plan to you, so the weight you lose stays off."
+    "text": "We see your weigh-in every week and adjust your plan to you, so the weight you lose is easier to keep off."
   },
   "planStart": {
     "lose": "Losing <hl>{{kg}} kg</hl> starts with a plan",

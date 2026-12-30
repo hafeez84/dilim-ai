@@ -236,15 +236,10 @@ export function turkishWordFindings(text: string, lang: "en" | "de"): string[] {
 // ---------------------------------------------------------------------------
 
 export const KNOWN_FINDINGS: string[] = [
-  // Owner placeholders (legal / support) — waiting for the owner, per brief.
-  "leftover|tr|profile|notice.controllerText", // [AD SOYAD], [ADRES], [İLETİŞİM E-POSTASI]
-  "leftover|tr|profile|notice.full",           // [HUKUKÇU ONAYLI TAM AYDINLATMA METNİ BURAYA GELECEK]
+  // Owner placeholders (support) — waiting for the owner, per brief. The legal ones moved to
+  // config.legal (D156, f106).
   "leftover|tr|profile|support.subtitle",       // [YANIT SÜRESİ]
-  "leftover|en|profile|notice.controllerText", // [FULL NAME], [ADDRESS], [CONTACT EMAIL]
-  "leftover|en|profile|notice.full",           // [FULL PRIVACY NOTICE APPROVED BY A LAWYER GOES HERE]
   "leftover|en|profile|support.subtitle",       // [ANSWER TIME]
-  "leftover|de|profile|notice.controllerText", // [VOR- UND NACHNAME], [ADRESSE], [KONTAKT-E-MAIL]
-  "leftover|de|profile|notice.full",           // [VON EINEM ANWALT GEPRÜFTER VOLLSTÄNDIGER DATENSCHUTZHINWEIS FOLGT HIER]
   "leftover|de|profile|support.subtitle",       // [ANTWORTZEIT]
 
   // Format strings identical to tr by design (placeholders/units only, >3 tokens) — not untranslated prose.

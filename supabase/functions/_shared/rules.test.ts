@@ -222,7 +222,7 @@ Deno.test("rules_check 59-63: gain (board 87), keep (board 89), target reached (
   ]);
 });
 
-Deno.test("rules_check 64-76: safety limits over its grid of 163,213 plan options", () => {
+Deno.test("rules_check: safety limits over its grid of 144,658 plan options", () => {
   let n = 0;
   for (const sex of SEXES) {
     const min = PARAMS.minIntakeKcal[sex];
@@ -239,10 +239,12 @@ Deno.test("rules_check 64-76: safety limits over its grid of 163,213 plan option
               healthConditions: [],
             };
             const t = energyNeed(p, kg10, START);
-            const md = Math.min(PARAMS.maxDeficitKcal, t - min);
+            const md = maxDeficit(p, t, kg10, START);
+            const low = year <= 1960 || kg10 * 1000 < 25 * cm * cm; // D156: from 65, under BMI 25
             for (const d of [md, 750, 550, 275]) {
               if (0 < d && d <= md) {
-                assert(t - d >= min && d <= 1000);
+                assert(t - d >= min && d <= 1000 && d <= Math.max(550, 11 * kg10 / 10));
+                assert(d <= 550 || !low);
                 n += 1;
               }
             }
@@ -253,7 +255,7 @@ Deno.test("rules_check 64-76: safety limits over its grid of 163,213 plan option
       }
     }
   }
-  assertEquals(n, 163213);
+  assertEquals(n, 144658);
   const oldest = { birthDate: "1940-06-01", heightCm: 140, workouts: "0-2" } as const;
   const needs = SEXES.map((sex) => energyNeed({ ...oldest, sex }, 400, START));
   assertEquals(Math.min(...needs), 950); // "lowest TDEE in grid"
@@ -322,10 +324,11 @@ Deno.test("paceOptions: the largest deficit at the edges of the paces (D134)", (
   assertEquals(at(1946, 770).map(row), [["slow", 500, 108, 1500, "2027-04-04", 0.45, true]]);
   // need 2,050 allows 550: the slow pace alone
   assertEquals(at(1946, 810).map(row), [["slow", 550, 154, 1500, "2027-05-20", 0.5, true]]);
-  // need 2,200 allows 700, between slow and balanced: offered as balanced beside slow
-  assertEquals(at(1956, 870).map(row), [
-    ["balanced", 700, 187, 1500, "2027-06-22", 0.65, true],
-    ["slow", 550, 238, 1650, "2027-08-12", 0.5, false],
+  // need 2,200 allows 700, between slow and balanced: offered as balanced beside slow (a man of
+  // 36: from 65 the largest deficit is 550, D156)
+  assertEquals(at(1989, 730).map(row), [
+    ["balanced", 700, 33, 1500, "2027-01-19", 0.65, true],
+    ["slow", 550, 42, 1650, "2027-01-28", 0.5, false],
   ]);
   // need 2,250 allows 750: balanced and slow, no fast
   assertEquals(at(1966, 860).map(row), [
@@ -358,21 +361,49 @@ Deno.test("paceOptions: the largest deficit at the edges of the paces (D134)", (
 });
 
 Deno.test("maxDeficit: 1,000, 550 in restricted mode, none, or what the minimum intake leaves", () => {
-  assertEquals(maxDeficit(DENIZ, 2600), 1000); // ordinary: 2,600 − 1,500 leaves more than 1,000
-  assertEquals(maxDeficit({ ...DENIZ, healthConditions: ["hypertension"] }, 2600), 550);
+  assertEquals(maxDeficit(DENIZ, 2600, 920, START), 1000); // 2,600 − 1,500 leaves more than 1,000
+  assertEquals(maxDeficit({ ...DENIZ, healthConditions: ["hypertension"] }, 2600, 920, START), 550);
   for (const condition of ["pregnancy_breastfeeding", "eating_disorder_history"] as const) {
-    assertEquals(maxDeficit({ ...DENIZ, healthConditions: [condition] }, 2600), 0);
+    assertEquals(maxDeficit({ ...DENIZ, healthConditions: [condition] }, 2600, 920, START), 0);
   }
   // the minimum intake binds: a woman needing 1,450 may go down to 1,200, so 250; a man needing
-  // 2,000 to 1,500, so 500; under 100 is no deficit at all
-  assertEquals(maxDeficit({ sex: "female", healthConditions: [] }, 1450), 250);
-  assertEquals(maxDeficit({ sex: "male", healthConditions: [] }, 2000), 500);
-  assertEquals(maxDeficit({ sex: "female", healthConditions: [] }, 1250), 0);
+  // 2,000 to 1,500, so 500; under 100 is no deficit at all (100 kg, 160 cm: no other limit binds)
+  const heavy = { birthDate: "1996-03-14", heightCm: 160, healthConditions: [] };
+  assertEquals(maxDeficit({ ...heavy, sex: "female" }, 1450, 1000, START), 250);
+  assertEquals(maxDeficit({ ...heavy, sex: "male" }, 2000, 1000, START), 500);
+  assertEquals(maxDeficit({ ...heavy, sex: "female" }, 1250, 1000, START), 0);
+});
+
+Deno.test("maxDeficit: 1% of body weight a week, 550 from 65 or under a BMI of 25 (D156)", () => {
+  // 11 kcal per kg, rounded down to 50: 11 × 92.0 = 1,012 → 1,000; 11 × 90.9 = 999.9 → 950
+  assertEquals(maxDeficit(DENIZ, 2600, 909, STORY), 950);
+  // a woman of 70 kg, 160 cm (BMI 27.3), 6+ workouts: need 2,400; 11 × 70 = 770 → 750
+  const woman = {
+    sex: "female",
+    birthDate: "1996-03-14",
+    heightCm: 160,
+    workouts: "6+",
+    healthConditions: [],
+  } as const;
+  assertEquals(energyNeed(woman, 700, START), 2400);
+  assertEquals(maxDeficit(woman, 2400, 700, START), 750);
+  // at 62 kg (BMI 24.2) only 550, whatever her need: today it was 1,000 (1.5% a week)
+  assertEquals(maxDeficit(woman, 2250, 620, START), 550);
+  assertEquals(maxDeficit(woman, 2250, 639, START), 550); // BMI 24.96
+  assertEquals(maxDeficit(woman, 2250, 640, START), 700); // BMI 25.0 is not under 25: 704 → 700
+  // a man of 70 at 85 kg and 175 cm (BMI 27.8), 3-5 workouts: need 2,500, but 550 from 65
+  const older = { ...DENIZ, birthDate: "1956-06-01", heightCm: 175, workouts: "3-5" } as const;
+  assertEquals(energyNeed(older, 850, START), 2500);
+  assertEquals(maxDeficit(older, 2500, 850, START), 550);
+  assertEquals(maxDeficit({ ...older, birthDate: "1962-01-01" }, 2500, 850, START), 900); // 64
+  // under 50 kg the floor of 550 keeps the slow plan, where the minimum intake allows it
+  const light = { ...woman, heightCm: 140 };
+  assertEquals(maxDeficit(light, 2000, 490, START), 550); // BMI 25.0: 11 × 49 = 539, floor 550
 });
 
 Deno.test("overrideFloor: the energy need minus the largest deficit (board 57)", () => {
-  // the reference user on the story day: 2,600 − 1,000 = 1,600, not the minimum intake of 1,500
-  assertEquals(overrideFloor(DENIZ, 909, STORY), 1600);
+  // the reference user on the story day: 2,600 − 950 = 1,650 (D156: 11 × 90.9 = 999.9 → 950)
+  assertEquals(overrideFloor(DENIZ, 909, STORY), 1650);
   assertEquals(overrideFloor({ ...DENIZ, healthConditions: ["diabetes"] }, 909, STORY), 2050);
   assertEquals(
     overrideFloor({ ...DENIZ, healthConditions: ["pregnancy_breastfeeding"] }, 909, STORY),
@@ -454,6 +485,7 @@ Deno.test("weighInOptions: rapid loss, restricted mode, a deficit no longer allo
   ];
   const rapid = weighInOptions(plan, DENIZ, 970, STORY, history, "2026-11-30"); // 1.52% in a week
   assertEquals([rapid.same?.recommended, rapid.slower?.recommended], [false, true]);
+  assertEquals(rapid.faster, undefined); // D156: no faster pace on the screen that says too fast
   const calm = weighInOptions(DENIZ_PLAN, DENIZ, 909, STORY, [
     { date: START, weightKg10: 920 },
     { date: "2026-12-21", weightKg10: 915 },
@@ -470,13 +502,16 @@ Deno.test("weighInOptions: rapid loss, restricted mode, a deficit no longer allo
     undefined,
     275,
   ]);
-  // a fast plan after losing weight: the need fell to 2,400, so 1,000 would break the minimum
+  // a fast plan after losing weight: the need fell to 2,400, so 1,000 would break the minimum; at
+  // 80.0 kg 1% a week is 11 × 80 = 880 → 850; at 78.0 kg the BMI is 24.6, under 25: 550 (D156)
   const fast: Plan = { ...DENIZ_PLAN, targetWeightKg10: 700, deficitKcal: 1000 };
+  const w80 = weighInOptions(fast, DENIZ, 800, "2027-02-01");
+  assertEquals([w80.same?.deficitKcal, w80.faster, w80.slower?.deficitKcal], [850, undefined, 750]);
   const w = weighInOptions(fast, DENIZ, 780, "2027-02-01");
   assertEquals([w.same, w.faster, w.slower].map(row), [
-    ["fast", 900, 69, 1500, "2027-04-11", 0.8, true],
+    ["slow", 550, 112, 1850, "2027-05-24", 0.5, true],
     undefined,
-    ["balanced", 750, 83, 1650, "2027-04-25", 0.7, false],
+    ["slow", 275, 224, 2125, "2027-09-13", 0.25, false],
   ]);
   // gain moves along the gain paces
   const gainPlan: Plan = {
@@ -553,6 +588,25 @@ Deno.test("weighInOptions: rapid-loss warning reads the plan's own rate and skip
   assertEquals(warned([[35, 767], [42, 753]], [49, 739], changed, WOMAN, dd(28)), false);
 });
 
+Deno.test("weighInOptions: rapid loss over 1.5 kg a week, and too fast in the first 14 days (D156)", () => {
+  // a man of 160 kg on 550: 1% is 1.6 kg a week; 1.55 kg twice is now over the 1.5 kg cap
+  const big: Profile = { ...DENIZ, heightCm: 190 };
+  const plan: Plan = {
+    ...FAST_PLAN,
+    startWeightKg10: 1650,
+    targetWeightKg10: 1000,
+    deficitKcal: 550,
+  };
+  assertEquals(warned([[14, 1632], [21, 1616]], [28, 1600], plan, big), true);
+  assertEquals(warned([[14, 1630], [21, 1615]], [28, 1600], plan, big), false); // 1.5 exactly
+  // in the first 14 days: more than 3% of the weight a week (at least 2, at most 3 kg) warns
+  // (84 kg: 2.52 kg); a week of 2.8 kg is no longer called water
+  assertEquals(warned([[0, 840]], [7, 812]), true);
+  assertEquals(warned([[0, 840]], [7, 815]), false); // 2.5 kg
+  assertEquals(warned([[0, 840]], [14, 790]), false); // 5 kg in two weeks is 2.5 a week
+  assertEquals(warned([[0, 840]], [14, 785]), true); // 5.5 kg in two weeks
+});
+
 // D140: the scale's hint. A plan of 770 kcal a day loses 0.7 kg (7 kg×10) a week.
 const NOTE_PLAN: Plan = { ...FAST_PLAN, deficitKcal: 770 };
 const note = (history: [number, number][], on: [number, number], plan: Plan = NOTE_PLAN) =>
@@ -572,8 +626,13 @@ Deno.test("scaleNote: early water in the first 14 days (D140)", () => {
   assertEquals(note([[0, 840]], [15, 810]), null); // day 15, and no early weigh-in for slowing
   assertEquals(note([[0, 840]], [7, 833]), null); // exactly the plan's rate
   assertEquals(note([[0, 840]], [7, 832]), "earlyWater");
-  assertEquals(note([[0, 840]], [7, 810]), "earlyWater"); // exactly 3.0 kg a week
-  assertEquals(note([[0, 840]], [7, 809]), null); // 3.1 kg a week
+  // D156: reassurance up to 3% of the weight a week, at least 2 and at most 3 kg (84 kg: 2.52)
+  assertEquals(note([[0, 840]], [7, 815]), "earlyWater"); // 2.5 kg a week
+  assertEquals(note([[0, 840]], [7, 814]), null); // 2.6 kg a week
+  assertEquals(note([[0, 600]], [7, 580]), "earlyWater"); // 60 kg: 2.0 kg exactly
+  assertEquals(note([[0, 600]], [7, 579]), null);
+  assertEquals(note([[0, 1200]], [7, 1170]), "earlyWater"); // 120 kg: 3.0, never more
+  assertEquals(note([[0, 1200]], [7, 1169]), null);
   assertEquals(note([[3, 840]], [7, 820]), null); // no weigh-in 5 days before
   assertEquals(note([[0, 840]], [7, 820], { ...NOTE_PLAN, deficitKcal: 0 }), null);
   assertEquals(note([[0, 840]], [7, 820], { ...NOTE_PLAN, deficitKcal: -275 }), null);
@@ -656,6 +715,11 @@ Deno.test("underEating: the two most recent fully logged days under 70%", () => 
     ),
   );
   assert(!underEating([d("2026-12-27", 900, 3)], 2050));
+  // D156: and under the minimum intake less 200, whichever is higher: on 1,200 that is 1,000, not 840
+  assert(underEating([d("2026-12-27", 950, 3), d("2026-12-26", 990, 4)], 1200));
+  assert(!underEating([d("2026-12-27", 1000, 3), d("2026-12-26", 990, 4)], 1200));
+  assert(underEating([d("2026-12-27", 1250, 3), d("2026-12-26", 1290, 4)], 1500, 1500)); // a man
+  assert(!underEating([d("2026-12-27", 1250, 3), d("2026-12-26", 1290, 4)], 1500)); // default 1,200
 });
 
 Deno.test("guarantee: claimable (board 112), met (114), not eligible (115), closed, keep", () => {
@@ -1172,6 +1236,10 @@ function checkOptions(p: Profile, kg10: number, target: number | null, on: IsoDa
   return options;
 }
 
+const ageOf = (p: Profile, on: IsoDate) =>
+  Number(on.slice(0, 4)) - Number(p.birthDate.slice(0, 4)) -
+  (on.slice(5) < p.birthDate.slice(5) ? 1 : 0);
+
 function wantsDeficit(p: Profile, kg10: number, on: IsoDate): boolean {
   const md = Math.min(
     PARAMS.maxDeficitKcal,
@@ -1201,6 +1269,11 @@ function checkEach(p: Profile, kg10: number, on: IsoDate, options: readonly Plan
       assert(!noDeficit, `deficit despite pregnancy or eating-disorder history: ${at}`);
       if (p.healthConditions.length > 0) {
         assert(o.deficitKcal <= PARAMS.restrictedMaxDeficitKcal, `restricted mode broken: ${at}`);
+      }
+      // D156: 1% of body weight a week (at least 550), and 550 from 65 or under a BMI of 25
+      assert(o.deficitKcal <= Math.max(550, 11 * kg10 / 10), `over 1% a week: ${at}`);
+      if (ageOf(p, on) >= 65 || kg10 * 1000 < 25 * p.heightCm * p.heightCm) {
+        assert(o.deficitKcal <= 550, `over 550 from 65 or under BMI 25: ${at}`);
       }
     } else if (o.deficitKcal < 0) {
       assertEquals(p.goal, "gain", at);

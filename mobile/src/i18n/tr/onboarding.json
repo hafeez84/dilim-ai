@@ -119,7 +119,7 @@
     "restricted": {
       "diabetes": "Diyabet belirttiğin için hızlı planı kapattık. Başlamadan önce hekimine danış.",
       "hypertension": "Yüksek tansiyon belirttiğin için hızlı planı kapattık. Başlamadan önce hekimine danış.",
-      "heart_kidney": "Kalp ya da böbrek hastalığı belirttiğin için hızlı planı kapattık. Başlamadan önce hekimine danış.",
+      "heart_kidney": "Kalp ya da böbrek hastalığı belirttiğin için hızlı planı kapattık. Başlamadan önce hekimine danış; protein miktarını da hekiminin söylediğine göre ayarla.",
       "thyroid": "Tiroid belirttiğin için hızlı planı kapattık. Başlamadan önce hekimine danış.",
       "several": "Belirttiğin sağlık durumları nedeniyle hızlı planı kapattık. Başlamadan önce hekimine danış."
     },
@@ -147,7 +147,7 @@
       "lose2": "{{from}} kg'dan {{to}} kg'a inmek için iki hız var.",
       "lose3": "{{from}} kg'dan {{to}} kg'a inmek için üç hız var."
     },
-    "reach": "Hedefine <hl>{{date}}</hl>{{suffix}} ulaşırsın",
+    "reach": "Hedefine <hl>{{date}}</hl>{{suffix}} ulaşabilirsin",
     "lead": {
       "slow": "En kolay yol.",
       "balanced": "Önerilen yol.",
@@ -157,8 +157,8 @@
   },
   "plan": {
     "ready": "Planın hazır",
-    "lose": "{{date}} kadar <hl>{{kg}} kg</hl> vereceksin",
-    "gain": "{{date}} kadar <hl>{{kg}} kg</hl> alacaksın",
+    "lose": "Hedef: {{date}} kadar <hl>{{kg}} kg</hl> vermek",
+    "gain": "Hedef: {{date}} kadar <hl>{{kg}} kg</hl> almak",
     "keep": "Kilonu <hl>korumak</hl> için günlük hedefin hazır",
     "names": {
       "fast": "Hızlı plan",
@@ -223,7 +223,7 @@
     "end": "6. ay",
     "ours": "Dilim planı",
     "diet": "Kısa diyet",
-    "text": "Her hafta tartını görür, planını sana göre ayarlarız. Verdiğin kilo geri gelmesin diye."
+    "text": "Her hafta tartını görür, planını sana göre ayarlarız; böylece verdiğin kiloyu korumak daha kolay olur."
   },
   "planStart": {
     "lose": "<hl>{{kg}} kg</hl> vermek bir planla başlar",

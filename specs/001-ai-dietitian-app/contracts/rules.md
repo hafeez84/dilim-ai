@@ -6,7 +6,7 @@ is the one that is stored. Constitution Principle I applies: nothing here may be
 model call.
 
 [`rules_check.py`](./rules_check.py) is an executable copy of this contract. It reproduces every
-number on the design boards for the reference profile and checks the safety limits over 163,213
+number on the design boards for the reference profile and checks the safety limits over 144,658
 generated plan options. `rules.test.ts` must port every assertion in it.
 
 ```sh
@@ -28,7 +28,7 @@ that a registered dietitian must confirm before launch.
 | Parameter | Value | Sign-off |
 |---|---|---|
 | Energy per kilogram of body weight | 7,700 kcal | yes |
-| Maximum daily deficit | 1,000 kcal | yes |
+| Maximum daily deficit | 1,000 kcal; also 11 kcal per kg of current weight (1% of body weight a week), rounded down to 50, at least 550; 550 from age 65 and under a body mass index of 25 (D156) | yes |
 | Minimum daily intake with a deficit | men 1,500, women 1,200, not given 1,500 kcal | yes |
 | Pace ladder (daily deficit) | 275, 550, 750, 1,000 kcal | yes |
 | Onboarding paces | slow 550, balanced 750, fast = largest allowed; in restricted mode slow 275, balanced 550 (D134) | yes |
@@ -50,9 +50,9 @@ that a registered dietitian must confirm before launch.
 | Lowest step for protein and vegetable | 0.5 | yes |
 | Carry-over cap | 10% of the daily target per day, at most 3 days | yes |
 | "Ate as advised" tolerance | 5% above the advised calories | no |
-| Rapid-loss warning | two weeks running, each more than 1% of body weight a week **and** more than 1.5 times the plan's own weekly rate; weeks that begin in the first 14 days of dieting do not count (D137) | yes |
+| Rapid-loss warning | two weeks running, each more than 1% of body weight a week **and** more than 1.5 times the plan's own weekly rate, or more than 1.5 kg a week; weeks that begin in the first 14 days of dieting do not count (D137); in those 14 days one interval above the early-water line (3% of the weight a week, at least 2, at most 3 kg) is enough; no faster pace is offered while it applies (D156) | yes |
 | Water goal | 2,000 ml; plus 500 ml when the day's high is 30°C or more | yes |
-| Eating too little | under 70% of the target on two fully logged days in a row (three or more planned meals logged) | yes |
+| Eating too little | under 70% of the target, or under the minimum intake less 200 kcal (whichever is higher), on two fully logged days in a row (three or more planned meals logged) (D156) | yes |
 | Free plate advice for a new account | 1 | no |
 | Questions before advice | at most 2, only when the answer can change the advised calories by 10% or more | no |
 | Access while a subscription cannot be verified | 72 hours | no |
@@ -74,7 +74,8 @@ Reference: 92.0 kg, 178 cm, age 30, male, 0-2 workouts → 2,600. At 90.9 kg →
 
 ### `paceOptions(profile, weightKg10, targetKg10, startDate) → Option[]`
 
-`maxDeficit = min(1000, energyNeed − minimumIntake)`. In restricted mode `maxDeficit` is also
+`maxDeficit` is as below: `min(1000, max(550, floor50(11 × kg)), energyNeed − minimumIntake)`,
+550 at most from 65 or under a body mass index of 25. In restricted mode `maxDeficit` is also
 capped at 550. For conditions that allow no deficit, and when `maxDeficit < 100`, the result is a
 single option that keeps the weight.
 
@@ -112,19 +113,25 @@ each interval's loss is scaled to 7 days. The warning applies only when, for **b
 (1) the interval begins on or after `dietStart + 14 days`, where `dietStart` is the start date of
 the user's first plan with a deficit (not of the current plan: changing the pace does not begin a
 new grace period), and (2) the weekly loss is more than `max(1% of the weight at the interval's
-beginning, 1.5 × plan.deficit × 7 / 7700)`. If an interval is missing or begins earlier, there is
-no warning. A plan without a deficit has a rate of 0, so only the 1% counts.
+beginning, 1.5 × plan.deficit × 7 / 7700)`, that threshold being at most 1.5 kg (D156). If an
+interval is missing or begins earlier, there is no warning. A plan without a deficit has a rate of 0,
+so only the 1% counts. **Inside the first 14 days** (`0 < d ≤ 14`, `d` the days from `dietStart`) the
+warning applies instead when the loss since the latest weigh-in at least 5 days earlier, scaled to 7
+days, is above the early-water line `min(3.0, max(2.0, 3% of that earlier weight))` kg (D156: 2.52 kg
+at 84 kg, 2.0 at 60 kg and under, 3.0 from 100 kg). While the warning applies, `faster` is not
+returned.
 
 **The note on the weigh-in screen (D140).** `scaleNote` returns `earlyWater`, `slowing` or nothing; it
 changes no number of the plan. With `r = plan.deficit × 7 / 7700` (kg a week), `d` the days from
 `dietStart` (as above) to the weigh-in, `prev` the latest earlier weigh-in at least 5 days before it and
 `L = (prev − weight) × 7 / days between them`: `earlyWater` when `r > 0`, `0 < d ≤ 14` and
-`r < L ≤ 3.0`. `slowing` when `r > 0`, `15 ≤ d ≤ 28`, `L > 0`, `L ≤ 0.6 × E` and the total loss since the
+`r < L ≤ min(3.0, max(2.0, 3% of prev))` (the early-water line; above it the rapid-loss warning). `slowing` when `r > 0`, `15 ≤ d ≤ 28`, `L > 0`, `L ≤ 0.6 × E` and the total loss since the
 start weight is at least `r × d / 7`, where `E` is the early weekly loss: from the start weight to the last
 weigh-in on or before `dietStart + 14 days` (which must be at least 5 days after the start), scaled to 7
 days; without such a weigh-in, or with `E ≤ 0`, there is no note. The screen shows one line: the
-rapid-loss warning before `earlyWater` before `slowing` before "ahead". The 3.0 and the 0.6 are parameters
-(`earlyWaterMaxKgWeek`, `slowingFactor`) awaiting the registered dietitian.
+rapid-loss warning before `earlyWater` before `slowing` before "ahead". The 3.0, 2.0, 3% and the 0.6 are
+parameters (`earlyWaterMaxKgWeek`, `earlyWaterMinKgWeek`, `earlyWaterMaxPercent`, `slowingFactor`),
+judged by the harness under D156.
 
 | Reference: woman, plan deficit 950 (0.864 kg a week, 1.5 times is 1.295), dieting since day 0 | Warning |
 |---|---|
@@ -132,6 +139,8 @@ rapid-loss warning before `earlyWater` before `slowing` before "ahead". The 3.0 
 | day 14: 80.9, day 21: 79.5 (1.4 lost), but the week before began on day 7 | no |
 | day 14: 80.9, day 21: 79.5, day 28: 78.1 (1.4 and 1.4; both weeks begin on day 14 or later) | yes |
 | Deniz, deficit 550 (1.5 times is 0.75, under 1% of 92 kg): the threshold stays 1% of the weight | as before, from day 14 |
+| the same woman, day 0: 84.0, day 7: 81.2 (2.8 kg; the early-water line is 2.52) | yes (D156) |
+| a man of 160 kg on 550, 1.6 kg twice from day 14 (under 1%, over 1.5 kg) | yes (D156) |
 
 Days and dates are computed as in `paceOptions` from `onDate` and the remaining weight.
 
@@ -143,14 +152,26 @@ Days and dates are computed as in `paceOptions` from `onDate` and the remaining 
 
 When `weightKg10 ≤ targetKg10` the result is a single keep-the-weight plan.
 
-### `maxDeficit(profile, need) → kcal` and `overrideFloor(profile, weightKg10, onDate) → kcal`
+### `maxDeficit(profile, need, weightKg10, onDate) → kcal` and `overrideFloor(profile, weightKg10, onDate) → kcal`
 
-`maxDeficit` is the largest deficit a plan may have: `min(1000, need − minimumIntake)`, 550 in
-restricted mode, 0 with a condition that allows no deficit. `overrideFloor` is the lowest calorie
+`maxDeficit` is the largest deficit a plan may have (D156):
+`min(cap, max(550, floor50(11 × kg)), need − minimumIntake)`, where `11 × kg` is 1% of body weight a
+week (`kg × 0.01 × 7700 / 7`) and `cap` is 1,000, or 550 from age 65 (on `onDate`) and when the body
+mass index is under 25 (`kg × 10,000 / cm² < 25`, unrounded); 550 in restricted mode; 0 with a
+condition that allows no deficit, and 0 when less than 100 is left. It is recomputed at every
+weigh-in, so the deficit shrinks with the weight. `overrideFloor` is the lowest calorie
 value a user may set by hand (board 57, D68): `energyNeed − maxDeficit`. Where a deficit is
 allowed it is never below the minimum intake; where none is allowed it is the energy need itself.
 
-Reference: the reference user at 90.9 kg on 28 December 2026 → 1,600 kcal.
+Reference: the reference user at 90.9 kg on 28 December 2026 → 1,650 kcal (11 × 90.9 = 999.9 → 950;
+it was 1,600 before D156). At 92.0 kg the largest deficit is 1,000 (11 × 92 = 1,012), so board 10's
+fast plan of 1,600 kcal is unchanged.
+
+| Reference (D156) | Need | Largest deficit |
+|---|---|---|
+| woman, 30, 160 cm, 6+ workouts, 70.0 kg (BMI 27.3) | 2,400 | 750 (11 × 70 = 770) |
+| the same at 62.0 kg (BMI 24.2) | 2,250 | 550 (was 1,000) |
+| man, 70, 175 cm, 3-5 workouts, 85.0 kg | 2,500 | 550 (900 at 64) |
 
 ### `macros(kcal, referenceKg, conditions) → { protein, carbs, fat }`
 
@@ -264,8 +285,10 @@ budget when there was no advice. Reference: 23 of 28 → 82%.
 
 ### `underEating(days, targetKcal) → boolean`
 
-True when the two most recent fully logged days are both under 70% of the day's target. A day is
-fully logged when three or more planned meals have a meal. Used by the evening summary; the
+True when the two most recent fully logged days are both under the line
+`max(70% of the day's target, minimumIntake − 200)` (D156: on a 1,200 kcal plan 1,000, not 840; a
+man's 1,300). `minimumIntake` defaults to the women's 1,200, so a fully logged day under 1,000 kcal
+always counts. A day is fully logged when three or more planned meals have a meal. Used by the evening summary; the
 dietitian then checks in and never praises the low intake.
 
 ### `guarantee(plan, startedOn, startKg, loggedDays, weighIns, today) → status`

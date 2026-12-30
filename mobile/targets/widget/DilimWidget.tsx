@@ -4,8 +4,24 @@
 // by src/lib/widget.ts from Today (widgetData.ts); nothing is computed or translated here.
 // The function below runs in the widget's own runtime: no hooks, no imports, no top-level names
 // (expo-widgets' rules), so board 66's colours are repeated inside it. Android: DilimWidget.android.tsx.
-import { HStack, Link, Spacer, Text, VStack } from '@expo/ui/swift-ui';
-import { background, containerBackground, font, foregroundStyle, frame, lineLimit, minimumScaleFactor, padding, shapes, widgetURL } from '@expo/ui/swift-ui/modifiers';
+// In the pink look (D158, board 181) the tiles are pink-tinted, the calories left sit in a ring of
+// the day's share, a sparkle marks the tile and the meal, and the day's line sits under the budget.
+import { Gauge, HStack, Image, Link, Spacer, Text, VStack, ZStack } from '@expo/ui/swift-ui';
+import {
+  background,
+  containerBackground,
+  font,
+  foregroundStyle,
+  frame,
+  gaugeStyle,
+  lineLimit,
+  minimumScaleFactor,
+  padding,
+  scaleEffect,
+  shapes,
+  tint,
+  widgetURL,
+} from '@expo/ui/swift-ui/modifiers';
 import { createWidget, type WidgetEnvironment } from 'expo-widgets';
 
 import { config } from '../../src/lib/config';
@@ -13,12 +29,13 @@ import { widgetProps, type WidgetProps } from '../../src/lib/widgetData';
 
 const DilimWidget = (p: WidgetProps, env: WidgetEnvironment) => {
   'widget';
-  // tokens.ts: canvas, card, line, accent, accentInk, onAccent, textMuted, text.
-  const canvas = '#F6F7F5';
-  const card = '#FFFFFF';
-  const line = '#E6E8E4';
-  const accent = '#A3E635';
-  const accentInk = '#4D7C0F';
+  // tokens.ts: canvas, card, line, accent, accentInk, onAccent, textMuted, text; board 181's pink set.
+  const pink = p.accent === 'pink';
+  const canvas = pink ? '#FCE7F3' : '#F6F7F5';
+  const card = pink ? '#FDF2F8' : '#FFFFFF';
+  const line = pink ? '#FBCFE8' : '#E6E8E4';
+  const accent = pink ? '#F472B6' : '#A3E635';
+  const accentInk = pink ? '#BE185D' : '#4D7C0F';
   const onAccent = '#111412';
   const muted = '#6B716D';
   const ink = '#111412';
@@ -29,11 +46,25 @@ const DilimWidget = (p: WidgetProps, env: WidgetEnvironment) => {
       <VStack modifiers={[...inner, background(card, shapes.roundedRectangle({ cornerRadius: 27 }))]}>{content}</VStack>
     </VStack>
   );
-  const left = (
+  const sparkle = (size: number) => <Image systemName="sparkle" size={size} color={accentInk} />;
+  const number = (
     <VStack spacing={4}>
-      <Text modifiers={[font({ size: 40, weight: 'bold' }), foregroundStyle(accentInk)]}>{p.left}</Text>
+      <Text modifiers={[font({ size: pink ? 32 : 40, weight: 'bold' }), foregroundStyle(accentInk), lineLimit(1), minimumScaleFactor(0.6)]}>{p.left}</Text>
       <Text modifiers={[font({ size: 12, weight: 'medium' }), foregroundStyle(muted)]}>{p.leftLabel}</Text>
     </VStack>
+  );
+  // The lock-screen gauge (about 58 points) scaled near board 181's 112-point ring.
+  const left = pink ? (
+    <ZStack modifiers={[fill]}>
+      <Gauge value={p.share} modifiers={[gaugeStyle('circularCapacity'), tint(accent), scaleEffect(1.9)]} />
+      <VStack modifiers={[frame({ width: 92 })]}>{number}</VStack>
+      <VStack alignment="trailing" modifiers={[fill, padding({ top: 10, trailing: 10 })]}>
+        {sparkle(14)}
+        <Spacer />
+      </VStack>
+    </ZStack>
+  ) : (
+    number
   );
 
   // Signed out or without a plan: the name, and a tap opens the app.
@@ -50,9 +81,25 @@ const DilimWidget = (p: WidgetProps, env: WidgetEnvironment) => {
   }
   const next = (
     <VStack alignment="leading">
-      {p.meal !== '' ? <Text modifiers={[font({ size: 13, weight: 'semibold' }), foregroundStyle(ink), lineLimit(1), minimumScaleFactor(0.7)]}>{p.meal}</Text> : <Spacer />}
+      {p.meal !== '' ? (
+        <HStack spacing={6}>
+          <Text modifiers={[font({ size: 13, weight: 'semibold' }), foregroundStyle(ink), lineLimit(1), minimumScaleFactor(0.7)]}>{p.meal}</Text>
+          {/* No `false` among a widget's children: an empty list instead. */}
+          {pink ? [sparkle(12)] : []}
+        </HStack>
+      ) : (
+        <Spacer />
+      )}
       <Spacer />
       {p.budget !== '' ? <Text modifiers={[font({ size: 12 }), foregroundStyle(muted)]}>{p.budget}</Text> : <Spacer />}
+      {p.line !== ''
+        ? [
+            <Spacer key="gap" />,
+            <Text key="line" modifiers={[font({ size: 12, weight: 'medium' }), foregroundStyle(accentInk), lineLimit(1), minimumScaleFactor(0.8)]}>
+              {p.line}
+            </Text>,
+          ]
+        : []}
       <Spacer />
       <Link destination={p.cameraUrl}>
         <Text

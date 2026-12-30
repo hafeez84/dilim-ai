@@ -121,7 +121,7 @@
     "ringNote": "Aus den gewählten Optionen, mit unserer eigenen Lebensmittelliste berechnet.",
     "left": "kcal übrig",
     "ring": "{{percent}} % der heutigen Listen-Kalorien gegessen",
-    "minimum": "Dieser Tag bleibt unter {{min}} kcal. Du kannst deine Ernährungsberaterin beim nächsten Termin danach fragen.",
+    "minimum": "Dieser Tag bleibt unter {{min}} kcal. Sprich das beim nächsten Termin in deiner Ernährungsberatung an.",
     "from": "Aus der Liste deiner Ernährungsberaterin",
     "now": "Jetzt",
     "fixed": "Fest",

@@ -47,4 +47,4 @@ misir_gevregi_sutlu;Sütlü mısır gevreği;Cornflakes with milk;Cornflakes mit
 mihlama;Mıhlama;Mıhlama (cornmeal with melted cheese);Mıhlama (Maisgrieß mit Käse);dairy;none;B;1 porsiyon (150 g);150;lactose;-;misir_unu=20,kasar=50,tereyagi=15,su=65
 sosis;Sosis;Frankfurter sausages;Würstchen;protein;fatty_protein;B;2 adet (80 g);80;meat_poultry;-;sosis=80
 izgara_sucuk;Izgara sucuk;Grilled sucuk;Gegrillte Sucuk;protein;fatty_protein;B;5 dilim (40 g);40;meat_poultry;-;sucuk=40
-pastirma;Pastırma;Pastırma (cured beef);Pastırma (luftgetrocknetes Rindfleisch);protein;lean_protein;B;4 dilim (30 g);30;meat_poultry;-;pastirma=30
+pastirma;Pastırma;Pastırma (cured beef);Pastırma (luftgetrocknetes Rindfleisch);protein;fatty_protein;B;4 dilim (30 g);30;meat_poultry;-;pastirma=30

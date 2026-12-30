@@ -42,17 +42,19 @@ when a group does not fit the food's category.
 | Group | Holds | Rule used to fill it |
 |---|---|---|
 | `starch` | bread, rice, bulgur, pasta, potato | category bread or grain, no meat, fish or milk in it, at most 40 % of its energy from fat (börek, pide, dürüm, pizza, poğaça, fries: `none`) |
-| `lean_protein` | grilled chicken and turkey breast, white fish, palamut, tuna, steak, pastırma, lor, çökelek | category protein with under 20 % of its energy from carbohydrate and at most 40 % from fat; lor and çökelek by hand (cheese counts as a protein exchange, as in Turkish exchange lists) |
-| `fatty_protein` | medium and fatty meat, köfte, kebap, sucuk, eggs, white cheese, kaşar | the same, over 40 % from fat; beyaz peynir and kaşar by hand. Kavurma never replaces chicken breast |
+| `lean_protein` | grilled chicken and turkey breast, white fish, palamut, tuna, steak, lor, çökelek | category protein with under 20 % of its energy from carbohydrate and at most 40 % from fat; lor and çökelek by hand (cheese counts as a protein exchange, as in Turkish exchange lists) |
+| `fatty_protein` | medium and fatty meat, köfte, kebap, sucuk, pastırma, eggs, white cheese, kaşar | the same, over 40 % from fat; beyaz peynir, kaşar and pastırma by hand (D156: cured, salty meat is not a lean exchange; its USDA stand-in is leaner than Kayseri pastırma). Kavurma never replaces chicken breast |
 | `milk` | milk, yoghurt, ayran, kefir, cacık, milk coffee | by hand among category dairy |
 | `fruit` | fresh and dried fruit | category fruit |
 | `fat` | oil, butter, olives, nuts, seeds, avocado, cream cheese | category fat; krem peynir by hand |
-| `free_vegetable` | salads, grilled, steamed and other light vegetable dishes without meat | category vegetable without meat or fish, at most 150 kcal a portion (the build checks it) |
-| `none` | soups, mixed dishes, legume dishes, sweets, drinks, meat-and-vegetable dishes, zeytinyağlılar | everything else; tavuklu salata and karides güveç by hand; a vegetable dish over 150 kcal (zeytinyağlılar, imam bayıldı, fried vegetables, mücver, yumurtalı ıspanak, sebze güveç, gavurdağı salata) is vegetable plus fat (D155) |
+| `free_vegetable` | vegetables without added fat: domates-salatalık, közlenmiş domates-biber, turşu | category vegetable without meat or fish, at most 50 kcal and 2 g of fat a portion (D156; the build checks it). The app shows these as "Serbest" |
+| `none` | soups, mixed dishes, legume dishes, sweets, drinks, meat-and-vegetable dishes, zeytinyağlılar | everything else; tavuklu salata and karides güveç by hand; a vegetable dish with added fat (oiled salads, grilled, sautéed and steamed vegetables with oil, babagannuş, zeytinyağlılar, imam bayıldı, fried vegetables, mücver, yumurtalı ıspanak, sebze güveç, gavurdağı salata) is vegetable plus fat (D155, D156) |
 
 Borderline cases a dietitian should look at: tavuk şiş (41 % fat) and kuzu tandır (43 %) fall in
-`fatty_protein`; patates salatası, mercimek köftesi and patatesli gözleme in `starch`; the 150 kcal line between a free
-vegetable and vegetable plus fat (D155: salads with 7 to 8 g of oil stay free).
+`fatty_protein`; patates salatası, mercimek köftesi and patatesli gözleme in `starch`; the line between a free
+vegetable and vegetable plus fat (D156: 50 kcal and 2 g of fat; before, D155 drew it at 150 kcal and let salads with 7 to 8 g
+of oil stay free). A Turkish exchange list counts such a salad as a vegetable and one or two fat exchanges; a `vegetable`
+exchange group (swaps among oiled salads) would need the database's list of groups changed first.
 
 ## Household measures
 

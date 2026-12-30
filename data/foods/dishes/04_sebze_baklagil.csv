@@ -37,7 +37,7 @@ patates_puresi;Patates püresi;Mashed potatoes;Kartoffelpüree;grain;none;LD;1 p
 firinda_patates;Fırında patates;Roast potatoes;Ofenkartoffeln;grain;starch;LD;1 porsiyon (150 g);150;-;-;patates=180,zeytinyagi=8,tuz=1
 haslanmis_patates;Haşlanmış patates;Boiled potato;Salzkartoffel;grain;starch;LD;1 orta boy (150 g);150;-;-;patates=150,tuz=0.5
 kumpir;Kumpir;Kumpir (loaded baked potato);Kumpir (gefüllte Ofenkartoffel);mixed;none;LD;1 adet (400 g);400;lactose meat_poultry;-;patates=280,tereyagi=15,kasar=30,sosis=25,misir=20,tursu=15,mayonez=10,ketcap=10,zeytin_siyah=10,tuz=1
-mantar_sote;Mantar sote;Sautéed mushrooms;Champignonpfanne;vegetable;free_vegetable;LD;1 porsiyon (150 g);150;-;-;mantar=180,biber=30,sogan=20,sarimsak=3,tereyagi=8,tuz=1
+mantar_sote;Mantar sote;Sautéed mushrooms;Champignonpfanne;vegetable;none;LD;1 porsiyon (150 g);150;-;-;mantar=180,biber=30,sogan=20,sarimsak=3,tereyagi=8,tuz=1
 kozlenmis_domates_biber;Közlenmiş domates ve biber;Grilled tomato and pepper;Gegrillte Tomate und Paprika;vegetable;free_vegetable;LD;1 domates, 1 biber (140 g);140;-;-;domates=100,biber=40,zeytinyagi=1,tuz=0.3
-haslanmis_sebze;Haşlanmış sebze;Steamed vegetables;Gedünstetes Gemüse;vegetable;free_vegetable;LD;1 porsiyon (200 g);200;-;-;brokoli=80,havuc=60,kabak=60,zeytinyagi=5,tuz=0.6
-izgara_sebze;Izgara sebze;Grilled vegetables;Grillgemüse;vegetable;free_vegetable;LD;1 porsiyon (200 g);200;-;-;patlican=70,kabak=70,biber=40,mantar=40,zeytinyagi=8,tuz=0.8
+haslanmis_sebze;Haşlanmış sebze;Steamed vegetables;Gedünstetes Gemüse;vegetable;none;LD;1 porsiyon (200 g);200;-;-;brokoli=80,havuc=60,kabak=60,zeytinyagi=5,tuz=0.6
+izgara_sebze;Izgara sebze;Grilled vegetables;Grillgemüse;vegetable;none;LD;1 porsiyon (200 g);200;-;-;patlican=70,kabak=70,biber=40,mantar=40,zeytinyagi=8,tuz=0.8

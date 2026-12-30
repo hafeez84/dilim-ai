@@ -1804,6 +1804,16 @@
    "h": 844,
    "route": "app/index.tsx (variant, not chosen)",
    "story": "US1"
+  },
+  {
+   "no": "181",
+   "file": "WidgetPembe",
+   "title": "Home and lock screen widgets, pink look (twin of 66, D158)",
+   "row": 11,
+   "w": 390,
+   "h": 844,
+   "route": "app/profile/widgets.tsx and targets/widget/ (pink accent, D158)",
+   "story": "US13"
   }
  ]
 }

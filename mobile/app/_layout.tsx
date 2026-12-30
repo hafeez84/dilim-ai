@@ -4,7 +4,7 @@ import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
 import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
 import { isAuthRetryableFetchError } from '@supabase/supabase-js';
 import { useFonts } from 'expo-font';
-import { router, Stack, useGlobalSearchParams, usePathname } from 'expo-router';
+import { ErrorBoundary as RouterErrorBoundary, router, Stack, useGlobalSearchParams, usePathname, useSegments, type ErrorBoundaryProps } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -24,10 +24,18 @@ import { firstGraceNotice, identify, refreshSubscription, restore, useSubscripti
 import { backToToday, overrideScanNow, resumeQueued } from '@/lib/scanFlow';
 import { SessionProvider, useSession } from '@/lib/session';
 import { supabase } from '@/lib/supabase';
+import { logScreen, recordError, startTelemetry } from '@/lib/telemetry';
 import { resumePending, useAccent } from '@/theme/accent';
 import { colors, fontFamily, space } from '@/theme/tokens';
 
 void SplashScreen.preventAutoHideAsync();
+void startTelemetry(); // the analytics switch to Firebase (D157); crash reports need nothing
+
+/** A screen that threw while rendering: reported (D157), then Expo Router's own error screen. */
+export function ErrorBoundary(props: ErrorBoundaryProps) {
+  useEffect(() => recordError(props.error, 'root'), [props.error]);
+  return <RouterErrorBoundary {...props} />;
+}
 
 export default function RootLayout() {
   return (
@@ -66,6 +74,10 @@ function Routes() {
   useHealthSync(ready && planSaved); // the same open: health data since the last sync, silently
   const storedSession = useStoredSessionOffline(ready && !signedIn);
   const pathname = usePathname();
+  // Each screen by its route pattern (D157): sent only while the analytics switch is on.
+  const segments = useSegments();
+  const route = segments.join('/');
+  useEffect(() => logScreen(route ? route.split('/') : []), [route]);
   const sendQueued = useCallback(
     (photo: QueuedPhoto) => {
       if (pathname.startsWith('/scan')) return; // a scan is running: the photo waits for the next check

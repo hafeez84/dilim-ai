@@ -67,15 +67,37 @@ export type WidgetProps = {
   /** Where a tap goes: Today, and the camera for "Tabağı çek" (board 66). */
   todayUrl: string;
   cameraUrl: string;
+  /** The app's accent (D148): the widgets draw the pink look of board 181 when it is pink (D158). */
+  accent: Accent;
+  /** The pink look's playful line of the day (board 181); empty in the lime look and without
+   * numbers. */
+  line: string;
 };
+
+/** tokens.ts's `Accent`, repeated because this file imports nothing. */
+export type Accent = 'lime' | 'pink';
+
+/** How many playful lines profile.json has (`widget.line0` to `widget.line4`). */
+const LINES = 5;
+
+/** The key of the day's line (profile.json): the same all day, the next one the next day ("2026-12-28", days since 1970). */
+export const widgetLine = (date: string) => `widget.line${(Date.parse(`${date}T00:00:00Z`) / 86_400_000) % LINES}`;
 
 type Translate = (key: string, vars?: Record<string, string>) => string;
 
 /** The widget's props from its content (null: nothing to show), through the app's translations
- * (`text`, the profile namespace) and number format. */
-export function widgetProps(data: WidgetData | null, text: Translate, number: (n: number) => string, app: { name: string; scheme: string }): WidgetProps {
+ * (`text`, the profile namespace) and number format, in the app's accent; `look.date` is the
+ * user's local date, which picks the pink look's line. */
+export function widgetProps(
+  data: WidgetData | null,
+  text: Translate,
+  number: (n: number) => string,
+  app: { name: string; scheme: string },
+  look: { accent: Accent; date: string } = { accent: 'lime', date: '' },
+): WidgetProps {
   const todayUrl = `${app.scheme}:///`;
-  if (data === null) return { left: '', leftLabel: '', eaten: '', eatenShort: '', leftShort: '', eatenLine: '', leftLine: '', share: 0, meal: '', budget: '', snap: '', name: app.name, todayUrl, cameraUrl: todayUrl };
+  const { accent } = look;
+  if (data === null) return { left: '', leftLabel: '', eaten: '', eatenShort: '', leftShort: '', eatenLine: '', leftLine: '', share: 0, meal: '', budget: '', snap: '', name: app.name, todayUrl, cameraUrl: todayUrl, accent, line: '' };
   const { next } = data;
   const meal = next ? text(`widget.meals.${next.slot}`) : '';
   return {
@@ -93,5 +115,7 @@ export function widgetProps(data: WidgetData | null, text: Translate, number: (n
     name: app.name,
     todayUrl,
     cameraUrl: `${app.scheme}:///scan`,
+    accent,
+    line: accent === 'pink' ? text(widgetLine(look.date)) : '',
   };
 }

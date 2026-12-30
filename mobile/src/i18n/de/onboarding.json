@@ -119,7 +119,7 @@
     "restricted": {
       "diabetes": "Weil du Diabetes angegeben hast, haben wir den schnellen Plan abgeschaltet. Sprich vor dem Start mit deinem Arzt.",
       "hypertension": "Weil du Bluthochdruck angegeben hast, haben wir den schnellen Plan abgeschaltet. Sprich vor dem Start mit deinem Arzt.",
-      "heart_kidney": "Weil du eine Herz- oder Nierenerkrankung angegeben hast, haben wir den schnellen Plan abgeschaltet. Sprich vor dem Start mit deinem Arzt.",
+      "heart_kidney": "Weil du eine Herz- oder Nierenerkrankung angegeben hast, haben wir den schnellen Plan abgeschaltet. Sprich vor dem Start mit deinem Arzt und richte dein Eiweiß nach seinem Rat.",
       "thyroid": "Weil du eine Schilddrüsenerkrankung angegeben hast, haben wir den schnellen Plan abgeschaltet. Sprich vor dem Start mit deinem Arzt.",
       "several": "Wegen der Erkrankungen, die du angegeben hast, haben wir den schnellen Plan abgeschaltet. Sprich vor dem Start mit deinem Arzt."
     },
@@ -147,7 +147,7 @@
       "lose2": "Von {{from}} kg auf {{to}} kg gibt es zwei Tempi.",
       "lose3": "Von {{from}} kg auf {{to}} kg gibt es drei Tempi."
     },
-    "reach": "Du erreichst dein Ziel am <hl>{{date}}</hl>{{suffix}}",
+    "reach": "Du kannst dein Ziel am <hl>{{date}}</hl>{{suffix}} erreichen",
     "lead": {
       "slow": "Der leichteste Weg.",
       "balanced": "Der empfohlene Weg.",
@@ -157,8 +157,8 @@
   },
   "plan": {
     "ready": "Dein Plan ist fertig",
-    "lose": "Bis zum {{date}} nimmst du <hl>{{kg}} kg</hl> ab",
-    "gain": "Bis zum {{date}} nimmst du <hl>{{kg}} kg</hl> zu",
+    "lose": "Ziel: bis zum {{date}} <hl>{{kg}} kg</hl> abnehmen",
+    "gain": "Ziel: bis zum {{date}} <hl>{{kg}} kg</hl> zunehmen",
     "keep": "Dein Tagesziel, um dein Gewicht zu <hl>halten</hl>, ist fertig",
     "names": {
       "fast": "Schneller Plan",
@@ -223,7 +223,7 @@
     "end": "6. Monat",
     "ours": "Dilim-Plan",
     "diet": "Kurze Diät",
-    "text": "Wir sehen jede Woche dein Gewicht und passen deinen Plan an, damit das verlorene Gewicht nicht zurückkommt."
+    "text": "Wir sehen jede Woche dein Gewicht und passen deinen Plan an, damit du dein neues Gewicht leichter halten kannst."
   },
   "planStart": {
     "lose": "<hl>{{kg}} kg</hl> abnehmen beginnt mit einem Plan",
