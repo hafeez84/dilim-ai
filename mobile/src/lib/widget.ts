@@ -28,23 +28,24 @@ export function clearWidget() {
 }
 
 const LAST = 'dilim.widget.last';
-type Last = { data: WidgetData | null; date: string; accent: string };
+type Last = { data: WidgetData | null; date: string; accent: string; lang: string };
 
-// After a change of accent: the widgets still show the other one, so the same content is redrawn.
+// After a change of accent: the widgets still show the other one, so the same content is redrawn,
+// in the language it was written in (the app's own may not be loaded yet).
 void AsyncStorage.getItem(LAST)
   .then((stored) => {
     const last = stored ? (JSON.parse(stored) as Last) : null;
-    if (last && last.accent !== currentAccent()) write(last.data, last.date);
+    if (last && last.accent !== currentAccent()) write(last.data, last.date, last.lang);
   })
   .catch(() => undefined); // nothing kept: Today's next load writes the widgets
 
 /** A widget that cannot be written to must never break the screen that calls this. */
-function write(data: WidgetData | null, date: string) {
-  const accent = currentAccent();
-  const last: Last = { data, date, accent };
-  void AsyncStorage.setItem(LAST, JSON.stringify(last)).catch(() => undefined);
+function write(data: WidgetData | null, date: string, language?: string) {
   const i18n = getI18n();
-  const lang = languages.find((l) => l === i18n.language) ?? 'tr';
+  const lang = languages.find((l) => l === (language ?? i18n.language)) ?? 'tr';
+  const accent = currentAccent();
+  const last: Last = { data, date, accent, lang };
+  void AsyncStorage.setItem(LAST, JSON.stringify(last)).catch(() => undefined);
   const t = i18n.getFixedT(lang, 'profile');
   const props = widgetProps(
     data,

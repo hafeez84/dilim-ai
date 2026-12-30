@@ -3,10 +3,11 @@
 // "Tabağı çek". Android tells the widget nothing of its size, so there is no small variant as on
 // iOS (DilimWidget.tsx). Every text and number comes in the props (src/lib/widget.ts); the function
 // runs in the widget's own runtime: no hooks, no imports, no top-level names.
-// In the pink look (D158, board 181) the tiles are pink-tinted, the calories left sit in a ring of
-// the day's share, a sparkle marks the tile and the meal, and the day's line sits under the budget.
-import { Box, CircularProgressIndicator, Column, Row, Spacer, Text } from '@expo/ui/jetpack-compose';
-import { background, cornerRadius, fillMaxHeight, fillMaxSize, fillMaxWidth, height, openURL, paddingAll, size, width } from '@expo/ui/jetpack-compose/modifiers';
+// In the pink look (D158, board 181) the tiles are pink-tinted, the day's share is a pink bar under
+// the calories left (no ring: see below), a sparkle marks the tile and the meal, and the day's line
+// sits under the budget.
+import { Box, Column, Row, Spacer, Text } from '@expo/ui/jetpack-compose';
+import { background, cornerRadius, fillMaxHeight, fillMaxSize, fillMaxWidth, height, openURL, paddingAll, width } from '@expo/ui/jetpack-compose/modifiers';
 import { createWidget } from 'expo-widgets';
 
 import { config } from '../../src/lib/config';
@@ -39,18 +40,24 @@ const DilimWidget = (p: WidgetProps) => {
     <Row modifiers={[fillMaxSize()]}>
       <Box modifiers={[width(150), fillMaxHeight(), background(line), cornerRadius(28), paddingAll(1), openURL(p.todayUrl)]}>
         {pink ? (
-          // The ring, the number over it, and the sparkle in the corner: a Box draws its children
-          // one over the other.
+          // Glance draws a determinate circular indicator at a small fixed size whatever its size
+          // modifier says (seen on the emulator), so the pink tile shows the day's share as a bar
+          // under the number instead of board 181's ring; the sparkle sits in the corner. A Box
+          // draws its children one over the other.
           <Box contentAlignment="center" modifiers={[fillMaxSize(), background(card), cornerRadius(27)]}>
-            <CircularProgressIndicator progress={p.share} color={accent} trackColor={line} modifiers={[size(112, 112)]} />
             <Column horizontalAlignment="center">
-              <Text color={accentInk} style={{ fontSize: 32, fontWeight: '700' }} maxLines={1}>
+              <Text color={accentInk} style={{ fontSize: 36, fontWeight: '700' }} maxLines={1}>
                 {p.left}
               </Text>
               <Spacer modifiers={[height(4)]} />
               <Text color={muted} style={{ fontSize: 12, fontWeight: '500' }}>
                 {p.leftLabel}
               </Text>
+              <Spacer modifiers={[height(10)]} />
+              {/* As DilimBoth.android.tsx: Glance ignores fractional widths, so the bar is a fixed 96 wide. */}
+              <Box modifiers={[width(96), height(6), background(line), cornerRadius(3)]}>
+                <Box modifiers={[width(Math.max(6, Math.round(96 * p.share))), height(6), background(accent), cornerRadius(3)]} />
+              </Box>
             </Column>
             <Box contentAlignment="topEnd" modifiers={[fillMaxSize(), paddingAll(14)]}>
               <Text color={accentInk} style={{ fontSize: 14, fontWeight: '700' }}>

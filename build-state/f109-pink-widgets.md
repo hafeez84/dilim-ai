@@ -15,3 +15,17 @@
 - waiting on f108 (background grep of its notes for done). plan after: cd mobile; npx expo prebuild (no --clean) -> run:ios --device 'iPhone 17e' --no-bundler; emulator Dilim_AI_Pixel; users via supabase/tests/fixtures/reference.ts createReference + signInCode, scripts/shot.py --signin; pink by profiles.accent='pink' or sex female
 - f108 DONE at 14:37. now: iOS prebuild+build in mobile/
 - users f109-pink@example.com (sex female, accent pink by SQL), f109-lime@example.com (accent lime); Metro pid in scratchpad/metro.pid
+- iOS build 1 OK; widgets added via maestro (longpress 50%,75% -> tapOn Edit -> point 32%,9% Add Widget -> list row Dilim AI -> Add Widget 50%,90%). layout baked at build: rebuilding for tweak (pink left tile 128, scale 1.8)
+- iOS PINK proven: build-state/f109-shots/ios-pink-home.png (small+medium). next: theme switch to Yeşil -> widgets redraw lime
+- iOS LIME proven after theme switch Pembe->Yeşil without visiting Today (redraw at load works): f109-shots/ios-lime-home.png. fixed: redraw used load-time i18n language (en) -> Last keeps lang. next: Android
+- emulator pid in scratchpad/emu.pid; android build running
+- Android: Glance circular indicator ignores size -> pink left tile uses a bar under number instead of ring (deviation from board). rebuilding android
+- Android PINK proven: f109-shots/android-pink-home.png (4x2 + 3x1), android-pink-screen.png. next: theme -> Yeşil
+- Android LIME proven after theme switch Pembe->Yeşil: f109-shots/android-lime-home.png
+- compare: f109-shots/compare-board181.png (board 181 | iOS screen | iOS pink home | Android pink home | iOS lime home | Android lime home)
+- stopped: my Metro (8081), emulator Dilim_AI_Pixel. Left: iPhone 17e booted (was booted before), app signed in as f109-pink (accent now lime in DB after the last switch)
+- DONE. final checks: tsc ok, expo lint 0, deno test mobile/src 253 passed 0 failed, design/build.py 182 boards 0 problems
+## Report
+- files after the architect's commit f1c048e (uncommitted): mobile/src/lib/widget.ts (redraw keeps the written language), mobile/targets/widget/DilimWidget.tsx (pink left tile 128 wide, gauge scale 1.8, sparkle topTrailing, line scale 0.7), mobile/targets/widget/DilimWidget.android.tsx (bar instead of ring)
+- not verified: iOS lock-screen widgets (sparkle on DilimBoth) on a device; Android 2x1 eaten/left in pink on the home screen; tap targets of the pink widgets; English/German lines on a device
+- deviation: Android pink left tile has a pink bar, not board 181's ring (Glance draws a determinate circular indicator at a small fixed size); the in-app preview still draws the ring on Android

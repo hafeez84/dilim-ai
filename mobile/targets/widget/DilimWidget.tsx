@@ -56,12 +56,9 @@ const DilimWidget = (p: WidgetProps, env: WidgetEnvironment) => {
   // The lock-screen gauge (about 58 points) scaled near board 181's 112-point ring.
   const left = pink ? (
     <ZStack modifiers={[fill]}>
-      <Gauge value={p.share} modifiers={[gaugeStyle('circularCapacity'), tint(accent), scaleEffect(1.9)]} />
+      <Gauge value={p.share} modifiers={[gaugeStyle('circularCapacity'), tint(accent), scaleEffect(1.8)]} />
       <VStack modifiers={[frame({ width: 92 })]}>{number}</VStack>
-      <VStack alignment="trailing" modifiers={[fill, padding({ top: 10, trailing: 10 })]}>
-        {sparkle(14)}
-        <Spacer />
-      </VStack>
+      <VStack modifiers={[padding({ top: 6, trailing: 6 }), frame({ maxWidth: Infinity, maxHeight: Infinity, alignment: 'topTrailing' })]}>{sparkle(14)}</VStack>
     </ZStack>
   ) : (
     number
@@ -95,7 +92,7 @@ const DilimWidget = (p: WidgetProps, env: WidgetEnvironment) => {
       {p.line !== ''
         ? [
             <Spacer key="gap" />,
-            <Text key="line" modifiers={[font({ size: 12, weight: 'medium' }), foregroundStyle(accentInk), lineLimit(1), minimumScaleFactor(0.8)]}>
+            <Text key="line" modifiers={[font({ size: 12, weight: 'medium' }), foregroundStyle(accentInk), lineLimit(1), minimumScaleFactor(0.7)]}>
               {p.line}
             </Text>,
           ]
@@ -118,7 +115,8 @@ const DilimWidget = (p: WidgetProps, env: WidgetEnvironment) => {
   );
   return (
     <HStack spacing={12} modifiers={[fill, containerBackground(canvas, 'widget'), widgetURL(p.todayUrl)]}>
-      {tile(left, [frame({ width: 148 }), frame({ maxHeight: Infinity })])}
+      {/* The pink tile keeps its ring and gives the next meal's tile room for its sparkle. */}
+      {tile(left, [frame({ width: pink ? 128 : 148 }), frame({ maxHeight: Infinity })])}
       {tile(next, [padding({ all: 16 }), fill])}
     </HStack>
   );
