@@ -6,7 +6,7 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 `specs/001-ai-dietitian-app/tasks.md`. Unfinished files are on the branch `wip/snapshot`
 (`scripts/snapshot.sh`); each running builder keeps its own notes in `build-state/<package>.md`.
 
-**Updated**: 22 December 2026: D124 to D127 (widget, health data, the apple mark, Android walked); see "Next" for what these two days did and left. The demo copy is still at `b24dc38` and does not show them. Earlier: 19 December 2026, 21:00, the harness stopped (D111).
+**Updated**: 30 December 2026, 04:00: D141 to D155 (packages f87 to f105), see the first entry under "Next". The harness is stopped; no builder is running. The demo copy is rebuilt at `f3b3569` on "iPhone 17" (fresh demo database: sign up anew). Earlier: 22 December 2026 (D124 to D127).
 
 ## Done and committed (main)
 
@@ -146,6 +146,33 @@ at every screen and tap through every flow (`maestro --device <udid> test flow.y
 has an accessibility label of its own is found by that label, not by its text).
 
 ## Next
+
+**29 and 30 December 2026 (D141 to D155; packages f87 to f105, builders on Opus and Sonnet).**
+Done and pushed, each with the gate passing:
+- **Onboarding** as Cal AI's flow, in Dilim's design. It has 17 questions (boards 141 to 153, D141 and D142), was built by f93 and f99, and uses migration 0022.
+- **The light look** (D144). The boards were done by f88 and the app by f89; the palette and its AA corrections are in `build-state/light-palette.md`.
+- **"Sen söyle, ben hesaplayayım"** with voice entry (D145).
+- **Move reminder and notification tone.** The move reminder is driven by steps, with no home detection (D146). The tone of the texts follows sex, the women's texts are playful, and a neutral option exists (D147). Both were built by f95, with migration 0023; the copy is in `specs/001-ai-dietitian-app/copy/notifications.md`.
+- **The pink look for women** (D148). It is switchable; f94 drew the boards and f100 built it, with migration 0025. Board 02 turns pink in place with a right-to-left wipe (f104). The reload after "Devam et" is now covered by the mark (f105); in a development build about 1.4 s of black from the dev client remains before the cover.
+- **The icon** with a viewfinder (D149). Six seasonal icons can be chosen on the theme screen; the icon changes only when the user taps (D150, f97, f100).
+- **Marketing lines and store texts.** The two marketing lines are D151; the store texts in tr, en and de were done by f103.
+- **The dietitian's list** (D143, D152 to D155). It is an exchange list, using the synthetic client "Selin" on boards 168 to 180 (f98). On the server: exchange groups, `measures.csv`, migration 0024, and `list-read` and `list-swap` (stub only, f101). In the app: the onboarding branch, reading and checking, Today with swaps and the Listem tab (f102). The follow-ups of f105:
+  - "X yerine" corrections;
+  - the gallery picker, using `expo-image-picker`;
+  - an unfinished-list card on Today;
+  - zeytinyağlı dishes out of the free vegetables.
+- **f96.** The 81 province coordinates are within 1.9 km of OpenStreetMap.
+- **f90.** The dependency alerts are fixed.
+- **f91.** A date-dependent test is fixed.
+
+Open from these days:
+- **Android, not seen.** The pink wipe, the seasonal icons and the image picker were not checked there. f105's emulator build timed out twice while the host was under load from macOS `searchpartyd`.
+- **The real list has not been read.** The owner's sample list must never enter this public repository; it is kept in `~/.dilim-ai/samples/`. Reading it needs a paid vision model (D123).
+- **iOS builds.** A Release build was not measured for the reload's black.
+- **The English and German texts** added since f87 are drafts.
+- **For the registered dietitian:** the exchange groups, the household measures, and the line of 150 kcal per portion for a free vegetable.
+- **For the lawyer:** the KVKK sentence on board 169 and the wording "uygun fiyatlı".
+- **The simulator runtime.** After Xcode 27.3 the iOS runtime was downloaded again, so every simulator UUID changed. "iPhone 17e" is `7393B9C5…`, and the demo's build target "Dilim AI demo" was recreated.
 
 **Where to continue (end of 20 December 2026, D112 to D123):** read decisions D112 to D123 first.
 Standing rules: no paid model call until the owner says so or production (D123); never delete
