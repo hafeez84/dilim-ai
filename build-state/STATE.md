@@ -6,7 +6,7 @@ here, in `HARNESS.md`, in `specs/001-ai-dietitian-app/decisions.md` and in the t
 `specs/001-ai-dietitian-app/tasks.md`. Unfinished files are on the branch `wip/snapshot`
 (`scripts/snapshot.sh`); each running builder keeps its own notes in `build-state/<package>.md`.
 
-**Updated**: 30 December 2026, evening: D156 to D164 (packages f106 to f113), see the first entry under "Next". The harness is stopped; no builder is running. The demo copy is being rebuilt at `9a86c86` on "iPhone 17". Earlier the same day: D141 to D155 (f87 to f105).
+**Updated**: 2 January 2027: f114 closed the architect's open items of 30 December (see the first entry under "Next"). The harness is stopped; no builder is running. The demo copy is rebuilt at `d9135cb` on "iPhone 17". Everything left needs the owner.
 
 ## Done and committed (main)
 
@@ -173,18 +173,25 @@ The owner launches without a lawyer and without a registered dietitian until rea
   - Then redesigned from research, the owner's choice B (f112, D162, board 185): one ring around the calories left (Swift Charts on iOS, pre-rendered steps on Android), the three macros, and the next meal with a camera button.
 - **Dependabot 16 to 18** fixed by overrides (f111).
 
-Open from these days:
-- **KVKK standard contracts with every provider abroad, and their notification to the Authority:** due once real users start (legally from the first user; the owner chose to do it then). Check which providers offer the Turkish template.
-- **GVK 20/B certificate and a dedicated bank account:** before the first store payout.
-- **Not seen in the app:**
-  - boards 188, 189 and 191;
-  - the exercise day-limit message;
-  - the new widgets' taps and their English and German texts;
-  - the iOS lock-screen widgets on a device;
-  - Android for f110 and f111.
-- **Signed-out widget language:** it is written before the app switches to the phone's language (`session.tsx`), so it can show the old language.
-- **`stats.ts` `lowProtein`** still scales by calories eaten (D163).
-- **The adviser's health-score cap** and its looser proposals wait for a registered dietitian.
+Open after f114 (2 January 2027). Done by f114:
+- the welcome line;
+- the signed-out widget language;
+- `lowProtein` follows `healthScore`;
+- the dSYM upload, proven on a Release simulator build;
+- boards 188, 189 and 191 and the exercise limit, walked;
+- the widget taps and their English and German texts;
+- Android for f105, f110 and f111;
+- the exercise chips readable again.
+
+Still open:
+- **The owner: Apple and Play accounts; AI credit and the go for paid models** (D123). No real plate, menu, review or list has gone through a real model.
+- **Once real users start:** the KVKK standard contracts with every provider abroad, notified to the Authority. Legally this is due from the first user; the owner chose to do it then.
+- **Before the first store payout:** the GVK 20/B certificate and a dedicated bank account.
+- **Once the app grows:** a lawyer and a registered dietitian review what the harness decided (D156). Left for the dietitian: the adviser's health-score cap, its looser proposals, and the food values that look wrong (TürKomp needs a licence).
+- **Not verified:**
+  - the iOS lock-screen widgets on a real device;
+  - the dSYMs of the dynamic frameworks (only the app's own dSYM is uploaded);
+  - a native reader for the English and German texts.
 
 **29 and 30 December 2026 (D141 to D155; packages f87 to f105, builders on Opus and Sonnet).**
 Done and pushed, each with the gate passing:
