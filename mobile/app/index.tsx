@@ -20,8 +20,8 @@ import { changeLanguage } from '@/lib/i18n';
 import { hrefOf } from '@/lib/onboardingStore';
 import { cardShadow, colors, fontFamily, radius, space, typography } from '@/theme/tokens';
 
-/** Board 01's phone: 232 by 420 with a 9-point bezel; the screen inside shows Today at 0.5487. */
-const PHONE = { width: 232, height: 420, bezel: 9, radius: 40, screenRadius: 32 };
+/** Board 01's phone: 216 by 392 with a 9-point bezel; the screen inside shows Today at 0.5077. */
+const PHONE = { width: 216, height: 392, bezel: 9, radius: 40, screenRadius: 32 };
 const SCREEN_WIDTH = PHONE.width - 2 * PHONE.bezel - 2;
 const PICTURE = { width: 390, height: 722, top: 14 };
 const SCALE = SCREEN_WIDTH / PICTURE.width;
@@ -71,6 +71,7 @@ export default function Welcome() {
           {'\n'}
           <Text style={styles.accent}>{t('titleAccent')}</Text>
         </Text>
+        <Text style={styles.lead}>{t('lead')}</Text>
         <Text style={styles.offer}>
           {t('offer', {
             questions: config.signUp.questions,
@@ -141,6 +142,8 @@ const styles = StyleSheet.create({
   // Board 01: 32/1.12/700, −0.03 em; the offer 12/1.5; the sign-in line 15/1.4; the disclaimer 11/1.5.
   title: { fontFamily: fontFamily[700], fontSize: 32, lineHeight: 35.84, letterSpacing: -0.96, textAlign: 'center', color: colors.text },
   accent: { color: colors.accentInk },
+  // Board 01: 15/1.45/500, 6 closer to the title than the pitch's gap.
+  lead: { ...typography.body, fontFamily: fontFamily[500], marginTop: -space.sm, textAlign: 'center', color: colors.textSoft },
   offer: { ...typography.fine, textAlign: 'center', color: colors.textSoft },
   signIn: { ...typography.body, lineHeight: 21, textAlign: 'center', color: colors.textMuted },
   signInLink: { fontFamily: fontFamily[600], color: colors.text },

@@ -13,6 +13,7 @@ import {
   dayPlan,
   daysBetween,
   type FoodCategory,
+  healthChecks,
   type MealSlot,
   PARAMS,
 } from "./rules.ts";
@@ -151,14 +152,16 @@ export function statsSheet(
     return SNACKS.includes(m.slot) && (h >= LATE_FROM_HOUR || h < LATE_UNTIL_HOUR);
   };
 
-  // healthScore's protein check: no point under 60% of the target scaled by the calories eaten.
+  // healthScore's protein check: no point under 60% of the target scaled by the share of the
+  // day's planned meals logged (f111, D163).
   const lowProtein = (d: string) => {
     const plan = planOn(d);
-    const items = ofDay(d).flatMap((m) => m.meal_items);
-    const kcal = items.reduce((sum, i) => sum + i.kcal * i.eaten_fraction, 0);
-    const protein = items.reduce((sum, i) => sum + i.protein_g * i.eaten_fraction, 0);
-    const share = Math.min(1, kcal / plan.target_kcal);
-    return protein * 100 < PARAMS.health.partialPercent * plan.protein_g * share;
+    const protein = ofDay(d).flatMap((m) => m.meal_items)
+      .reduce((sum, i) => sum + i.protein_g * i.eaten_fraction, 0);
+    const day = { kcal: 0, proteinG: protein, fiberG: 0, sugarG: 0, sodiumMg: 0, vegFruitItems: 0 };
+    const slots = ofDay(d).map((m) => m.slot);
+    return healthChecks(day, { targetKcal: plan.target_kcal, proteinG: plan.protein_g }, slots)
+      .protein === 0;
   };
 
   const waterOn = new Map<string, number>();

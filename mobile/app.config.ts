@@ -172,6 +172,8 @@ export default (): ExpoConfig => withRings(withHealthPrivacyLink(withAppleSignIn
     ['expo-build-properties', { android: { minSdkVersion: 26 }, ...(firebase ? { ios: { useFrameworks: 'dynamic' } } : {}) }],
     // D157 (2): no IDFA (FirebaseAnalyticsCore without AdSupport), so no tracking prompt; the
     // other switches (advertising id, personalisation, collection off by default) are in firebase.json.
+    // iOS dSYMs: autolinking adds the app target's "[CP-User] [RNFB] Crashlytics Configuration"
+    // phase, which uploads the app's dSYM on every Release build (f114; Release makes dwarf-with-dsym).
     ...(firebase
       ? ['@react-native-firebase/app', '@react-native-firebase/crashlytics', ['@react-native-firebase/analytics', { ios: { withoutAdIdSupport: true } }] as [string, object]]
       : []),

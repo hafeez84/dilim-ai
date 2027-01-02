@@ -50,8 +50,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     const { data } = supabase.auth.onAuthStateChange((_event, next) => {
       setSession(next);
       if (next) return;
-      clearWidget(); // the home-screen widget shows no one's numbers once signed out
-      void changeLanguage(appLanguage(null, getLocales()[0]?.languageCode)); // signed out: the phone's language
+      // Signed out: the phone's language, then the home-screen widget shows no one's numbers, in it.
+      void changeLanguage(appLanguage(null, getLocales()[0]?.languageCode)).then(clearWidget, clearWidget);
       setBooted(true); // nothing else to wait for
     });
     return () => data.subscription.unsubscribe();

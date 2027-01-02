@@ -154,17 +154,20 @@ Deno.test("late_evening_snacks: days with a snack from 22:00 to 04:00, in the us
   assertEquals(lisbon.late_evening_snacks, { count: 1, period_days: 28 }, "only 22:10 is late");
 });
 
-Deno.test("low_protein_days: under 60% of the protein for the calories eaten (healthScore)", () => {
+Deno.test("low_protein_days: under 60% of the protein for the planned meals logged (healthScore)", () => {
   const low = (date: string, protein: number, kcal = 2000) =>
     meal(date, "dinner", [item(kcal, { protein_g: protein })], { budget: 2050 });
   const meals = [
-    low("2026-12-20", 60), // 2,000 kcal: under 60% of 140 × 2000/2050 = 81.9 g
-    low("2026-12-21", 85),
-    low("2026-12-22", 25, 500), // a quarter of the day eaten: 60% of 34.1 g = 20.5 g
-    low("2026-12-23", 20, 500),
+    // dinner only: 31.5% of the day, 60% of 140 × 0.315 = 26.5 g
+    low("2026-12-20", 26),
+    low("2026-12-21", 27, 600),
+    low("2026-12-22", 25, 500), // by calories eaten (500/2050) this was 20.5 g and not low
+    ...day("2026-12-23").map((m) => ({ ...m, meal_items: [item(100, { protein_g: 20 })] })),
+    // four meals, 94% of the day: 60% of 140 × 0.94 = 79 g; 80 g is enough
     meal("2026-12-24", "dinner", [item(2000, { protein_g: 200, eaten_fraction: 0.25 })]),
+    meal("2026-12-25", "iftar", [item(900, { protein_g: 36 })]), // 44%: 60% of 61.6 g = 37 g
   ];
-  assertEquals(sheet(meals).low_protein_days, { count: 2, period_days: 28 });
+  assertEquals(sheet(meals).low_protein_days, { count: 3, period_days: 28 });
 });
 
 Deno.test("low_water_days: days with water logged under the goal of 2,000 ml", () => {

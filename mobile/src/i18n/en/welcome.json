@@ -1,6 +1,7 @@
 {
   "titleLead": "Your personal",
   "titleAccent": "AI nutrition coach",
+  "lead": "If you have a dietitian, it follows their list; if not, it makes your plan.",
   "offer": "{{questions}} questions, about {{minutes}} minutes. Your first plate advice is free. Then {{trialDays}} days free, after that {{price}} TL a year. {{guaranteeDays}}-day results guarantee.",
   "start": "Start",
   "signInLead": "Have an account?",

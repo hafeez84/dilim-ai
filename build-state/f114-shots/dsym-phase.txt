@@ -1,0 +1,14 @@
+# with GOOGLE_SERVICES_JSON and GOOGLE_SERVICE_INFO_PLIST: grep 'Crashlytics Configuration' ios/DilimAI.xcodeproj/project.pbxproj
+279:				30A7F021905E4940E9C211CA /* [CP-User] [RNFB] Crashlytics Configuration */,
+506:		30A7F021905E4940E9C211CA /* [CP-User] [RNFB] Crashlytics Configuration */ = {
+515:			name = "[CP-User] [RNFB] Crashlytics Configuration";
+
+# Release simulator build with the variables (xcodebuild -configuration Release -sdk iphonesimulator), the phase's output:
+PhaseScriptExecution [CP-User]\ [RNFB]\ Crashlytics\ Configuration /tmp/claude-501/-Users-hafizullahqasemi-apps-dilim-ai/965c6adc-78f2-4d1c-b0ee-4fc83a5756f8/scratchpad/dd-release/Build/Intermediates.noindex/DilimAI.build/Release-iphonesimulator/DilimAI.build/
+info: Exec FirebaseCrashlytics upload-symbols from SPM
+Successfully submitted symbols for architecture x86_64 with UUID 5fa7c984e8593316b6a66a87f43821ed in dSYM: /tmp/claude-501/-Users-hafizullahqasemi-apps-dilim-ai/965c6adc-78f2-4d1c-b0ee-4fc83a5756f8/scratchpad/dd-release/Build/Products/Release-iphonesimulator/D
+Successfully submitted symbols for architecture arm64 with UUID 20589bb7e5fc35ada10f7c6aedbc591b in dSYM: /tmp/claude-501/-Users-hafizullahqasemi-apps-dilim-ai/965c6adc-78f2-4d1c-b0ee-4fc83a5756f8/scratchpad/dd-release/Build/Products/Release-iphonesimulator/Di
+[32mSuccessfully uploaded Crashlytics symbols[0m
+
+# without the variables: grep -c 'RNFB\|Crashlytics' ios/DilimAI.xcodeproj/project.pbxproj
+0

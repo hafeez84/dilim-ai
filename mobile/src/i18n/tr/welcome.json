@@ -1,6 +1,7 @@
 {
   "titleLead": "Sana özel",
   "titleAccent": "yapay zekâ beslenme koçu",
+  "lead": "Diyetisyenin varsa listesini takip eder, yoksa planını yapar.",
   "offer": "{{questions}} soru, yaklaşık {{minutes}} dakika. İlk tabak önerin ücretsiz. Devamı {{trialDays}} gün ücretsiz, sonra yılda {{price}} TL. {{guaranteeDays}} gün sonuç garantisi.",
   "start": "Başla",
   "signInLead": "Hesabın var mı?",
